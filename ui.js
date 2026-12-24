@@ -144,7 +144,8 @@ Fama en el barrio: ${S.rep} · Encargos: ${S.favors}`.replace(/\n{3,}/g, '\n\n')
 function openMenu() {
   openPanel('Menú', mission ? mission.d.name + ': ' + mission.d.text(mission) : taxi ? 'Trabajando de taxista' : 'Las misiones empiezan en el círculo morado (M), junto a tu piso.', [
     back('Seguir jugando'),
-    { t: `👥 Jugar como ${S.hero ? 'Nico' : 'Vera'}`, off: !hasMate(), f: () => { closePanel(); swapHero(); } },
+    { t: `⇄ Jugar como ${S.hero ? 'Nico' : 'Vera'}`, off: !hasMate(), f: () => { closePanel(); swapHero(); } },
+    { t: '🧪 Navegador de misiones (pruebas)', f: openNav },
     { t: '📖 Personajes', f: openCast },
     { t: NET.on ? '🌐 Online: sala ' + NET.code : '🌐 Jugar online', f: () => openOnline() },
     { t: '🗺️ Mapa y GPS', f: () => { $('panel').classList.remove('on'); openMap(); } },
@@ -283,7 +284,7 @@ addEventListener('keydown', e => {
   if (!started) return;
   if (e.target.tagName === 'INPUT') return;
   if (scene_) { if (/^(Space|Enter|KeyE|Escape)$/.test(e.code) && !e.repeat && !scene_.lines[scene_.i].choice) { e.preventDefault(); tapTalk(); } return; }
-  if (e.code === 'Escape') { if (paused) { $('mapScreen').classList.remove('on'); closePanel(); } else openMenu(); return; }
+  if (e.code === 'Escape') { if (VIDA.cambia) return; if (paused) { $('mapScreen').classList.remove('on'); closeNav(); closePanel(); } else openMenu(); return; }
   if (paused) return;
   if (KEYMAP[e.code]) { input[KEYMAP[e.code]] = true; e.preventDefault(); }
   else if (/Enter$/.test(e.code)) { e.preventDefault(); if (e.repeat || P.dead || P.stun > 0) return; const near = !P.car && !P.inside && nearestCar(); if (P.car) exitCar(); else if (near) enterCar(near); else if (ctx) ctx.run(); }      // Enter: subir y bajar
@@ -337,7 +338,7 @@ function updateHud(dt) {
   set('clock', 'textContent', String(S.time | 0).padStart(2, '0') + ':' + String((S.time % 1 * 60) | 0).padStart(2, '0'));
   set('speed', 'textContent', c ? `${Math.round(Math.abs(c.v) * 4)} km/h` + (isAir(c) ? ` · ${Math.round(c.y)} m` : '') + (c.hp < c.t.hp * .4 ? ' ⚠️' : '') : '');
   set('objective', 'textContent', mission ? mission.d.text(mission) : taxi ? (taxi.stage ? 'Lleva al pasajero a su destino' : 'Recoge al pasajero') : '');
-  set('heroBtn', 'textContent', S.hero ? '👥 Vera' : '👥 Nico'); const hb = hasMate() ? '' : 'none'; if ($('heroBtn').style.display !== hb) $('heroBtn').style.display = hb;
+  set('heroBtn', 'textContent', S.hero ? '⇄ Nico' : '⇄ Vera'); const hb = hasMate() ? '' : 'none'; if ($('heroBtn').style.display !== hb) $('heroBtn').style.display = hb;
   if (!P.inside) { const n = nearestEdge(P.x, P.z); set('zone', 'textContent', barrioAt(P.x, P.z) + (n.d < n.e.hw + 5 && n.e.name !== barrioAt(P.x, P.z) ? ' · ' + n.e.name : '')); } else set('zone', 'textContent', P.inside.place ? P.inside.place.name : '');
   drawMini();
 }
@@ -407,7 +408,7 @@ function boot(data) {
   addEventListener('resize', resize); resize();
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); save(); Snd.pause(true); } else Snd.pause(false); });
   $('play').onclick = () => begin(false); $('playNet').onclick = () => { begin(false); openOnline(); };
-  if (data && data.playing) begin(true);
+  if (data && data.playing) begin(true); else rutaPrueba();
   window.claude?.hot?.snapshot(() => ({ S, playing: started }));
   requestAnimationFrame(loop);
 }

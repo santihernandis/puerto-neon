@@ -4,7 +4,7 @@ Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original:
 
 - Mapa con las calles principales del centro (Gran Vía, Alcalá, Paseo del Prado, Bailén…), glorietas y monumentos: Sol, Plaza Mayor, Cibeles, Neptuno, Puerta de Alcalá, Palacio Real, Debod, Retiro, Atocha, Las Ventas y las Cuatro Torres.
 - Base militar (este), aeródromo de la Casa de Campo (oeste) e isla del Tesorillo (sur).
-- Historia en tres actos y epílogo, 12 misiones. Protagonistas: Nico Salcedo y Vera Montoya, que acompaña al jugador y con la que se puede cambiar de personaje.
+- Historia en tres actos y epílogo, 12 misiones. Protagonistas: Nico Salcedo y Vera Montoya, cada uno con su vida: solo van juntos en las misiones de los dos. Al cambiar de personaje (⇄ o C), el otro aparece en casa o en plena ocurrencia (`vidas.js`).
 - Modo película en los diálogos: planos cortos, fondo desenfocado, caras con gestos, parpadeo y labios que siguen el texto. Se puede saltar.
 - Un atraco que se planifica: plan, equipo, reconocimiento, preparativos y coche de huida cambian el golpe y el reparto.
 - Conversación con cualquier peatón, encargos y cuatro vecinos con historia propia.
@@ -21,6 +21,10 @@ Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original:
 Es HTML y JavaScript sin paso de compilación. Para publicarlo: Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
 Teclado: WASD, J, K o Mayús (correr o frenar), espacio, L, F (fuego o mira), Enter (subir y bajar de vehículos), E (acción), 1-2-3 (hablar, provocar, atracar), R (emisora), C (cambiar de personaje), M, Esc.
+
+## Probar misiones
+
+«Probar misiones», en el inicio o en el menú, abre un navegador (`pruebas.js`) para empezar cualquier misión, capítulo de vecinos, ocurrencia o lugar. No modifica la partida guardada. Enlaces directos: `#pruebas`, `#mision-7`, `#vida-trono`.
 
 ## Online
 

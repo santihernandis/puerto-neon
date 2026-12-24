@@ -78,6 +78,12 @@ button.btn.small{width:auto;padding:7px 12px;font-size:13px}
 #cross{display:none;position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:2px solid #fffc;border-radius:50%;background:radial-gradient(circle,#ff2e3e 2px,transparent 3px)}
 input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:12px;padding:11px 14px;font:700 16px system-ui;background:#fff;color:#140f2a;-webkit-user-select:text;user-select:text;touch-action:auto}
 @media (max-height:460px){#bUse{right:calc(100px + var(--r));bottom:calc(166px + var(--b))}}
+@media (orientation:landscape) and (max-height:560px){#btns{position:absolute;top:0;right:calc(100% + 12px);white-space:nowrap}#btns .btn{margin-top:0}}#testBtn{pointer-events:auto;margin-top:6px;background:#ffd166;color:#140f2a}
+#cambio{position:fixed;inset:0;z-index:5;display:none;background:#140f2a}#cambio.on{display:block}#cambioCv{width:100%;height:100%;display:block}#cambio div{position:absolute;left:calc(22px + var(--l));bottom:calc(22px + var(--b));font:700 16px system-ui;text-shadow:0 1px 4px #000}#cambio b{display:block;font-size:clamp(28px,7vw,44px);line-height:1.1}
+#nav{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;background:#17132b;padding:calc(12px + var(--t)) calc(16px + var(--r)) 0 calc(16px + var(--l))}#nav.on{display:flex}#nav header{display:flex;justify-content:space-between;align-items:center;gap:12px}#nav h1{font:800 20px system-ui;color:#fff;text-shadow:none;letter-spacing:0;text-align:left}
+#navTabs{display:flex;gap:4px;margin:10px 0 6px;overflow-x:auto;flex:none}#navTabs button{border:0;background:none;color:#cfc8e8;font:700 15px system-ui;padding:10px 12px;border-bottom:3px solid #0000;min-height:44px}#navTabs button[aria-selected=true]{color:#fff;border-color:var(--sun)}
+#nav p{text-align:left;max-width:62ch}#navNota{font-size:13px;margin-bottom:8px}#navNota label{display:inline-block;padding:6px 0;margin-left:6px;font-weight:700}#navLista{flex:1;overflow-y:auto;touch-action:pan-y;padding-bottom:calc(20px + var(--b));display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));align-content:start}#navLista h2{grid-column:1/-1;font-size:15px;text-align:left;margin-top:10px;color:var(--sun)}
+.ficha{background:#241e40;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}.ficha h3{font:700 16px/1.3 system-ui}.ficha p{font-size:13px;flex:1}.ficha .hecha{font:700 12px system-ui;color:#7dd87d}.ficha .fila{display:flex;flex-wrap:wrap;gap:6px}.ficha .btn{width:auto;padding:11px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -90,7 +96,7 @@ input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:1
     <div id="money">0 €</div><div id="stars"></div>
     <div class="bar" id="hp"><i></i></div><div class="bar" id="ar"><i></i></div>
     <div id="weapon"><img id="gunImg" alt="" style="display:none"><span id="wName"></span></div><div id="clock"></div>
-    <button class="btn small" id="heroBtn" style="display:none" aria-label="Cambiar de personaje"></button> <button class="btn small" id="chatBtn" style="display:none" aria-label="Mensajes">💬</button> <button class="btn small" id="menuBtn">☰ Menú</button>
+    <div id="btns"><button class="btn small" id="heroBtn" style="display:none" aria-label="Cambiar de personaje"></button> <button class="btn small" id="chatBtn" style="display:none" aria-label="Mensajes">💬</button> <button class="btn small" id="testBtn" style="display:none">🧪 Prueba</button> <button class="btn small" id="menuBtn">☰ Menú</button></div>
   </div>
   <div id="objective"></div><div id="feed" role="log"></div><div id="cross"></div><div id="toast"></div><div id="rob"><i></i></div><div id="speed"></div><div id="zone"></div><div id="sub"></div>
   <div id="acts" style="display:none"><button id="aHabla" type="button"><b>💬</b>Hablar</button><button id="aProvoca" type="button"><b>😤</b>Provocar</button><button id="aAtraca" type="button"><b>🔫</b>Atracar</button></div><button id="radio" type="button" style="display:none" aria-label="Cambiar de emisora"><b></b><span></span></button><div id="bubbles"></div>
@@ -102,34 +108,39 @@ input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:1
   <h1>MADRID<br>NEÓN</h1>
   <p>Madrid es una isla, tu bolsillo está vacío y las malas ideas sobran. Mejor con el móvil en horizontal y el sonido puesto.</p>
   <button class="btn main" id="play">▶ JUGAR</button>
+  <button class="btn" id="playTest">🧪 PROBAR MISIONES</button>
   <button class="btn" id="playNet">🌐 JUGAR ONLINE</button>
   <p id="loadMsg">Izquierda: moverte y girar. Arrastra a la derecha: cámara. Toca el minimapa: mapa y GPS.</p>
 </div>
 <div class="screen" id="panel"></div>
 <div id="dlg" role="dialog"><button id="dlgSkip" type="button">Saltar ▸▸</button><div id="dlgBox"><div id="dlgFace"></div><div id="dlgBody"><b id="dlgWho"></b><p id="dlgText"></p><div id="dlgChoices"></div><span id="dlgNext">Toca para seguir ▸</span></div></div></div>
 <div id="flash"></div>
+<div id="cambio" aria-live="polite"><canvas id="cambioCv"></canvas><div><b id="cambioQuien"></b><span id="cambioDonde"></span> · <span id="cambioHora"></span></div></div>
+<div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
 <script src="three.min.js"></script>
-<script src="gfx.js?v=7"></script>
-<script src="fachadas.js?v=7"></script>
-<script src="world.js?v=7"></script>
-<script src="madrid.js?v=7"></script>
-<script src="mapa2.js?v=7"></script>
-<script src="radio.js?v=7"></script>
-<script src="audio.js?v=7"></script>
-<script src="choques.js?v=7"></script>
-<script src="game.js?v=7"></script>
-<script src="ragdoll.js?v=7"></script>
-<script src="robos.js?v=7"></script>
-<script src="militar.js?v=7"></script>
-<script src="contenido.js?v=7"></script>
-<script src="armas.js?v=7"></script>
-<script src="rostro.js?v=7"></script>
-<script src="cine.js?v=7"></script>
-<script src="gestos.js?v=7"></script>
-<script src="historia.js?v=7"></script>
-<script src="online.js?v=7"></script>
-<script src="vecinos.js?v=7"></script>
-<script src="ui.js?v=7"></script>
+<script src="gfx.js?v=8"></script>
+<script src="fachadas.js?v=8"></script>
+<script src="world.js?v=8"></script>
+<script src="madrid.js?v=8"></script>
+<script src="mapa2.js?v=8"></script>
+<script src="radio.js?v=8"></script>
+<script src="audio.js?v=8"></script>
+<script src="choques.js?v=8"></script>
+<script src="game.js?v=8"></script>
+<script src="ragdoll.js?v=8"></script>
+<script src="robos.js?v=8"></script>
+<script src="militar.js?v=8"></script>
+<script src="contenido.js?v=8"></script>
+<script src="armas.js?v=8"></script>
+<script src="rostro.js?v=8"></script>
+<script src="cine.js?v=8"></script>
+<script src="gestos.js?v=8"></script>
+<script src="historia.js?v=8"></script>
+<script src="online.js?v=8"></script>
+<script src="vecinos.js?v=8"></script>
+<script src="vidas.js?v=8"></script>
+<script src="pruebas.js?v=8"></script>
+<script src="ui.js?v=8"></script>
 </body>
 </html>

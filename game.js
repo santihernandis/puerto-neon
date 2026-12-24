@@ -45,7 +45,7 @@ let mission = null, waypoint = null, taxi = null;
 /* ---------- guardado ---------- */
 const KEY = 'puertoNeon1';
 function save() {
-  if (!started) return;
+  if (!started || TEST.on) return;      // las pruebas no tocan la partida
   if (!P.inside) { S.x = P.x; S.z = P.z; }
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sin almacenamiento */ }
 }
@@ -862,13 +862,14 @@ function updateMission(dt) {
   }
   if (!mission) return;
   const res = mission.d.update(mission, dt);
-  if (res === true) {
+  if (res === true) finishMission(); else if (res) failMission(res);
+}
+function finishMission() {
     const m = mission, d = m.d, pay = d.pay; if (d.end) d.end(m);
     mission = null; if (d.side) { S.favors++; if (d.win) d.win(); } else S.mission++;
     earn(pay); Snd.win(); S.rep = Math.min(100, S.rep + 1);
     const msg = `${d.side ? 'ENCARGO COMPLETADO' : 'MISIÓN SUPERADA'}${pay ? `\n+${pay} €` : ''}` + (!d.side && S.mission === MISSIONS.length ? '\n¡La isla de Madrid es vuestra!' : ''), out = typeof d.outro === 'function' ? d.outro(m) : d.outro;
-    const fin = () => { toast(msg, 4); save(); }; out ? talkScene(out, fin) : fin();
-  } else if (res) failMission(res);
+    const fin = () => { toast(msg, 4); save(); }; if (TEST.on && !m.forzada) marca(TEST.id); out ? talkScene(out, fin) : fin();
 }
 function target() { return mission ? mission.target : taxi ? taxi.target : waypoint; }
 
@@ -891,7 +892,11 @@ function updateCamera(dt) {
   if (P.zoom) { camera.position.set(P.x + Math.sin(camYaw) * .6 - Math.cos(camYaw) * .5, P.y + 1.95 + groundH(P.x, P.z), P.z + Math.cos(camYaw) * .6 + Math.sin(camYaw) * .5); camera.lookAt(P.x + Math.sin(camYaw) * 40, P.y + 1.5 - (camPitch - .3) * 26, P.z + Math.cos(camYaw) * 40); return; }
   if (P.inside) {
     const r = P.inside, portrait = camera.aspect < 1;
-    const f = r.W > 18 ? .75 : .3, x = r.ox + (P.x - r.ox) * f, z = r.oz + (P.z - r.oz) * (r.D > 14 ? .7 : 0); camera.position.set(x, portrait ? 19 : 13, z + (portrait ? 17 : 13)); camera.lookAt(x, 0, z);
+    const f = r.W > 18 ? .75 : .3, x = r.ox + (P.x - r.ox) * f, z = r.oz + (P.z - r.oz) * (r.D > 14 ? .7 : 0); let cx = x, cy = portrait ? 19 : 13, cz = z + (portrait ? 17 : 13), tx = x, ty = 0, tz = z;
+    // al llegar con una ocurrencia, plano cercano de frente hasta que te muevas
+    const k = VIDA.cerca = clamp((VIDA.cerca || 0) + (VIDA.v && VIDA.v.pose && P.pose === VIDA.v.pose ? 9 : -dt * 1.6), 0, 1);
+    if (k) { const e = k * k * (3 - 2 * k), a = VIDA.v && VIDA.v.cam !== undefined ? VIDA.v.cam : P.a + .45, D = portrait ? 5.2 : 3.9, m = (p, q) => p + (q - p) * e; cx = m(cx, clamp(P.x + Math.sin(a) * D, r.ox - r.W / 2 + .4, r.ox + r.W / 2 - .4)); cz = m(cz, Math.max(P.z + Math.cos(a) * D, r.oz - r.D / 2 + .5)); cy = m(cy, 2.1); tx = m(tx, P.x); ty = m(ty, .95); tz = m(tz, P.z); }
+    camera.position.set(cx, cy, cz); camera.lookAt(tx, ty, tz);
     return;
   }
   if (c && camIdle > 1.2 && Math.abs(c.v) > 1) camYaw += angDiff(c.a + (c.v < -3 ? Math.PI : 0), camYaw) * Math.min(1, dt * (c.t.plane ? 5 : c.t.big ? .8 : 3));
@@ -917,7 +922,7 @@ function update(dt) {
   if (cars.filter(c => c.ai).length < Q().cars && Math.random() < dt * 2) spawnTraffic(true);
   if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 60) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
   if (peds.length < Q().peds && Math.random() < dt * 2) spawnPed(true);
-  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); updateMate(dt); updateVecinos(dt); updateFx(dt);
+  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); updateMate(dt); updateVida(dt); updateVecinos(dt); updateFx(dt);
   updateCamera(dt); updateSky(dt);
   const t = target();
   beacon.visible = !!t && !P.inside;

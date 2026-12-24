@@ -19,6 +19,8 @@ La persona dueña del proyecto comprueba el trabajo comparando el antes y el des
 
 ## Otras reglas
 
+- Las misiones, vecinos y ocurrencias nuevas aparecen solas en el navegador de `pruebas.js`; en modo prueba, `save()` no escribe nada.
+- Si en una misión van Nico y Vera juntos, márcala con `duo` en `historia.js`. Fuera de esas misiones no se acompañan.
 - Nada de nombres, personajes, música, logotipos ni imágenes de juegos o marcas reales. Tampoco texturas de Google Maps: las fachadas se dibujan en `fachadas.js`.
 - Al publicar, sube el número `?v=` de todos los archivos en `index.html`.
 - Tiene que seguir siendo jugable en calidad mínima.

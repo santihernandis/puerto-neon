@@ -27,31 +27,31 @@ let subT = 0;
 function sub(who, text) { const c = CAST[who]; $('sub').innerHTML = ''; const b = document.createElement('b'); b.textContent = c[0].split(' ')[0] + ': '; b.style.color = c[1]; $('sub').append(b, text); subT = 2 + text.length * .05; }
 
 /* ---------- compañera ---------- */
-const mate = { x: 0, z: 0, a: 0, mesh: null, speed: 0, cool: 0, phase: 3, ride: false, hero: -1, hitT: 0, wait: 0 };
+const mate = { x: 0, z: 0, a: 0, mesh: null, speed: 0, cool: 0, phase: 3, ride: false, hero: -1, hitT: 0, wait: 0, adios: 0 };
 const hasMate = () => S.vera && !S.veraGone;
 function heroMesh(h) { const o = OUTFITS[S.outfit]; return h ? makePerson('#3f5a43', '#2b2b33', '#d9c08a', VERA_LOOK) : makePerson(o.shirt, o.pants, '#2b1b12'); }
 function dressMate() {
   if (mate.mesh) scene.remove(mate.mesh); mate.hero = S.hero ? 0 : 1; mate.mesh = heroMesh(mate.hero); scene.add(mate.mesh);
   const g = weaponModel('pistola'); g.scale.setScalar(.72); g.visible = false; mate.gun = g; mate.mesh.userData.hand.add(g);
 }
-function swapHero() {
-  if (!hasMate() || P.dead || P.stun > 0 || rob) return toast(S.vera ? 'Ahora no' : 'Aún trabajas en solitario');
-  S.hero = S.hero ? 0 : 1;
-  if (!P.car && !P.inside && P.y < 1 && !mate.ride && dist(mate, P) < 60 && !isWater(mate.x, mate.z)) { const x = P.x, z = P.z; P.x = mate.x; P.z = mate.z; mate.x = x; mate.z = z; camYaw = P.a = mate.a; }
-  dressPlayer(); dressMate(); toast(S.hero ? 'Vera\nConduce mejor' : 'Nico\nAtraca más rápido'); save();
-}
 const BANTER = {
   vera: ['Madrid sin tráfico no existe. Ni en una isla.', 'Mi padre decía que un motor nunca miente. La gente, sí.', '¿Paramos a por un bocata de calamares? Luego. Vale. Luego.', 'Si salimos de esta, abro el taller y no vuelvo a correr. Bueno, a correr menos.', 'Ese semáforo estaba en ámbar tirando a rojo.', 'Desde el Viaducto se ve toda la isla. Un día te llevo.'],
   nico: ['Vine para tres días. Llevo tres años.', '¿Tú sabes aparcar o solo robar?', 'Aquí todo el mundo conoce a alguien que conoce a alguien.', 'La Chata nos va a hacer fregar vasos si volvemos sin nada.', 'Si preguntan, estábamos en el cine.'],
 };
+const ADIOS = { vera: ['Me voy a lo mío. Llámame si explota algo.', 'Hasta luego. No me esperes a cenar.', 'Tengo cosas que hacer. No preguntes cuáles.'], nico: ['Yo me abro. Tengo un asunto.', 'Nos vemos, Vera. Si preguntan, no me has visto.', 'Me voy a dar una vuelta. Una legal, creo.'] };
 let banterT = 40;
 function updateMate(dt) {
   if ((subT -= dt) <= 0 && $('sub').textContent) $('sub').textContent = '';
-  if (!hasMate()) { if (mate.mesh) { scene.remove(mate.mesh); mate.mesh = null; } return; }
+  // solo acompaña en las misiones de los dos; al acabar se despide y sigue con su vida
+  if (hasMate() && misionDeDos()) { if (mate.adios <= 0) mate.dicho = false; mate.adios = 14; } else if (mate.adios > 0 && !(mate.ride && P.car && Math.abs(P.car.v) > 3)) { mate.adios -= dt; if (!mate.dicho) { mate.dicho = true; if (mate.mesh) sub(mate.hero ? 'vera' : 'nico', pick(ADIOS[mate.hero ? 'vera' : 'nico'])); } if (P.inside || dist(mate, P) > 38) mate.adios = 0; }
+  if (!conmigo()) { if (mate.mesh) { scene.remove(mate.mesh); mate.mesh = null; mate.ride = false; } return; }
   if (!mate.mesh || mate.hero === S.hero) { dressMate(); mate.x = P.x + 1.5; mate.z = P.z + 1.5; }
   if ((banterT -= dt) < 0) { banterT = rand(45, 90); if (!wanted && !P.dead && !P.inside && dist(mate, P) < 12) sub(mate.hero ? 'vera' : 'nico', pick(BANTER[mate.hero ? 'vera' : 'nico'])); }
-  const c = P.car, m = mate.mesh;
-  if (c) {
+  const c = P.car, m = mate.mesh, va = mate.dicho && !misionDeDos();
+  if (va) {
+    if (mate.ride) { mate.ride = false; mate.x = (c || P).x - Math.cos((c || P).a) * 2.4; mate.z = (c || P).z + Math.sin((c || P).a) * 2.4; collide(mate, .5, 0); }
+    if (mate.rumbo === undefined || mate.adios > 13.9) mate.rumbo = Math.atan2(mate.x - P.x, mate.z - P.z); walkTo(mate, mate.x + Math.sin(mate.rumbo) * 9, mate.z + Math.cos(mate.rumbo) * 9, 4.6, dt); if (collide(mate, .5, 0)) mate.rumbo += 1.1; if (isWater(mate.x, mate.z)) mate.adios = 0; mate.room = null;
+  } else if (c) {
     if (!mate.ride) { mate.wait += dt; const d = dist(mate, P); if (d < 3.2 || d > 22 || mate.wait > 3) { mate.ride = true; mate.wait = 0; } else { walkTo(mate, P.x, P.z, 9, dt); collide(mate, .5, 0); } }
     if (mate.ride) { mate.x = c.x; mate.z = c.z; m.visible = c.type === 'moto'; if (m.visible) poseRider(m, { x: c.x - Math.sin(c.a) * .62, y: c.y + .08, z: c.z - Math.cos(c.a) * .62, a: c.a, mesh: c.mesh }); shootMate(dt, true); return; }
   } else {
@@ -64,7 +64,7 @@ function updateMate(dt) {
     if (mate.room) { const r = mate.room; mate.x = clamp(mate.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); mate.z = clamp(mate.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5); collide(mate, .5, 0, r.boxes); } else collide(mate, .5, 0);
     if (d < 1.1 && d > .01) { mate.x += (mate.x - P.x) / d * (1.1 - d); mate.z += (mate.z - P.z) / d * (1.1 - d); }
   }
-  shootMate(dt, false); m.visible = dist(mate, P) < Q().pfar; mate.gun.visible = !!mate.aim;
+  if (va) mate.aim = false; else shootMate(dt, false); m.visible = dist(mate, P) < Q().pfar; mate.gun.visible = !!mate.aim;
   m.position.set(mate.x, isWater(mate.x, mate.z) ? -1.75 : mate.room ? 0 : groundH(mate.x, mate.z), mate.z); m.rotation.set(0, mate.a, 0, 'YXZ'); animatePerson(m, T + 1, mate.speed, mate.aim); updateHead(m, dist(mate, P), mate.aim ? 'enfado' : mate.speed ? 'neutro' : 'calido', mate.aim ? null : P, dt); if (P.arrest) handsUp(m, 0);
 }
 function shootMate(dt, car) {
@@ -125,7 +125,7 @@ MISSIONS.push(
     start(m) { const p = S_('TRI QUE', .4, -1, -1.5); m.car = spawnCar('deportivo', p.x, p.z, p.along, '#ff1f3d'); m.car.keep = true; m.target = m.car; }, text: m => P.car === m.car ? 'Lleva el deportivo al taller (T)' : 'Roba el deportivo rojo',
     update(m) {
       if (m.car.dead || m.car.burn) return 'Has destrozado el coche'; const t = place('taller');
-      if (P.car === m.car) { if (!m.stolen && S.vera) { m.stolen = true; crime(35); } if (!m.stolen) { m.stolen = true; talkScene([['vera', 'Ocupado.', 'enfado'], ['nico', '¿Qué haces debajo del salpicadero?', 'sorpresa'], ['vera', 'Mi trabajo. Llevo diez minutos con este puente y vienes tú a sentarte encima.', 'enfado'], ['nico', 'Nico.'], ['vera', 'Vera. Conducía ambulancias hasta que dije lo que pensaba de mi jefe. Arranca, que ese del bigote nos está mirando.', 'orgullo'], ['nico', '¿A medias?'], ['vera', 'A medias. Y si lo calas, me bajo.', 'ironia']], () => { S.vera = true; mate.ride = true; crime(35); toast('Vera Montoya se une a ti\nCambia de personaje con 👥', 4); save(); }); } m.target = t; if (dist(P, t) < 7) { m.car.v = 0; exitCar(true); removeCar(m.car); clearWanted(); return true; } } else m.target = m.car;
+      if (P.car === m.car) { if (!m.stolen && S.vera) { m.stolen = true; crime(35); } if (!m.stolen) { m.stolen = true; talkScene([['vera', 'Ocupado.', 'enfado'], ['nico', '¿Qué haces debajo del salpicadero?', 'sorpresa'], ['vera', 'Mi trabajo. Llevo diez minutos con este puente y vienes tú a sentarte encima.', 'enfado'], ['nico', 'Nico.'], ['vera', 'Vera. Conducía ambulancias hasta que dije lo que pensaba de mi jefe. Arranca, que ese del bigote nos está mirando.', 'orgullo'], ['nico', '¿A medias?'], ['vera', 'A medias. Y si lo calas, me bajo.', 'ironia']], () => { S.vera = true; mate.ride = true; crime(35); toast('Vera Montoya se une a ti\nCambia de personaje con ⇄', 4); save(); }); } m.target = t; if (dist(P, t) < 7) { m.car.v = 0; exitCar(true); removeCar(m.car); clearWanted(); return true; } } else m.target = m.car;
     }, outro: [['vera', 'No lo has calado. Punto para ti.', 'alegre'], ['nico', 'Este taller te gusta demasiado para ser de otro.', 'calido'], ['vera', 'Era de mi padre. Se lo quedó un tipo al que llaman El Marqués, con una firma que mi padre nunca hizo.', 'triste'], ['nico', '¿Y qué vas a hacer?'], ['vera', 'De momento, cobrar. ¿Hoy cenas solo?', 'calido']] },
   { name: '3 · La vuelta al centro', pay: 1200, brief: 'Vera quiere saber si puede fiarse de tus manos. Diez puntos de control por todo el centro.',
     intro: [['vera', 'Callao, Cibeles, Neptuno, Atocha, las rondas y vuelta por Bailén. Dos minutos.'], ['nico', '¿Y si gano?'], ['vera', 'Te dejo elegir la emisora.', 'alegre']],
@@ -213,6 +213,9 @@ MISSIONS.push(
   { act: 'EPÍLOGO', name: '12 · Mano dura', pay: 9000, brief: 'Quedan coches de la inmobiliaria por toda la ciudad. Consigue un tanque y convierte ocho vehículos en chatarra en dos minutos.', intro: [['vera', 'Siempre he querido conducir uno.'], ['nico', 'Eso me temía.', 'cansado']],
     start(m) { m.t = 120; m.n = 0; m.target = cars.find(c => c.type === 'tanque' && !c.dead) || { x: 568, z: -4 }; }, text: m => m.on ? `Destruye vehículos: ${m.n}/8 · ${Math.ceil(m.t)} s` : 'Roba un tanque en la base militar',
     update(m, dt) { if (!m.on) { if (P.car && P.car.type === 'tanque') { m.on = true; m.target = null; } else { const c = cars.find(k => k.type === 'tanque' && !k.dead); if (!c && !m.gone) { m.gone = 1; spawnCar('tanque', 568, -4, 0, '#5f6b45'); } m.target = c || { x: 568, z: -4 }; } return; } m.t -= dt; if (m.n >= 8) return true; if (m.t <= 0) return 'Se acabó el tiempo'; }, wreck(m) { if (m.on) m.n++; }, outro: [['vera', '¿Podemos quedárnoslo?', 'alegre'], ['nico', 'No cabe en el taller.'], ['vera', 'De momento.', 'alegre']] });
+// misiones en las que van los dos; en el resto del juego cada uno hace su vida
+for (const n of [1, 2, 3, 4, 5, 6, 9, 10, 11]) MISSIONS[n].duo = true;
+MISSIONS[7].duo = m => m.step === 2; MISSIONS[8].duo = m => !!(S.heist && S.heist.driver && S.heist.recon.length < 3);
 const HEIST_EXIT = S_('CIB NEP', .55, 1, -2);
 function clearBags() { for (const b of bags) scene.remove(b); bags.length = 0; }
 // escena en la taberna: La Chata comenta cómo va la historia
