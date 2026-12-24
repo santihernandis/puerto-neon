@@ -36,6 +36,7 @@ canvas#game{transition:filter 1.2s;position:fixed;inset:0;width:100%;height:100%
 #bB{right:calc(100px + var(--r));bottom:calc(22px + var(--b))}
 #bC{right:calc(18px + var(--r));bottom:calc(118px + var(--b))}
 #bD{right:calc(96px + var(--r));bottom:calc(98px + var(--b));width:56px;height:56px}
+#bE{right:calc(176px + var(--r));bottom:calc(24px + var(--b));background:#e6394699}
 #bUse{right:calc(14px + var(--r));bottom:calc(196px + var(--b));width:auto;min-width:96px;height:48px;border-radius:24px;padding:0 14px;font-size:13px;background:#ff4fa3dd}
 #stickZone{position:absolute;left:0;bottom:0;width:46%;height:60%;pointer-events:auto}
 #stick{position:absolute;left:calc(26px + var(--l));bottom:calc(34px + var(--b));width:120px;height:120px;border-radius:50%;border:2px solid #fff6;background:#140f2a55;pointer-events:none}
@@ -51,6 +52,10 @@ button.btn:disabled{opacity:.45}
 button.btn.small{width:auto;padding:7px 12px;font-size:13px}
 #mapCv{width:min(92vw,70vh);height:min(92vw,70vh);border-radius:12px;touch-action:none;flex:none}
 #title{background:linear-gradient(#2a1458ee,#ff4fa3cc 70%,#ffd166cc)}
+#chatBtn{pointer-events:auto;margin-top:6px}
+#feed{position:absolute;left:calc(12px + var(--l));top:calc(132px + var(--t));max-width:230px;font-size:12px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#cross{display:none;position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:2px solid #fffc;border-radius:50%;background:radial-gradient(circle,#ff2e3e 2px,transparent 3px)}
+input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:12px;padding:11px 14px;font:700 16px system-ui;background:#fff;color:#140f2a;-webkit-user-select:text;user-select:text;touch-action:auto}
 @media (max-height:460px){#bUse{right:calc(100px + var(--r));bottom:calc(166px + var(--b))}}
 </style>
 </head>
@@ -64,28 +69,33 @@ button.btn.small{width:auto;padding:7px 12px;font-size:13px}
     <div id="money">$0</div><div id="stars"></div>
     <div class="bar" id="hp"><i></i></div><div class="bar" id="ar"><i></i></div>
     <div id="weapon"></div><div id="clock"></div>
-    <button class="btn small" id="menuBtn">☰ Menú</button>
+    <button class="btn small" id="chatBtn" style="display:none" aria-label="Mensajes">💬</button> <button class="btn small" id="menuBtn">☰ Menú</button>
   </div>
-  <div id="objective"></div><div id="toast"></div><div id="rob"><i></i></div><div id="speed"></div>
+  <div id="objective"></div><div id="feed" role="log"></div><div id="cross"></div><div id="toast"></div><div id="rob"><i></i></div><div id="speed"></div>
   <button class="pad" id="bA"></button><button class="pad" id="bB"></button>
   <button class="pad" id="bC"></button><button class="pad" id="bD"></button>
-  <button class="pad" id="bUse"></button>
+  <button class="pad" id="bE"></button><button class="pad" id="bUse"></button>
 </div>
 <div class="screen on" id="title">
   <h1>PUERTO<br>NEÓN</h1>
   <p>Una ciudad pequeña, un bolsillo vacío y muchas malas ideas. Mejor con el móvil en horizontal y el sonido puesto.</p>
   <button class="btn main" id="play">▶ JUGAR</button>
+  <button class="btn" id="playNet">🌐 JUGAR ONLINE</button>
   <p id="loadMsg">Izquierda: moverte y girar. Arrastra a la derecha: cámara. Toca el minimapa: mapa y GPS.</p>
 </div>
 <div class="screen" id="panel"></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="800" height="800"></canvas><p>Toca el mapa para marcar un destino GPS.</p><button class="btn main" id="mapClose">Volver</button></div>
 <script src="three.min.js"></script>
-<script src="gfx.js?v=3"></script>
-<script src="world.js?v=3"></script>
-<script src="audio.js?v=3"></script>
-<script src="game.js?v=3"></script>
-<script src="ragdoll.js?v=3"></script>
-<script src="robos.js?v=3"></script>
-<script src="ui.js?v=3"></script>
+<script src="gfx.js?v=4"></script>
+<script src="world.js?v=4"></script>
+<script src="mapa2.js?v=4"></script>
+<script src="audio.js?v=4"></script>
+<script src="game.js?v=4"></script>
+<script src="ragdoll.js?v=4"></script>
+<script src="robos.js?v=4"></script>
+<script src="militar.js?v=4"></script>
+<script src="contenido.js?v=4"></script>
+<script src="online.js?v=4"></script>
+<script src="ui.js?v=4"></script>
 </body>
 </html>

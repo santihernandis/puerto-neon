@@ -1,16 +1,17 @@
 /* Motor visual: materiales, texturas generadas, cielo, sol, sombras, agua y luces de noche */
 'use strict';
 const lin = c => new THREE.Color(c).convertSRGBToLinear();
-const gfx = { night: 0, envMats: [], renderer: null, quality: 'alta' };
+// quality: nivel actual; flat: materiales baratos sin reflejos; low: geometría y texturas reducidas (se decide al cargar)
+const gfx = { night: 0, envMats: [], renderer: null, quality: 'alta', flat: false, low: false, scale: 1 };
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
 /* ---------- texturas ---------- */
-function canvasTex(w, h, draw, srgb) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
+function canvasTex(w, h, draw, srgb, raw) {
+  const c = document.createElement('canvas'), k = gfx.low && !raw && w >= 512 ? .5 : 1, x = c.getContext('2d'); c.width = w * k; c.height = h * k;
+  x.scale(k, k); draw(x, w, h);
   const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = gfx.low ? 1 : 8;
   if (srgb !== false) t.encoding = THREE.sRGBEncoding;
   return t;
 }
@@ -32,14 +33,15 @@ function noiseField(n, base, oct, seed) {
 const cloudField = noiseField(256, 4, 6, 77);
 // superficie: color base con manchas suaves y grano fino
 function groundTex(color, grain, blotch, extra) {
-  return canvasTex(512, 512, (g, w, h) => {
+  const N2 = gfx.low ? 256 : 512;
+  return canvasTex(N2, N2, (g, w, h) => {
     const c = new THREE.Color(color), im = g.createImageData(w, h), r = seeded(5);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const k = 1 + (cloudField[(y >> 1) * 256 + (x >> 1)] - .5) * blotch + (r() - .5) * grain, i = (y * w + x) * 4;
       im.data[i] = c.r * 255 * k; im.data[i + 1] = c.g * 255 * k; im.data[i + 2] = c.b * 255 * k; im.data[i + 3] = 255;
     }
-    g.putImageData(im, 0, 0); if (extra) extra(g, w, h, r);
-  });
+    g.putImageData(im, 0, 0); if (extra) { g.scale(w / 512, w / 512); extra(g, 512, 512, r); }
+  }, true, true);
 }
 const radialTex = canvasTex(128, 128, (g) => {
   const d = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -62,10 +64,19 @@ const waterNormal = (() => {
 function std(p, env) {
   const m = new THREE.MeshStandardMaterial(p); m.userData.env = env === undefined ? 1 : env; gfx.envMats.push(m); return m;
 }
+// versión barata (sin reflejos ni cálculo por píxel) de un material estándar; se usa en calidad baja y mínima
+function lowOf(m) {
+  if (!m.isMeshStandardMaterial) return m;
+  const u = m.userData; if (u.low) return u.low;
+  const l = u.low = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side });
+  if (m.metalness > .4) l.color = m.color.clone().multiplyScalar(1.25);
+  l.userData.hi = m; return l;
+}
+const M = m => gfx.flat ? lowOf(m) : m;
 const matCache = {};
 const cached = (k, f) => matCache[k] || (matCache[k] = f());
-const mat = c => cached(c, () => std({ color: lin(c), roughness: .72 }, .7));
-const paint = c => cached('p' + c, () => std({ color: lin(c), roughness: .28, metalness: .45 }, 1.35));
+const mat = c => M(cached(c, () => std({ color: lin(c), roughness: .72 }, .7)));
+const paint = c => M(cached('p' + c, () => std({ color: lin(c), roughness: .28, metalness: .45 }, 1.35)));
 const glow = c => cached('g' + c, () => new THREE.MeshBasicMaterial({ color: lin(c), toneMapped: false }));
 const softMat = (c, add) => cached('s' + c + add, () => new THREE.SpriteMaterial({ color: lin(c), map: radialTex, depthWrite: false, transparent: true, opacity: add ? 1 : .55, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
 const glassMat = std({ color: lin('#10171d'), roughness: .06, metalness: .55 }, 1.5);
@@ -76,6 +87,7 @@ const blobMat = new THREE.MeshBasicMaterial({ color: 0, map: radialTex, transpar
 const beamMat = new THREE.MeshBasicMaterial({ color: lin('#ffedc2'), map: radialTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
 
 /* ---------- geometría ---------- */
+const lowSeg = n => gfx.low ? Math.max(4, Math.round(n * .55)) : n;
 class Batch {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; }
   add(geo, color, m) {
@@ -88,10 +100,10 @@ class Batch {
   }
   box(x, y, z, w, h, d, color) { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return this.add(g, color); }
   cyl(x, y, z, r0, r1, h, color, seg, axis) {
-    const g = new THREE.CylinderGeometry(r1, r0, h, seg || 10); if (axis === 'x') g.rotateZ(Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2);
+    const g = new THREE.CylinderGeometry(r1, r0, h, lowSeg(seg || 10)); if (axis === 'x') g.rotateZ(Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2);
     g.translate(x, y, z); return this.add(g, color);
   }
-  ball(x, y, z, rx, ry, rz, color, seg) { const g = new THREE.SphereGeometry(1, seg || 10, Math.round((seg || 10) * .75)); g.scale(rx, ry, rz); g.translate(x, y, z); return this.add(g, color); }
+  ball(x, y, z, rx, ry, rz, color, seg) { seg = lowSeg(seg || 10); const g = new THREE.SphereGeometry(1, seg, Math.max(4, Math.round(seg * .75))); g.scale(rx, ry, rz); g.translate(x, y, z); return this.add(g, color); }
   // cuadrilátero a,b,c,d en sentido antihorario; k = sombreado por vértice
   quad(a, b, c, d, uv, color, k) {
     const col = lin(color), v = [a, b, c, d], e = [0, 1, 2].map(i => b[i] - a[i]), f = [0, 1, 2].map(i => d[i] - a[i]);
@@ -108,6 +120,17 @@ class Batch {
     const g = new THREE.BufferGeometry();
     for (const [k, a, s] of [['position', this.p, 3], ['normal', this.n, 3], ['color', this.c, 3], ['uv', this.u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s));
     return g;
+  }
+  // igual que mesh(), pero troceado en cuadros para que solo se dibuje lo que se ve
+  chunks(material, cast, order) {
+    const parts = {}, p = this.p, G = new THREE.Group(), S = 96;
+    for (let i = 0; i < p.length; i += 9) {
+      const k = Math.floor((p[i] + p[i + 3] + p[i + 6]) / 3 / S) + ',' + Math.floor((p[i + 2] + p[i + 5] + p[i + 8]) / 3 / S), b = parts[k] || (parts[k] = new Batch()), v = i / 3;
+      for (let j = i; j < i + 9; j++) { b.p.push(p[j]); b.n.push(this.n[j]); b.c.push(this.c[j]); }
+      for (let j = v * 2; j < v * 2 + 6; j++) b.u.push(this.u[j]);
+    }
+    for (const k in parts) { const m = parts[k].mesh(material, cast); m.renderOrder = order || 0; m.matrixAutoUpdate = false; G.add(m); }
+    G.matrixAutoUpdate = false; G.material = material; return G;
   }
   mesh(material, cast, receive) { const m = new THREE.Mesh(this.geo(), material); m.castShadow = !!cast; m.receiveShadow = receive !== false; return m; }
 }
@@ -143,10 +166,14 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
     void main(){ vec3 v = normalize(d); float y = max(v.y,0.), s = max(dot(v,sunDir),0.);
       vec3 c = mix(hor, top, pow(y,.5));
+      #ifdef LOW
+      c += sunCol*pow(s,24.)*.3*(1.-night*.75);
+      #else
       c += sunCol*(pow(s,8.)*.18 + pow(s,90.)*.5 + smoothstep(.9993,.9997,s)*8.)*(1.-night*.75);
       if(y>.015){ vec2 p = v.xz/(y+.12); float n = texture2D(clouds,p*.09+t*.0012).r*.65 + texture2D(clouds,p*.23-t*.0008).r*.35;
         float k = smoothstep(.5,.72,n)*smoothstep(.015,.2,y); vec3 cc = mix(hor*.75+.12*sunCol, sunCol*.55+hor*.6, smoothstep(.5,.8,n)); c = mix(c, cc, k*.8);
         vec2 q = floor(v.xz/(y+.4)*170.); c += step(.9975,h(q))*night*(1.-k)*h(q+3.)*.9; }
+      #endif
       gl_FragColor = vec4(c,1.);
       #include <tonemapping_fragment>
       #include <encodings_fragment>
@@ -181,9 +208,14 @@ function skyAt(h, apply) {
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 
 function initGfx(canvas) {
-  const r = gfx.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const r = gfx.renderer = new THREE.WebGLRenderer({ canvas, antialias: !gfx.low, powerPreference: 'high-performance' });
   r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1;
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+  if (!gfx.flat) makeEnvs();
+}
+function makeEnvs() {
+  if (envs.day) return;
+  const r = gfx.renderer;
   // reflejos: tres panoramas del cielo con una silueta de ciudad
   const pm = new THREE.PMREMGenerator(r), s = new THREE.Scene(), dome = new THREE.Mesh(new THREE.SphereGeometry(90, 32, 20), skyDome.material), sil = new THREE.Group();
   const rr = seeded(3), dark = new THREE.MeshBasicMaterial({ color: 0x3a3c40 });
@@ -192,12 +224,29 @@ function initGfx(canvas) {
   for (const [k, h, c] of [['day', 13, 0x40444a], ['dusk', 19.3, 0x2a1c1c], ['night', 0, 0x0c0b10]]) { skyAt(h); dark.color.set(c); envs[k] = pm.fromScene(s, .02, .1, 200).texture; }
   pm.dispose();
 }
-const QUALITY = { alta: { pr: 2, sh: 2048 }, media: { pr: 1.4, sh: 1024 }, baja: { pr: 1, sh: 0 } };
+// pr: resolución, sh: sombras, far: distancia de dibujado, cars/peds: habitantes, pfar: distancia a la que se ven personas, lod: detalle de coches
+const QUALITY = {
+  alta: { pr: 2, sh: 2048, far: 900, cars: 14, peds: 34, pfar: 150, lod: 70, hud: .08 },
+  media: { pr: 1.4, sh: 1024, far: 560, cars: 11, peds: 24, pfar: 100, lod: 45, hud: .1 },
+  baja: { pr: 1, sh: 0, far: 320, cars: 8, peds: 15, pfar: 60, lod: 26, hud: .16, flat: true },
+  minima: { pr: .7, sh: 0, far: 190, cars: 5, peds: 8, pfar: 38, lod: 14, hud: .25, flat: true },
+};
+const Q = () => QUALITY[gfx.quality];
+// primer arranque: los móviles modestos empiezan en baja
+function guessQuality() {
+  const m = navigator.deviceMemory || 4, c = navigator.hardwareConcurrency || 4;
+  return m <= 2 || c <= 2 ? 'minima' : m <= 3 || c <= 4 ? 'baja' : 'media';
+}
+function applyPixelRatio() { gfx.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q().pr) * gfx.scale); }
 function setQuality(q) {
-  gfx.quality = q; const o = QUALITY[q];
-  gfx.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, o.pr));
+  gfx.quality = q; const o = Q(), was = gfx.flat; gfx.scale = 1; gfx.flat = !!o.flat;
+  applyPixelRatio();
   sun.castShadow = o.sh > 0;
   if (o.sh) { sun.shadow.mapSize.set(o.sh, o.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  camera.far = o.far; camera.updateProjectionMatrix(); scene.fog.far = o.far * (o.far > 600 ? .62 : .96); scene.fog.near = scene.fog.far * .3; skyDome.scale.setScalar(o.far * .9 / 700);
+  if (!gfx.flat) makeEnvs();
+  skyDome.material.defines = gfx.flat ? { LOW: 1 } : {}; skyDome.material.needsUpdate = true;
+  scene.traverse(m => { if (m.isMesh) { if (gfx.flat) m.material = lowOf(m.material); else if (m.material.userData.hi) m.material = m.material.userData.hi; } });
 }
 
 // una vez por fotograma: hora, foco de las sombras y si estamos en un interior
@@ -206,8 +255,9 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
   skyAt(h, true); skyU.t.value = t;
   const n = gfx.night, hor = skyU.hor.value;
   skyDome.visible = !inside; skyDome.position.copy(camera.position);
-  scene.environment = inside || (h > 7.4 && h < 18.3) ? envs.day : (h > 5.9 && h <= 7.4) || (h >= 18.3 && h < 20.5) ? envs.dusk : envs.night;
-  const e = inside ? .45 : 1 - n * .25; for (const m of gfx.envMats) m.envMapIntensity = m.userData.env * e;
+  scene.environment = gfx.flat ? null : inside || (h > 7.4 && h < 18.3) ? envs.day : (h > 5.9 && h <= 7.4) || (h >= 18.3 && h < 20.5) ? envs.dusk : envs.night;
+  const e = inside ? .45 : 1 - n * .25;
+  if (!gfx.flat) for (const m of gfx.envMats) m.envMapIntensity = m.userData.env * e;
   if (inside) { sun.color.set(0xfff0dc); sun.intensity = 1.5; hemi.color.set(0xffffff); hemi.groundColor.set(0x776655); hemi.intensity = .75; sv.set(.35, 1, .3).normalize(); scene.fog.color.set(0x05040a); }
   else {
     sun.color.copy(skyU.sunCol.value); hemi.color.copy(skyU.top.value).lerp(hor, .5); 
@@ -215,8 +265,9 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
     sv.copy(skyU.sunDir.value); sv.y = Math.max(sv.y, .38); sv.normalize(); scene.fog.color.copy(hor);
   }
   // el foco avanza a saltos de un texel para que las sombras no tiemblen
+  if (gfx.flat) hemi.intensity *= 1.35;      // compensa la falta de reflejos
   const step = 124 / 512; fx = Math.round(fx / step) * step; fz = Math.round(fz / step) * step;
   sun.target.position.set(fx, 0, fz); sun.position.set(fx + sv.x * 200, sv.y * 200, fz + sv.z * 200); sun.target.updateMatrixWorld();
-  for (const [m, o, k] of lampMats) { if (k) m.emissiveIntensity = n * o; else { m.opacity = n * o; m.visible = n > .02; } }
+  for (const [m, o, k] of lampMats) { if (k) { m.emissiveIntensity = n * o; if (m.userData.low) m.userData.low.emissiveIntensity = n * o; } else { m.opacity = n * o; m.visible = n > .02; } }
   waterNormal.offset.set(t * .012, t * .02);
 }
