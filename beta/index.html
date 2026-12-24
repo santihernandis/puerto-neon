@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>window.BETA='ccfcc7f';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
+<title>BETA · Madrid Neón</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="estilos/juego.css?v=ccfcc7f">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div id="stickZone"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <canvas id="mini" width="224" height="224" aria-label="Minimapa (toca para abrir el mapa)"></canvas>
+  <div id="stats">
+    <div id="money">0 €</div><div id="stars"></div>
+    <div class="bar" id="hp"><i></i></div><div class="bar" id="ar"><i></i></div>
+    <div id="weapon"><img id="gunImg" alt="" style="display:none"><span id="wName"></span></div><div id="clock"></div>
+    <div id="btns"><button class="btn small" id="heroBtn" style="display:none" aria-label="Cambiar de personaje"></button> <button class="btn small" id="chatBtn" style="display:none" aria-label="Mensajes">💬</button> <button class="btn small" id="testBtn" style="display:none">🧪 Prueba</button> <button class="btn small" id="menuBtn">☰ Menú</button></div>
+  </div>
+  <div id="objective"></div><div id="feed" role="log"></div><div id="cross"></div><div id="toast"></div><div id="rob"><i></i></div><div id="speed"></div><div id="zone"></div><div id="sub"></div>
+  <div id="acts" style="display:none"><button id="aHabla" type="button"><b>💬</b>Hablar</button><button id="aProvoca" type="button"><b>😤</b>Provocar</button><button id="aAtraca" type="button"><b>🔫</b>Atracar</button></div><button id="radio" type="button" style="display:none" aria-label="Cambiar de emisora"><b></b><span></span></button><div id="bubbles"></div>
+  <button class="pad" id="bA"></button><button class="pad" id="bB"></button>
+  <button class="pad" id="bC"></button><button class="pad" id="bD"></button>
+  <button class="pad" id="bE"></button><button class="pad" id="bUse"></button>
+</div>
+<div class="screen on" id="title">
+  <h1>MADRID<br>NEÓN</h1>
+  <p>Madrid es una isla, tu bolsillo está vacío y las malas ideas sobran. Mejor con el móvil en horizontal y el sonido puesto.</p>
+  <button class="btn main" id="play">▶ JUGAR</button>
+  <button class="btn" id="playTest">🧪 PROBAR MISIONES</button>
+  <button class="btn" id="playNet">🌐 JUGAR ONLINE</button>
+  <p id="loadMsg">Izquierda: moverte y girar. Arrastra a la derecha: cámara. Toca el minimapa: mapa y GPS.</p>
+</div>
+<div class="screen" id="panel"></div>
+<div id="dlg" role="dialog"><button id="dlgSkip" type="button">Saltar ▸▸</button><div id="dlgBox"><div id="dlgFace"></div><div id="dlgBody"><b id="dlgWho"></b><p id="dlgText"></p><div id="dlgChoices"></div><span id="dlgNext">Toca para seguir ▸</span></div></div></div>
+<div id="flash"></div>
+<div id="cambio" aria-live="polite"><canvas id="cambioCv"></canvas><div><b id="cambioQuien"></b><span id="cambioDonde"></span> · <span id="cambioHora"></span></div></div>
+<div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
+<div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
+<script src="librerias/three.min.js"></script>
+<script src="src/motor/gfx.js?v=ccfcc7f"></script>
+<script src="src/motor/luces.js?v=ccfcc7f"></script>
+<script src="src/mundo/fachadas.js?v=ccfcc7f"></script>
+<script src="src/mundo/world.js?v=ccfcc7f"></script>
+<script src="src/mundo/madrid.js?v=ccfcc7f"></script>
+<script src="src/mundo/mapa2.js?v=ccfcc7f"></script>
+<script src="src/interfaz/radio.js?v=ccfcc7f"></script>
+<script src="src/motor/audio.js?v=ccfcc7f"></script>
+<script src="src/vehiculos/choques.js?v=ccfcc7f"></script>
+<script src="src/juego/game.js?v=ccfcc7f"></script>
+<script src="src/personajes/ragdoll.js?v=ccfcc7f"></script>
+<script src="src/juego/robos.js?v=ccfcc7f"></script>
+<script src="src/vehiculos/militar.js?v=ccfcc7f"></script>
+<script src="src/juego/contenido.js?v=ccfcc7f"></script>
+<script src="src/juego/armas.js?v=ccfcc7f"></script>
+<script src="src/personajes/rostro.js?v=ccfcc7f"></script>
+<script src="src/historia/cine.js?v=ccfcc7f"></script>
+<script src="src/personajes/gestos.js?v=ccfcc7f"></script>
+<script src="src/historia/historia.js?v=ccfcc7f"></script>
+<script src="src/online/online.js?v=ccfcc7f"></script>
+<script src="src/personajes/vecinos.js?v=ccfcc7f"></script>
+<script src="src/mundo/metro.js?v=ccfcc7f"></script>
+<script src="src/personajes/vidas.js?v=ccfcc7f"></script>
+<script src="src/interfaz/pruebas.js?v=ccfcc7f"></script>
+<script src="src/interfaz/ui.js?v=ccfcc7f"></script>
+<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA ccfcc7f</div>
+</body>
+</html>
