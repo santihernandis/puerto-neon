@@ -12,7 +12,7 @@ La persona dueña del proyecto comprueba el trabajo comparando el antes y el des
    - `datos`: comportamientos medidos en las dos versiones.
    - `manual`: lo que solo se puede comprobar jugando.
 2. Ejecuta `NODE_PATH=$(npm root -g) node herramientas/revision/capturar.js HEAD actual --pruebas=<pruebas.json>` antes de confirmar el cambio (o `HEAD~1 HEAD` después). Necesita Playwright.
-3. Mira las imágenes antes de entregarlas y envía `revision.html`. Es un solo archivo, se abre con doble clic y no se sube al repositorio.
+3. Mira las imágenes antes de entregarlas y envía `revision.html`. Es un solo archivo y se abre con doble clic. Debe pesar menos de 1 MB: el visor de la app corta los archivos grandes. La copia `revision/index.html` sí se sube, para abrirla en https://santihernandis.github.io/puerto-neon/revision/; da siempre también ese enlace.
 4. En las pruebas, indica con claridad qué ha fallado y qué no se ha podido probar.
 
 `--pruebas` es una lista JSON de `[nombre, pasa, detalle]`.

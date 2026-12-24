@@ -20,7 +20,7 @@ async function open(browser, folder, sc) {
   await p.evaluate(`autoQ = false; begin(false); paused = true; $('toast').textContent = ''; window.CAP = {
     limpia() { for (const c of [...cars]) removeCar(c); for (const l of [peds, cops]) { for (const p of l) scene.remove(p.mesh); l.length = 0; } },
     pinta(px, py, pz, tx, ty, tz, fov) { camera.fov = fov || 45; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); updateGfx(scene, camera, S.time, 0, tx, tz, !!P.inside); renderer.render(scene, camera); },
-    foto() { return $('cv') ? $('cv').toDataURL('image/jpeg', .88) : renderer.domElement.toDataURL('image/jpeg', .88); } };`); return { p, errs };
+    foto() { return ($('cv') || renderer.domElement).toDataURL('image/webp', .62); } };`); return { p, errs };
 }
 async function side(browser, folder, which) {
   const out = { fotos: [], audio: [], datos: [], errores: [] }, jobs = [], grupos = {};
@@ -38,6 +38,8 @@ async function side(browser, folder, which) {
   let tests = []; if (opt.pruebas && fs.existsSync(opt.pruebas)) tests = JSON.parse(fs.readFileSync(opt.pruebas, 'utf8')).map(([t, ok, d]) => ({ t, ok, d }));
   const data = { id: name + '-' + git('rev-parse', '--short', before), titulo: plan.titulo, fecha: new Date().toISOString().slice(0, 10), antes: git('rev-parse', '--short', before), despues: after === 'actual' ? 'versión nueva' : git('rev-parse', '--short', after), resumen: plan.resumen, manual: plan.manual || [], pruebas: tests, archivos: files, errores: b.errores,
     fotos: (plan.escenas || []).map((s, i) => ({ t: s.titulo, d: s.mira, foco: s.foco || [50, 50], a: a.fotos[i] || '', b: b.fotos[i] || '' })), sonidos: (plan.sonidos || []).map((s, i) => ({ t: s.titulo, d: s.mira, a: a.audio[i] || '', b: b.audio[i] || '' })), datos: (plan.datos || []).map((s, i) => ({ t: s.titulo, d: s.mira, a: a.datos[i], b: b.datos[i] })) };
+  // las imágenes repetidas (un mismo «antes» en varias escenas) se guardan una sola vez
+  data.img = [...new Set(data.fotos.flatMap(f => [f.a, f.b]))]; for (const f of data.fotos) { f.a = data.img.indexOf(f.a); f.b = data.img.indexOf(f.b); }
   const out = path.resolve(opt.salida || path.join(ROOT, 'revision.html')); fs.writeFileSync(out, fs.readFileSync(path.join(__dirname, 'plantilla.html'), 'utf8').replace('/*DATOS*/null', () => JSON.stringify(data).replace(/</g, '\\u003c')));
-  fs.rmSync(tmp, { recursive: true, force: true }); console.log(out, (fs.statSync(out).size / 1e6).toFixed(1) + ' MB', '| fotos', data.fotos.filter(f => f.a && f.b).length + '/' + data.fotos.length, '| errores', b.errores.length ? b.errores : 'ninguno'); if (a.errores.length) console.log('avisos en la versión anterior', a.errores);
+  fs.mkdirSync(path.join(ROOT, 'revision'), { recursive: true }); fs.copyFileSync(out, path.join(ROOT, 'revision', 'index.html')); fs.rmSync(tmp, { recursive: true, force: true }); console.log(out, Math.round(fs.statSync(out).size / 1024) + ' KB', '| fotos', data.fotos.filter(f => data.img[f.a] && data.img[f.b]).length + '/' + data.fotos.length, '| errores', b.errores.length ? b.errores : 'ninguno'); if (a.errores.length) console.log('avisos en la versión anterior', a.errores);
 })().catch(e => { console.error(e); process.exit(1); });

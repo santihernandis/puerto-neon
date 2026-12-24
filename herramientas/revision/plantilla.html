@@ -25,7 +25,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:
 <footer><div class="row"><b id="n"></b><span class="sp"></span><button id="copy">Copiar mi revisión</button></div><textarea id="out" readonly aria-label="Texto de la revisión"></textarea></footer>
 <script>
 'use strict';
-const D = /*DATOS*/null, KEY = 'revision-' + D.id; let R = {}; try { R = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* sin almacenamiento */ }
+const D = /*DATOS*/null, KEY = 'revision-' + D.id; for (const f of D.fotos) { f.a = D.img[f.a]; f.b = D.img[f.b]; } let R = {}; try { R = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* sin almacenamiento */ }
 const el = (t, p, ...c) => { const e = document.createElement(t); for (const k in p) k in e ? e[k] = p[k] : e.setAttribute(k, p[k]); e.append(...c.filter(x => x !== null && x !== undefined)); return e; }, m = document.getElementById('m'), items = [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) { /* sin almacenamiento */ } const n = items.filter(i => R[i] && R[i].v).length; document.getElementById('n').textContent = `${n} de ${items.length} puntos revisados`; };
 function verdict(t) {
