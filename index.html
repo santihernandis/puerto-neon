@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Puerto Neón</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--pink:#ff4fa3;--cyan:#3ee6e0;--sun:#ffd166}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#140f2a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px #000}
+#mini{position:absolute;left:calc(10px + var(--l));top:calc(10px + var(--t));width:112px;height:112px;border-radius:50%;border:3px solid #fff9;background:#223;pointer-events:auto}
+#stats{position:absolute;right:calc(10px + var(--r));top:calc(10px + var(--t));text-align:right}
+#money{font:800 22px/1.1 ui-monospace,Menlo,monospace;color:#8dff9a}
+#stars{font-size:20px;letter-spacing:1px;color:var(--sun);min-height:24px}
+#stars.blink{animation:bl .5s steps(2) infinite}
+@keyframes bl{50%{opacity:.25}}
+.bar{width:120px;height:8px;background:#0008;border-radius:5px;margin:4px 0 0 auto;overflow:hidden}
+.bar i{display:block;height:100%;width:100%}
+#hp i{background:#ff5964}#ar i{background:var(--cyan)}
+#weapon,#clock{font-size:12px;font-weight:700;margin-top:4px}
+#menuBtn{pointer-events:auto;margin-top:6px}
+#objective{position:absolute;left:50%;top:calc(132px + var(--t));transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;font-size:14px;font-weight:700;background:#140f2acc;border-radius:10px;padding:6px 12px}
+#objective:empty,#toast:empty{display:none}
+#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:max-content;max-width:90vw;text-align:center;font:900 20px/1.35 system-ui;white-space:pre-line;color:var(--sun);text-shadow:0 2px 6px #000,0 0 14px #000}
+#speed{position:absolute;left:50%;bottom:calc(8px + var(--b));transform:translateX(-50%);font:800 16px ui-monospace,monospace}
+.pad{pointer-events:auto;position:absolute;border:2px solid #fff8;background:#140f2a88;color:#fff;border-radius:50%;width:64px;height:64px;font:800 11px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;text-align:center;line-height:1.15}
+.pad b{font-size:22px;line-height:1.1}
+.pad.on{background:var(--pink)}
+#bA{right:calc(14px + var(--r));bottom:calc(30px + var(--b));width:78px;height:78px}
+#bB{right:calc(100px + var(--r));bottom:calc(22px + var(--b))}
+#bC{right:calc(18px + var(--r));bottom:calc(118px + var(--b))}
+#bD{right:calc(96px + var(--r));bottom:calc(98px + var(--b));width:56px;height:56px}
+#bUse{right:calc(14px + var(--r));bottom:calc(196px + var(--b));width:auto;min-width:96px;height:48px;border-radius:24px;padding:0 14px;font-size:13px;background:#ff4fa3dd}
+#stickZone{position:absolute;left:0;bottom:0;width:46%;height:60%;pointer-events:auto}
+#stick{position:absolute;left:calc(26px + var(--l));bottom:calc(34px + var(--b));width:120px;height:120px;border-radius:50%;border:2px solid #fff6;background:#140f2a55;pointer-events:none}
+#knob{position:absolute;left:34px;top:34px;width:48px;height:48px;border-radius:50%;background:#fffc}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) calc(16px + var(--l));background:#140f2aee;overflow-y:auto;touch-action:pan-y;z-index:5}
+.screen.on{display:flex}
+h1{font:900 italic clamp(40px,13vw,76px)/.95 system-ui;text-align:center;letter-spacing:-2px;color:var(--pink);text-shadow:4px 4px 0 var(--cyan)}
+h2{color:var(--cyan);font-size:22px;text-align:center}
+p{font-size:14px;line-height:1.45;max-width:420px;text-align:center;color:#e8e2ff}
+button.btn{pointer-events:auto;border:0;border-radius:12px;padding:12px 18px;font:800 15px system-ui;background:#3a2d6b;color:#fff;width:min(360px,100%);flex:none;touch-action:pan-y}
+button.btn.main{background:var(--pink)}
+button.btn:disabled{opacity:.45}
+button.btn.small{width:auto;padding:7px 12px;font-size:13px}
+#mapCv{width:min(92vw,70vh);height:min(92vw,70vh);border-radius:12px;touch-action:none;flex:none}
+#title{background:linear-gradient(#2a1458ee,#ff4fa3cc 70%,#ffd166cc)}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div id="stickZone"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <canvas id="mini" width="224" height="224" aria-label="Minimapa (toca para abrir el mapa)"></canvas>
+  <div id="stats">
+    <div id="money">$0</div><div id="stars"></div>
+    <div class="bar" id="hp"><i></i></div><div class="bar" id="ar"><i></i></div>
+    <div id="weapon"></div><div id="clock"></div>
+    <button class="btn small" id="menuBtn">☰ Menú</button>
+  </div>
+  <div id="objective"></div><div id="toast"></div><div id="speed"></div>
+  <button class="pad" id="bA"></button><button class="pad" id="bB"></button>
+  <button class="pad" id="bC"></button><button class="pad" id="bD"></button>
+  <button class="pad" id="bUse"></button>
+</div>
+<div class="screen on" id="title">
+  <h1>PUERTO<br>NEÓN</h1>
+  <p>Una ciudad pequeña, un bolsillo vacío y muchas malas ideas. Mejor con el móvil en horizontal y el sonido puesto.</p>
+  <button class="btn main" id="play">▶ JUGAR</button>
+  <p id="loadMsg">Izquierda: moverte y girar. Arrastra a la derecha: cámara. Toca el minimapa: mapa y GPS.</p>
+</div>
+<div class="screen" id="panel"></div>
+<div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="800" height="800"></canvas><p>Toca el mapa para marcar un destino GPS.</p><button class="btn main" id="mapClose">Volver</button></div>
+<script src="three.min.js"></script>
+<script src="world.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
