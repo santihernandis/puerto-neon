@@ -27,7 +27,7 @@ function startRob(c) {
   rob = { c, t: 0, secs: secs * (S.hero ? 1 : .8), total: Math.round(rand(lo, hi)), got: 0 };
   P.noFire = true; c.scared = true; c.robbed = T + 240;
   if (!c.down && Math.random() < brave) c.fight = 1.6;
-  crime(Math.round(sev * .8)); Snd.alarm(); toast(c.down ? 'Vaciando la caja…' : c.id === 'prado' ? '«¡El cuadro no, por favor!»\nNo te alejes del mostrador' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
+  crime(Math.round(sev * .8)); Snd.alarm(); Radio.event('atraco'); toast(c.down ? 'Vaciando la caja…' : c.id === 'prado' ? '«¡El cuadro no, por favor!»\nNo te alejes del mostrador' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
 }
 function endRob(done) {
   const { c, got } = rob; rob = null; $('rob').style.display = 'none';
@@ -58,7 +58,7 @@ function updateRob(dt) {
       if (aim && c.cool <= 0) { c.cool = 1.5; Snd.shot(); tracer({ x: c.x, y: 1.4, z: c.z }, { x: P.x + rand(-.5, .5), y: 1.2, z: P.z }); if (Math.random() < .6) hurt(c.id === 'armas' ? 16 : 9, shotImp(c, P, 3)); }
     }
     c.mesh.position.set(c.x, c.room ? 0 : groundH(c.x, c.z), c.z); c.mesh.rotation.set(0, c.a, 0, 'YXZ'); animatePerson(c.mesh, T, 0, aim); flinch(c, dt);
-    if (c.scared && !aim) handsUp(c.mesh, T);
+    if (c.scared && !aim) handsUp(c.mesh, T); else if (!aim) { c.pose = dist(c, P) < 5 ? 'habla' : 'relajado'; c.phase = c.phase || c.x % 7; applyPose(c.mesh, c, dt); } updateHead(c.mesh, dist(c, P), aim ? 'enfado' : c.scared ? 'miedo' : 'calido', P, dt);
   }
 }
 function handsUp(m, t) {

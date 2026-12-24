@@ -3,30 +3,13 @@
 /* ---------- conversación con cualquiera ---------- */
 const NAMES = [['Paco', 'Manolo', 'Iker', 'Adrián', 'Omar', 'Luis', 'Fermín', 'Chen', 'Mateo', 'Yeray'], ['Carmen', 'Pilar', 'Noa', 'Fátima', 'Rocío', 'Inés', 'Lola', 'Wei', 'Marta', 'Abril']];
 const JOBS = [['turista', 'Llevo una hora buscando el centro. ¿Es esto? ¿Todo?'], ['camarero/camarera', 'Doce mesas, dos manos y una terraza al sol. Haz cuentas.'], ['opositor/opositora', 'Me sé la Constitución entera. Pregúntame lo que quieras. Bueno, no.'], ['taxista', 'Por la M-30 se llegaba antes, cuando había M-30.'], ['jubilado/jubilada', 'Esa obra la empezaron mal. La miro todos los días y te lo digo.'], ['músico/música', 'Toco en tres grupos y vivo en un cuarto. En un cuarto de cuarto.'], ['repartidor/repartidora', 'Tercero sin ascensor. Siempre es tercero sin ascensor.'], ['informático/informática', 'He dejado de contestar «¿lo has reiniciado?». Ahora solo miro.'], ['portero/portera', 'Yo no cotilleo. Yo documento.'], ['estudiante', 'El examen era ayer, ¿verdad? Lo sabía.'], ['cocinero/cocinera', 'La tortilla, con cebolla. Y no hay más que hablar.'], ['paseador de perros/paseadora de perros', 'Hoy traía cuatro. Ahora no quiero pensar en cuántos traigo.']];
-const HELLO = ['¡Buenas!', '¿Qué pasa, majo?', 'Hombre, por fin alguien que saluda.', 'Hola, hola. Con prisa, pero hola.', '¿Nos conocemos?', 'De Madrid al cielo, y yo aquí en la acera.'], JOKES = [['¿Qué hace un gato en la Gran Vía? Buscar piso, como todos.', 'Ja. Me ha dolido, pero ja.'], ['Me he comprado un reloj en el Rastro: acierta dos veces al día.', '¡Qué malo! Cuéntame otro.'], ['En esta isla el metro es sumergible y nadie nos ha avisado.', 'Eso explica las goteras.']];
-const RUDE = ['¡Pero tú de qué vas!', '¡Se lo digo a mi primo, que es más ancho que tú!', 'Encima de feo, maleducado.', '¡Anda y que te multen!'];
+const HELLO = ['¡Buenas!', '¿Qué pasa, majo?', 'Hombre, por fin alguien que saluda.', 'Hola, hola. Con prisa, pero hola.', '¿Nos conocemos?', 'De Madrid al cielo, y yo aquí en la acera.'];
 function persona(p) { if (!p.who) { const w = p.mesh.userData.woman ? 1 : 0; const [j, say] = pick(JOBS), f = j.split('/'); p.who = { name: pick(NAMES[w]), job: [f[w] || f[0], say], mood: (Math.random() * 3 | 0) - 1 }; } return p.who; }
-function nearPed() { if (P.car || P.inside || P.y > 1) return null; let b = null, d = 2.3; for (const p of peds) if (!p.thug && !(p.flee > 0) && !p.boss) { const k = dist(p, P); if (k < d) { d = k; b = p; } } return b; }
-const MOOD = ['furia', 'mal humor', 'indiferencia', 'buen humor', 'encanto'];
+function nearPed() { if (P.car || P.inside || P.y > 1) return null; let b = null, d = 2.3; for (const p of peds) if (!p.thug && !(p.flee > 0) && !p.boss && !(p.act && /huye|cubre|llama/.test(p.act.k))) { const k = dist(p, P); if (k < d) { d = k; b = p; } } return b; }
 function tipoff() {      // un rumor útil: marca algo cercano en el mapa
   const list = pkgs.filter(k => !S.packages.includes(k.i)).map(k => ['Vi brillar un gato de cristal por allí. Te lo marco.', k]).concat(guns.filter(g => g.wait <= 0).map(g => [`Alguien ha escondido algo que pesa. ${WEAPONS[g.k].name}, diría yo.`, g]), DEALS.filter(d => !S.deals.includes(d.id)).map(d => [`Se vende ${d.name}. Un chollo, dicen.`, d]), VECINOS.filter(v => S.arcs[v.id] < 3).map(v => [`${CAST[v.id][0]} anda buscando ayuda.`, v]));
   if (!list.length) return 'Ya te lo sabes todo.'; list.sort((a, b) => dist(a[1], P) - dist(b[1], P)); const t = pick(list.slice(0, 4)); waypoint = { x: t[1].x, z: t[1].z }; return t[0];
 }
-function talkPed(p, line) {
-  const w = persona(p); p.hold = 5; p.a = Math.atan2(P.x - p.x, P.z - p.z); const m = d => { w.mood = clamp(w.mood + d, -2, 2); }, say = t => talkPed(p, `«${t}»`);
-  openPanel(`${w.name}, ${w.job[0]}`, `${line || `«${pick(HELLO)}»`}\n\nTe mira con ${MOOD[w.mood + 2]}. Tu fama en el barrio: ${S.rep}`, [
-    { t: '💬 Charlar', f: () => { if (!w.chat) { w.chat = 1; m(1); return say(w.job[1]); } say(pick([`Aquí en ${barrioAt(P.x, P.z)} nos conocemos todos.`, S.time > 21 || S.time < 6 ? 'A estas horas solo quedamos los buenos y tú.' : 'Con este sol, terraza o terraza.', S.mission > 5 ? 'Dicen que a El Marqués le han plantado cara en Lavapiés. Ya era hora.' : 'Un tal Marqués está comprando media calle. No me gusta.'])); } },
-    { t: '🗺️ Preguntar qué se cuece', f: () => say(w.mood < 0 ? 'Compra un periódico.' : tipoff()) },
-    { t: '😂 Contar un chiste', f: () => { const j = pick(JOKES), ok = Math.random() < .65; m(ok ? 1 : -1); talkPed(p, `Tú: «${j[0]}»\n«${ok ? j[1] : 'No lo pillo. Ni quiero.'}»`); } },
-    { t: '🤝 ¿Te ayudo en algo?', off: !!mission || !!taxi, f: () => { if (w.asked || w.mood < 0) return say('No, gracias. De ti, menos.'); w.asked = true; if (Math.random() < .6) offerFavor(p, w); else say('Por hoy me apaño. Pero gracias por preguntar.'); } },
-    { t: '💶 Darle 10 €', off: S.money < 10, f: () => { S.money -= 10; m(2); S.rep = Math.min(100, S.rep + 2); say('¿En serio? ¡Eres un sol!'); } },
-    { t: '📸 Hacerse una foto', f: () => { if (w.mood < 0) return say('A mí no me saques.'); if (!w.photo) { w.photo = 1; S.rep = Math.min(100, S.rep + 1); } flashWhite(); say('¡A ver! Salgo con los ojos cerrados. Me encanta.'); } },
-    { t: '🤬 Provocar', f: () => { S.rep = Math.max(-50, S.rep - 2); m(-2); closePanel(); toast(`«${pick(RUDE)}»`); if (Math.random() < .45) { p.thug = true; p.gun = false; p.hp = 70; } else p.flee = 6; } },
-    { t: '🔫 «La cartera, rápido»', off: !armed(), f: () => { closePanel(); S.rep = Math.max(-50, S.rep - 5); P.aimT = 1; if (Math.random() < .15) { p.thug = true; p.hp = 80; toast('«¡Conmigo no puedes!»'); } else { const n = rand(12, 75) | 0; earn(n); toast(`Te da la cartera: ${n} €`); p.flee = 9; } maybeCrime(14, .45); } }, back('Despedirse')]);
-}
-let flashT = 0;
-function flashWhite() { $('flash').style.opacity = 1; setTimeout(() => { $('flash').style.opacity = 0; }, 90); Snd.coin(); }
-
 /* ---------- encargos ---------- */
 const favor = (name, pay, o) => Object.assign({ name, pay, side: true }, o);
 function launch(d) { mission = { d }; d.start(mission); toast(d.name); }
@@ -61,12 +44,12 @@ const VECINOS = [
     { say: [['anselmo', 'Los que vendieron a mi amigo se reúnen junto a San Francisco. Yo ya no tengo edad para reproches.']], task: () => TASKS.matones(1200, [[-222, 186], [-218, 178], [-222, 194], [-214, 190]], 'Ajusta las cuentas de Anselmo'), end: [['anselmo', 'Gracias. Toma la libreta. La cámara del Banco de la Villa la monté yo: con esto se abre casi sola.']] }], after: ['anselmo', 'Jaque. No, no te muevas, si ya es mate.'] },
 ].map(v => v.at ? Object.assign(v, (p => ({ x: p.x, z: p.z, a0: p.a }))(curbAt(...v.at))) : v);
 function buildVecinos() {
-  for (const v of VECINOS) { v.a = v.a0 || 0; v.phase = v.x; v.speed = 0; v.mesh = makePerson(v.shirt, v.pants, v.hair, v.look); scene.add(v.mesh); v.bang = nameTag('!', '#ffd166'); v.bang.scale.set(4, .75, 1); }
+  for (const v of VECINOS) { v.a = v.a0 || 0; v.phase = v.x; v.speed = 0; v.mesh = makePerson(v.shirt, v.pants, v.hair, { id: v.id }); scene.add(v.mesh); v.bang = nameTag('!', '#ffd166'); v.bang.scale.set(4, .75, 1); }
   const g = new THREE.Group(); bx(g, 0, .6, 0, 1.6, .9, .9, '#5a4630'); bx(g, 0, 1.1, 0, 1.3, .12, .8, '#2b2b2b'); for (const x of [-.7, .7]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .08, 14), mat('#222222')); w.rotation.z = Math.PI / 2; w.position.set(x + Math.sign(x) * .15, .3, 0); g.add(w); } bx(g, 0, 2.3, 0, 1.8, .08, 1.3, '#b3392f'); for (const x of [-.75, .75]) bx(g, x, 1.7, -.4, .05, 1.2, .05, '#555'); g.position.set(8, 0, -11.6); scene.add(g);
   bx(scene, -66, .4, 59.4, .9, .8, .9, '#6b4a2b');
 }
 function updateVecinos(dt) {
-  for (const v of VECINOS) { const d = P.inside ? 999 : dist(v, P), vis = v.mesh.visible = d < Q().pfar; v.bang.visible = vis && S.arcs[v.id] < 3 && !mission; if (!vis) continue; if (d < 6) v.a = Math.atan2(P.x - v.x, P.z - v.z); v.mesh.position.set(v.x, 0, v.z); v.mesh.rotation.set(0, v.a, 0, 'YXZ'); animatePerson(v.mesh, T + v.phase, 0, false); v.bang.position.set(v.x, 2.8 + Math.sin(T * 3) * .1, v.z); }
+  for (const v of VECINOS) { const d = P.inside ? 999 : dist(v, P), vis = v.mesh.visible = d < Q().pfar; v.bang.visible = vis && S.arcs[v.id] < 3 && !mission; if (!vis) continue; if (d < 6) v.a = Math.atan2(P.x - v.x, P.z - v.z); v.mesh.position.set(v.x, 0, v.z); v.mesh.rotation.set(0, v.a, 0, 'YXZ'); animatePerson(v.mesh, T + v.phase, 0, false); v.pose = d < 6 ? 'habla' : 'relajado'; applyPose(v.mesh, v, dt); updateHead(v.mesh, d, d < 6 ? 'calido' : 'neutro', P, dt); v.bang.position.set(v.x, 2.8 + Math.sin(T * 3) * .1, v.z); }
   for (const p of peds) if (p.hold > 0) p.hold -= dt;
 }
 const nearVecino = () => !P.car && !P.inside && VECINOS.find(v => dist(v, P) < 3);

@@ -109,7 +109,7 @@ const METRO = [['Sol', 22, -13], ['Gran Vía', 'LUI GAL', .3, -1], ['Plaza de Es
 function buildCity() {
   const r = rng(12345), q = rng(555);
   const B = {}; for (const k of ['asphalt', 'walk', 'grass', 'sand', 'marks', 'props', 'leaves', 'shade', 'pools', 'shops', 'wood']) B[k] = new Batch();
-  const { asphalt, walk, grass, sand, marks, props, leaves, shade, pools, shops, wood } = B, facades = [0, 1, 2, 3, 4].map(() => new Batch()), lampPos = [];
+  const { asphalt, walk, grass, sand, marks, props, leaves, shade, pools, shops, wood } = B, facades = TONES.map(() => new Batch()), lampPos = [];
   const signDefs = [];
   const flatQuad = (b, p, y, s, col) => { const a = (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]) - (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]); if (a < 0) p = [p[0], p[3], p[2], p[1]]; const v = p.map(t => [t[0], y, t[1]]); b.quad(v[0], v[1], v[2], v[3], p.map(t => [t[0] / s, t[1] / s]), col || '#ffffff'); };
   const strip = (b, e, t0, t1, o0, o1, y, s, col) => { const P = (t, o) => { const p = edgePt(e, t, o); return [p.x, p.z]; }; flatQuad(b, [P(t0, o0), P(t1, o0), P(t1, o1), P(t0, o1)], y, s, col); };
@@ -189,21 +189,37 @@ function buildCity() {
   const bench = (x, z, ry) => { const m = new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z), b = (a, y, c, w, h, d, k) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(a, y, c); props.add(g, k, m); }; b(0, .5, 0, 1.9, .08, .55, '#8a6242'); b(0, .85, -.3, 1.9, .4, .06, '#8a6242'); for (const s of [-.8, .8]) b(s, .25, 0, .07, .5, .5, '#333'); };
 
   /* edificios de vivienda */
-  const TONES = [['#ecd9b4', '#e3b48c', '#e8cfa0', '#d99a7c', '#ead7c2'], ['#ffffff', '#e2c9b8', '#d8b7a2', '#f0ddd0', '#d9c2b0'], ['#cfe0ea', '#b9cbd3', '#d8d2c4', '#a9c2c9', '#e0e6ea'], ['#ffffff', '#e6dccb', '#d3d6d8', '#efe6d6', '#c9ccc8'], ['#fff0d0', '#f3cdb0', '#f0dcae', '#e9bf9a', '#f3e6d0']];
+  const fq = rng(808); let lastTone = '';
   const building = (o, h, opt) => {
-    opt = opt || {}; const F = frame(o.cx, o.cz, Math.atan2(o.s, o.c)), W = o.hw, D = o.hd, style = opt.style === undefined ? (h > 34 ? (q() < .5 ? 2 : 3) : [0, 4, 1, 4, 0, 4, 0][(q() * 7) | 0]) : opt.style;
-    const col = opt.tint || TONES[style][(q() * 5) | 0], b = facades[style], y0 = opt.noShop ? 0 : 4.3, u0 = ((q() * 4) | 0) / 4, v0 = ((q() * 8) | 0) / 8;
-    const side = (a, e, shop) => { const len = Math.hypot(e[0] - a[0], e[1] - a[1]), nu = Math.max(1, Math.round(len / 3.6)) / 4, nv = Math.max(1, Math.round((h - y0) / 3.6)) / 8;
-      b.quad([a[0], y0, a[1]], [e[0], y0, e[1]], [e[0], h, e[1]], [a[0], h, a[1]], [[u0, v0], [u0 + nu, v0], [u0 + nu, v0 + nv], [u0, v0 + nv]], col, [.86, .86, 1, 1]);
-      if (y0 && shop) { const su = Math.max(1, Math.round(len / 5)) / 4; shops.quad([a[0], 0, a[1]], [e[0], 0, e[1]], [e[0], y0, e[1]], [a[0], y0, a[1]], [[u0, 0], [u0 + su, 0], [u0 + su, 1], [u0, 1]], '#ffffff', [.7, .7, 1, 1]); } else if (y0) b.quad([a[0], 0, a[1]], [e[0], 0, e[1]], [e[0], y0, e[1]], [a[0], y0, a[1]], [[.02, .885], [.021, .885], [.021, .886], [.02, .886]], col, [.6, .6, .85, .85]); };
+    opt = opt || {}; const F = frame(o.cx, o.cz, Math.atan2(o.s, o.c)), W = o.hw, D = o.hd, mix = MEZCLA[zonaDe(o.cx, o.cz, opt.calle || '', h)], style = opt.style === undefined ? mix[(fq() * mix.length) | 0] : opt.style;
+    let col = opt.tint; if (!col) for (let k = 0; k < 4 && (!col || col === lastTone); k++) col = TONES[style][(fq() * TONES[style].length) | 0]; lastTone = col;      // nunca dos vecinos del mismo color
+    const b = facades[style], y0 = opt.noShop ? 0 : 4.3, c0 = (fq() * 4) | 0, u0 = c0 / 4, off = (fq() * 5) | 0, nf = Math.max(1, Math.round((h - y0) / 3.6)), fh = (h - y0) / nf, s0 = (fq() * LOCALES.length) | 0;
+    const rowOf = j => j === 0 ? 0 : j === nf - 1 && nf > 2 ? 6 : 1 + (j - 1 + off) % 5, cells = len => Math.max(1, Math.round(len / 3.6));
+    const side = (a, e, shop) => { const len = Math.hypot(e[0] - a[0], e[1] - a[1]), nu = cells(len) / 4, wall = (y1, y2, v1, v2, k) => b.quad([a[0], y1, a[1]], [e[0], y1, e[1]], [e[0], y2, e[1]], [a[0], y2, a[1]], [[u0, v1], [u0 + nu, v1], [u0 + nu, v2], [u0, v2]], col, k);
+      for (let j = 0; j < nf;) { const w0 = shop || !y0 || style === 2 ? rowOf(j) : 7; let n = 1; if (w0 !== 7) while (j + n < nf && rowOf(j + n) === w0 + n) n++; wall(y0 + j * fh, y0 + (j + n) * fh, w0 / 8, (w0 + n) / 8, j ? [1, 1, 1, 1] : [.86, .86, 1, 1]); j += n; }
+      if (y0 && shop) { const su = Math.max(1, Math.round(len / 5)) / LOCALES.length, w = s0 / LOCALES.length; shops.quad([a[0], 0, a[1]], [e[0], 0, e[1]], [e[0], y0, e[1]], [a[0], y0, a[1]], [[w, 0], [w + su, 0], [w + su, 1], [w, 1]], '#ffffff', [.7, .7, 1, 1]); } else if (y0) wall(0, y0, .885, .886, [.6, .6, .85, .85]); };
     const c = [F.pt(-W, D), F.pt(W, D), F.pt(W, -D), F.pt(-W, -D)]; side(c[0], c[1], true); side(c[1], c[2], true); side(c[2], c[3]); side(c[3], c[0], true);
     if (y0) F.box(0, y0, 0, W * 2 + .5, .26, D * 2 + .5, '#d8cfbf'); F.box(0, h, 0, W * 2 + .8, .4, D * 2 + .8, '#d8cfbf');
-    if (h < 30 && style !== 2 && !opt.flat) {      // tejado de teja a cuatro aguas
+    const own = !opt.flat && !opt.place, near3 = !gfx.low && y0, cw = W * 2 / cells(W * 2), uAt = k => -W + cw * (k + .5);
+    if (own && style === 6) {                       // mansarda de pizarra con buhardillas
+      const P = (u, y, v) => { const p = F.pt(u, v); return [p[0], y, p[1]]; }, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], Y = h + .2, i = 1.3, T = ['#5b636d', '#4f5862', '#69717a'][(fq() * 3) | 0], ring = [[-W, D], [W, D], [W, -D], [-W, -D]], inn = ring.map(([u, v]) => [u - Math.sign(u) * i, v - Math.sign(v) * i]);
+      for (let k = 0; k < 4; k++) { const [a, e, f, g] = [ring[k], ring[(k + 1) % 4], inn[(k + 1) % 4], inn[k]]; leaves.quad(P(a[0], Y, a[1]), P(e[0], Y, e[1]), P(f[0], Y + 3, f[1]), P(g[0], Y + 3, g[1]), uv, T, k % 2 ? [.85, .85, .95, .95] : null); } leaves.quad(P(-W + i, Y + 3, D - i), P(W - i, Y + 3, D - i), P(W - i, Y + 3, -D + i), P(-W + i, Y + 3, -D + i), uv, '#7a7f84');
+      for (let k = 0; k < cells(W * 2); k++) { F.box(uAt(k), h + 1.5, D - .5, 1.3, 1.9, 1.3, '#efe9dd'); F.box(uAt(k), h + 1.5, D + .17, .8, 1.3, .06, '#26313a'); F.box(uAt(k), h + 2.5, D - .45, 1.6, .16, 1.6, '#4f5862'); }
+    } else if (h < 30 && style !== 2 && style !== 7 && !opt.flat && !(own && (style === 5 || style === 3))) {      // tejado de teja a cuatro aguas
       const rh = Math.min(W, D) * .42, R = Math.max(0, W - D), P = (u, y, v) => { const p = F.pt(u, v); return [p[0], y, p[1]]; }, T = ['#b0603f', '#a65a3c', '#bb6e4b', '#9c5338'][(q() * 4) | 0], uv = [[0, 0], [1, 0], [1, 1], [0, 1]], Y = h + .2;
       leaves.quad(P(-W, Y, D), P(W, Y, D), P(R, Y + rh, 0), P(-R, Y + rh, 0), uv, T); leaves.quad(P(W, Y, -D), P(-W, Y, -D), P(-R, Y + rh, 0), P(R, Y + rh, 0), uv, T, [.85, .85, .9, .9]); leaves.quad(P(W, Y, D), P(W, Y, -D), P(R, Y + rh, 0), P(R, Y + rh, 0), uv, T, [.92, .92, 1, 1]); leaves.quad(P(-W, Y, -D), P(-W, Y, D), P(-R, Y + rh, 0), P(-R, Y + rh, 0), uv, T, [.92, .92, 1, 1]);
       if (q() < .6) F.box(W * .4, h + rh * .7, -D * .4, .9, 1.8, .9, '#c9a184');
-    } else { F.box(0, h + .6, D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(0, h + .6, -D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(W, h + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(-W, h + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(W * .3, h + 1.5, -D * .2, 3.2, 2.8, 3, '#b9b3a8'); }
-    if (!gfx.low && y0 && (style === 0 || style === 4)) for (let y = y0 + 3.6; y < h - 2; y += 3.6) { const n = Math.max(1, Math.round(W * 2 / 6)); for (let k = 0; k < n; k++) { const u = -W + W * 2 * (k + .5) / n; F.box(u, y - .06, D + .4, 2.6, .12, .8, '#cfc6b4'); F.box(u, y + .8, D + .78, 2.6, .06, .05, '#2a2c2e'); F.box(u, y + .4, D + .78, 2.6, .75, .02, '#4a4a48'); } }
+    } else { F.box(0, h + .6, D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(0, h + .6, -D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(W, h + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(-W, h + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(W * .3, h + 1.5, -D * .2, 3.2, 2.8, 3, '#b9b3a8');
+      if (own && !gfx.low) { if (style === 7) { F.cyl(-W * .4, h + 1.3, -D * .3, .8, .8, 1.7, '#9aa0a4', 10); F.box(W * .1, h + 2.6, D * .2, .05, 4, .05, '#6d7276'); for (let k = 0; k < 3; k++) F.box(W * .1, h + 3.4 + k * .45, D * .2, 1.4 - k * .3, .04, .04, '#6d7276'); } else if (style === 2 || style === 3) for (let k = 0; k < 3; k++) F.box(-W * .5 + k * 2.4, h + 1, -D * .35, 1.7, 1.4, 1.7, '#a7abad'); } }
+    if (own && style === 5) {                       // templete con cúpula en la esquina
+      F.box(0, h + .35, 0, W * 2 + 1.3, .5, D * 2 + 1.3, '#eadfc9'); if (near3) for (let k = 0; k < W; k++) F.ball(-W + 1 + k * 2, h + 1.4, D + .1, .28, .42, .28, '#eadfc9', 6);
+      if (fq() < .55) { const s = fq() < .5 ? -1 : 1, R = Math.min(2.7, W * .5), u = s * (W - R), v = D - R, c = ['#8c4a3c', '#5d6b70', '#7f8a62', '#a88a4a'][(fq() * 4) | 0]; F.cyl(u, h + 2.6, v, R, R, 4.4, '#efe5d1', 12); for (let k = 0; k < 6; k++) F.box(u + Math.sin(k * 1.047) * R, h + 2.7, v + Math.cos(k * 1.047) * R, .8, 2.6, .8, '#33404a'); F.cyl(u, h + 4.9, v, R + .35, R + .35, .4, '#e0d4bc', 12); F.dome(u, h + 5, v, R, R * 1.25, c); F.cyl(u, h + 5.6 + R * 1.25, v, .12, .2, 1.6, '#cdb980', 6); }
+    }
+    // miradores blancos en columna
+    if (near3 && !opt.place && (style === 6 || (style === 5 && fq() < .4)) && nf > 3) for (let k = 0; k < cells(W * 2); k++) if ((k + c0) % 2) { const H2 = (nf - 2) * fh, Y = y0 + fh, w = Math.min(cw * .82, 3), t = style === 6 ? '#f4f1ea' : '#e6dac2'; F.box(uAt(k), Y + H2 / 2, D + .42, w, H2, .84, t); for (let j = 0; j < nf - 2; j++) { F.box(uAt(k), Y + j * fh + fh * .6, D + .86, w * .84, fh * .55, .04, '#2c3842'); for (const s of [-1, 1]) F.box(uAt(k) + s * w * .16, Y + j * fh + fh * .6, D + .88, .07, fh * .55, .05, t); F.box(uAt(k), Y + j * fh + .1, D + .5, w + .22, .16, 1, t); } F.box(uAt(k), Y + H2 + .1, D + .46, w + .3, .25, 1.05, t); }
+    // toldos de las terrazas
+    if (near3 && !opt.place && style === 7) for (let j = 0; j < nf; j++) for (let k = 0; k < cells(W * 2); k++) if ((k + c0) % 2) { const Y = y0 + j * fh; F.box(uAt(k), Y + .1, D + .45, cw * .94, .16, .95, '#cfc9bd'); F.box(uAt(k), Y + .62, D + .9, cw * .94, .9, .06, (j + k) % 3 ? '#b8b2a5' : '#9c5a40'); if (fq() < .6) { const g = new THREE.BoxGeometry(cw * .9, .05, 1.25); g.rotateX(.55); g.translate(uAt(k), Y + fh * .82, D + .55); F.add(props, g, fq() < .8 ? '#2f6b45' : '#a5713a'); } }
+    if (near3 && [0, 1, 4, 8].includes(style)) for (let j = 0; j < nf - 1; j++) for (let k = 0; k < cells(W * 2); k++) { if (style !== 0 || j) { if ((k + j * (style === 8 ? 1 : 0)) % 2) continue; } const y = y0 + j * fh + fh * .11, w = style === 0 && !j ? cw : Math.min(cw * .62, 2.3); F.box(uAt(k), y, D + .36, w, .12, .72, '#cfc6b4'); F.box(uAt(k), y + .9, D + .7, w, .06, .05, '#1f2022'); for (let n = 0; n <= 6; n++) F.box(uAt(k) - w / 2 + w * n / 6, y + .47, D + .7, .035, .85, .035, '#1f2022'); if (style === 8 && fq() < .35) F.ball(uAt(k) + (fq() - .5) * w * .6, y + .35, D + .5, .24, .28, .2, fq() < .7 ? '#4f7a3a' : '#b8434f', 5, leaves); }
     if (y0 && !opt.place && q() < .5) { const g = new THREE.BoxGeometry(4, .08, 1.3); g.rotateX(.36); g.translate((q() - .5) * W, 3.4, D + .7); F.add(props, g, ['#8c2f2f', '#2f5d50', '#b98a3a', '#33507a'][(q() * 4) | 0]); }
     const S2 = (u0_, v0_, u1, v1, du, dv) => { const P = (u, v) => { const p = F.pt(u, v); return [p[0], .055, p[1]]; }; shade.quad(P(u1, v1), P(u0_, v0_), P(u0_ + du - dv * .0, v0_ + dv), P(u1 + du, v1 + dv), [[.5, .5], [.5, .5], [1, .5], [1, .5]], '#ffffff'); };
     S2(-W, D, W, D, 0, 2.2); S2(W, D, W, -D, 2.2, 0); S2(-W, -D, -W, D, -2.2, 0);
@@ -236,7 +252,7 @@ function buildCity() {
     let t = 2; while (t < e.len - 4) {
       let ok = false; for (const w of [17, 13, 10, 7]) {
         const W = w * (.9 + r() * .2) / 2, hd = 6 + r() * 1.5, p = edgePt(e, t + W, sd * (e.hw + 3.3 + hd)), o = { cx: p.x, cz: p.z, hw: W, hd, c: -e.dx * sd, s: -e.dz * sd };
-        if (t + W * 2 > e.len - 2 || !free(o)) continue; placed.push(o); building(o, tall(p.x, p.z)); t += W * 2 + .02; ok = true; break;
+        if (t + W * 2 > e.len - 2 || !free(o)) continue; placed.push(o); building(o, tall(p.x, p.z), { calle: e.name }); t += W * 2 + .02; ok = true; break;
       } if (!ok) t += 2.5;
     }
   }
@@ -254,7 +270,7 @@ function buildCity() {
   city.add(grass.mesh(flat(groundTex('#5f7f3c', .35, .7)))); city.add(sand.mesh(flat(groundTex('#dcc59a', .13, .22))));
   city.add(marks.chunks(flat(null, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   city.add(props.chunks(flat(null), true), wood.mesh(flat(null), true), leaves.chunks(flat(null, { side: THREE.DoubleSide }), true), shops.chunks(shopMat(), true));
-  facades.forEach((b, i) => { const m = b.chunks(facadeMat(i, 11 + i * 7), true); if (i === 0) windowMat = m.material; city.add(m); });
+  facades.forEach((b, i) => { const m = b.chunks(facadeMat(i, 11 + i * 7), true, 0); if (i === 0) windowMat = m.material; city.add(m); });
   city.add(shade.chunks(new THREE.MeshBasicMaterial({ color: 0, map: radialTex, transparent: true, opacity: .5, depthWrite: false }), false, 1));
   const poolMat = new THREE.MeshBasicMaterial({ map: radialTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); city.add(pools.chunks(poolMat, false, 2)); lampMats.push([poolMat, .8]);
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(lampPos, 3));

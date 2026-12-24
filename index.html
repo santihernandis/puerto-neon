@@ -38,6 +38,9 @@ canvas#game{transition:filter 1.2s;position:fixed;inset:0;width:100%;height:100%
 #bD{right:calc(96px + var(--r));bottom:calc(98px + var(--b));width:56px;height:56px}
 #bE{right:calc(176px + var(--r));bottom:calc(24px + var(--b));background:#e6394699}
 #bUse{right:calc(14px + var(--r));bottom:calc(196px + var(--b));width:auto;min-width:96px;height:48px;border-radius:24px;padding:0 14px;font-size:13px;background:#ff4fa3dd}
+#acts{position:absolute;right:calc(14px + var(--r));bottom:calc(216px + var(--b));gap:8px}@media (orientation:landscape){#acts{right:auto;left:50%;bottom:calc(14px + var(--b));transform:translateX(-56%)}}#acts button{pointer-events:auto;border:2px solid #fff8;background:#140f2ad0;color:#fff;border-radius:14px;min-width:82px;height:56px;padding:4px 8px;font:800 12px system-ui;touch-action:none}#acts b{display:block;font-size:19px;line-height:1.15}#acts button:active{background:var(--pink)}
+#bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none}.bub{position:absolute;left:0;top:0;width:max-content;max-width:190px;background:#fffdf6;color:#1a1722;border-radius:12px;padding:6px 10px;font:600 13px/1.3 system-ui;box-shadow:0 2px 8px #0006}.bub.yo{background:#ffd9ea}.bub.ira{background:#ffd0c4}.bub.miedo{background:#dfe9ff}
+#radio{pointer-events:auto;position:absolute;left:calc(12px + var(--l));top:calc(150px + var(--t));max-width:215px;text-align:left;border:0;background:#140f2ab8;color:#fff;border-radius:10px;padding:7px 11px;font:600 12px/1.35 system-ui}#radio b{display:block;color:var(--sun)}
 #stickZone{position:absolute;left:0;bottom:0;width:46%;height:60%;pointer-events:auto}
 #stick{position:absolute;left:calc(26px + var(--l));bottom:calc(34px + var(--b));width:120px;height:120px;border-radius:50%;border:2px solid #fff6;background:#140f2a55;pointer-events:none}
 #knob{position:absolute;left:34px;top:34px;width:48px;height:48px;border-radius:50%;background:#fffc}
@@ -90,6 +93,7 @@ input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:1
     <button class="btn small" id="heroBtn" style="display:none" aria-label="Cambiar de personaje"></button> <button class="btn small" id="chatBtn" style="display:none" aria-label="Mensajes">💬</button> <button class="btn small" id="menuBtn">☰ Menú</button>
   </div>
   <div id="objective"></div><div id="feed" role="log"></div><div id="cross"></div><div id="toast"></div><div id="rob"><i></i></div><div id="speed"></div><div id="zone"></div><div id="sub"></div>
+  <div id="acts" style="display:none"><button id="aHabla" type="button"><b>💬</b>Hablar</button><button id="aProvoca" type="button"><b>😤</b>Provocar</button><button id="aAtraca" type="button"><b>🔫</b>Atracar</button></div><button id="radio" type="button" style="display:none" aria-label="Cambiar de emisora"><b></b><span></span></button><div id="bubbles"></div>
   <button class="pad" id="bA"></button><button class="pad" id="bB"></button>
   <button class="pad" id="bC"></button><button class="pad" id="bD"></button>
   <button class="pad" id="bE"></button><button class="pad" id="bUse"></button>
@@ -106,22 +110,26 @@ input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:1
 <div id="flash"></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
 <script src="three.min.js"></script>
-<script src="gfx.js?v=6"></script>
-<script src="world.js?v=6"></script>
-<script src="madrid.js?v=6"></script>
-<script src="mapa2.js?v=6"></script>
-<script src="audio.js?v=6"></script>
-<script src="game.js?v=6"></script>
-<script src="ragdoll.js?v=6"></script>
-<script src="robos.js?v=6"></script>
-<script src="militar.js?v=6"></script>
-<script src="contenido.js?v=6"></script>
-<script src="armas.js?v=6"></script>
-<script src="rostro.js?v=6"></script>
-<script src="cine.js?v=6"></script>
-<script src="historia.js?v=6"></script>
-<script src="online.js?v=6"></script>
-<script src="vecinos.js?v=6"></script>
-<script src="ui.js?v=6"></script>
+<script src="gfx.js?v=7"></script>
+<script src="fachadas.js?v=7"></script>
+<script src="world.js?v=7"></script>
+<script src="madrid.js?v=7"></script>
+<script src="mapa2.js?v=7"></script>
+<script src="radio.js?v=7"></script>
+<script src="audio.js?v=7"></script>
+<script src="choques.js?v=7"></script>
+<script src="game.js?v=7"></script>
+<script src="ragdoll.js?v=7"></script>
+<script src="robos.js?v=7"></script>
+<script src="militar.js?v=7"></script>
+<script src="contenido.js?v=7"></script>
+<script src="armas.js?v=7"></script>
+<script src="rostro.js?v=7"></script>
+<script src="cine.js?v=7"></script>
+<script src="gestos.js?v=7"></script>
+<script src="historia.js?v=7"></script>
+<script src="online.js?v=7"></script>
+<script src="vecinos.js?v=7"></script>
+<script src="ui.js?v=7"></script>
 </body>
 </html>

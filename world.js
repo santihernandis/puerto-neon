@@ -12,61 +12,6 @@ function groundH(x, z) {
   return z > 360 && Math.hypot(x - ISLAND.x, z - ISLAND.z) < ISLAND.r + 8 ? islandH(x, z) : 0;
 }
 
-/* ---------- fachadas ---------- */
-// textura de 4 ventanas de ancho por 8 plantas; devuelve material con cristales que reflejan y luces nocturnas
-function facadeMat(style, seed) {
-  const W = 512, H = 1024, cw = W / 4, ch = H / 8, r = rng(seed);
-  // geometría de la ventana según el estilo: x, y, ancho, alto dentro de la celda
-  const win = [[34, 28, 60, 72], [36, 26, 56, 76], [3, 4, 122, 120], [6, 38, 116, 56], [22, 22, 84, 82]][style];
-  const lights = []; for (let i = 0; i < 32; i++) lights.push(r() < .4 ? ['#ffd59a', '#ffc27a', '#ffe9c8', '#cfe2ff'][(r() * 4) | 0] : null);
-  const cells = f => { for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) f(i * cw + win[0], j * ch + win[1], win[2], win[3], j * 4 + i); };
-  const map = canvasTex(W, H, g => {
-    g.fillStyle = ['#f0ece4', '#a85f48', '#5c6670', '#c9c5bd', '#f4f1ea'][style]; g.fillRect(0, 0, W, H);
-    if (style === 1) for (let y = 0, n = 0; y < H; y += 8, n++) for (let x = -(n % 2) * 9; x < W; x += 18) { const k = r(); g.fillStyle = `rgba(${k < .5 ? '40,10,5' : '255,190,150'},${.05 + r() * .16})`; g.fillRect(x, y, 17, 7); g.fillStyle = 'rgba(225,210,195,.35)'; g.fillRect(x, y + 7, 18, 1); g.fillRect(x + 17, y, 1, 7); }
-    else for (let i = 0; i < 1500; i++) { g.fillStyle = r() < .5 ? 'rgba(0,0,0,.025)' : 'rgba(255,255,255,.05)'; const s = 4 + r() * 30; g.fillRect(r() * W, r() * H, s, s * (.4 + r() * 2)); }
-    if (style === 3) { g.fillStyle = 'rgba(0,0,0,.13)'; for (let j = 0; j < 8; j++) g.fillRect(0, j * ch, W, 3); for (let i = 0; i < 4; i++) g.fillRect(i * cw, 0, 2, H); }
-    if (style === 4) for (let j = 0; j < 8; j++) { g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(0, j * ch + ch - 12, W, 12); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, j * ch + ch - 16, W, 4); }
-    cells((x, y, w, h, n) => {
-      if (style !== 2) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x - 4, y - 5, w + 8, h + 7); g.fillStyle = style === 1 ? '#d9cfc0' : '#e8e4dc'; g.fillRect(x - 4, y + h, w + 8, 7); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x - 2, y + h + 7, w + 4, 5);
-        // chorretones bajo el alféizar
-        g.fillStyle = 'rgba(40,35,30,.06)'; g.fillRect(x, y + h + 12, 5, 14); g.fillRect(x + w - 6, y + h + 12, 4, 18); }
-      const d = g.createLinearGradient(0, y, 0, y + h), k = r() * 18;
-      d.addColorStop(0, `rgb(${38 + k},${50 + k},${60 + k})`); d.addColorStop(1, `rgb(${14 + k},${20 + k},${27 + k})`); g.fillStyle = d; g.fillRect(x, y, w, h);
-      if (style !== 2 && r() < .55) { g.fillStyle = `rgba(215,205,190,${.35 + r() * .3})`; const c = h * (.15 + r() * .5); r() < .5 ? g.fillRect(x, y, w, c) : (g.fillRect(x, y, w * .22, h), g.fillRect(x + w * .78, y, w * .22, h)); }
-      g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x, y, w, 5); g.fillStyle = style === 2 || style === 3 ? '#4a5058' : '#dcd8d0';
-      const bars = style === 2 ? [0, .5] : style === 3 ? [.33, .66] : [.5]; for (const b of bars) g.fillRect(x + w * b - 1.5, y, 3, h); if (style < 2) g.fillRect(x, y + h * .4, w, 2.5);
-    });
-  });
-  const em = canvasTex(W / 2, H / 2, g => { g.scale(.5, .5); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); cells((x, y, w, h, n) => { if (!lights[n]) return; const d = g.createLinearGradient(0, y, 0, y + h); d.addColorStop(0, lights[n]); d.addColorStop(1, '#5a3a1c'); g.fillStyle = d; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x + w * .5 - 2, y, 4, h); if (r() < .5) g.fillRect(x + w * r() * .7, y + h * .5, w * .25, h * .5); }); });
-  const rm = canvasTex(W / 2, H / 2, g => { g.scale(.5, .5); g.fillStyle = 'rgb(0,225,0)'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgb(0,28,150)'; cells((x, y, w, h) => g.fillRect(x, y, w, h)); }, false);
-  const m = std({ map, emissiveMap: em, emissive: 0xffffff, emissiveIntensity: 0, roughnessMap: rm, metalnessMap: rm, roughness: 1, metalness: 1, vertexColors: true }, style === 2 ? 1.5 : 1.1);
-  lampMats.push([m, .85, true]); return m;
-}
-// planta baja: cuatro tramos de escaparates, portal y persiana
-function shopMat() {
-  const W = 1024, H = 256, r = rng(91);
-  const paintIt = lit => g => {
-    g.fillStyle = lit === 1 ? '#000' : lit === 2 ? 'rgb(0,200,0)' : '#b9b3a9'; g.fillRect(0, 0, W, H);
-    const q = rng(17);
-    for (let i = 0; i < 4; i++) {
-      const x = i * 256, col = ['#7b2f2c', '#24493f', '#2d3f63', '#8a5a22'][i];
-      if (!lit) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, 0, 10, H); g.fillStyle = '#5b5752'; g.fillRect(x, H - 26, 256, 26); }
-      const glass = (a, b, w, h) => {
-        if (lit === 2) { g.fillStyle = 'rgb(0,25,130)'; g.fillRect(a, b, w, h); return; }
-        const d = g.createLinearGradient(0, b, 0, b + h);
-        if (lit) { d.addColorStop(0, '#fff0cf'); d.addColorStop(1, '#8a6236'); } else { d.addColorStop(0, '#3b4650'); d.addColorStop(1, '#171d22'); }
-        g.fillStyle = d; g.fillRect(a, b, w, h);
-        for (let k = 0; k < 7; k++) { g.fillStyle = lit ? 'rgba(40,20,10,.5)' : `hsla(${q() * 360},35%,55%,.35)`; const s = 12 + q() * 26; g.fillRect(a + 6 + q() * (w - 40), b + h - s - 8, 14 + q() * 14, s); }
-      };
-      if (i === 2) { if (!lit) { for (let y = 64; y < H - 4; y += 9) { g.fillStyle = '#8f949a'; g.fillRect(x + 24, y, 208, 6); g.fillStyle = '#5d6268'; g.fillRect(x + 24, y + 6, 208, 3); } g.fillStyle = 'rgba(190,60,120,.55)'; g.font = 'italic 900 64px sans-serif'; g.fillText('GATOS', x + 26, 180); } }
-      else if (i === 1) { glass(x + 20, 66, 64, 160); glass(x + 172, 66, 64, 160); if (!lit) { g.fillStyle = '#4a3323'; g.fillRect(x + 94, 60, 68, H - 60); g.fillStyle = '#6a4a33'; g.fillRect(x + 100, 70, 24, 80); g.fillRect(x + 132, 70, 24, 80); g.fillStyle = '#d9b25f'; g.fillRect(x + 150, 160, 5, 14); } }
-      else { glass(x + 18, 66, 138, 160); glass(x + 168, 66, 66, 186); }
-      if (!lit) { g.fillStyle = col; g.fillRect(x + 12, 18, 236, 38); g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '700 25px Georgia,serif'; g.textAlign = 'center'; g.fillText(['TABERNA', 'PORTAL 12', 'ULTRAMARINOS', 'CHURRERÍA'][i], x + 130, 46); g.textAlign = 'left'; g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x + 12, 56, 236, 8); }
-    }
-  };
-  const m = std({ map: canvasTex(W, H, paintIt(0)), emissiveMap: canvasTex(W / 2, H / 2, g => { g.scale(.5, .5); paintIt(1)(g); }), emissive: 0xffffff, emissiveIntensity: 0, roughnessMap: canvasTex(W / 2, H / 2, g => { g.scale(.5, .5); paintIt(2)(g); }, false), roughness: 1, metalness: .1, vertexColors: true }, 1);
-  lampMats.push([m, .8, true]); return m;
-}
 function signTex(text, color) {
   return canvasTex(1024, 160, (g, w, h) => {
     g.fillStyle = '#15131a'; g.fillRect(0, 0, w, h); g.strokeStyle = color; g.lineWidth = 6; g.shadowColor = color; g.shadowBlur = 22; g.strokeRect(14, 14, w - 28, h - 28);
@@ -120,9 +65,9 @@ function buildInterior(id, idx, scene) {
   bx(g, 0, .03, D / 2 - .6, 3, .05, 1.2, '#2b3a40'); bx(g, 0, .04, D / 2 - .1, 3, .06, .12, glow('#3ee6e0'));
   const boxes = [];
   const furn = (x, z, w, h, d, c, y) => { bx(g, x, y === undefined ? h / 2 : y, z, w, h, d, c); if (y === undefined) boxes.push({ x0: ox + x - w / 2, x1: ox + x + w / 2, z0: z - d / 2, z1: z + d / 2 }); };
-  const person = (x, z, shirt, ry) => { const p = makePerson(shirt, '#333'); p.position.set(x, 0, z); p.rotation.y = ry || 0; g.add(p); return p; };
+  const person = (x, z, shirt, ry, who) => { const p = makePerson(shirt, '#333', null, who && { id: who }); p.position.set(x, 0, z); p.rotation.y = ry || 0; g.add(p); return p; };
   const extra = { dancers: [] };
-  if (!['casa', 'disco', 'palacio', 'catedral'].includes(id)) { furn(0, -3.6, 7, 1.15, 1.2, '#5a3d2b'); bx(g, 0, 1.19, -3.6, 7.3, .09, 1.4, '#d8d2c6'); for (let k = -3; k <= 3; k++) bx(g, k * 1.05, .6, -2.98, .9, .8, .04, '#6d4b36'); extra.clerk = person(0, -5.2, id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : theme[1]); }
+  if (!['casa', 'disco', 'palacio', 'catedral'].includes(id)) { furn(0, -3.6, 7, 1.15, 1.2, '#5a3d2b'); bx(g, 0, 1.19, -3.6, 7.3, .09, 1.4, '#d8d2c6'); for (let k = -3; k <= 3; k++) bx(g, k * 1.05, .6, -2.98, .9, .8, .04, '#6d4b36'); extra.clerk = person(0, -5.2, id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : theme[1], 0, { taberna: 'chata', poli: 'robles' }[id]); }
 
   if (id === 'taberna') {
     for (const x of [-6, 6]) for (const z of [-.5, 3.5]) { bx(g, x, .8, z, 1.6, .1, 1.6, '#6b4227'); furn(x, z, .3, .8, .3, '#4a2d1a'); for (const s of [-1.1, 1.1]) furn(x + s, z, .45, .5, .45, '#5a3a24'); }
@@ -189,63 +134,60 @@ function buildInterior(id, idx, scene) {
 }
 
 /* ---------- personas ---------- */
-const SKINS = ['#e3b594', '#c98f68', '#94613f', '#5f3d29'];
 const personGeos = {};
 // look: {v, woman, style} fija el aspecto de los personajes con nombre
 const bustAt = (x, y) => .062 * Math.exp(-(((y - 1.415) / .085) ** 2)) * Math.exp(-((x / .16) ** 4)) * (1 - .18 * Math.exp(-((x / .03) ** 2)));
+const HOMBRO = 'cazadora bomber rebeca camisa traje americana sudadera policia militar'.split(' ');
 function makePerson(shirt, pants, hair, look) {
-  const g = new THREE.Group(), cop = shirt === '#1c2f66', player = hair === '#2b1b12', v = look ? look.v : player ? 1 : (Math.random() * 8) | 0, skin = look && look.skin || SKINS[v % 4], film = look && look.film, SG = film ? 30 : lowSeg(12);
-  // las personas de la misma variante y ropa comparten geometría: menos memoria y sin tirones al aparecer
-  const key = [shirt, pants, hair, v, look ? look.woman + look.style : ''].join(), geos = personGeos[key] || (personGeos[key] = []); let gi = 0;
-  const woman = look ? !!look.woman : !player && !cop && v % 2 === (v > 3 ? 1 : 0), slim = woman ? .88 : 1, long = film ? !/camiseta/.test(look.style) : v % 3 === 0;   // long: manga larga
-  const hc = hair || ['#1d1816', '#3b281b', '#a5814c', '#6e3524', '#77706a'][(v * 3) % 5], shoe = ['#26231f', '#e5e2da', '#5a3f2c'][v % 3];
+  const g = new THREE.Group(), cop = shirt === '#1c2f66', soldier = shirt === '#56633f', player = hair === '#2b1b12', film = look && look.film;
+  // cada persona usa una ficha de rasgos (rostro.js): la misma cara y ropa dentro y fuera de las escenas
+  let id = look && look.id || (player ? 'nico' : 'v' + ((look && !film ? look.v : Math.random() * NPC_N) | 0)); const base = LOOKS[id], named = look && look.id || film;
+  if (named && base.cloth) { shirt = base.cloth; pants = base.pants; }
+  const top = cop ? 'policia' : soldier ? 'militar' : base.top, f = named && base.cloth ? base : { ...base, cloth: shirt, under: base.under || '#e9e5dc', top }, v = base.v;
+  const skin = base.skin, SG = film ? 30 : lowSeg(16), woman = !!base.woman, slim = woman ? .88 : 1, long = HOMBRO.includes(top), hq = film || !gfx.low;
+  // las prendas iguales comparten geometría: menos memoria y sin tirones al aparecer
+  const key = [shirt, pants, skin, woman, top, f.under, v % 3, !!film].join(), geos = personGeos[key] || (personGeos[key] = []); let gi = 0;
+  const shoe = cop || soldier ? '#17181b' : ['#26231f', '#e5e2da', '#5a3f2c'][v % 3];
   const mk = (b, parent) => { if (!geos[gi]) geos[gi] = b().geo(); const m = new THREE.Mesh(geos[gi++], skinMat); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
   const lathe = (b, pts, sx, sz, color, x, y) => { if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse(); const q = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), SG); q.scale(sx, 1, sz); q.translate(x || 0, y || 0, 0); return b.add(q, color); };
-  const hip = woman ? .225 : .2, wa = woman ? .165 : .195, ch = woman ? .2 : .235;
+  const hip = woman ? .222 : .2, wa = woman ? .165 : .195, ch = woman ? .2 : .235;
   const body = () => {
-  const B = new Batch();
-  lathe(B, [[0, .92], [hip * .8, .93], [hip, 1.02], [wa + .01, 1.14]], 1, .72, pants);
-  lathe(B, [[wa + .015, 1.12], [wa + .01, 1.2], ...(film ? [[wa + (ch - wa) * .45, 1.3], [ch * .985, 1.38]] : []), [ch, 1.42], ...(film ? [[ch, 1.48]] : []), ...(film ? [[ch * .97, 1.55], [ch * .84, 1.6], [ch * .57, 1.64]] : [[ch * .98, 1.55], [ch * .6, 1.64]]), [.07, 1.67]], 1.04, .68, shirt);
-  if (film) for (let i = 0; i < B.p.length; i += 3) if (woman && B.p[i + 2] > 0) B.p[i + 2] += bustAt(B.p[i], B.p[i + 1]);
-  if (film) for (const s of [-1, 1]) B.ball(s * (ch - .012), 1.535, 0, .088, .083, .08, shirt, 26);
-  if (woman && !film) B.ball(0, 1.42, .1, .17, .09, .09, shirt, 8);
-  lathe(B, [[wa + .019, 1.1], [wa + .019, 1.145]], 1.04, .72, '#2a2420');
-  if (film) return B;      // en las escenas la cabeza la pone rostro.js
-  B.cyl(0, 1.7, 0, .068, .062, .14, skin, 8); B.ball(0, 1.88, .005, .118, .155, .135, skin, 14); B.ball(0, 1.8, .035, .085, .075, .09, skin, 8);
-  B.ball(0, 1.87, .14, .02, .035, .028, skin, 6);
-  for (const s of [-1, 1]) { B.ball(s * .045, 1.905, .122, .019, .012, .012, '#f3efe8', 6); B.ball(s * .045, 1.905, .131, .009, .01, .008, '#1c1512', 6); B.box(s * .045, 1.935, .125, .045, .009, .015, hc); B.ball(s * .118, 1.875, 0, .018, .035, .025, skin, 6); }
-  B.box(0, 1.8, .121, .05, .01, .012, '#8f4f45');
-  B.ball(0, 1.93, -.022, .13, .125, .137, hc, 12); if (woman && !(look && look.style === 'corto')) { B.ball(0, 1.8, -.085, .125, .2, .07, hc, 10); }
-  if (look && look.style === 'corto') { B.ball(.03, 2.03, .03, .1, .06, .12, hc, 8); B.box(0, 1.43, .16, .05, .4, .02, '#d8d4cb'); B.cyl(0, 1.12, 0, wa + .03, wa + .03, .09, '#2b2b2b', 12); }
-  if (look && look.style === 'moño') B.ball(0, 2.06, -.08, .08, .08, .08, hc, 8);
-  if (look && look.style === 'traje') { B.box(0, 1.42, .165, .07, .34, .02, '#8c1f2f'); B.box(0, 1.6, .13, .2, .06, .05, '#f4efe2'); }
-  if (look && look.style === 'gorra') { B.cyl(0, 1.98, 0, .135, .125, .1, '#4a5560', 12); B.box(0, 1.95, .15, .2, .02, .14, '#4a5560'); }
-  if (cop) { B.cyl(0, 2.03, 0, .13, .165, .08, '#141c33', 14); B.box(0, 1.995, .15, .2, .015, .12, '#0c0f18'); B.box(-.11, 1.45, .155, .06, .07, .02, '#d9b25f'); }
-  return B; };
+    const B = new Batch();
+    lathe(B, [[0, .9], [hip * .7, .91], [hip, .98], [hip * .99, 1.03], [wa + .01, 1.14]], 1, .74, pants);
+    lathe(B, [[wa + .015, 1.12], [wa + .01, 1.2], [wa + (ch - wa) * .45, 1.3], [ch * .985, 1.38], [ch, 1.42], [ch, 1.48], [ch * .97, 1.55], [ch * .84, 1.6], [ch * .57, 1.64], [.07, 1.67]], 1.04, .68, shirt);
+    if (woman) for (let i = 0; i < B.p.length; i += 3) if (B.p[i + 2] > 0) B.p[i + 2] += bustAt(B.p[i], B.p[i + 1]);
+    for (const s of [-1, 1]) B.ball(s * (ch - .012), 1.535, 0, .088, .083, .08, shirt, film ? 26 : 12);
+    lathe(B, [[wa + .019, 1.1], [wa + .019, 1.145]], 1.04, .72, '#2a2420'); B.box(0, 1.122, wa * .72 + .016, .045, .036, .01, '#a89a78');
+    clothes(B, f, hq, film); return B;
+  };
   const torso = mk(body, g);
   const joint = (x, y, parent) => { const p = new THREE.Group(); p.position.set(x, y, 0); parent.add(p); return p; };
   const leg = s => {
-    const a = joint(s * .105, .96, g); mk(() => lathe(new Batch(), [[0, .04], [.1, 0], [.098, -.15], [.075, -.45], [0, -.47]], slim, 1.05, pants), a);
-    const k = joint(0, -.45, a); mk(() => { const b = lathe(new Batch(), [[0, .03], [.074, 0], [.078, -.12], [.058, -.41], [0, -.42]], slim, 1.05, pants); b.ball(0, -.46, .055, .056, .05, .14, shoe, 8); b.box(0, -.495, .055, .1, .025, .25, '#d8d4cb'); return b; }, k); return [a, k];
+    const a = joint(s * .105, .96, g); mk(() => lathe(new Batch(), [[0, .04], [.07, .03], [.1, 0], [.1, -.12], [.082, -.32], [.072, -.45], [0, -.47]], slim, 1.05, pants), a);
+    const k = joint(0, -.45, a); mk(() => { const b = lathe(new Batch(), [[0, .03], [.072, 0], [.078, -.11], [.066, -.27], [.066, -.41], [0, -.42]], slim, 1.05, pants);
+      b.ball(0, -.452, .02, .05, .052, .085, shoe, 12); b.ball(0, -.466, .105, .05, .034, .072, shoe, 12); b.box(0, -.495, .055, .096, .024, .25, v % 3 === 1 ? '#c9c5bb' : '#1b1917'); if (hq) b.box(0, -.425, .08, .04, .008, .06, v % 3 === 1 ? '#8f8b82' : '#d8d4cb'); return b; }, k); return [a, k];
   };
   const arm = s => {
-    const a = joint(s * (ch + (film ? .024 : .045)), 1.55, g); mk(() => { const up = lathe(new Batch(), film ? [[.045, -.1], [.058, -.14], [.05, -.3], [0, -.31]] : [[0, .07], [.06, .03], [.062, -.08], [.05, -.3], [0, -.31]], slim, 1, skin);
-    lathe(up, film ? [[0, .068], [.03, .062], [.052, .043], [.066, .008], [.07, -.05], [.066, -.14], [.06, long ? -.31 : -.17]] : [[0, .07], [.064, .03], [.067, -.1], [.062, long ? -.31 : -.17]], slim, 1.02, shirt); return up; }, a);
+    const a = joint(s * (ch + .024), 1.55, g); mk(() => { const up = lathe(new Batch(), [[.045, -.1], [.058, -.14], [.05, -.3], [0, -.31]], slim, 1, skin);
+      return lathe(up, [[0, .068], [.03, .062], [.052, .043], [.066, .008], [.07, -.05], [.066, -.14], [.06, long ? -.31 : -.17]], slim, 1.02, shirt); }, a);
     const e = joint(0, -.29, a); mk(() => { const b = lathe(new Batch(), [[0, .02], [.05, 0], [.048, -.08], [.034, -.25], [0, -.26]], slim, 1, skin); if (long) lathe(b, [[.055, .01], [.053, -.1], [.042, -.23]], slim, 1.02, shirt);
-    b.ball(0, -.32, .005, .032, .07, .045, skin, 7); b.ball(s * -.02, -.3, .04, .013, .035, .015, skin, 5); return b; }, e); return [a, e];
+      if (!hq) { b.ball(0, -.32, .005, .032, .07, .045, skin, 7); b.ball(s * -.02, -.3, .04, .013, .035, .015, skin, 5); return b; }
+      // palma, cuatro dedos algo doblados y pulgar
+      b.ball(0, -.292, .004, .021, .045, .04, skin, 10); const fin = (x, y, z, r, l, rx, rz) => { const q = new THREE.CylinderGeometry(r * .8, r, l, 6); q.translate(0, -l / 2, 0); const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, 0, rz)); m.setPosition(x, y, z); b.add(q, skin, m); };
+      for (let i = 0; i < 4; i++) { const z = .031 - i * .0205, l = [.036, .04, .038, .03][i]; fin(0, -.325, z, .0098, l, 0, s * -.18); fin(s * -.007, -.325 - l * .96, z, .0085, l * .85, 0, s * -.75); }
+      fin(s * -.006, -.283, .034, .0115, .042, -.75, s * -.25); fin(s * -.015, -.312, .062, .0095, .03, -.2, s * -.3); return b; }, e); return [a, e];
   };
   const [legL, kneeL] = leg(-1), [legR, kneeR] = leg(1), [armL, elbL] = arm(-1), [armR, elbR] = arm(1);
   armL.rotation.z = -.07; armR.rotation.z = .07;
-  const hand = joint(0, -.32, elbR);
-  g.userData = { legL, legR, armL, armR, kneeL, kneeR, elbL, elbR, torso, hand };
-  g.scale.setScalar(woman ? 1.02 : 1.07); g.userData.woman = woman;
-  return g;
+  const hand = joint(0, -.32, elbR), u = g.userData = { legL, legR, armL, armR, kneeL, kneeR, elbL, elbR, torso, hand, woman };
+  if (!film) { u.neck = joint(0, 1.7, torso); u.neck.position.z = -.012; u.face = id; u.hat = cop ? 'policia' : soldier ? 'casco' : ''; u.head = new THREE.Mesh(headGeo(id, true, 'neutro', u.hat), skinMat); u.head.castShadow = true; u.neck.add(u.head); }
+  g.scale.setScalar(woman ? 1.02 : 1.07); return g;
 }
 function animatePerson(g, t, speed, aiming) {
   const u = g.userData, run = speed > 6, f = t * (run ? 11 : 4.2 + speed), A = speed > .3 ? (run ? .85 : .5) : 0, s = Math.sin(f) * A, c = Math.cos(f);
   u.legL.rotation.x = s; u.legR.rotation.x = -s;
   u.kneeL.rotation.x = A ? Math.max(0, c) * A * 1.5 + .08 : 0; u.kneeR.rotation.x = A ? Math.max(0, -c) * A * 1.5 + .08 : 0;
-  const idle = A ? 0 : Math.sin(t * 1.7) * .03;
+  u.elbL.rotation.z = u.elbR.rotation.z = 0; const idle = A ? 0 : Math.sin(t * 1.7) * .03;
   u.armL.rotation.x = -s * .9 + idle; u.elbL.rotation.x = run ? -1.4 : A ? -.35 : -.15;
   u.armR.rotation.x = aiming ? -1.55 - (g.kick || 0) : s * .9 - idle; u.elbR.rotation.x = aiming ? 0 : run ? -1.4 : A ? -.35 : -.15;
   if (aiming && u.hand.children.length) { u.armL.rotation.x = -1.35; u.elbL.rotation.x = -.25; u.armL.rotation.z = .5; } else u.armL.rotation.z = -.07;
@@ -254,7 +196,9 @@ function animatePerson(g, t, speed, aiming) {
     if (aiming) { u.armR.rotation.x = -1.2 - (g.kick || 0); u.elbR.rotation.x = -.35; u.armR.rotation.z = -.12; u.armL.rotation.x = -1.3; u.elbL.rotation.x = -.25; u.armL.rotation.z = .42; }
     else { const w = Math.sin(f) * A * .12; u.armR.rotation.x = -.25 + w; u.elbR.rotation.x = -.95; u.armL.rotation.x = -.7 + w; u.elbL.rotation.x = -.75; u.armL.rotation.z = .4; }
   }
-  u.torso.rotation.x = run ? .1 : 0; u.torso.position.y = A ? Math.abs(c) * .025 : 0;
+  u.torso.rotation.x = run ? .1 : 0; u.torso.position.y = A ? Math.abs(c) * .025 : Math.sin(t * 1.7) * .004; u.torso.rotation.y = A ? -s * .16 : Math.sin(t * .45) * .05; u.torso.rotation.z = A ? c * .02 : 0;
+  u.legL.rotation.z = u.legR.rotation.z = 0; if (u.neck) { u.neck.rotation.x = u.neck.rotation.z = 0; }
+  if (!A && !aiming && !gun) { const q = Math.sin(t * .37) > 0 ? 1 : -1; u.kneeL.rotation.x = q > 0 ? .14 : 0; u.kneeR.rotation.x = q > 0 ? 0 : .14; u.legL.rotation.x = q > 0 ? -.07 : 0; u.legR.rotation.x = q > 0 ? 0 : -.07; }
 }
 
 /* ---------- vehículos ---------- */

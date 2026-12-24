@@ -1,15 +1,8 @@
-/* Sonido sintetizado: efectos y tres emisoras originales generadas al vuelo */
+/* Sonido sintetizado: efectos y salida de la radio (radio.js) */
 'use strict';
 const Snd = (() => {
-  let ac, master, engine, engineGain, siren, sirenGain, noiseBuf, timer, step = 0, next = 0;
-  let station = 1, on = true, musicOn = false;
-  const STATIONS = [
-    { name: 'Radio apagada' },
-    { name: 'Neón FM', bpm: 104, wave: 'sawtooth', bass: [45, 45, 41, 43], lead: [69, 72, 76, 72, 74, 71, 67, 71] },
-    { name: 'La Caribeña', bpm: 96, wave: 'triangle', bass: [48, 53, 55, 53], lead: [72, 76, 79, 76, 77, 81, 79, 74] },
-    { name: 'Bajo Fondo', bpm: 128, wave: 'square', bass: [38, 38, 36, 41], lead: [62, 65, 62, 69, 60, 65, 67, 65] },
-  ];
-  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  let ac, master, engine, engineGain, siren, sirenGain, noiseBuf, timer;
+  let on = true, musicOn = false;
   function init() {
     if (ac) { ac.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
@@ -35,21 +28,7 @@ const Snd = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
     s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur);
   }
-  function tick() {
-    const s = STATIONS[station];
-    if (!ac || !on || !musicOn || !s.bpm) { next = 0; return; }
-    if (next < ac.currentTime) next = ac.currentTime + .05;
-    const sp = 60 / s.bpm / 2;
-    while (next < ac.currentTime + .2) {
-      const bar = (step >> 3) % 4, k = step % 8;
-      if (k % 2 === 0) tone(110, .16, 'sine', .35, next, 40);
-      if (k === 2 || k === 6) noise(.12, .14, 4000, next);
-      noise(.03, .05, 9000, next);
-      if (k !== 1 && k !== 5) tone(hz(s.bass[bar]) * (k % 4 === 3 ? 2 : 1), sp * .8, s.wave, .09, next);
-      if ((step * 5 + bar) % 3 !== 0) tone(hz(s.lead[(k + bar * 2) % 8]), sp * .7, 'triangle', .07, next);
-      step++; next += sp;
-    }
-  }
+  function tick() { if (ac && on && musicOn && ac.state === 'running') Radio.tick(ac, master); }
   return {
     init,
     // cada arma mezcla chasquido, golpe grave y cola distintos; se atenúan con la distancia
@@ -78,9 +57,9 @@ const Snd = (() => {
       siren.frequency.setValueAtTime(Math.floor(t * 2) % 2 ? 660 : 880, t);
       sirenGain.gain.setTargetAtTime(on ? level * .05 : 0, t, .1);
     },
-    music(v) { musicOn = v; },
-    nextStation() { station = (station + 1) % STATIONS.length; return STATIONS[station].name; },
-    toggle() { on = !on; if (ac) on ? ac.resume() : ac.suspend(); return on; },
+    music(v) { musicOn = v; Radio.start(v); },
+    nextStation() { return Radio.next(); },
+    toggle() { on = !on; if (ac) on ? ac.resume() : ac.suspend(); if (!on && window.speechSynthesis) speechSynthesis.cancel(); return on; },
     get enabled() { return on; },
     pause(p) { if (ac) p ? ac.suspend() : on && ac.resume(); },
   };

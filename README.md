@@ -20,7 +20,7 @@ Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original:
 
 Es HTML y JavaScript sin paso de compilación. Para publicarlo: Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
-Teclado: WASD, J, K, espacio, L, F (fuego o mira), E (acción), C (cambiar de personaje), M, Esc.
+Teclado: WASD, J, K o Mayús (correr o frenar), espacio, L, F (fuego o mira), Enter (subir y bajar de vehículos), E (acción), 1-2-3 (hablar, provocar, atracar), R (emisora), C (cambiar de personaje), M, Esc.
 
 ## Online
 
@@ -29,3 +29,12 @@ Los navegadores se conectan entre sí por WebRTC. Quien crea la sala hace de anf
 Usa [three.js](https://threejs.org) r128 (licencia MIT), incluido en `three.min.js`.
 
 Usa [PeerJS](https://peerjs.com) 1.5.5 (licencia MIT), incluido en `peerjs.min.js`; solo se descarga al entrar en el modo online.
+
+## Comprobar un cambio
+
+`herramientas/revision/capturar.js` genera `revision.html`, una web de un solo archivo que se abre con doble clic. Compara dos versiones del juego: imágenes con una barra para deslizar entre el antes y el después, sonidos, comportamientos medidos y pruebas.
+
+```
+npm install -g playwright && npx playwright install chromium
+NODE_PATH=$(npm root -g) node herramientas/revision/capturar.js HEAD~1 HEAD
+```

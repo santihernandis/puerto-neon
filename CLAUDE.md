@@ -1,0 +1,24 @@
+# Madrid Neón
+
+Juego web original para móvil. JavaScript sin compilación: `index.html` carga los archivos en orden y todos comparten variables globales. Se publica con GitHub Pages desde `main`.
+
+## Norma: cada cambio va con su web de revisión
+
+La persona dueña del proyecto comprueba el trabajo comparando el antes y el después. Todo cambio debe entregarse con un `revision.html` generado así:
+
+1. Crea `herramientas/revision/cambios/<fecha>-<tema>.js` con:
+   - `escenas`: imágenes desde la misma cámara en las dos versiones (se comparan deslizando).
+   - `sonidos`: fragmentos de audio, si cambia algo que se oye.
+   - `datos`: comportamientos medidos en las dos versiones.
+   - `manual`: lo que solo se puede comprobar jugando.
+2. Ejecuta `NODE_PATH=$(npm root -g) node herramientas/revision/capturar.js HEAD actual --pruebas=<pruebas.json>` antes de confirmar el cambio (o `HEAD~1 HEAD` después). Necesita Playwright.
+3. Mira las imágenes antes de entregarlas y envía `revision.html`. Es un solo archivo, se abre con doble clic y no se sube al repositorio.
+4. En las pruebas, indica con claridad qué ha fallado y qué no se ha podido probar.
+
+`--pruebas` es una lista JSON de `[nombre, pasa, detalle]`.
+
+## Otras reglas
+
+- Nada de nombres, personajes, música, logotipos ni imágenes de juegos o marcas reales. Tampoco texturas de Google Maps: las fachadas se dibujan en `fachadas.js`.
+- Al publicar, sube el número `?v=` de todos los archivos en `index.html`.
+- Tiene que seguir siendo jugable en calidad mínima.

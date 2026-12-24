@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Revisión · Madrid Neón</title>
+<style>
+:root{--bg:#f3f2ee;--card:#fff;--ink:#1d1c1a;--dim:#66635c;--line:#dcd9d1;--acc:#b4235f;--ok:#1d7a4c;--no:#b3401f;--shade:#e9e7e0}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#201f1e;--ink:#efede8;--dim:#a5a199;--line:#363431;--acc:#ff7bae;--ok:#64c893;--no:#ff9670;--shade:#2a2927}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 130px}h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:0 0 6px;text-wrap:balance}h2{font-size:21px;margin:44px 0 12px}h3{font-size:17px;margin:0}
+.dim{color:var(--dim)}p{margin:4px 0;max-width:68ch}code{font:13px ui-monospace,monospace}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 20px;overflow:hidden}.in{padding:14px 16px}
+.cmp{position:relative;overflow:hidden;background:#000;aspect-ratio:16/9;touch-action:pan-y;--x:50%}.cmp img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.cmp .z{position:absolute;inset:0}.cmp .a{clip-path:inset(0 calc(100% - var(--x)) 0 0)}.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 5px #000a;pointer-events:none}
+.cmp .bar:after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;border-radius:99px;padding:8px 11px;font:700 14px system-ui;white-space:nowrap}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.cmp:focus-within{outline:3px solid var(--acc);outline-offset:-3px}
+.tag{position:absolute;bottom:10px;background:#000b;color:#fff;font-size:13px;font-weight:600;border-radius:5px;padding:3px 9px;pointer-events:none}.tag.l{left:10px}.tag.r{right:10px}
+.cmp.dos{display:grid;grid-template-columns:1fr 1fr;gap:3px;aspect-ratio:32/9}.cmp.dos .z{position:relative;overflow:hidden}.cmp.dos .a{clip-path:none;order:-1}.cmp.dos .bar,.cmp.dos input,.cmp.alt .bar,.cmp.alt input{display:none}.cmp.alt .a{clip-path:none}.cmp.alt.on .a{visibility:hidden}.cmp.alt.on .tag.l,.cmp.alt:not(.on) .tag.r{display:none}
+@media (max-width:640px){.cmp.dos{grid-template-columns:1fr;aspect-ratio:8/9}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button{font:600 14px system-ui;color:var(--ink);background:var(--shade);border:1px solid var(--line);border-radius:7px;padding:9px 13px;min-height:42px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.ver button[aria-pressed=true].ok{background:var(--ok);color:#fff}.ver button[aria-pressed=true].no{background:var(--no);color:#fff}@media (prefers-color-scheme:dark){.ver button[aria-pressed=true]{color:#111!important}}
+textarea{width:100%;font:15px system-ui;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px;min-height:44px;resize:vertical;margin-top:10px}
+.sp{margin-left:auto}audio{width:100%;margin:4px 0 10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:640px){.two{grid-template-columns:1fr;gap:6px}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top;white-space:pre-line}thead th{border:0;color:var(--dim);font-size:14px}.scroll{overflow-x:auto}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}footer .row{max-width:1048px;margin:auto}#copy{background:var(--acc);color:var(--card);border-color:transparent}
+#out{display:none;max-width:1048px;margin:8px auto 0}.good{color:var(--ok);font-weight:600}.bad{color:var(--no);font-weight:600}li{margin:4px 0}
+</style></head><body><main id="m"></main>
+<footer><div class="row"><b id="n"></b><span class="sp"></span><button id="copy">Copiar mi revisión</button></div><textarea id="out" readonly aria-label="Texto de la revisión"></textarea></footer>
+<script>
+'use strict';
+const D = /*DATOS*/null, KEY = 'revision-' + D.id; let R = {}; try { R = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* sin almacenamiento */ }
+const el = (t, p, ...c) => { const e = document.createElement(t); for (const k in p) k in e ? e[k] = p[k] : e.setAttribute(k, p[k]); e.append(...c.filter(x => x !== null && x !== undefined)); return e; }, m = document.getElementById('m'), items = [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) { /* sin almacenamiento */ } const n = items.filter(i => R[i] && R[i].v).length; document.getElementById('n').textContent = `${n} de ${items.length} puntos revisados`; };
+function verdict(t) {
+  items.push(t); const r = R[t] || (R[t] = {}), bs = [['ok', '✓ Bien'], ['no', '✗ Hay que cambiarlo']].map(([k, l]) => { const b = el('button', { className: k, textContent: l, onclick() { r.v = r.v === k ? '' : k; bs.forEach(x => x.setAttribute('aria-pressed', x.className === r.v)); save(); } }); b.setAttribute('aria-pressed', r.v === k); return b; });
+  return el('div', { className: 'ver' }, el('div', { className: 'row' }, ...bs), el('textarea', { rows: 1, placeholder: 'Nota (opcional)', value: r.n || '', ariaLabel: 'Nota sobre ' + t, oninput() { r.n = this.value; save(); } }));
+}
+function photo(f) {
+  const box = el('div', { className: 'cmp' }), lay = (src, c, t) => el('div', { className: 'z ' + c }, src ? el('img', { src, alt: `${f.t}, ${t}`, draggable: false }) : null), bar = el('div', { className: 'bar' });
+  const rg = el('input', { type: 'range', min: 0, max: 100, step: .5, value: 50, ariaLabel: 'Deslizar entre antes y después: ' + f.t, oninput() { box.style.setProperty('--x', this.value + '%'); } });
+  // arrastrar en cualquier punto; en vertical la página sigue desplazándose
+  const mv = e => { const q = box.getBoundingClientRect(); rg.value = (e.clientX - q.left) / q.width * 100; rg.oninput(); }; rg.addEventListener('pointerdown', mv); rg.addEventListener('pointermove', e => { if (e.buttons) mv(e); });
+  box.append(lay(f.b, 'b', 'después'), lay(f.a, 'a', 'antes'), bar, el('span', { className: 'tag l', textContent: 'Antes' }), el('span', { className: 'tag r', textContent: 'Después' }), rg);
+  const modes = [['', 'Deslizar'], ['alt', 'Alternar'], ['dos', 'Lado a lado']].map(([k, l], i) => { const b = el('button', { textContent: l, onclick() { if (k === 'alt' && box.classList.contains('alt')) { box.classList.toggle('on'); return; } box.className = 'cmp ' + k; modes.forEach(x => x.setAttribute('aria-pressed', x === b)); } }); b.setAttribute('aria-pressed', !i); return b; });
+  let z = 1; const zoom = el('button', { textContent: 'Ampliar ×2', onclick() { z = z === 1 ? 2 : z === 2 ? 4 : 1; box.querySelectorAll('img').forEach(i => { i.style.transformOrigin = f.foco[0] + '% ' + f.foco[1] + '%'; i.style.transform = `scale(${z})`; i.style.imageRendering = z === 4 ? 'pixelated' : ''; }); this.textContent = z === 1 ? 'Ampliar ×2' : z === 2 ? 'Ampliar ×4' : 'Tamaño normal'; } });
+  return el('article', {}, box, el('div', { className: 'in' }, el('div', { className: 'row' }, ...modes, el('span', { className: 'sp' }), zoom), el('h3', { textContent: f.t, style: 'margin-top:14px' }), el('p', { className: 'dim', textContent: f.d }), verdict(f.t)));
+}
+const sec = (t, ...c) => m.append(el('h2', { textContent: t }), ...c), list = a => el('ul', {}, ...a.map(t => el('li', { textContent: t })));
+m.append(el('h1', { textContent: D.titulo }), el('p', { className: 'dim', textContent: `${D.fecha} · antes ${D.antes} · después ${D.despues}` }), list(D.resumen));
+if (D.fotos.length) sec('Imágenes', el('p', { className: 'dim', textContent: 'Misma cámara, misma hora y misma gente en las dos versiones. Arrastra sobre la imagen.' }), ...D.fotos.map(photo));
+if (D.sonidos.length) sec('Sonido', ...D.sonidos.map(s => el('article', {}, el('div', { className: 'in' }, el('h3', { textContent: s.t }), el('p', { className: 'dim', textContent: s.d }), el('div', { className: 'two' }, ...[['Antes', s.a], ['Después', s.b]].map(([l, a]) => el('div', {}, el('b', { textContent: l }), a ? el('audio', { controls: true, preload: 'metadata', src: a, onplay() { document.querySelectorAll('audio').forEach(x => x !== this && x.pause()); } }) : el('p', { className: 'dim', textContent: 'No existía' })))), verdict(s.t)))));
+if (D.datos.length) sec('Comportamiento medido', el('article', {}, el('div', { className: 'in scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Qué', 'Antes', 'Después'].map(t => el('th', { textContent: t })))), el('tbody', {}, ...D.datos.map(d => el('tr', {}, el('th', {}, d.t, el('p', { className: 'dim', textContent: d.d || '', style: 'font-weight:400;font-size:14px' })), el('td', { textContent: d.a }), el('td', { textContent: d.b }))))))));
+if (D.pruebas.length || D.errores.length) sec('Pruebas automáticas', el('article', {}, el('div', { className: 'in scroll' }, el('table', {}, el('tbody', {}, ...D.pruebas.map(t => el('tr', {}, el('td', { className: t.ok ? 'good' : 'bad', textContent: t.ok ? 'Pasa' : 'Falla' }), el('td', { textContent: t.t }), el('td', { className: 'dim', textContent: t.d || '' }))))), D.errores.length ? list(D.errores) : el('p', { textContent: 'Ningún error de JavaScript al hacer las capturas.' }))));
+if (D.manual.length) sec('Para comprobar jugando', el('p', { className: 'dim', textContent: 'Lo que ninguna captura puede demostrar.' }), ...D.manual.map(t => el('article', {}, el('div', { className: 'in' }, el('h3', { textContent: t[0] }), el('p', { className: 'dim', textContent: t[1] }), verdict(t[0])))));
+if (D.archivos.length) sec('Archivos tocados', el('article', {}, el('div', { className: 'in scroll' }, ...D.archivos.map(t => el('div', {}, el('code', { textContent: t, style: 'white-space:pre' }))))));
+document.getElementById('copy').onclick = async function () {
+  const g = k => items.filter(i => (R[i].v || '') === k).map(i => `- ${i}${R[i].n ? ': ' + R[i].n : ''}`), t = [`Revisión de «${D.titulo}» (${D.antes} → ${D.despues})`, ...[['no', 'Hay que cambiar'], ['ok', 'Bien'], ['', 'Sin revisar']].flatMap(([k, l]) => g(k).length ? ['', l + ':', ...g(k)] : [])].join('\n');
+  const o = document.getElementById('out'); try { await navigator.clipboard.writeText(t); this.textContent = 'Copiado: pégalo en el chat'; } catch (e) { o.style.display = 'block'; o.value = t; o.rows = 6; o.select(); this.textContent = 'Copia el texto de abajo'; } setTimeout(() => { this.textContent = 'Copiar mi revisión'; }, 3500);
+};
+save();
+</script></body></html>

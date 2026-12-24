@@ -114,7 +114,7 @@ function openShop(pl, note) {
     case 'taller': {
       const c = P.car;
       items = [item('Reparar, repintar y despistar a la policía', 150, () => {
-        c.hp = c.t.hp; c.burn = 0; clearWanted();
+        repair(c); clearWanted();
         if (c.type !== 'poli' && c.type !== 'taxi') c.mesh.userData.paint.material = paint(pick(PAINT));
       }, 'Listo. Ni tu madre reconocería el coche.'), ...tuneItems(c, item)];
       break;
@@ -149,8 +149,8 @@ function openMenu() {
     { t: NET.on ? '🌐 Online: sala ' + NET.code : '🌐 Jugar online', f: () => openOnline() },
     { t: '🗺️ Mapa y GPS', f: () => { $('panel').classList.remove('on'); openMap(); } },
     { t: '🃏 Trucos', f: openCheats },
-    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar (a fondo corres). PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Hay uno en las Cuatro Torres y otro en el aeródromo.\nHABLAR: acércate a cualquiera. Los vecinos con ! tienen su propia historia. El metro (puntos azules) te lleva por la ciudad.\nVera te acompaña desde la segunda misión: 👥 cambia de personaje.\nAviones: ACELERA y, con velocidad, joystick arriba para despegar; izquierda y derecha para virar. En el aire, el botón rosa salta en paracaídas.\nTanque, caza y helicóptero militar: botón FUEGO. Desde un coche también puedes disparar.\nBase militar al este, aeródromo con rampas al oeste, isla al sur. Compra negocios (discos verdes) para ganar dinero.\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nAtracos: entra en cualquier negocio con un arma en la mano, acércate al mostrador y pulsa ATRACAR. Quédate cerca hasta vaciar la caja.\nPolicía: si te paras, bajan del coche e intentan sacarte del tuyo. ¡Acelera!\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 gatos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J, K, espacio, L y E.', [back()]) },
-    { t: '📻 Cambiar emisora', f: () => toast('📻 ' + Snd.nextStation()) || closePanel() },
+    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar. CORRER: mantén pulsado, o da un toque para dejarlo puesto.\nCon la gente: acércate y elige HABLAR, PROVOCAR o ATRACAR; cada cual reacciona según su carácter.\nTeclado: Enter sube y baja de los vehículos, Mayús corre, 1-2-3 hablan, provocan y atracan, R cambia de emisora. PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Hay uno en las Cuatro Torres y otro en el aeródromo.\nHABLAR: acércate a cualquiera. Los vecinos con ! tienen su propia historia. El metro (puntos azules) te lleva por la ciudad.\nVera te acompaña desde la segunda misión: 👥 cambia de personaje.\nAviones: ACELERA y, con velocidad, joystick arriba para despegar; izquierda y derecha para virar. En el aire, el botón rosa salta en paracaídas.\nTanque, caza y helicóptero militar: botón FUEGO. Desde un coche también puedes disparar.\nBase militar al este, aeródromo con rampas al oeste, isla al sur. Compra negocios (discos verdes) para ganar dinero.\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nAtracos: entra en cualquier negocio con un arma en la mano, acércate al mostrador y pulsa ATRACAR. Quédate cerca hasta vaciar la caja.\nPolicía: si te paras, bajan del coche e intentan sacarte del tuyo. ¡Acelera!\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 gatos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J (gas o disparar), K (freno), espacio, L y E.', [back()]) },
+    { t: '📻 Emisora: ' + Radio.name, f: () => { Snd.nextStation(); openMenu(); } }, { t: Radio.voices ? '🎙️ Locutores con voz: sí' : '🎙️ Locutores con voz: no', f: () => { Radio.toggleVoices(); openMenu(); } },
     { t: `🖥️ Gráficos: ${autoQ ? 'auto, ' : ''}${gfx.quality === 'minima' ? 'mínima (modo tostadora)' : gfx.quality}`, f: () => { autoQ = false; const q = Object.keys(QUALITY); changeQuality(q[(q.indexOf(gfx.quality) + 1) % 4], true); openMenu(); } },
     { t: Snd.enabled ? '🔊 Sonido: sí' : '🔇 Sonido: no', f: () => { Snd.toggle(); openMenu(); } },
     { t: '✖ Abandonar misión o trabajo', off: !mission && !taxi, f: () => { failMission('Abandonada'); taxi = null; closePanel(); } },
@@ -274,7 +274,7 @@ $('mini').addEventListener('pointerdown', openMap);
 $('menuBtn').onclick = openMenu; $('chatBtn').onclick = openChat; $('heroBtn').onclick = () => { if (!paused) swapHero(); };
 document.addEventListener('contextmenu', e => e.preventDefault());
 
-const KEYMAP = { KeyJ: 'a', KeyK: 'b', Space: 'c', KeyL: 'd', KeyF: 'e' };
+const KEYMAP = { KeyJ: 'a', KeyK: 'b', ShiftLeft: 'b', ShiftRight: 'b', Space: 'c', KeyL: 'd', KeyF: 'e' };
 function keyAxes() {
   input.x = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   input.y = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
@@ -286,7 +286,10 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (paused) { $('mapScreen').classList.remove('on'); closePanel(); } else openMenu(); return; }
   if (paused) return;
   if (KEYMAP[e.code]) { input[KEYMAP[e.code]] = true; e.preventDefault(); }
+  else if (/Enter$/.test(e.code)) { e.preventDefault(); if (e.repeat || P.dead || P.stun > 0) return; const near = !P.car && !P.inside && nearestCar(); if (P.car) exitCar(); else if (near) enterCar(near); else if (ctx) ctx.run(); }      // Enter: subir y bajar
   else if (e.code === 'KeyE' && !e.repeat) { if (ctx) ctx.run(); }
+  else if (/^Digit[123]$/.test(e.code) && ctx && ctx.ped) [hablar, provocar, atracar][e.code[5] - 1](ctx.ped);
+  else if (e.code === 'KeyR' && Radio.on) Snd.nextStation();
   else if (e.code === 'KeyM') openMap(); else if (e.code === 'KeyC') swapHero();
   else if (/^(Key[WASD]|Arrow)/.test(e.code)) { keys[e.code] = true; keyAxes(); e.preventDefault(); }
 });
@@ -294,6 +297,9 @@ addEventListener('keyup', e => {
   if (KEYMAP[e.code]) input[KEYMAP[e.code]] = false;
   else if (keys[e.code]) { keys[e.code] = false; keyAxes(); }
 });
+
+for (const [id, f] of [['aHabla', p => hablar(p)], ['aProvoca', p => provocar(p)], ['aAtraca', p => atracar(p)]]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (ctx && ctx.ped && !paused) f(ctx.ped); });
+$('radio').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Snd.nextStation(); });
 
 /* ---------- HUD ---------- */
 let hudT = 0, last = {};
@@ -305,15 +311,16 @@ function updateHud(dt) {
   toastT -= dt; if (toastT <= 0) set('toast', 'textContent', ''); else set('toast', 'textContent', $('toast').textContent);
   redT -= dt; const red = redT > 0; if (last.red !== red) { last.red = red; $('hud').style.boxShadow = red ? 'inset 0 0 70px 20px #e6394699' : 'none'; }
   ctx = context();
+  Radio.frame(dt, !!scene_ || paused); const rs = Radio.on && !scene_ ? '' : 'none'; if ($('radio').style.display !== rs) $('radio').style.display = rs; if (!rs) { const so = Radio.playing, el = $('radio').children; if (last.rn !== Radio.name) el[0].textContent = '📻 ' + (last.rn = Radio.name); const tx = Radio.line || (so ? `${so[0]} · ${so[1]}` : 'Toca para encenderla'); if (last.rt !== tx) el[1].textContent = last.rt = tx; }
   set('bUse', 'textContent', ctx ? ctx.label : '');
-  const use = ctx ? '' : 'none'; if ($('bUse').style.display !== use) $('bUse').style.display = use;
+  const ped = ctx && ctx.ped; if (last.acts !== !!ped) { last.acts = !!ped; $('acts').style.display = ped ? 'flex' : 'none'; } const use = ctx && !ped ? '' : 'none'; if ($('bUse').style.display !== use) $('bUse').style.display = use;
   hudT -= dt; if (hudT > 0) return; hudT = Q().hud;
   const c = P.car;
   if (!c) {
     const melee = WEAPONS[S.weapon].melee;
     if (robbable()) padLabel('bA', '💰', 'ATRACAR');
     else padLabel('bA', S.weapon === 'punos' ? '👊' : melee ? '🏏' : S.weapon === 'cohete' ? '🚀' : S.weapon === 'granada' ? '💣' : '🔫', melee ? 'PEGAR' : 'DISPARAR');
-    padLabel('bB', '🏃', 'CORRER'); padLabel('bC', '⤴', 'SALTAR'); padLabel('bD', '🔁', 'ARMA');
+    padLabel('bB', '🏃', P.run ? 'CORRIENDO' : 'CORRER'); $('bB').classList.toggle('on', !!P.run); padLabel('bC', '⤴', 'SALTAR'); padLabel('bD', '🔁', 'ARMA');
   } else if (c.t.plane) { padLabel('bA', '▲', 'ACELERAR'); padLabel('bB', '▼', 'FRENAR'); padLabel('bC', '📻', 'RADIO'); padLabel('bD', '–', ''); }
   else if (c.t.heli) { padLabel('bA', '▲', 'SUBIR'); padLabel('bB', '▼', 'BAJAR'); padLabel('bC', '📻', 'RADIO'); padLabel('bD', '–', ''); }
   else { padLabel('bA', '▲', 'GAS'); padLabel('bB', '▼', 'FRENO'); const rd = c.type === 'lancha' || c.t.big; padLabel('bC', rd ? '📻' : '⟲', rd ? 'RADIO' : 'DERRAPE'); padLabel('bD', '📢', 'CLAXON'); }

@@ -93,9 +93,9 @@ class Batch {
   add(geo, color, m) {
     const g = geo.index ? geo.toNonIndexed() : geo;
     if (m) g.applyMatrix4(m);
-    const c = lin(color), a = g.attributes, n = a.position.count;
+    const c = color && lin(color), a = g.attributes, n = a.position.count;
     for (const [k, t] of [['position', this.p], ['normal', this.n], ['uv', this.u]]) { const s = a[k].array; for (let i = 0; i < s.length; i++) t.push(s[i]); }
-    for (let i = 0; i < n; i++) this.c.push(c.r, c.g, c.b);
+    if (c) for (let i = 0; i < n; i++) this.c.push(c.r, c.g, c.b); else for (const v of a.color.array) this.c.push(v);
     return this;
   }
   box(x, y, z, w, h, d, color) { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return this.add(g, color); }
