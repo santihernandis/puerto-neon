@@ -1,20 +1,25 @@
-# Puerto Neón
+# Madrid Neón
 
-Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original: ciudad, personajes, gráficos y música propios.
+Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original: historia, personajes, gráficos y música propios. La ciudad es una versión libre y simplificada del centro de Madrid, convertido en isla.
 
+- Mapa con las calles principales del centro (Gran Vía, Alcalá, Paseo del Prado, Bailén…), glorietas y monumentos: Sol, Plaza Mayor, Cibeles, Neptuno, Puerta de Alcalá, Palacio Real, Debod, Retiro, Atocha, Las Ventas y las Cuatro Torres.
+- Base militar (este), aeródromo de la Casa de Campo (oeste) e isla del Tesorillo (sur).
+- Historia en tres actos y epílogo, 12 misiones. Protagonistas: Nico Salcedo y Vera Montoya, que acompaña al jugador y con la que se puede cambiar de personaje.
+- Un atraco que se planifica: plan, equipo, reconocimiento, preparativos y coche de huida cambian el golpe y el reparto.
+- Conversación con cualquier peatón, encargos y cuatro vecinos con historia propia.
+- 18 interiores: Museo del Prado, Palacio Real, catedral, mercado, Atocha, tablao, chocolatería, taberna, banco, casino, discoteca y más. Taller sin bajar del coche.
+- Metro y trenes para moverse por el mapa, y combates en Las Ventas.
 - A pie, en coche, moto, lancha, helicóptero, avioneta, caza y tanque, con paracaídas y rampas de salto.
-- Ciudad, base militar vigilada (este), aeródromo (oeste) e isla (sur).
+- Atracos en los negocios, policía que baja del coche a detenerte y caídas con física de cuerpos articulados.
 - Modo online para hasta 8 jugadores, con salas privadas por código y salas públicas.
-- Locales en los que entrar: piso, armería, hamburguesería, ropa, banco, casino, discoteca, hospital, comisaría, concesionario y taller.
-- Atracos en cualquier negocio, policía que baja del coche a detenerte y caídas con física de cuerpos articulados.
 - Armas: bate, pistola, escopeta, subfusil, fusil, rifle de precisión, granadas y lanzacohetes.
-- 10 misiones, negocios que comprar, tuning, trucos, trabajo de taxista, policía con estrellas, 10 objetos ocultos, mapa con GPS y ciclo de día y noche.
+- Negocios que comprar, tuning, trucos, trabajo de taxista, policía con estrellas, 10 objetos ocultos, mapa con GPS y ciclo de día y noche.
 - Sol, sombras, cielo, reflejos y texturas generados por código, con cuatro niveles de calidad (de alta a mínima) que se ajustan solos o desde el menú.
 - La partida se guarda en el navegador.
 
 Es HTML y JavaScript sin paso de compilación. Para publicarlo: Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
-Teclado: WASD, J, K, espacio, L, F (fuego o mira), E, M, Esc.
+Teclado: WASD, J, K, espacio, L, F (fuego o mira), E (acción), C (cambiar de personaje), M, Esc.
 
 ## Online
 

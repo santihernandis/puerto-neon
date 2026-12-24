@@ -4,6 +4,7 @@
 const LOOT = {
   armas: [600, 1100, 6, 40, .8], burger: [180, 420, 4, 26, .1], ropa: [250, 600, 4.5, 26, .1], banco: [1400, 2800, 9, 65, .25], casino: [1100, 2200, 8, 55, .5],
   disco: [400, 800, 5, 30, .3], hospital: [250, 500, 5, 34, 0], coches: [700, 1300, 6, 34, .2], taller: [250, 500, 5, 26, .3],
+  churros: [150, 350, 4, 24, .05], mercado: [500, 950, 5.5, 32, .25], prado: [2600, 5200, 10, 70, .4], atocha: [600, 1200, 6, 40, .3], tablao: [450, 900, 5, 30, .3],
 };
 const clerks = [];
 let rob = null;
@@ -14,24 +15,23 @@ function buildClerks() {
     scene.attach(r.clerk); clerks.push({ clerk: true, id, room: r, mesh: r.clerk, x: r.clerk.position.x, z: r.clerk.position.z, shirt: r.clerkShirt, a: 0, hp: 60, down: 0, cool: 1, robbed: 0 });
   }
   const t = places.find(p => p.id === 'taller'), m = makePerson('#c0632a', '#2f3d55'); scene.add(m);
-  clerks.push({ clerk: true, id: 'taller', room: null, mesh: m, x: t.x + 10, z: t.z, shirt: '#c0632a', a: -Math.PI / 2, a0: -Math.PI / 2, hp: 60, down: 0, cool: 1, robbed: 0 });
+  clerks.push({ clerk: true, id: 'taller', room: null, mesh: m, x: t.mx, z: t.mz, shirt: '#c0632a', a: t.ma, a0: t.ma, hp: 60, down: 0, cool: 1, robbed: 0 });
 }
 const roomClerk = () => clerks.find(c => c.room === P.inside);
 const nearClerk = () => P.car ? null : clerks.find(c => c.room === P.inside && dist(c, P) < 6);
 const armed = () => S.weapon !== 'punos';
-function robbable() { const c = nearClerk(); return c && !rob && !P.dead && LOOT[c.id] && T > c.robbed && armed() ? c : null; }
+function robbable() { const c = nearClerk(); return c && !rob && !P.dead && !(mission && mission.d.bank) && LOOT[c.id] && T > c.robbed && armed() ? c : null; }
 
 function startRob(c) {
   const [lo, hi, secs, sev, brave] = LOOT[c.id];
-  rob = { c, t: 0, secs, total: Math.round(rand(lo, hi)), got: 0 };
+  rob = { c, t: 0, secs: secs * (S.hero ? 1 : .8), total: Math.round(rand(lo, hi)), got: 0 };
   P.noFire = true; c.scared = true; c.robbed = T + 240;
   if (!c.down && Math.random() < brave) c.fight = 1.6;
-  crime(sev); Snd.alarm(); toast(c.down ? 'Vaciando la caja…' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
+  crime(sev); Snd.alarm(); toast(c.down ? 'Vaciando la caja…' : c.id === 'prado' ? '«¡El cuadro no, por favor!»\nNo te alejes del mostrador' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
 }
 function endRob(done) {
   const { c, got } = rob; rob = null; $('rob').style.display = 'none';
-  if (got > 0) { Snd.coin(); toast(`${done ? 'Caja vacía' : 'Atraco a medias'}: $${got}\n¡Huye!`, 3); }
-  if (c.id === 'banco' && got > 0 && mission && mission.d === MISSIONS[4]) mission.step = 1;
+  if (got > 0) { Snd.coin(); toast(`${done ? 'Caja vacía' : 'Atraco a medias'}: ${got} €\n¡Huye!`, 3); }
   save();
 }
 function updateRob(dt) {

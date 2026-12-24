@@ -1,5 +1,6 @@
 /* Lógica del juego: jugador, vehículos, tráfico, peatones, policía, misiones y locales */
 'use strict';
+const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -32,7 +33,7 @@ const OUTFITS = [
   { name: 'Chándal dorado', shirt: '#ffd166', pants: '#ffd166', price: 900 },
 ];
 
-const fresh = () => ({ money: 150, hp: 100, armor: 0, weapon: 'pistola', ammo: { pistola: 48, bate: 1 }, outfit: 0, outfits: [0], mission: 0, packages: [], garage: [], deals: [], x: 0, z: 0, time: 10, raceBest: 0, jobs: 0 });
+const fresh = () => ({ money: 150, hp: 100, armor: 0, weapon: 'pistola', ammo: { pistola: 48, bate: 1 }, outfit: 0, outfits: [0], mission: 0, packages: [], garage: [], deals: [], x: 0, z: 0, time: 10, raceBest: 0, jobs: 0, v: 2, vera: false, veraGone: false, hero: 0, heist: null, rep: 0, favors: 0, trust: 0, arcs: { paca: 0, julian: 0, samira: 0, anselmo: 0 } });
 let S = fresh();
 
 const P = { x: 0, z: 0, y: 0, a: 0, vy: 0, car: null, inside: null, cool: 0, mesh: null, speed: 0, dead: 0, invul: 0 };
@@ -49,12 +50,14 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sin almacenamiento */ }
 }
 function load(data) {
-  try { const d = data || JSON.parse(localStorage.getItem(KEY)); if (d) S = Object.assign(fresh(), d); } catch (e) { /* partida nueva */ }
+  try { const d = data || JSON.parse(localStorage.getItem(KEY)); if (!d) return;
+    if (d.v !== 2) { S = fresh(); for (const k of ['money', 'armor', 'weapon', 'ammo', 'outfit', 'outfits', 'garage', 'jobs']) if (d[k] !== undefined) S[k] = d[k]; S.moved = true; return; }      // partida del mapa anterior: se conservan dinero y pertenencias
+    S = Object.assign(fresh(), d); S.arcs = Object.assign(fresh().arcs, d.arcs); S.veraGone = false; } catch (e) { /* partida nueva */ }
 }
 
 /* ---------- colisiones ---------- */
 let grid = [];
-const cellKey = (i, j) => (i + 32) * 128 + j + 32, EMPTY = [];
+const cellKey = (i, j) => (i + 64) * 256 + j + 64, EMPTY = [];
 function indexSolids() {
   grid = [];
   for (const s of solids) for (let i = Math.floor((s.x0 - 3) / 32); i <= Math.floor((s.x1 + 3) / 32); i++)
@@ -66,25 +69,24 @@ function collide(o, rad, y, list) {
   let hit = false;
   for (const s of list || near(o.x, o.z)) {
     if (s.h !== undefined && y > s.h) continue;
-    const cx = clamp(o.x, s.x0, s.x1), cz = clamp(o.z, s.z0, s.z1);
-    let dx = o.x - cx, dz = o.z - cz, d = Math.hypot(dx, dz);
+    if (o.x < s.x0 - rad || o.x > s.x1 + rad || o.z < s.z0 - rad || o.z > s.z1 + rad) continue;
+    // las cajas giradas se resuelven en su propio sistema de ejes
+    const r = s.r; let x = o.x, z = o.z, x0 = s.x0, x1 = s.x1, z0 = s.z0, z1 = s.z1;
+    if (r) { const dx = o.x - r.cx, dz = o.z - r.cz; x = dx * r.c + dz * r.s; z = -dx * r.s + dz * r.c; x0 = -r.hw; x1 = r.hw; z0 = -r.hd; z1 = r.hd; }
+    const cx = clamp(x, x0, x1), cz = clamp(z, z0, z1), dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz);
     if (d >= rad) continue;
     hit = true;
-    if (d > 1e-4) { o.x += dx / d * (rad - d); o.z += dz / d * (rad - d); }
-    else {
-      const e = [o.x - s.x0, s.x1 - o.x, o.z - s.z0, s.z1 - o.z], m = e.indexOf(Math.min(...e));
-      if (m === 0) o.x = s.x0 - rad; else if (m === 1) o.x = s.x1 + rad; else if (m === 2) o.z = s.z0 - rad; else o.z = s.z1 + rad;
-    }
+    if (d > 1e-4) { x += dx / d * (rad - d); z += dz / d * (rad - d); }
+    else { const e = [x - x0, x1 - x, z - z0, z1 - z], m = e.indexOf(Math.min(...e)); if (m === 0) x = x0 - rad; else if (m === 1) x = x1 + rad; else if (m === 2) z = z0 - rad; else z = z1 + rad; }
+    if (r) { o.x = r.cx + x * r.c - z * r.s; o.z = r.cz + x * r.s + z * r.c; } else { o.x = x; o.z = z; }
   }
   return hit;
 }
-function onPier(x, z) { return (Math.abs(x - 96) < 4.5 && z < BEACH_END + 34) || (Math.abs(x - 226) < 2.4 && z > 641 && z < 664); }
-function isWater(x, z) { return z > BEACH_END && !onPier(x, z) && !(z > 600 && onIsland(x, z)); }
 function blockedLine(a, b) {
   const n = Math.ceil(dist(a, b) / 3);
   for (let i = 1; i < n; i++) {
     const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n;
-    if (near(x, z).some(s => s.h > 2 && x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && s.x1 - s.x0 > 2)) return true;
+    if (near(x, z).some(s => s.h > 2 && s.big && inSolid(s, x, z))) return true;
   }
   return false;
 }
@@ -144,34 +146,33 @@ function throwRider(c, imp, byPlayer) {
 // caída del jugador yendo en moto
 function fallOff(sp) { exitCar(true); hurt(sp * .9, { x: Math.sin(P.a) * sp * .6, y: 3, z: Math.cos(P.a) * sp * .6, kind: 'blast' }); if (!P.dead) { P.stun = 1.3; toast('¡Menuda caída!'); } }
 
-// tráfico: va de cruce en cruce por su carril derecho
-const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-const lane = (i, j, d, along) => ({ x: i * CELL + DIRS[d][0] * along - DIRS[d][1] * 3.5, z: j * CELL + DIRS[d][1] * along + DIRS[d][0] * 3.5 });
-function nextDir(i, j, d) {
-  const opts = [0, 1, 2, 3].filter(k => k !== (d + 2) % 4 && i + DIRS[k][0] >= 0 && i + DIRS[k][0] <= N && j + DIRS[k][1] >= 0 && j + DIRS[k][1] <= N);
-  return opts.includes(d) && Math.random() < .55 ? d : pick(opts);
-}
+// tráfico: recorre las calles por su carril derecho y rodea las glorietas
+const drivable = n => n.adj.filter(e => !e.ped && !e.quiet), ROADS = EDGES.filter(e => !e.ped && !e.quiet);
+const endGap = n => n.rb ? n.rb + 3 : 9;
+const laneAt = (e, dir, t) => edgePt(e, dir > 0 ? t : e.len - t, dir * e.hw * .5);
 function spawnTraffic(far) {
-  for (let tries = 0; tries < 20; tries++) {
-    const i = (Math.random() * (N + 1)) | 0, j = (Math.random() * (N + 1)) | 0, d = (Math.random() * 4) | 0;
-    const ni = i + DIRS[d][0], nj = j + DIRS[d][1];
-    if (ni < 0 || ni > N || nj < 0 || nj > N) continue;
-    const p = lane(i, j, d, rand(14, 50));
-    if (far && dist(p, P) < 70) continue;
-    if (cars.some(c => dist(c, p) < 10)) continue;
-    const c = spawnCar(Math.random() < .035 ? 'blindado' : pick(['sedan', 'sedan', 'sedan', 'taxi', 'furgo', 'deportivo', 'moto']), p.x, p.z, Math.atan2(DIRS[d][0], DIRS[d][1]));
-    c.driver = 'npc'; c.traffic = true; if (c.type === 'moto') addRider(c); c.ai = { i: ni, j: nj, d, exit: false, stuck: 0 };
+  for (let tries = 0; tries < 60; tries++) {
+    const e = pick(ROADS), dir = Math.random() < .5 ? 1 : -1; if (e.len < 30) continue;
+    const p = laneAt(e, dir, rand(12, e.len - 12)), d = dist(p, P);
+    if ((far && d < 70) || d > 210 || cars.some(c => dist(c, p) < 10)) continue;
+    const c = spawnCar(Math.random() < .035 ? 'blindado' : pick(['sedan', 'sedan', 'sedan', 'taxi', 'furgo', 'deportivo', 'moto']), p.x, p.z, Math.atan2(e.dx * dir, e.dz * dir));
+    c.driver = 'npc'; c.traffic = true; if (c.type === 'moto') addRider(c); c.ai = { e, dir, q: [], stuck: 0 };
     return;
   }
 }
-function trafficAI(c, dt) {
-  const ai = c.ai;
-  let target = ai.exit ? lane(ai.i, ai.j, ai.d, 9) : lane(ai.i, ai.j, ai.d, -9);
-  if (dist(c, target) < 3.5) {
-    if (ai.exit) { ai.i += DIRS[ai.d][0]; ai.j += DIRS[ai.d][1]; ai.exit = false; }
-    else { ai.d = nextDir(ai.i, ai.j, ai.d); ai.exit = true; }
-    target = ai.exit ? lane(ai.i, ai.j, ai.d, 9) : lane(ai.i, ai.j, ai.d, -9);
+function nextStreet(ai) {
+  const n = ai.dir > 0 ? ai.e.b : ai.e.a, out = drivable(n).filter(e => e !== ai.e), e = out.length ? pick(out) : ai.e, dir = e.a === n ? 1 : -1, exit = laneAt(e, dir, endGap(n) + 1);
+  ai.q = [];
+  if (n.rb) {      // en la glorieta se gira dejando la fuente a la izquierda
+    const p = laneAt(ai.e, ai.dir, ai.e.len - n.rb), R = n.rb * .72, a0 = Math.atan2(p.z - n.z, p.x - n.x); let d = a0 - Math.atan2(exit.z - n.z, exit.x - n.x); while (d < .25) d += 6.2832;
+    for (let k = .35; k < d - .3; k += .45) ai.q.push({ x: n.x + Math.cos(a0 - k) * R, z: n.z + Math.sin(a0 - k) * R });
   }
+  ai.q.push(exit); ai.e = e; ai.dir = dir;
+}
+function trafficAI(c, dt) {
+  const ai = c.ai; let target;
+  if (!ai.q.length) { const f = (c.x - ai.e.a.x) * ai.e.dx + (c.z - ai.e.a.z) * ai.e.dz, t = ai.dir > 0 ? f : ai.e.len - f, n = ai.dir > 0 ? ai.e.b : ai.e.a; if (t > ai.e.len - endGap(n)) nextStreet(ai); else target = laneAt(ai.e, ai.dir, Math.min(ai.e.len, Math.max(0, t) + 8)); }
+  if (ai.q.length) { target = ai.q[0]; if (dist(c, target) < 3.4) ai.q.shift(); }
   const fx_ = Math.sin(c.a), fz = Math.cos(c.a);
   const ahead = o => { const dx = o.x - c.x, dz = o.z - c.z, f = dx * fx_ + dz * fz; return f > 0 && f < 8 && Math.abs(dx * fz - dz * fx_) < 2; };
   let stop = cars.some(o => o !== c && o.y < 2 && ahead(o)) || (!P.car && !P.inside && ahead(P)) || peds.some(p => !p.down && ahead(p));
@@ -218,14 +219,14 @@ function driveCar(c, dt) {
     c.a -= input.x * .8 * dt;     // en pleno salto apenas se gobierna
   } else {
     const gas = input.a ? 1 : input.y < -.55 ? 1 : 0, brake = input.b ? 1 : input.y > .6 ? 1 : 0;
-    if (gas) c.v += (c.v < 0 ? 30 : t.acc * (1 - Math.max(0, c.v) / (t.max * sick) * .75)) * dt;
+    if (gas) c.v += (c.v < 0 ? 30 : t.acc * (S.hero ? 1.2 : 1) * (1 - Math.max(0, c.v) / (t.max * sick) * .75)) * dt;
     else if (brake) c.v -= (c.v > 0 ? 34 : t.acc * .7) * dt;
     else c.v -= c.v * .7 * dt;
     c.v = clamp(c.v, -10, t.max * sick);
     const hand = input.c && c.type !== 'lancha';
     if (hand) c.v -= c.v * 1.3 * dt;
     const grip = t.big ? .55 : clamp(Math.abs(c.v) / 9, 0, 1) * (1 - Math.abs(c.v) / t.max * .35);
-    c.a -= input.x * t.turn * grip * Math.sign(c.v || 1) * (hand ? 1.7 : 1) * dt;
+    c.a -= input.x * t.turn * (S.hero ? 1.12 : 1) * grip * Math.sign(c.v || 1) * (hand ? 1.7 : 1) * dt;
     if (hand && Math.abs(c.v) > 12) particle(c.x - Math.sin(c.a) * 2, .2, c.z - Math.cos(c.a) * 2, '#ddd', .5, 0, 1, 0, .5);
     if (c.type === 'moto') c.mesh.rotation.z = input.x * grip * .4;
     if (c.type === 'lancha') {
@@ -244,15 +245,16 @@ function moveCar(c, dt) {
   const hv = c.t.plane ? c.v * Math.cos(c.pitch || 0) : c.v; c.x += Math.sin(c.a) * hv * dt; c.z += Math.cos(c.a) * hv * dt;
   let hit = false;
   if (c.type === 'lancha') {
-    c.x = clamp(c.x, WORLD.x0, WORLD.x1); c.z = clamp(c.z, -999, SEA_END - 6);
-    if (c.z < BEACH_END + 2 || (Math.abs(c.x - 96) < 6 && c.z < BEACH_END + 36) || Math.hypot(c.x - ISLAND.x, c.z - ISLAND.z) < ISLAND.r + 3) { c.x = ox; c.z = oz; hit = true; }
+    c.x = clamp(c.x, WORLD.x0, WORLD.x1); c.z = clamp(c.z, WORLD.z0, WORLD.z1);
+    if (!isWater(c.x + Math.sin(c.a) * 2.5 * Math.sign(c.v || 1), c.z + Math.cos(c.a) * 2.5 * Math.sign(c.v || 1)) || !isWater(c.x, c.z)) { c.x = ox; c.z = oz; hit = true; }
   } else {
     const rad = c.type === 'moto' ? .8 : c.t.air ? 2 : c.t.big ? 1.9 : 1.35, f = c.type === 'moto' ? .8 : c.t.big ? 1.8 : 1.4;
     for (const off of [f, -f]) {
       const p = { x: c.x + Math.sin(c.a) * off, z: c.z + Math.cos(c.a) * off }, px = p.x, pz = p.z;
       if (collide(p, rad, c.y + .3)) { c.x += p.x - px; c.z += p.z - pz; hit = true; }
     }
-    c.x = clamp(c.x, WORLD.x0, WORLD.x1); c.z = clamp(c.z, WORLD.z0, c.t.air && (c.y > 2 || onIsland(c.x, c.z)) ? SEA_END : BEACH_END - 1.5);
+    c.x = clamp(c.x, WORLD.x0, WORLD.x1); c.z = clamp(c.z, WORLD.z0, WORLD.z1);
+    if (!c.t.air && isWater(c.x, c.z)) { c.x = ox; c.z = oz; hit = true; }
     if (c.t.heli && c.y <= 0 && isWater(c.x, c.z)) { wreck(c); }
     if (!c.t.air) {      // rampas y saltos
       const f = rampH(c.x, c.z);
@@ -310,17 +312,16 @@ function makeNPC(x, z, shirt, pants) {
   const mesh = makePerson(shirt, pants); scene.add(mesh); mesh.position.set(x, 0, z);
   return { x, z, a: 0, mesh, hp: 60, down: 0, flee: 0, cool: rand(.5, 1.5), speed: 0, phase: rand(0, 9) };
 }
+const PLAZAS = [[-4, -14, 28, 6], [-74, 50, 22, 14], [-160, -190, 22, 11], [344, 30, 26, 6], [344, 120, 28, 30], [-256, -86, 22, 9], [-222, -22, 5, 30], [306, -246, 14, 14]];
 function spawnPed(far) {
-  for (let tries = 0; tries < 10; tries++) {
-    const i = (Math.random() * N) | 0, j = (Math.random() * N) | 0;
-    const x0 = i * CELL + ROAD + 1.6, x1 = (i + 1) * CELL - ROAD - 1.6, z0 = j * CELL + ROAD + 1.6, z1 = (j + 1) * CELL - ROAD - 1.6;
-    const loop = [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }];
-    if (Math.random() < .5) loop.reverse();
-    const k = (Math.random() * 4) | 0, a = loop[k], b = loop[(k + 1) % 4], t = Math.random();
-    const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
-    if (far && Math.hypot(x - P.x, z - P.z) < 55) continue;
+  for (let tries = 0; tries < 50; tries++) {
+    let loop; const plz = Math.random() < .3 && pick(PLAZAS);
+    if (plz) loop = [0, 1, 2, 3].map(() => ({ x: plz[0] + rand(-plz[2], plz[2]), z: plz[1] + rand(-plz[3], plz[3]) }));
+    else { const e = pick(EDGES), s = Math.random() < .5 ? 1 : -1, g = e.ped ? rand(-3, 3) : s * (e.hw + 1.9), a = e.a.rb || 9, b = e.len - (e.b.rb || 9); if (b - a < 8) continue; loop = [edgePt(e, a, g), edgePt(e, b, g)]; if (s < 0) loop.reverse(); }
+    const k = (Math.random() * loop.length) | 0, a = loop[k], b = loop[(k + 1) % loop.length], t = Math.random(), x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, d = Math.hypot(x - P.x, z - P.z);
+    if ((far && d < 34) || d > Q().pfar + 40) continue;
     const p = makeNPC(x, z, pick(PED_COLORS), pick(['#333', '#1d3557', '#6b705c', '#ddd']));
-    p.loop = loop; p.k = (k + 1) % 4; p.walk = rand(1.6, 2.6); peds.push(p); return;
+    p.loop = loop; p.k = (k + 1) % loop.length; p.walk = rand(1.4, 2.4); peds.push(p); return;
   }
 }
 function walkTo(p, tx, tz, sp, dt) {
@@ -353,12 +354,13 @@ function updatePeds(dt) {
       } else p.speed = 0;
     } else if (p.flee > 0) {
       p.flee -= dt; walkTo(p, p.x * 2 - P.x, p.z * 2 - P.z, p.hp < 35 ? 3 : 6.5, dt);
-    } else {
+    } else if (p.hold > 0) { p.speed = 0; }
+    else {
       const t = p.loop[p.k];
       walkTo(p, t.x, t.z, p.walk, dt);
-      if (Math.hypot(t.x - p.x, t.z - p.z) < .8) p.k = (p.k + 1) % 4;
+      if (Math.hypot(t.x - p.x, t.z - p.z) < .8) p.k = (p.k + 1) % p.loop.length;
     }
-    collide(p, .5, 0); if (isWater(p.x, p.z)) p.z = BEACH_END - 1;
+    collide(p, .5, 0); if (isWater(p.x, p.z)) { p.x -= Math.sin(p.a); p.z -= Math.cos(p.a); p.flee = 0; }
     placeNPC(p, dt);
   }
 }
@@ -387,7 +389,7 @@ function dropMoney(x, z, amount) {
   const m = new THREE.Mesh(unitBox, glow('#4ade80')); m.scale.set(.8, .35, .5); m.position.set(x, .8, z); scene.add(m);
   pickups.push({ x, z, m, amount, life: 25 });
 }
-const PKG_SPOTS = [[20, 20], [52, 350], [364, 20], [180, 210], [230, 414], [345, 225], [12, 190], [96, 456], [300, 96], [160, 32]];
+const PKG_SPOTS = [[-272, -160], [-90, 58], [344, 188], [60, 318], [306, -240], [165, -306], [-60, 190], [344, 95], [-500, 40], [-230, -30]];
 let pkgs = [];
 function buildPackages() {
   pkgs = PKG_SPOTS.map(([x, z], i) => {
@@ -399,15 +401,15 @@ function updatePickups(dt) {
   for (let i = pickups.length - 1; i >= 0; i--) {
     const p = pickups[i]; p.life -= dt; p.m.rotation.y += dt * 4;
     const got = !P.inside && dist(p, P) < 2.2 && P.y < 3;
-    if (got) { earn(p.amount); toast('+$' + p.amount); }
+    if (got) { earn(p.amount); toast('+' + p.amount + ' €'); }
     if (got || p.life <= 0) { scene.remove(p.m); pickups.splice(i, 1); }
   }
   for (const k of pkgs) {
     k.m.visible = !S.packages.includes(k.i); k.m.rotation.y += dt * 2;
     if (k.m.visible && !P.inside && dist(k, P) < 2.8 && P.y < 4) {
       S.packages.push(k.i); earn(100);
-      toast(`Flamenco de cristal ${S.packages.length}/${PKG_SPOTS.length}\n+$100`);
-      if (S.packages.length === PKG_SPOTS.length) { earn(3000); toast('¡Colección completa! +$3000'); }
+      toast(`Gato de cristal ${S.packages.length}/${PKG_SPOTS.length}\n+100 €`);
+      if (S.packages.length === PKG_SPOTS.length) { earn(3000); toast('¡Colección completa! +3000 €'); }
       save();
     }
   }
@@ -455,12 +457,10 @@ function updatePolice(dt) {
   if (!inCity(W.x, W.z)) {      // fuera de la ciudad llegan campo a través
     if (active.length < Math.min(wanted, 3) && !home && !inBase(W.x, W.z) && Math.random() < dt * .4) {
       const a = rand(0, 6.28), p = { x: W.x + Math.sin(a) * 85, z: W.z + Math.cos(a) * 85 };
-      if (p.x > WORLD.x0 && p.x < WORLD.x1 && p.z > WORLD.z0 && p.z < BEACH_END - 4 && !collide(Object.assign({}, p), 3, 0)) { const c = spawnCar('poli', p.x, p.z, Math.atan2(W.x - p.x, W.z - p.z)); c.driver = 'cop'; c.chase = { back: 0 }; }
+      if (p.x > WORLD.x0 && p.x < WORLD.x1 && p.z > WORLD.z0 && !isWater(p.x, p.z) && !collide(Object.assign({}, p), 3, 0)) { const c = spawnCar('poli', p.x, p.z, Math.atan2(W.x - p.x, W.z - p.z)); c.driver = 'cop'; c.chase = { back: 0 }; }
     }
   } else if (active.length < Math.min(wanted, 4) && !home && Math.random() < dt * .7) {
-    const i = clamp(Math.round(W.x / CELL) + (pick([-1, 1]) * (1 + (Math.random() * 2 | 0))), 0, N);
-    const j = clamp(Math.round(W.z / CELL) + (pick([-1, 0, 1])), 0, N);
-    const p = { x: i * CELL, z: j * CELL };
+    const n = pick(Object.values(NODES).filter(k => drivable(k).length && dist(k, W) < 150)) || NODES.SOL, p = laneAt(drivable(n)[0], drivable(n)[0].a === n ? 1 : -1, (n.rb || 6) + 2);
     if (dist(p, W) > 45 && !cars.some(c => dist(c, p) < 6)) { const c = spawnCar(wanted > 4 && Math.random() < .5 ? 'jeep' : 'poli', p.x, p.z, Math.atan2(W.x - p.x, W.z - p.z), wanted > 4 ? '#5f6b45' : undefined); c.driver = 'cop'; c.chase = { back: 0 }; }
   }
   let nearest = 999, seen = !!rob;
@@ -474,14 +474,9 @@ function updatePolice(dt) {
     // apunta al jugador, o al cruce más cercano si hay edificios en medio
     let t = W;
     if (blind && inCity(c.x, c.z)) {
-      const i = Math.round(c.x / CELL), j = Math.round(c.z / CELL);
-      let best = 1e9;
-      for (const [di, dj] of DIRS) {
-        const n = { x: (i + di) * CELL, z: (j + dj) * CELL };
-        if (i + di < 0 || i + di > N || j + dj < 0 || j + dj > N) continue;
-        const s = dist(n, W) + (dist(c, n) < 8 ? 200 : 0); if (s < best) { best = s; t = n; }
-      }
-      if (Math.abs(c.x - i * CELL) > 6 && Math.abs(c.z - j * CELL) > 6) t = { x: i * CELL, z: j * CELL };
+      const g = c.chase; if (!g.path || T > g.pathT) { g.path = findRoute(c, W).slice(1); g.pathT = T + 2.5; }
+      while (g.path.length > 1 && Math.hypot(g.path[0][0] - c.x, g.path[0][1] - c.z) < 7) g.path.shift();
+      t = { x: g.path[0][0], z: g.path[0][1] };
     }
     const diff = angDiff(Math.atan2(t.x - c.x, t.z - c.z), c.a), halt = reach && !home && d < (pc ? 13 : 15) && !blind;
     if (halt) { c.v += clamp(-c.v, -34 * dt, 34 * dt); if (Math.abs(c.v) < 3 && cops.length < wanted + 3) getOut(c); }
@@ -530,7 +525,7 @@ function updatePolice(dt) {
       if (Math.random() < .5) { if (pc && P.car) damageCar(pc, 6); else hurt((k.soldier ? 3 : 5) + wanted, shotImp(k, P, 2.8)); }
       if (P.dead) return;
     }
-    if (same && !P.dead && P.y < 2 && d < 1.7 && !P.car && P.speed < 4) { k.hold += dt; if (k.hold > 1.3) { face(P); placeNPC(k, dt); busted(); return; } }
+    if (same && !(k.room && mission && mission.d.bank) && !P.dead && P.y < 2 && d < 1.7 && !P.car && P.speed < 4) { k.hold += dt; if (k.hold > 1.3) { face(P); placeNPC(k, dt); busted(); return; } }
     else k.hold = Math.min(k.hold, 0);
     placeNPC(k, dt);
   }
@@ -575,7 +570,7 @@ function fireRocket() {
 }
 
 /* armas tiradas por la ciudad: reaparecen al minuto */
-const GUN_SPOTS = [['cohete', 270, 668], ['franco', 560, 208], ['fusil', 664, 122], ['granada', -190, 124],['bate', 100, 318], ['pistola', 160, 186], ['escopeta', 40, 125], ['metra', 230, 317], ['cohete', 352, 52], ['escopeta', 310, 414]];
+const GUN_SPOTS = [['cohete', 60, 408], ['franco', 650, 76], ['fusil', 754, -10], ['granada', -532, 62], ['bate', -60, 170], ['pistola', 30, -160], ['escopeta', -262, -108], ['metra', 330, 128], ['escopeta', 90, 276], ['pistola', 90, 180]];
 let guns = [];
 function buildGunSpots() {
   guns = GUN_SPOTS.map(([k, x, z]) => {
@@ -597,8 +592,7 @@ function updateGuns(dt) {
 
 function dressPlayer() {
   if (P.mesh) scene.remove(P.mesh);
-  const o = OUTFITS[S.outfit];
-  P.mesh = makePerson(o.shirt, o.pants, '#2b1b12'); scene.add(P.mesh);
+  P.mesh = heroMesh(S.hero); scene.add(P.mesh);
 }
 function hurt(n, imp) {
   if (P.dead || P.invul > 0) return;
@@ -610,7 +604,7 @@ function die(title, where, cost, imp) {
   if (P.dead) return;
   const arrest = where === 'poli';
   if (P.car) exitCar(true);
-  P.arrest = arrest; P.dead = arrest ? 3 : 2.3; P.stun = 0; S.hp = 0; Snd.fail(); toast(`${title}\n-$${cost}`, 4);
+  P.arrest = arrest; P.dead = arrest ? 3 : 2.3; P.stun = 0; S.hp = 0; Snd.fail(); toast(`${title}\n-${cost} €`, 4);
   if (!arrest) { P.mesh.visible = true; P.rag = startRag(P.mesh, imp || { x: rand(-1.5, 1.5), y: .4, z: rand(-1.5, 1.5), kind: 'shot' }, { player: true, room: P.inside, vx: Math.sin(P.a) * P.speed * .7, vz: Math.cos(P.a) * P.speed * .7 }); }
   if (mission) failMission('');
   taxi = null;
@@ -624,7 +618,7 @@ function respawn() {
   if (P.rag) { dropRag(rags.indexOf(P.rag)); P.rag = null; }
   P.arrest = false; dressPlayer(); Snd.music(false);
   const pl = places.find(p => p.id === where);
-  P.x = pl.x; P.z = pl.z + 2; P.y = 0; P.a = 0; camYaw = Math.PI; camPitch = .4;
+  P.x = pl.x + pl.nx * 2; P.z = pl.z + pl.nz * 2; P.y = 0; P.a = Math.atan2(pl.nx, pl.nz); camYaw = P.a; camPitch = .4;
   S.money = Math.max(0, S.money - cost); S.hp = 100; P.invul = 3; clearWanted(); save();
 }
 
@@ -656,7 +650,7 @@ function exitCar(force) {
     if (!collide(q, .5, 0)) { P.x = p.x; P.z = p.z; ok = true; break; }
   }
   if (!ok) { P.x = c.x; P.z = c.z; }
-  if (c.type === 'lancha' && Math.abs(c.x - 96) < 16 && c.z < BEACH_END + 42) { P.x = 96; P.z = Math.min(c.z, BEACH_END + 32); }
+  if (c.type === 'lancha' && Math.abs(c.x - 60) < 16 && c.z < 336) { P.x = 60; P.z = clamp(c.z, 290, 320); }
   P.y = high ? alt : 0; P.vy = 0; P.air = high; P.a = c.a; if (high && !force) toast('¡Salto! El paracaídas se abre solo');
   if (taxi) { taxi = null; toast('Turno de taxi terminado'); }
 }
@@ -751,7 +745,7 @@ function updatePlayer(dt) {
   } else {
     collide(P, .55, P.y);
     for (const c of cars) if (c.y < 1.5 && dist(c, P) < 2) { const d = dist(c, P) || 1; P.x += (P.x - c.x) / d * (2 - d); P.z += (P.z - c.z) / d * (2 - d); if (Math.abs(c.v) > 6 && c.driver) hurt(Math.abs(c.v) * .8, { x: Math.sin(c.a) * c.v * .75, y: 2.5, z: Math.cos(c.a) * c.v * .75, kind: 'car' }), c.v *= .3; if (P.dead) return; }
-    P.x = clamp(P.x, WORLD.x0, WORLD.x1); P.z = clamp(P.z, WORLD.z0, SEA_END - 4);
+    P.x = clamp(P.x, WORLD.x0, WORLD.x1); P.z = clamp(P.z, WORLD.z0, WORLD.z1);
   }
   if (!input.a) P.noFire = false;
   const shop = aEdge && robbable();
@@ -789,26 +783,31 @@ function context() {
     if (P.z > r.oz + r.D / 2 - 2.2 && Math.abs(P.x - r.ox) < 2.5) return { label: 'Salir a la calle', run: leave };
     if (rob) return null;
     const near = r.id === 'casa' ? true : r.id === 'disco' ? P.z < 0 : P.z < 0 && Math.abs(P.x - r.ox) < 5 || (r.id === 'casino' && P.x > r.ox);
-    if (near) return { label: { casa: 'Mi piso', armas: 'Comprar', burger: 'Pedir', ropa: 'Probarme ropa', banco: 'Ventanilla', casino: 'Apostar', disco: 'Pinchadiscos', hospital: 'Recepción', poli: 'Mostrador', coches: 'Comprar vehículo' }[r.id], run: () => talk(r.place) };
+    const act = roomAction(r); if (act) return act; if (r.id === 'palacio' || r.id === 'catedral') return null;
+    if (near) return { label: { taberna: 'La Chata', churros: 'Pedir', mercado: 'Comprar', prado: 'Taquilla', atocha: 'Billetes', tablao: 'Barra',  casa: 'Mi piso', armas: 'Comprar', burger: 'Pedir', ropa: 'Probarme ropa', banco: 'Ventanilla', casino: 'Apostar', disco: 'Pinchadiscos', hospital: 'Recepción', poli: 'Mostrador', coches: 'Comprar vehículo' }[r.id], run: () => talk(r.place) };
     return null;
   }
   const door = places.find(p => !p.drive && dist(p, P) < 3.2);
   if (door) return { label: 'Entrar: ' + door.name, run: () => enter(door) };
   const deal = nearDeal(); if (deal) return { label: 'En venta: ' + deal.name, run: () => offerDeal(deal) };
-  const c = nearestCar();
+  const v = nearVecino(); if (v) return { label: 'Hablar: ' + CAST[v.id][0].split(',')[0], run: () => talkVecino(v) };
+  const st = nearMetro(); if (st) return { label: 'Metro: ' + st.name, run: () => openMetro(st) };
+  if (nearArena()) return { label: 'Combate en el ruedo', run: openArena };
+  const c = nearestCar(), p = nearPed();
+  if (p && !(c && dist(c, P) < dist(p, P) + 1)) return { label: 'Hablar', run: () => talkPed(p) };
   if (c) return { label: c.driver ? 'Robar ' + c.t.name : 'Subir: ' + c.t.name, run: () => enterCar(c) };
   return null;
 }
 function enter(pl) {
   if (wanted > 2 && pl.id !== 'casa') { toast('¡La puerta está cerrada con tanta policía!'); return; }
-  const r = interiors[pl.id]; r.place = pl; P.back = { x: pl.x, z: pl.z + 1 };
+  const r = interiors[pl.id]; r.place = pl; P.back = { x: pl.x + pl.nx, z: pl.z + pl.nz, a: Math.atan2(pl.nx, pl.nz) };
   save(); P.inside = r; P.x = r.ox; P.z = r.oz + r.D / 2 - 1.6; P.a = Math.PI; P.y = 0;
-  camYaw = Math.PI; Snd.music(pl.id === 'disco' || pl.id === 'burger' || pl.id === 'ropa');
+  camYaw = Math.PI; Snd.music(pl.id === 'disco' || pl.id === 'burger' || pl.id === 'ropa' || pl.id === 'tablao');
   toast(pl.name);
 }
 function leave() {
   for (const k of cops) if (k.room) { k.room = null; k.wait = rand(.8, 2); k.x = P.back.x + rand(-1, 1); k.z = P.back.z; }
-  P.inside = null; P.x = P.back.x; P.z = P.back.z + 1; P.a = 0; camYaw = 0; Snd.music(false);
+  P.inside = null; P.x = P.back.x; P.z = P.back.z; P.a = camYaw = P.back.a; Snd.music(false);
 }
 
 /* ---------- trabajos y misiones ---------- */
@@ -816,14 +815,9 @@ const beacon = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 30, 18, 1, true),
 beacon.visible = false; scene.add(beacon);
 const starter = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 7, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xc77dff, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false }));
 scene.add(starter);
-const START = { x: 1 * CELL + 14, z: 4 * CELL + 52 };   // junto a tu piso
+const START = curbAt('SBE TRI', .72, 1, 2);   // junto a tu piso
 
-function roadSpot(minD) {
-  for (;;) {
-    const p = Math.random() < .5 ? { x: ((Math.random() * (N + 1)) | 0) * CELL + 3.5, z: rand(20, SIZE - 20) } : { x: rand(20, SIZE - 20), z: ((Math.random() * (N + 1)) | 0) * CELL + 3.5 };
-    if (dist(p, P) > minD) return p;
-  }
-}
+function roadSpot(minD) { for (;;) { const e = pick(ROADS), p = laneAt(e, Math.random() < .5 ? 1 : -1, rand(12, Math.max(13, e.len - 12))); if (dist(p, P) > minD) return p; } }
 function startTaxi() { taxi = { stage: 0, n: 0 }; nextFare(); }
 function nextFare() { taxi.stage = 0; taxi.target = roadSpot(60); toast('Recoge al pasajero'); }
 function updateTaxi() {
@@ -831,44 +825,14 @@ function updateTaxi() {
   const t = taxi.target;
   if (dist(P, t) < 5 && Math.abs(P.car.v) < 4) {
     if (taxi.stage === 0) { taxi.stage = 1; taxi.from = t; taxi.target = roadSpot(110); toast('«¡Deprisa, por favor!»'); }
-    else { const pay = Math.round(40 + dist(taxi.from, t) * .5); taxi.n++; S.jobs++; earn(pay); toast(`Carrera ${taxi.n} completada\n+$${pay}`); save(); nextFare(); }
+    else { const pay = Math.round(40 + dist(taxi.from, t) * .5); taxi.n++; S.jobs++; earn(pay); toast(`Carrera ${taxi.n} completada\n+${pay} €`); save(); nextFare(); }
   }
 }
 
-const MISSIONS = [
-  { name: '1 · El paquete', brief: 'La Chata, tu contacto, necesita que alguien lleve «un paquete sin preguntas» del parque a la playa.', pay: 300,
-    start(m) { m.step = 0; m.target = { x: 2 * CELL + 32, z: 3 * CELL + 42 }; },
-    text: m => m.step ? 'Entrega el paquete en la playa' : 'Recoge el paquete en el parque central',
-    update(m) { if (dist(P, m.target) < 4) { if (!m.step) { m.step = 1; m.target = { x: 250, z: SIZE + 30 }; toast('Paquete recogido'); Snd.coin(); } else return true; } } },
-  { name: '2 · El Rayo rojo', brief: '«Hay un deportivo rojo aparcado junto a la comisaría. Tráelo al taller sin destrozarlo».', pay: 800,
-    start(m) { m.car = spawnCar('deportivo', 4 * CELL + 32, 2 * CELL + 4, Math.PI / 2, '#ff1f3d'); m.car.keep = true; m.target = m.car; },
-    text: m => P.car === m.car ? 'Lleva el Rayo al taller (T)' : 'Roba el deportivo rojo',
-    update(m) {
-      if (m.car.dead || m.car.burn) return 'Has destrozado el coche';
-      const t = places.find(p => p.id === 'taller');
-      if (P.car === m.car) { if (!m.stolen) { m.stolen = true; crime(30); } m.target = t; if (dist(P, t) < 7) { m.car.v = 0; exitCar(true); removeCar(m.car); clearWanted(); return true; } }
-      else m.target = m.car;
-    } },
-  { name: '3 · La carrera', brief: '«Cruza los ocho puntos de control antes de que se acabe el tiempo. Necesitas un vehículo».', pay: 1200,
-    start(m) { m.pts = [[2, 5], [5, 5], [5, 2], [3, 2], [3, 0], [0, 0], [0, 3], [1, 5]].map(p => ({ x: p[0] * CELL, z: p[1] * CELL })); m.i = 0; m.time = 85; m.target = m.pts[0]; },
-    text: m => m.i === 0 ? 'Sube a un vehículo y ve a la salida' : `Control ${m.i}/8 · ${Math.ceil(m.time)} s`,
-    update(m, dt) {
-      if (m.i > 0) { m.time -= dt; if (m.time <= 0) return 'Se acabó el tiempo'; }
-      if (P.car && !isAir(P.car) && dist(P, m.target) < 8) { m.i++; Snd.coin(); if (m.i >= m.pts.length) { const t = 85 - m.time; if (!S.raceBest || t < S.raceBest) S.raceBest = t; return true; } m.target = m.pts[m.i]; }
-    } },
-  { name: '4 · Cuentas pendientes', brief: '«Los Cangrejos me deben dinero. Están en el aparcamiento de la playa. Convéncelos». Lleva un arma si puedes.', pay: 1500,
-    start(m) { m.target = { x: 320, z: SIZE + 30 }; m.thugs = [0, 1, 2, 3].map(i => { const k = makeNPC(312 + i * 5, SIZE + 28 + (i % 2) * 8, '#e85d04', '#370617'); k.thug = true; k.keep = true; k.hp = 90; peds.push(k); return k; }); },
-    text: m => `Derriba a Los Cangrejos (${m.thugs.filter(k => k.down).length}/4)`,
-    update(m) { const a = m.thugs.find(k => !k.down); if (!a) return true; m.target = a; },
-    end(m) { for (const k of m.thugs) { k.keep = false; k.thug = false; if (!k.down) { scene.remove(k.mesh); peds.splice(peds.indexOf(k), 1); } } } },
-  { name: '5 · El gran golpe', brief: '«El último trabajo: atraca el Banco del Puerto, despista a la policía y vuelve a tu piso». Necesitas un arma.', pay: 5000,
-    start(m) { m.step = 0; m.target = places.find(p => p.id === 'banco'); },
-    text: m => m.step ? (wanted ? 'Despista a la policía' : 'Vuelve a tu piso (C)') : 'Atraca el banco: entra con un arma y ve a la ventanilla',
-    update(m) { if (m.step) { m.target = places.find(p => p.id === 'casa'); if (!wanted && (P.inside ? P.inside.id === 'casa' : dist(P, m.target) < 5)) return true; } } },
-];
+const MISSIONS = [];      // se rellenan en historia.js
 function startMission() {
-  const d = MISSIONS[S.mission % MISSIONS.length];
-  mission = { d }; taxi = null; d.start(mission); toast(d.name);
+  const d = MISSIONS[S.mission % MISSIONS.length], go = () => { mission = { d }; taxi = null; d.start(mission); toast(d.act ? d.act + '\n' + d.name : d.name, 3); };
+  d.intro ? talkScene(d.intro, go) : go();
 }
 function failMission(why) {
   if (!mission) return;
@@ -886,10 +850,11 @@ function updateMission(dt) {
   if (!mission) return;
   const res = mission.d.update(mission, dt);
   if (res === true) {
-    const d = mission.d;
-    if (d.end) d.end(mission);
-    mission = null; S.mission++; earn(d.pay); Snd.win();
-    toast(`MISIÓN SUPERADA\n+$${d.pay}` + (S.mission === MISSIONS.length ? '\n¡Eres el rey de Puerto Neón!' : ''), 4); save();
+    const m = mission, d = m.d, pay = d.pay; if (d.end) d.end(m);
+    mission = null; if (d.side) { S.favors++; if (d.win) d.win(); } else S.mission++;
+    earn(pay); Snd.win(); S.rep = Math.min(100, S.rep + 1);
+    const msg = `${d.side ? 'ENCARGO COMPLETADO' : 'MISIÓN SUPERADA'}${pay ? `\n+${pay} €` : ''}` + (!d.side && S.mission === MISSIONS.length ? '\n¡La isla de Madrid es vuestra!' : ''), out = typeof d.outro === 'function' ? d.outro(m) : d.outro;
+    const fin = () => { toast(msg, 4); save(); }; out ? talkScene(out, fin) : fin();
   } else if (res) failMission(res);
 }
 function target() { return mission ? mission.target : taxi ? taxi.target : waypoint; }
@@ -899,10 +864,10 @@ function updateSky(dt) {
   S.time = (S.time + dt / 25) % 24;       // un día dura 10 minutos
   const f = P.inside ? 0 : 26;
   updateGfx(scene, camera, S.time, T, P.x + Math.sin(camYaw) * f, P.z + Math.cos(camYaw) * f, !!P.inside);
-  city.userData.foam.position.z = BEACH_END - 1.2 + Math.sin(T * .6) * .9;
-  if (P.inside && P.inside.tiles) {
-    P.inside.tiles.forEach((t, n) => t.material.color.setHSL(((n * .13 + Math.floor(T * 2) * .21) % 1), .8, .5));
-    P.inside.dancers.forEach((d, n) => { d.rotation.y = Math.sin(T * 3 + n) * 1.5; d.position.y = Math.abs(Math.sin(T * 6 + n)) * .25; const u = d.userData; u.armL.rotation.x = -2 + Math.sin(T * 7 + n); u.armR.rotation.x = -2 - Math.sin(T * 7 + n); });
+  city.userData.foam.material.opacity = .32 + Math.sin(T * .8) * .12;
+  if (P.inside && P.inside.dancers.length) {
+    if (P.inside.tiles) P.inside.tiles.forEach((t, n) => t.material.color.setHSL(((n * .13 + Math.floor(T * 2) * .21) % 1), .8, .5));
+    P.inside.dancers.forEach((d, n) => { d.rotation.y = Math.sin(T * 3 + n) * 1.5; d.position.y = (d.userData.y0 || 0) + Math.abs(Math.sin(T * 6 + n)) * (d.userData.y0 ? .06 : .25); const u = d.userData; u.armL.rotation.x = -2 + Math.sin(T * 7 + n); u.armR.rotation.x = -2 - Math.sin(T * 7 + n); });
   }
 }
 function updateCamera(dt) {
@@ -913,8 +878,7 @@ function updateCamera(dt) {
   if (P.zoom) { camera.position.set(P.x + Math.sin(camYaw) * .6 - Math.cos(camYaw) * .5, P.y + 1.95 + groundH(P.x, P.z), P.z + Math.cos(camYaw) * .6 + Math.sin(camYaw) * .5); camera.lookAt(P.x + Math.sin(camYaw) * 40, P.y + 1.5 - (camPitch - .3) * 26, P.z + Math.cos(camYaw) * 40); return; }
   if (P.inside) {
     const r = P.inside, portrait = camera.aspect < 1;
-    camera.position.set(r.ox + (P.x - r.ox) * .3, portrait ? 19 : 13, r.oz + (portrait ? 17 : 13));
-    camera.lookAt(r.ox + (P.x - r.ox) * .3, 0, r.oz);
+    const f = r.W > 18 ? .75 : .3, x = r.ox + (P.x - r.ox) * f, z = r.oz + (P.z - r.oz) * (r.D > 14 ? .7 : 0); camera.position.set(x, portrait ? 19 : 13, z + (portrait ? 17 : 13)); camera.lookAt(x, 0, z);
     return;
   }
   if (c && camIdle > 1.2 && Math.abs(c.v) > 1) camYaw += angDiff(c.a + (c.v < -3 ? Math.PI : 0), camYaw) * Math.min(1, dt * (c.t.plane ? 5 : c.t.big ? .8 : 3));
@@ -925,7 +889,7 @@ function updateCamera(dt) {
   // acercar la cámara si hay un edificio en medio
   for (let s = 1.5; s <= d; s += .5) {
     const x = P.x + dx * s, z = P.z + dz * s, y = ty + dy * s;
-    if (near(x, z).some(o => y < o.h && o.x1 - o.x0 > 2 && x > o.x0 - 1.3 && x < o.x1 + 1.3 && z > o.z0 - 1.3 && z < o.z1 + 1.3)) { d = Math.max(2, s - .6); break; }
+    if (near(x, z).some(o => y < o.h && o.big && inSolid(o, x, z, 1.3))) { d = Math.max(2, s - .6); break; }
   }
   camera.position.set(P.x + dx * d, Math.max(.6 + Math.max(0, groundH(P.x + dx * d, P.z + dz * d)), ty + dy * d), P.z + dz * d);
   camera.lookAt(P.x, ty, P.z);
@@ -936,10 +900,11 @@ function update(dt) {
   T += dt;
   updatePlayer(dt); OUT = outdoors();
   for (const c of [...cars]) { if (c.ai && !c.dead) trafficAI(c, dt); moveCar(c, dt); }
-  for (const c of [...cars]) if ((c.driver === 'npc' && dist(c, P) > 230) || (c.traffic && !c.driver && !c.used && !P.inside && dist(c, P) > 130)) removeCar(c);
+  for (const c of [...cars]) if ((c.driver === 'npc' && !c.keep && dist(c, P) > 230) || (c.traffic && !c.driver && !c.used && !P.inside && dist(c, P) > 130)) removeCar(c);
   if (cars.filter(c => c.ai).length < Q().cars && Math.random() < dt * 2) spawnTraffic(true);
+  if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 60) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
   if (peds.length < Q().peds && Math.random() < dt * 2) spawnPed(true);
-  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); updateFx(dt);
+  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); updateMate(dt); updateVecinos(dt); updateFx(dt);
   updateCamera(dt); updateSky(dt);
   const t = target();
   beacon.visible = !!t && !P.inside;
@@ -947,28 +912,23 @@ function update(dt) {
   if (waypoint && !P.inside && dist(P, waypoint) < 7) { waypoint = null; toast('Has llegado'); }
 }
 
+const GARAGE = i => { const p = curbAt('SBE TRI', .28 + i * .09, 1, -1.6); return [p.x, p.z, p.along]; };
 function parkedCars() {
-  spawnCar('sedan', 1 * CELL + 30, 5 * CELL - 4.5, Math.PI / 2, '#3a86ff');
-  spawnCar('moto', 1 * CELL + 40, 5 * CELL - 4.5, Math.PI / 2, '#ff4fa3');
-  spawnCar('taxi', 3 * CELL - 4.5, 4 * CELL + 30, 0);
-  spawnCar('deportivo', 4 * CELL + 4.5, 3 * CELL + 26, 0, '#ffd166');
-  spawnCar('poli', 4 * CELL + 14, 2 * CELL + 4.5, Math.PI / 2);
-  spawnCar('furgo', 2 * CELL + 4.5, 1 * CELL + 30, 0);
-  spawnCar('moto', 250, SIZE + 12, Math.PI / 2, '#06d6a0');
-  spawnCar('heli', HELIPAD.x, HELIPAD.z, -Math.PI / 2);
-  spawnCar('lancha', 103, BEACH_END + 24, 0, '#ffffff');
+  const put = (type, key, f, side, col) => { const p = curbAt(key, f, side, -1.5); spawnCar(type, p.x, p.z, p.along + (side > 0 ? 0 : Math.PI), col); };
+  put('sedan', 'SBE TRI', .7, -1, '#3a86ff'); put('moto', 'SBE TRI', .6, -1, '#ff4fa3'); put('taxi', 'SOL CAN', .5, 1); put('deportivo', 'COL VEL', .6, -1, '#ffd166'); put('poli', 'TRI QUE', .62, 1); put('furgo', 'TIR LAV', .3, -1); put('moto', 'LAT PTO', .4, 1, '#06d6a0'); put('sedan', 'ATO RSE', .3, 1); put('moto', 'ALC RNE', .6, 1, '#ff8c42');
+  spawnCar('lancha', 67, 312, 0, '#ffffff'); { const b = { x: 212, z: -330 }; spawnCar('heli', b.x + 40, b.z + 12, 0); }
   for (const [t, x, z, a, col] of PARKED2) spawnCar(t, x, z, a, col).keep = true;
-  S.garage.forEach((type, i) => spawnCar(type, 1 * CELL + 14 + i * 8, 5 * CELL + 4.5, -Math.PI / 2, '#c77dff'));
+  S.garage.forEach((type, i) => spawnCar(type, ...GARAGE(i), '#c77dff'));
 }
 function initGame(canvas) {
   initGfx(canvas); renderer = gfx.renderer;
   buildCity(); scene.add(city); indexSolids();
-  Object.keys({ casa: 1, armas: 1, burger: 1, ropa: 1, banco: 1, casino: 1, disco: 1, hospital: 1, poli: 1, coches: 1 }).forEach((id, i) => buildInterior(id, i, scene));
-  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); scene.add(chute, spot, hoop);
+  ['casa', 'armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao'].forEach((id, i) => buildInterior(id, i, scene));
+  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); buildVecinos(); scene.add(chute, spot, hoop, ring);
 }
 function startGame() {
   const home = places.find(p => p.id === 'casa');
-  P.x = S.x || home.x; P.z = S.z || home.z + 1.5; P.a = Math.PI / 2; camYaw = Math.PI / 2;
+  P.x = S.x || home.x + home.nx; P.z = S.z || home.z + home.nz; P.a = camYaw = home ? Math.atan2(home.nx, home.nz) : 0;
   if (S.hp <= 0) S.hp = 100;
   dressPlayer(); parkedCars();
   for (let i = 0; i < Q().cars; i++) spawnTraffic(false);

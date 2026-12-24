@@ -2,7 +2,7 @@
    Cada jugador simula su propio tráfico y su propia policía; se comparten jugadores, vehículos, disparos, hora y marcador. */
 'use strict';
 const NET = { on: false, host: false, pub: false, peer: null, conns: new Map(), hostConn: null, players: new Map(), id: '', name: '', code: '', t: 0, kills: 0, deaths: 0, hitBy: null, hitT: 0 };
-const MAX_PLAYERS = 8, ROOM = 'puerto-neon-v1-', PHRASES = ['¡Hola!', '¡Vamos a la base!', '¡Necesito ayuda!', '¡Sígueme!', '¿Carrera?', '¡Buena!', 'Ja, ja, ja', '¡Revancha!'];
+const MAX_PLAYERS = 8, ROOM = 'puerto-neon-v2-', PHRASES = ['¡Hola!', '¡Vamos a la base!', '¡Necesito ayuda!', '¡Sígueme!', '¿Carrera?', '¡Buena!', 'Ja, ja, ja', '¡Revancha!'];
 const TINTS = ['#ff4fa3', '#3ee6e0', '#ffd166', '#8dff9a', '#c77dff', '#ff8c42', '#4d8dff', '#ff5964'];
 const netPlayers = () => NET.on ? [...NET.players.values()].filter(r => r.mesh && !r.dead) : [];
 const num = (v, a, b) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : 0; };
@@ -129,7 +129,7 @@ const lines = [];
 function feed(t, tint) { lines.push([t, tint, performance.now()]); if (lines.length > 5) lines.shift(); drawFeed(); }
 function drawFeed() { const f = $('feed'); f.textContent = ''; const n = performance.now(); for (const [t, c, at] of lines) if (n - at < 9000) { const e = document.createElement('div'); e.textContent = t; if (c) e.style.color = c; f.appendChild(e); } }
 setInterval(drawFeed, 2000);
-const nick = () => { let n = ''; try { n = localStorage.getItem('puertoNeonNick') || ''; } catch (e) { /* sin almacenamiento */ } return n || 'Flamenco' + (100 + (Math.random() * 900 | 0)); };
+const nick = () => { let n = ''; try { n = localStorage.getItem('puertoNeonNick') || ''; } catch (e) { /* sin almacenamiento */ } return n || 'Gato' + (100 + (Math.random() * 900 | 0)); };
 function tryNet(label, f) {
   openPanel('Online', label + '…', []);
   f().then(() => { openOnline(); }).catch(e => { openOnline(({ 'peer-unavailable': 'No existe ninguna sala con ese código.', network: 'Sin conexión con el servidor de salas.', 'browser-incompatible': 'Este navegador no permite el modo online.' })[e.type] || e.message || 'No se ha podido conectar.'); });
@@ -145,7 +145,7 @@ function openOnline(note) {
     { t: '➕ Crear sala privada', main: true, f: () => { keep(); const c = Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random() * 31 | 0]).join(''); tryNet('Creando sala', async () => { await loadPeer(); await hostRoom(ROOM + c, c, false); }); } },
     { input: 'pCode', ph: 'Código de la sala', v: '', max: 5 },
     { t: '🔑 Entrar con código', f: () => { keep(); const c = $('pCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 5) return openOnline('El código tiene 5 letras o números.'); tryNet('Entrando en ' + c, async () => { await loadPeer(); await joinRoom(ROOM + c, c, false); }); } },
-    { t: '🌍 Partida pública', f: () => { keep(); NET.name = 'Flamenco' + (100 + (Math.random() * 900 | 0)); tryNet('Buscando sala pública', async () => { await loadPeer(); await publicRoom(); }); } }, { t: 'Volver', f: closePanel }]);
+    { t: '🌍 Partida pública', f: () => { keep(); NET.name = 'Gato' + (100 + (Math.random() * 900 | 0)); tryNet('Buscando sala pública', async () => { await loadPeer(); await publicRoom(); }); } }, { t: 'Volver', f: closePanel }]);
 }
 function openChat() {
   const say = m => { netSend(Object.assign({ k: 'chat' }, m)); feed(NET.name + ': ' + (m.t || PHRASES[m.q])); closePanel(); };

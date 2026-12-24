@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Puerto Neón</title>
+<title>Madrid Neón</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 :root{--t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--pink:#ff4fa3;--cyan:#3ee6e0;--sun:#ffd166}
@@ -50,10 +50,22 @@ button.btn{pointer-events:auto;border:0;border-radius:12px;padding:12px 18px;fon
 button.btn.main{background:var(--pink)}
 button.btn:disabled{opacity:.45}
 button.btn.small{width:auto;padding:7px 12px;font-size:13px}
-#mapCv{width:min(92vw,70vh);height:min(92vw,70vh);border-radius:12px;touch-action:none;flex:none}
+#mapBtns{display:flex;gap:8px;width:min(460px,100%);flex:none}#mapBtns .btn{padding:12px 8px}
+#mapCv{width:min(94vw,82vh);height:auto;aspect-ratio:4/3;border-radius:12px;touch-action:none;flex:none}
 #title{background:linear-gradient(#2a1458ee,#ff4fa3cc 70%,#ffd166cc)}
-#chatBtn{pointer-events:auto;margin-top:6px}
-#feed{position:absolute;left:calc(12px + var(--l));top:calc(132px + var(--t));max-width:230px;font-size:12px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#chatBtn,#heroBtn{pointer-events:auto;margin-top:6px}
+#zone{position:absolute;left:calc(12px + var(--l));top:calc(126px + var(--t));max-width:210px;font-size:11px;font-weight:700;color:#fffd}
+#sub{position:absolute;left:50%;bottom:calc(34px + var(--b));transform:translateX(-50%);width:max-content;max-width:min(440px,44vw);text-align:center;font-size:13px;font-weight:600;line-height:1.35}
+#dlg{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;z-index:4;padding:0 calc(14px + var(--r)) calc(14px + var(--b)) calc(14px + var(--l));background:linear-gradient(#0000 40%,#000b)}
+#dlg.on{display:flex}
+#dlgBox{display:flex;gap:14px;width:min(620px,100%);max-height:calc(100vh - 28px);overflow-y:auto;background:#140f2af2;border-radius:16px;padding:14px 16px}
+#dlgFace{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 26px system-ui;color:#140f2a}
+#dlgBody{flex:1;min-width:0}#dlgWho{font-size:14px}
+#dlgText{text-align:left;max-width:none;font-size:16px;margin:3px 0 6px}
+#dlgNext{font-size:12px;color:#fff9}
+#dlgChoices{display:flex;flex-direction:column;gap:8px}#dlgChoices .btn{width:100%}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s;z-index:6}
+#feed{position:absolute;left:calc(12px + var(--l));top:calc(158px + var(--t));max-width:230px;font-size:12px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
 #cross{display:none;position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:2px solid #fffc;border-radius:50%;background:radial-gradient(circle,#ff2e3e 2px,transparent 3px)}
 input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:12px;padding:11px 14px;font:700 16px system-ui;background:#fff;color:#140f2a;-webkit-user-select:text;user-select:text;touch-action:auto}
 @media (max-height:460px){#bUse{right:calc(100px + var(--r));bottom:calc(166px + var(--b))}}
@@ -66,36 +78,41 @@ input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:1
   <div id="stick"><div id="knob"></div></div>
   <canvas id="mini" width="224" height="224" aria-label="Minimapa (toca para abrir el mapa)"></canvas>
   <div id="stats">
-    <div id="money">$0</div><div id="stars"></div>
+    <div id="money">0 €</div><div id="stars"></div>
     <div class="bar" id="hp"><i></i></div><div class="bar" id="ar"><i></i></div>
     <div id="weapon"></div><div id="clock"></div>
-    <button class="btn small" id="chatBtn" style="display:none" aria-label="Mensajes">💬</button> <button class="btn small" id="menuBtn">☰ Menú</button>
+    <button class="btn small" id="heroBtn" style="display:none" aria-label="Cambiar de personaje"></button> <button class="btn small" id="chatBtn" style="display:none" aria-label="Mensajes">💬</button> <button class="btn small" id="menuBtn">☰ Menú</button>
   </div>
-  <div id="objective"></div><div id="feed" role="log"></div><div id="cross"></div><div id="toast"></div><div id="rob"><i></i></div><div id="speed"></div>
+  <div id="objective"></div><div id="feed" role="log"></div><div id="cross"></div><div id="toast"></div><div id="rob"><i></i></div><div id="speed"></div><div id="zone"></div><div id="sub"></div>
   <button class="pad" id="bA"></button><button class="pad" id="bB"></button>
   <button class="pad" id="bC"></button><button class="pad" id="bD"></button>
   <button class="pad" id="bE"></button><button class="pad" id="bUse"></button>
 </div>
 <div class="screen on" id="title">
-  <h1>PUERTO<br>NEÓN</h1>
-  <p>Una ciudad pequeña, un bolsillo vacío y muchas malas ideas. Mejor con el móvil en horizontal y el sonido puesto.</p>
+  <h1>MADRID<br>NEÓN</h1>
+  <p>Madrid es una isla, tu bolsillo está vacío y las malas ideas sobran. Mejor con el móvil en horizontal y el sonido puesto.</p>
   <button class="btn main" id="play">▶ JUGAR</button>
   <button class="btn" id="playNet">🌐 JUGAR ONLINE</button>
   <p id="loadMsg">Izquierda: moverte y girar. Arrastra a la derecha: cámara. Toca el minimapa: mapa y GPS.</p>
 </div>
 <div class="screen" id="panel"></div>
-<div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="800" height="800"></canvas><p>Toca el mapa para marcar un destino GPS.</p><button class="btn main" id="mapClose">Volver</button></div>
+<div id="dlg" role="dialog" aria-live="polite"><div id="dlgBox"><div id="dlgFace"></div><div id="dlgBody"><b id="dlgWho"></b><p id="dlgText"></p><div id="dlgChoices"></div><span id="dlgNext">Toca para seguir ▸</span></div></div></div>
+<div id="flash"></div>
+<div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
 <script src="three.min.js"></script>
-<script src="gfx.js?v=4"></script>
-<script src="world.js?v=4"></script>
-<script src="mapa2.js?v=4"></script>
-<script src="audio.js?v=4"></script>
-<script src="game.js?v=4"></script>
-<script src="ragdoll.js?v=4"></script>
-<script src="robos.js?v=4"></script>
-<script src="militar.js?v=4"></script>
-<script src="contenido.js?v=4"></script>
-<script src="online.js?v=4"></script>
-<script src="ui.js?v=4"></script>
+<script src="gfx.js?v=5"></script>
+<script src="world.js?v=5"></script>
+<script src="madrid.js?v=5"></script>
+<script src="mapa2.js?v=5"></script>
+<script src="audio.js?v=5"></script>
+<script src="game.js?v=5"></script>
+<script src="ragdoll.js?v=5"></script>
+<script src="robos.js?v=5"></script>
+<script src="militar.js?v=5"></script>
+<script src="contenido.js?v=5"></script>
+<script src="historia.js?v=5"></script>
+<script src="online.js?v=5"></script>
+<script src="vecinos.js?v=5"></script>
+<script src="ui.js?v=5"></script>
 </body>
 </html>

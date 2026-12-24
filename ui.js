@@ -1,6 +1,5 @@
 /* Controles táctiles, HUD, mapa, menús y tiendas */
 'use strict';
-const $ = id => document.getElementById(id);
 let toastT = 0, redT = 0;
 function toast(msg, secs) { $('toast').textContent = msg; toastT = secs || 2; }
 function flashRed() { redT = .25; }
@@ -23,13 +22,13 @@ const back = (t) => ({ t: t || 'Volver al juego', f: closePanel, main: true });
 
 function offerMission() {
   const d = MISSIONS[S.mission % MISSIONS.length];
-  openPanel(d.name, `${d.brief}\n\nRecompensa: $${d.pay}`, [{ t: 'Aceptar', main: true, f: () => { closePanel(); startMission(); } }, { t: 'Ahora no', f: closePanel }]);
+  openPanel(d.name, `${d.brief}\n\nRecompensa: ${d.pay} €`, [{ t: 'Aceptar', main: true, f: () => { closePanel(); startMission(); } }, { t: 'Ahora no', f: closePanel }]);
 }
 
 function openShop(pl, note) {
   const again = msg => () => openShop(pl, msg);
   const buy = (price, fn, msg) => () => { if (S.money < price) return openShop(pl, 'No te llega el dinero.'); S.money -= price; fn(); Snd.coin(); save(); openShop(pl, msg); };
-  const item = (label, price, fn, msg, off) => ({ t: price ? `${label} · $${price}` : label, off: off || S.money < price, f: buy(price, fn, msg || 'Hecho.') });
+  const item = (label, price, fn, msg, off) => ({ t: price ? `${label} · ${price} €` : label, off: off || S.money < price, f: buy(price, fn, msg || 'Hecho.') });
   let text = '', items = [];
   switch (pl.id) {
     case 'armas':
@@ -41,7 +40,7 @@ function openShop(pl, note) {
       break;
     case 'burger':
       text = '«¿Lo de siempre?»';
-      items = [item('Refresco (+25 salud)', 8, () => S.hp = Math.min(100, S.hp + 25)), item('Menú Marea (salud completa)', 25, () => S.hp = 100, '¡Qué rico!')];
+      items = [item('Refresco (+25 salud)', 8, () => S.hp = Math.min(100, S.hp + 25)), item('Bocadillo de calamares (salud completa)', 25, () => S.hp = 100, '¡Qué rico!')];
       break;
     case 'ropa':
       items = OUTFITS.map((o, i) => S.outfits.includes(i)
@@ -49,19 +48,19 @@ function openShop(pl, note) {
         : item(o.name, o.price, () => { S.outfits.push(i); S.outfit = i; dressPlayer(); }, 'Estreno.'));
       break;
     case 'banco': {
-      text = `Llevas encima $${S.money}. «¿En qué puedo ayudarle?»`;
+      text = `Llevas encima ${S.money} €. «¿En qué puedo ayudarle?»`;
       break;
     }
     case 'casino': {
       text = 'Tragaperras: tres iguales paga ×10, dos iguales ×2.\nRuleta: rojo o negro paga ×2.';
-      const slot = bet => ({ t: `🎰 Tragaperras $${bet}`, off: S.money < bet, f: () => {
+      const slot = bet => ({ t: `🎰 Tragaperras ${bet} €`, off: S.money < bet, f: () => {
         const sym = ['🍒', '🍋', '🔔', '💎', '🦩'], r = [pick(sym), pick(sym), pick(sym)];
         const n = new Set(r).size, win = n === 1 ? bet * 10 : n === 2 ? bet * 2 : 0;
-        S.money -= bet; if (win) earn(win); save(); openShop(pl, `${r.join(' ')}\n${win ? 'Ganas $' + win : 'Nada esta vez'}`);
+        S.money -= bet; if (win) earn(win); save(); openShop(pl, `${r.join(' ')}\n${win ? `Ganas ${win} €` : 'Nada esta vez'}`);
       } });
-      const roul = (name, bet) => ({ t: `Ruleta: $${bet} al ${name}`, off: S.money < bet, f: () => {
+      const roul = (name, bet) => ({ t: `Ruleta: ${bet} € al ${name}`, off: S.money < bet, f: () => {
         const n = (Math.random() * 37) | 0, col = n === 0 ? 'verde' : n % 2 ? 'rojo' : 'negro';
-        S.money -= bet; if (col === name) earn(bet * 2); save(); openShop(pl, `Sale el ${n} ${col}. ${col === name ? 'Ganas $' + bet * 2 : 'Pierdes'}`);
+        S.money -= bet; if (col === name) earn(bet * 2); save(); openShop(pl, `Sale el ${n} ${col}. ${col === name ? `Ganas ${bet * 2} €` : 'Pierdes'}`);
       } });
       items = [slot(20), slot(100), roul('rojo', 50), roul('negro', 50)];
       break;
@@ -80,13 +79,37 @@ function openShop(pl, note) {
     case 'coches':
       text = 'Lo que compres te lo aparcan debajo de casa (máximo 4).';
       items = ['sedan', 'furgo', 'moto', 'deportivo'].map(k => item(CAR_TYPES[k].name, CAR_TYPES[k].price, () => {
-        S.garage.push(k); spawnCar(k, 1 * CELL + 14 + (S.garage.length - 1) * 8, 5 * CELL + 4.5, -Math.PI / 2, '#c77dff');
-      }, 'Ya está aparcado junto a tu piso (lado sur).', S.garage.length >= 4));
+        S.garage.push(k); spawnCar(k, ...GARAGE(S.garage.length - 1), '#c77dff');
+      }, 'Ya está aparcado junto a tu piso.', S.garage.length >= 4));
       break;
     case 'casa':
-      text = `Hogar, dulce hogar.\nFlamencos: ${S.packages.length}/10 · Misiones: ${Math.min(S.mission, MISSIONS.length)}/${MISSIONS.length} · Negocios: ${S.deals.length}/${DEALS.length} · Carreras de taxi: ${S.jobs}` + (S.raceBest ? `\nRécord de carrera: ${S.raceBest.toFixed(1)} s` : '');
+      text = `Hogar, dulce hogar.\nGatos: ${S.packages.length}/10 · Misiones: ${Math.min(S.mission, MISSIONS.length)}/${MISSIONS.length} · Negocios: ${S.deals.length}/${DEALS.length} · Carreras de taxi: ${S.jobs}` + (S.raceBest ? `\nRécord de carrera: ${S.raceBest.toFixed(1)} s` : '');
       items = [{ t: '🛌 Dormir (guarda y cura)', f: () => { S.time = (S.time + 8) % 24; S.hp = 100; clearWanted(); save(); openShop(pl, 'Partida guardada. Han pasado 8 horas.'); } },
         { t: '👕 Cambiar de ropa', f: () => { S.outfit = S.outfits[(S.outfits.indexOf(S.outfit) + 1) % S.outfits.length]; dressPlayer(); openShop(pl, OUTFITS[S.outfit].name); } }];
+      break;
+    case 'taberna':
+      text = `La Chata: «${CHATA[Math.min(S.mission, CHATA.length - 1)]}»`;
+      items = [item('Caña y tapa de tortilla (+50 salud)', 6, () => { S.hp = Math.min(100, S.hp + 50); }, '«La tapa la pongo yo».'), item('Cocido completo (salud completa)', 18, () => { S.hp = 100; }, '«Y rebaña el plato».')];
+      break;
+    case 'churros':
+      text = '«¿Chocolate con churros o con porras?»';
+      items = [item('Chocolate con churros (salud completa)', 7, () => { S.hp = 100; }), item('Porras para llevar (+40 salud)', 4, () => { S.hp = Math.min(100, S.hp + 40); })];
+      break;
+    case 'mercado':
+      text = 'Huele a queso, a aceitunas y a gastarse el sueldo.';
+      items = [item('Pincho de tortilla (+30 salud)', 5, () => { S.hp = Math.min(100, S.hp + 30); }), item('Ración de jamón (salud completa)', 16, () => { S.hp = 100; }), item('Delantal de carnicero reforzado (+50 chaleco)', 180, () => { S.armor = Math.min(100, S.armor + 50); }, 'Para el pollo es demasiado. Para ti, no.', S.armor >= 100)];
+      break;
+    case 'prado':
+      text = '«Bienvenido al Museo del Prado. Las obras expuestas en este juego son inventadas».';
+      items = [item('Entrada y audioguía', 12, () => { S.rep = Math.min(100, S.rep + 1); }, 'Ahora sabes decir «claroscuro» con seguridad.')];
+      break;
+    case 'atocha':
+      text = 'Panel de salidas. El jardín tropical está a los lados.';
+      items = TRAINS.map(([n, pr, x, z, a]) => ({ t: `🚆 ${n} · ${pr} €`, off: S.money < pr || wanted > 2, f: () => { S.money -= pr; closePanel(); travel(x, z, a, 'Próxima parada: ' + n); } }));
+      break;
+    case 'tablao':
+      text = S.arcs.julian > 2 ? '«La mesa de Julián está siempre reservada».' : '«Hoy canta la casa entera».';
+      items = [item('Pedir un vino y ver el espectáculo', 15, () => { S.hp = Math.min(100, S.hp + 25); }, '¡Olé!'), item('Echar unas monedas al guitarrista', 5, () => { S.rep = Math.min(100, S.rep + 1); }, 'Te dedica la siguiente.')];
       break;
     case 'taller': {
       const c = P.car;
@@ -99,16 +122,34 @@ function openShop(pl, note) {
   }
   const cl = LOOT[pl.id] && !P.car && nearClerk();
   if (cl) items.push({ t: armed() ? '🔫 ¡Esto es un atraco!' : '🔫 Atracar (necesitas un arma en la mano)', off: !armed() || T < cl.robbed, f: () => { closePanel(); startRob(cl); } });
-  openPanel(pl.name, (note ? note + '\n\n' : '') + text + `\nDinero: $${S.money}`, [...items, back('Cerrar')]);
+  openPanel(pl.name, (note ? note + '\n\n' : '') + text + `\nDinero: ${S.money} €`, [...items, back('Cerrar')]);
 }
 
+function openCast() {
+  const ar = n => ['por empezar', 'capítulo 1 de 3', 'capítulo 2 de 3', 'completa'][n];
+  openPanel('Personajes', `Nico Salcedo · Llegó a la isla para tres días. Atraca más rápido.
+${S.vera ? 'Vera Montoya · Mecánica y exconductora de ambulancias. Quiere recuperar el taller de su padre. Conduce mejor.' : '??? · Alguien con más morro que tú.'}
+La Chata · Dueña de la taberna de Lavapiés.
+${S.mission > 3 ? 'El Cangrejo · ' + (S.cangrejoLibre ? 'Te debe una.' : 'No te guarda cariño.') : ''}
+${S.mission > 3 ? 'El Marqués · Compra deudas y vacía edificios.' : ''}
+
+Vecinos
+Paca, en Sol: ${ar(S.arcs.paca)}
+Julián, en el Retiro: ${ar(S.arcs.julian)}
+Samira, en Lavapiés: ${ar(S.arcs.samira)}
+Don Anselmo, en la Plaza Mayor: ${ar(S.arcs.anselmo)}
+
+Fama en el barrio: ${S.rep} · Encargos: ${S.favors}`.replace(/\n{3,}/g, '\n\n'), [{ t: 'Volver', main: true, f: openMenu }]);
+}
 function openMenu() {
   openPanel('Menú', mission ? mission.d.name + ': ' + mission.d.text(mission) : taxi ? 'Trabajando de taxista' : 'Las misiones empiezan en el círculo morado (M), junto a tu piso.', [
     back('Seguir jugando'),
+    { t: `👥 Jugar como ${S.hero ? 'Nico' : 'Vera'}`, off: !hasMate(), f: () => { closePanel(); swapHero(); } },
+    { t: '📖 Personajes', f: openCast },
     { t: NET.on ? '🌐 Online: sala ' + NET.code : '🌐 Jugar online', f: () => openOnline() },
     { t: '🗺️ Mapa y GPS', f: () => { $('panel').classList.remove('on'); openMap(); } },
     { t: '🃏 Trucos', f: openCheats },
-    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar (a fondo corres). PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Está en el helipuerto (H del mapa).\nAviones: ACELERA y, con velocidad, joystick arriba para despegar; izquierda y derecha para virar. En el aire, el botón rosa salta en paracaídas.\nTanque, caza y helicóptero militar: botón FUEGO. Desde un coche también puedes disparar.\nBase militar al este, aeródromo con rampas al oeste, isla al sur. Compra negocios (discos verdes) para ganar dinero.\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nAtracos: entra en cualquier negocio con un arma en la mano, acércate al mostrador y pulsa ATRACAR. Quédate cerca hasta vaciar la caja.\nPolicía: si te paras, bajan del coche e intentan sacarte del tuyo. ¡Acelera!\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 flamencos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J, K, espacio, L y E.', [back()]) },
+    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar (a fondo corres). PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Hay uno en las Cuatro Torres y otro en el aeródromo.\nHABLAR: acércate a cualquiera. Los vecinos con ! tienen su propia historia. El metro (puntos azules) te lleva por la ciudad.\nVera te acompaña desde la segunda misión: 👥 cambia de personaje.\nAviones: ACELERA y, con velocidad, joystick arriba para despegar; izquierda y derecha para virar. En el aire, el botón rosa salta en paracaídas.\nTanque, caza y helicóptero militar: botón FUEGO. Desde un coche también puedes disparar.\nBase militar al este, aeródromo con rampas al oeste, isla al sur. Compra negocios (discos verdes) para ganar dinero.\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nAtracos: entra en cualquier negocio con un arma en la mano, acércate al mostrador y pulsa ATRACAR. Quédate cerca hasta vaciar la caja.\nPolicía: si te paras, bajan del coche e intentan sacarte del tuyo. ¡Acelera!\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 gatos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J, K, espacio, L y E.', [back()]) },
     { t: '📻 Cambiar emisora', f: () => toast('📻 ' + Snd.nextStation()) || closePanel() },
     { t: `🖥️ Gráficos: ${autoQ ? 'auto, ' : ''}${gfx.quality === 'minima' ? 'mínima (modo tostadora)' : gfx.quality}`, f: () => { autoQ = false; const q = Object.keys(QUALITY); changeQuality(q[(q.indexOf(gfx.quality) + 1) % 4], true); openMenu(); } },
     { t: Snd.enabled ? '🔊 Sonido: sí' : '🔇 Sonido: no', f: () => { Snd.toggle(); openMenu(); } },
@@ -119,43 +160,38 @@ function openMenu() {
 
 /* ---------- mapa ---------- */
 const mapBase = document.createElement('canvas');
-const MB = gfx.low ? 900 : 1320, MAP = { x0: -350, z0: -150, s: MB / 1100 };
+const MB = gfx.low ? 1000 : 1560, MSZ = 1560, MAP = { x0: -705, z0: -735, s: MB / MSZ };
 function drawMapBase() {
   mapBase.width = mapBase.height = MB;
-  const g = mapBase.getContext('2d'), s = MAP.s;
-  const rect = (x0, z0, x1, z1, c) => { g.fillStyle = c; g.fillRect((x0 - MAP.x0) * s, (z0 - MAP.z0) * s, (x1 - x0) * s, (z1 - z0) * s); };
-  rect(-350, -150, 750, 950, '#3f7a4a');
-  rect(-350, SIZE + 8, 750, BEACH_END, '#f2d492');
-  rect(-350, BEACH_END, 750, 950, '#1fa6c4');
-  const disc = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc((ISLAND.x - MAP.x0) * s, (ISLAND.z - MAP.z0) * s, r * s, 0, 7); g.fill(); }; disc(ISLAND.r, '#f2d492'); disc(38, '#63b85c'); rect(224, 641, 228, 664, '#9c6b43');
-  rect(-60, 185, BASE.x0, 199, '#4a4a55'); rect(BASE.x0, BASE.z0, BASE.x1, BASE.z1, '#8c8f7c'); rect(442, 288, 696, 316, '#4a4a55'); rect(-300, 176, -60, 208, '#6b6b70'); rect(-262, 96, -205, 176, '#7d7d80');
-  for (const r of RAMPS) rect(r.x - 6, r.z - 6, r.x + 6, r.z + 6, '#c98a3a');
-  rect(92, BEACH_END, 100, BEACH_END + 34, '#9c6b43');
-  rect(-ROAD, -ROAD, SIZE + ROAD, SIZE + ROAD, '#4a4a55');
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) rect(i * CELL + ROAD, j * CELL + ROAD, (i + 1) * CELL - ROAD, (j + 1) * CELL - ROAD, PARKS.some(p => p[0] === i && p[1] === j) ? '#63b85c' : '#bdb7c4');
-  for (const o of solids) if (o.x1 - o.x0 > 5) rect(o.x0, o.z0, o.x1, o.z1, '#8d879c');
+  const g = mapBase.getContext('2d'), s = MAP.s; g.setTransform(s, 0, 0, s, -MAP.x0 * s, -MAP.z0 * s);
+  const rect = (x0, z0, x1, z1, c) => { g.fillStyle = c; g.fillRect(x0, z0, x1 - x0, z1 - z0); }, disc = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); };
+  rect(-705, -735, 900, 900, '#1f8aa6');
+  for (const l of LANDS) { g.fillStyle = l.green ? '#5f8f55' : '#d3ccc0'; g.beginPath(); g.moveTo(l.x - l.hw + l.r, l.z - l.hd); g.arcTo(l.x + l.hw, l.z - l.hd, l.x + l.hw, l.z + l.hd, l.r); g.arcTo(l.x + l.hw, l.z + l.hd, l.x - l.hw, l.z + l.hd, l.r); g.arcTo(l.x - l.hw, l.z + l.hd, l.x - l.hw, l.z - l.hd, l.r); g.arcTo(l.x - l.hw, l.z - l.hd, l.x + l.hw, l.z - l.hd, l.r); g.fill(); }
+  for (const b of BRIDGES) rect(b.x0, b.z0, b.x1, b.z1, '#55555f'); disc(ISLAND.x, ISLAND.z, ISLAND.r, '#f2d492'); disc(ISLAND.x, ISLAND.z, 38, '#63b85c'); rect(PIER.x0, PIER.z0, PIER.x1, PIER.z1, '#9c6b43'); rect(-10, 268, 130, 288, '#f2d492');
+  rect(BASE.x0, BASE.z0, BASE.x1, BASE.z1, '#8c8f7c'); rect(532, 156, 786, 184, '#4a4a55'); rect(-642, 114, -402, 146, '#6b6b70'); rect(-604, 34, -547, 114, '#7d7d80'); for (const r of RAMPS) disc(r.x, r.z, 6, '#c98a3a');
+  for (const [x0, z0, x1, z1] of [[300, -84, 388, 202], [-298, -202, -246, -154], [-282, -100, -230, -72], [-186, -203, -134, -177]]) rect(x0, z0, x1, z1, '#63b85c'); rect(LAKE.x - LAKE.hw, LAKE.z - LAKE.hd, LAKE.x + LAKE.hw, LAKE.z + LAKE.hd, '#1f8aa6');
+  for (const o of solids) if (o.x1 - o.x0 > 5) { if (!o.r) rect(o.x0, o.z0, o.x1, o.z1, '#a59d92'); else { const r = o.r; g.save(); g.translate(r.cx, r.cz); g.rotate(Math.atan2(r.s, r.c)); rect(-r.hw, -r.hd, r.hw, r.hd, '#a59d92'); g.restore(); } }
+  g.lineCap = 'round'; for (const e of EDGES) { g.strokeStyle = e.ped ? '#e6cfb2' : '#4a4a55'; g.lineWidth = e.hw * 2; g.beginPath(); g.moveTo(e.a.x, e.a.z); g.lineTo(e.b.x, e.b.z); g.stroke(); }
+  for (const n of Object.values(NODES)) if (n.rb) { disc(n.x, n.z, n.rb, '#4a4a55'); disc(n.x, n.z, n.rb * .4, '#63b85c'); }
 }
 function markers() {
   const list = places.map(p => ({ x: p.x, z: p.z, i: p.icon, c: p.color }));
-  list.push({ x: HELIPAD.x, z: HELIPAD.z, i: 'H', c: '#fff' }, { x: 100, z: BEACH_END + 24, i: '⛵', c: '#fff' }, { x: 568, z: 180, i: '✖', c: '#ff5964' }, { x: -230, z: 150, i: '✈', c: '#ffd166' }, { x: ISLAND.x, z: ISLAND.z, i: '?', c: '#8dff9a' });
+  list.push({ x: 60, z: 314, i: '⛵', c: '#fff' }, { x: 658, z: 48, i: '✖', c: '#ff5964' }, { x: -572, z: 88, i: '✈', c: '#ffd166' }, { x: ISLAND.x, z: ISLAND.z, i: '?', c: '#8dff9a' });
   for (const d of DEALS) list.push({ x: d.x, z: d.z, i: S.deals.includes(d.id) ? '✓' : '€', c: '#4ade80' });
   for (const r of netPlayers()) list.push({ x: r.x, z: r.z, i: r.name[0], c: r.tint, edge: true });
-  if (!mission) list.push({ x: START.x, z: START.z, i: 'M', c: '#c77dff' });
+  if (!mission) { list.push({ x: START.x, z: START.z, i: 'M', c: '#c77dff', edge: true }); for (const v of VECINOS) if (S.arcs[v.id] < 3) list.push({ x: v.x, z: v.z, i: '!', c: '#ffd166' }); }
+  for (const m of METRO) list.push({ x: m.x, z: m.z, i: '', c: '#4d8dff' });
   for (const c of cops) if (!c.down) list.push({ x: c.x, z: c.z, i: '', c: '#ff2030' });
   for (const o of guns) if (o.wait <= 0) list.push({ x: o.x, z: o.z, i: '', c: '#3ee6e0' });
   for (const c of cars) if (c.chase) list.push({ x: c.x, z: c.z, i: '', c: '#ff2030' });
   const t = target(); if (t) list.push({ x: t.x, z: t.z, i: '★', c: '#ffd166', edge: true });
   return list;
 }
-function route(to) {      // recorrido en ángulos rectos por las calles
-  const i0 = clamp(Math.round(P.x / CELL), 0, N) * CELL, j0 = clamp(Math.round(P.z / CELL), 0, N) * CELL;
-  const i1 = clamp(Math.round(to.x / CELL), 0, N) * CELL, j1 = clamp(Math.round(to.z / CELL), 0, N) * CELL;
-  if (isAir(P.car) || isWater(P.x, P.z) || isWater(to.x, to.z)) return [[P.x, P.z], [to.x, to.z]];
-  // fuera de la ciudad se entra y se sale por la calle central
-  const out = x => x < -14 || x > SIZE + 14, gate = x => x < 0 ? 0 : SIZE, r = [[P.x, P.z]]; let a = [i0, j0], b = [i1, j1];
-  if (out(P.x) && out(to.x) && P.x * to.x > 0) return [[P.x, P.z], [to.x, to.z]];
-  if (out(P.x)) { r.push([P.x, 192]); a = [gate(P.x), 192]; } if (out(to.x)) b = [gate(to.x), 192];
-  r.push(a, [b[0], a[1]], b); if (out(to.x)) r.push([to.x, 192]); r.push([to.x, to.z]); return r;
+let rt = { t: 0 };
+function route(to) {      // recorrido por las calles; se recalcula dos veces por segundo
+  if (isAir(P.car) || (P.car && P.car.type === 'lancha') || isWater(P.x, P.z)) return [[P.x, P.z], [to.x, to.z]];
+  const now = performance.now(); if (now > rt.t || rt.x !== to.x || rt.z !== to.z) rt = { t: now + 500, x: to.x, z: to.z, r: findRoute(P, to) };
+  rt.r[0] = [P.x, P.z]; return rt.r;
 }
 function dot(g, x, y, r, m) {
   g.fillStyle = m.c; g.beginPath(); g.arc(x, y, m.i ? r : r * .55, 0, 7); g.fill();
@@ -166,7 +202,7 @@ function drawMini() {
   const c = Math.cos(camYaw), s = Math.sin(camYaw);
   const proj = (x, zz) => { const dx = x - P.x, dz = zz - P.z; return [R + (-dx * c + dz * s) * z, R - (dx * s + dz * c) * z]; };
   g.save(); g.beginPath(); g.arc(R, R, R, 0, 7); g.clip();
-  g.fillStyle = '#3f7a4a'; g.fillRect(0, 0, 224, 224);
+  g.fillStyle = '#1f8aa6'; g.fillRect(0, 0, 224, 224);
   if (!P.inside) {
     const o = proj(MAP.x0, MAP.z0), k = z / MAP.s;
     g.setTransform(-c * k, -s * k, s * k, -c * k, o[0], o[1]); g.drawImage(mapBase, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -182,19 +218,24 @@ function drawMini() {
   g.fillStyle = '#fff'; g.strokeStyle = '#140f2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fill(); g.stroke();
   g.restore();
 }
+// el mapa grande enseña toda la isla o solo el centro
+let mapAll = false;
+const mapView = () => mapAll ? { x0: -705, z0: -510, w: 1560 } : { x0: -372, z0: -358, w: 1240 * .7 };
 function drawFullMap() {
-  const g = $('mapCv').getContext('2d'), s = 800 / 1100;
-  const X = x => (x - MAP.x0) * s, Y = z => (z - MAP.z0) * s;
-  g.drawImage(mapBase, 0, 0, 800, 800);
+  const g = $('mapCv').getContext('2d'), v = mapView(), s = 1200 / v.w;
+  const X = x => (x - v.x0) * s, Y = z => (z - v.z0) * s;
+  g.fillStyle = '#1f8aa6'; g.fillRect(0, 0, 1200, 900);
+  g.drawImage(mapBase, (MAP.x0 - v.x0) * s, (MAP.z0 - v.z0) * s, MSZ * s, MSZ * s);
   const t = target(), here = P.inside ? P.back : P;
-  if (t && !P.inside) { g.strokeStyle = '#ff4fa3'; g.lineWidth = 6; g.beginPath(); route(t).forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); }
-  for (const m of markers()) dot(g, X(m.x), Y(m.z), 12, m);
-  dot(g, X(here.x), Y(here.z), 11, { i: 'TÚ', c: '#fff' });
+  if (t && !P.inside) { g.strokeStyle = '#ff4fa3'; g.lineWidth = 7; g.beginPath(); route(t).forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); }
+  for (const m of markers()) dot(g, X(m.x), Y(m.z), mapAll ? 13 : 17, m);
+  dot(g, X(here.x), Y(here.z), 21, { i: 'TÚ', c: '#fff' }); $('mapZoom').textContent = mapAll ? '🔍 Ver el centro' : '🗺️ Ver toda la isla';
 }
-function openMap() { paused = true; releaseAll(); Snd.engine(-1); Snd.siren(0); $('mapScreen').classList.add('on'); drawFullMap(); }
+function openMap() { paused = true; releaseAll(); Snd.engine(-1); Snd.siren(0); $('mapScreen').classList.add('on'); const h = P.inside ? P.back : P; mapAll = !inCity(h.x, h.z); drawFullMap(); }
+$('mapZoom').onclick = () => { mapAll = !mapAll; drawFullMap(); };
 $('mapCv').addEventListener('pointerdown', e => {
-  const r = e.currentTarget.getBoundingClientRect();
-  waypoint = { x: (e.clientX - r.left) / r.width * 1100 + MAP.x0, z: (e.clientY - r.top) / r.height * 1100 + MAP.z0 };
+  const r = e.currentTarget.getBoundingClientRect(), v = mapView();
+  waypoint = { x: (e.clientX - r.left) / r.width * v.w + v.x0, z: (e.clientY - r.top) / r.height * v.w * .75 + v.z0 };
   drawFullMap();
   if (mission || taxi) toast('El GPS sigue la misión activa');
 });
@@ -230,7 +271,7 @@ for (const [id, k] of [['bA', 'a'], ['bB', 'b'], ['bC', 'c'], ['bD', 'd'], ['bE'
 let ctx = null;
 $('bUse').addEventListener('pointerdown', e => { e.preventDefault(); if (ctx && !paused) ctx.run(); });
 $('mini').addEventListener('pointerdown', openMap);
-$('menuBtn').onclick = openMenu; $('chatBtn').onclick = openChat;
+$('menuBtn').onclick = openMenu; $('chatBtn').onclick = openChat; $('heroBtn').onclick = () => { if (!paused) swapHero(); };
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 const KEYMAP = { KeyJ: 'a', KeyK: 'b', Space: 'c', KeyL: 'd', KeyF: 'e' };
@@ -241,11 +282,12 @@ function keyAxes() {
 addEventListener('keydown', e => {
   if (!started) return;
   if (e.target.tagName === 'INPUT') return;
+  if (scene_) { if (/^(Space|Enter|KeyE|Escape)$/.test(e.code) && !e.repeat && !scene_.lines[scene_.i].choice) { e.preventDefault(); nextLine(); } return; }
   if (e.code === 'Escape') { if (paused) { $('mapScreen').classList.remove('on'); closePanel(); } else openMenu(); return; }
   if (paused) return;
   if (KEYMAP[e.code]) { input[KEYMAP[e.code]] = true; e.preventDefault(); }
   else if (e.code === 'KeyE' && !e.repeat) { if (ctx) ctx.run(); }
-  else if (e.code === 'KeyM') openMap();
+  else if (e.code === 'KeyM') openMap(); else if (e.code === 'KeyC') swapHero();
   else if (/^(Key[WASD]|Arrow)/.test(e.code)) { keys[e.code] = true; keyAxes(); e.preventDefault(); }
 });
 addEventListener('keyup', e => {
@@ -278,7 +320,7 @@ function updateHud(dt) {
   const fire = c ? canFire(c) : S.weapon === 'franco' && !P.inside, fd = fire ? '' : 'none'; if ($('bE').style.display !== fd) $('bE').style.display = fd;
   if (fire) padLabel('bE', c ? '💥' : '🎯', c ? 'FUEGO' : 'MIRA'); const cr = P.zoom ? 'block' : 'none'; if ($('cross').style.display !== cr) $('cross').style.display = cr;
   const hd = c && isAir(c) ? 'none' : ''; if ($('bD').style.display !== hd) $('bD').style.display = hd;
-  set('money', 'textContent', '$' + S.money);
+  set('money', 'textContent', S.money + ' €');
   set('stars', 'textContent', wanted ? '★'.repeat(wanted) + '☆'.repeat(5 - wanted) : '');
   set('stars', 'className', wanted && hidden > 1 ? 'blink' : '');
   $('hp').firstChild.style.width = clamp(S.hp, 0, 100) + '%';
@@ -287,6 +329,8 @@ function updateHud(dt) {
   set('clock', 'textContent', String(S.time | 0).padStart(2, '0') + ':' + String((S.time % 1 * 60) | 0).padStart(2, '0'));
   set('speed', 'textContent', c ? `${Math.round(Math.abs(c.v) * 4)} km/h` + (isAir(c) ? ` · ${Math.round(c.y)} m` : '') + (c.hp < c.t.hp * .4 ? ' ⚠️' : '') : '');
   set('objective', 'textContent', mission ? mission.d.text(mission) : taxi ? (taxi.stage ? 'Lleva al pasajero a su destino' : 'Recoge al pasajero') : '');
+  set('heroBtn', 'textContent', S.hero ? '👥 Vera' : '👥 Nico'); const hb = hasMate() ? '' : 'none'; if ($('heroBtn').style.display !== hb) $('heroBtn').style.display = hb;
+  if (!P.inside) { const n = nearestEdge(P.x, P.z); set('zone', 'textContent', barrioAt(P.x, P.z) + (n.d < n.e.hw + 5 && n.e.name !== barrioAt(P.x, P.z) ? ' · ' + n.e.name : '')); } else set('zone', 'textContent', P.inside.place ? P.inside.place.name : '');
   drawMini();
 }
 
@@ -322,8 +366,8 @@ function loop(now) {
   netFrame(Math.min(.1, (now - prev) / 1000 || 0));
   const dt = Math.min(.05, (now - prev) / 1000 || 0), lastFrame = prev; prev = now;
   if (!started) { // vista aérea de portada
-    const a = now / 14000; camera.position.set(SIZE / 2 + Math.sin(a) * 210, 120, SIZE / 2 + Math.cos(a) * 210); camera.lookAt(SIZE / 2, 0, SIZE / 2);
-    updateGfx(scene, camera, 18.7, now / 1000, SIZE / 2, SIZE / 2, false);
+    const a = now / 14000; camera.position.set(60 + Math.sin(a) * 230, 105, -40 + Math.cos(a) * 230); camera.lookAt(60, 0, -40);
+    updateGfx(scene, camera, 18.7, now / 1000, 60, -40, false);
   } else if (!paused) {
     watchFps((now - lastFrame) / 1000); update(P.dead && !P.arrest ? dt * .5 : dt); updateHud(dt);
     saveT += dt; if (saveT > 5) { saveT = 0; if (!P.dead) save(); }
@@ -337,7 +381,7 @@ function begin(resume) {
   $('title').classList.remove('on'); $('hud').style.display = 'block';
   startGame(); paused = false;
   if (!resume) {
-    toast('Bienvenido a Puerto Neón\nEl círculo morado tiene trabajo', 4);
+    toast(S.moved ? 'El mapa ahora es Madrid\nConservas dinero, armas, ropa y vehículos' : 'Bienvenido a la isla de Madrid\nEl círculo morado tiene trabajo', 5); S.moved = false;
     const el = document.documentElement;
     if (matchMedia('(pointer: coarse)').matches && el.requestFullscreen) el.requestFullscreen().catch(() => {});
   }
