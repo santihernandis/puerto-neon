@@ -3,7 +3,7 @@
 const adv=n=>p.evaluate(`(()=>{paused=false;for(let i=0;i<${n};i++){if(scene_)skipTalk();S.hp=100;paused=false;update(1/30);if(i%9==0)updateHud(1)}})()`);
 await p.evaluate(`localStorage.setItem('puertoNeon1',JSON.stringify(Object.assign(fresh(),{money:777,mission:3,vera:true,x:10,z:12})));1`);await p.waitForTimeout(1500);await p.reload();await p.waitForTimeout(1500);
 await p.click('#playTest');await p.waitForTimeout(300);await p.screenshot({path:require('../navegador').SALIDA+'/n1.png'});ok('12 fichas de historia',await p.evaluate(`document.querySelectorAll('#navLista .ficha').length`)===12);
-for(const t of ['vecinos','vidas','lugares']){await p.click(`#navTabs [data-t=${t}]`);await p.screenshot({path:'n_'+t+'.png'});ok('pestaña '+t,await p.evaluate(`document.querySelectorAll('#navLista .ficha').length`)>1)}
+for(const t of ['vecinos','vidas','lugares']){await p.click(`#navTabs [data-t=${t}]`);await p.screenshot({path:require('../navegador').SALIDA+'/n_'+t+'.png'});ok('pestaña '+t,await p.evaluate(`document.querySelectorAll('#navLista .ficha').length`)>1)}
 ok('sin desborde',await p.evaluate(`$('navLista').scrollWidth<=$('navLista').clientWidth+1`));
 await p.click('#navTabs [data-t=historia]');await p.check('#navSin');await p.locator('.ficha',{hasText:'4 · Cuentas'}).getByText('Con Vera').click();await p.waitForTimeout(300);
 ok('empieza la 4 con Vera sin escena',await p.evaluate(`!!mission&&mission.d.name.startsWith('4')&&S.hero===1&&!scene_`));await adv(30);

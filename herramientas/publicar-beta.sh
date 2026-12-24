@@ -5,7 +5,7 @@ set -euo pipefail
 RAIZ=$(cd "$(dirname "$0")/.." && pwd); cd "$RAIZ"
 [ -z "$(git status --porcelain)" ] || { echo "Hay cambios sin confirmar"; exit 1; }
 REV=$(git rev-parse --short HEAD); TMP=$(mktemp -d); trap 'git worktree remove --force "$TMP/main" 2>/dev/null || true; rm -rf "$TMP"' EXIT
-git fetch -q origin main; git worktree add -q --detach "$TMP/main" origin/main
+git fetch -q origin main; git worktree add -q --detach "$TMP/main" FETCH_HEAD
 D="$TMP/main/beta"; rm -rf "$D"; mkdir "$D"; cp -r index.html src librerias estilos "$D/"; [ -d revision ] && cp -r revision "$D/revision"
 python3 - "$D/index.html" "$REV" <<'PY'
 import re, sys
