@@ -56,6 +56,7 @@ const Snd = (() => {
     punch() { noise(.09, .35, 600); },
     crash(v) { noise(.3, Math.min(.6, v), 1200); },
     boom() { noise(1.1, .9, 500); tone(80, .8, 'sine', .6, 0, 25); },
+    alarm() { tone(1250, .18, 'square', .07); if (ac) tone(950, .18, 'square', .07, ac.currentTime + .2); },
     coin() { tone(988, .08, 'square', .15); if (ac) tone(1319, .2, 'square', .15, ac.currentTime + .08); },
     win() { if (ac) [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .3, ac.currentTime + i * .13)); },
     fail() { if (ac) [392, 330, 262].forEach((f, i) => tone(f, .35, 'sawtooth', .18, ac.currentTime + i * .2)); },

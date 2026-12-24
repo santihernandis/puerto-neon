@@ -312,7 +312,7 @@ function buildInterior(id, idx, scene) {
   const furn = (x, z, w, h, d, c, y) => { bx(g, x, y === undefined ? h / 2 : y, z, w, h, d, c); if (y === undefined) boxes.push({ x0: ox + x - w / 2, x1: ox + x + w / 2, z0: z - d / 2, z1: z + d / 2 }); };
   const person = (x, z, shirt, ry) => { const p = makePerson(shirt, '#333'); p.position.set(x, 0, z); p.rotation.y = ry || 0; g.add(p); return p; };
   const extra = { dancers: [] };
-  if (id !== 'casa' && id !== 'disco') { furn(0, -3.6, 7, 1.15, 1.2, '#5a3d2b'); bx(g, 0, 1.19, -3.6, 7.3, .09, 1.4, '#d8d2c6'); for (let k = -3; k <= 3; k++) bx(g, k * 1.05, .6, -2.98, .9, .8, .04, '#6d4b36'); person(0, -5.2, id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : theme[1]); }
+  if (id !== 'casa' && id !== 'disco') { furn(0, -3.6, 7, 1.15, 1.2, '#5a3d2b'); bx(g, 0, 1.19, -3.6, 7.3, .09, 1.4, '#d8d2c6'); for (let k = -3; k <= 3; k++) bx(g, k * 1.05, .6, -2.98, .9, .8, .04, '#6d4b36'); extra.clerk = person(0, -5.2, id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : theme[1]); }
   if (id === 'casa') {
     furn(-6, -4, 4, .8, 5, '#d1495b'); furn(-6, -5.8, 3.4, .35, 1.2, '#fff', 1);
     furn(5.5, -5.5, 4, 1, 1.4, '#3a2d40'); bx(g, 5.5, 2.3, -6.6, 3.6, 2, .2, glow('#3ee6e0'));
@@ -335,7 +335,7 @@ function buildInterior(id, idx, scene) {
   } else if (id === 'disco') {
     extra.tiles = [];
     for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) extra.tiles.push(bx(g, -5 + i * 2, .04, -3 + j * 2, 1.9, .08, 1.9, new THREE.MeshBasicMaterial({ color: 0xff4fa3 })));
-    furn(0, -5.8, 5, 1.2, 1.2, '#222'); person(0, -6.6, '#3ee6e0');
+    furn(0, -5.8, 5, 1.2, 1.2, '#222'); extra.clerk = person(0, -6.6, '#3ee6e0');
     ['#ff4fa3', '#ffd166', '#3ee6e0', '#8dff9a', '#c77dff'].forEach((c, i) => extra.dancers.push(person(-5 + i * 2.5, -2 + (i % 2) * 3, c, i)));
   } else if (id === 'hospital') {
     for (const x of [-6, 6]) for (const z of [-2, 2.5]) { furn(x, z, 2, .8, 3.4, '#fff'); furn(x, z + .4, 1.9, .2, 2, '#9fd0d8', .95); }
@@ -346,6 +346,7 @@ function buildInterior(id, idx, scene) {
   } else if (id === 'coches') {
     for (const [x, c] of [[-5.5, '#e63946'], [5.5, '#ffd166']]) { const car = makeCar('deportivo', c); car.position.set(x, 0, 1); car.rotation.y = x < 0 ? .6 : -.6; g.add(car); boxes.push({ x0: ox + x - 2, x1: ox + x + 2, z0: -1.5, z1: 3.5 }); }
   }
+  extra.clerkShirt = id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : id === 'disco' ? '#3ee6e0' : theme[1];
   return interiors[id] = Object.assign({ id, g, ox, oz, W, D, boxes }, extra);
 }
 

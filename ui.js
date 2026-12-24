@@ -48,13 +48,7 @@ function openShop(pl, note) {
         : item(o.name, o.price, () => { S.outfits.push(i); S.outfit = i; dressPlayer(); }, 'Estreno.'));
       break;
     case 'banco': {
-      const armed = S.weapon !== 'punos' && S.ammo[S.weapon] > 0;
-      text = armed ? 'El cajero mira tu arma y traga saliva.' : `Tu saldo en mano: $${S.money}.\nPara un atraco hace falta un arma en la mano.`;
-      items = [{ t: '🔫 ¡Esto es un atraco!', off: !armed || T < (P.robbed || 0), f: () => {
-        const loot = Math.round(rand(900, 1800)); earn(loot); P.robbed = T + 180; crime(65); Snd.shot();
-        if (mission && mission.d === MISSIONS[4]) mission.step = 1;
-        closePanel(); leave(); toast(`Botín: $${loot}\n¡Huye!`, 3);
-      } }];
+      text = `Llevas encima $${S.money}. «¿En qué puedo ayudarle?»`;
       break;
     }
     case 'casino': {
@@ -102,6 +96,8 @@ function openShop(pl, note) {
       break;
     }
   }
+  const cl = LOOT[pl.id] && !P.car && nearClerk();
+  if (cl) items.push({ t: armed() ? '🔫 ¡Esto es un atraco!' : '🔫 Atracar (necesitas un arma en la mano)', off: !armed() || T < cl.robbed, f: () => { closePanel(); startRob(cl); } });
   openPanel(pl.name, (note ? note + '\n\n' : '') + text + `\nDinero: $${S.money}`, [...items, back('Cerrar')]);
 }
 
@@ -109,7 +105,7 @@ function openMenu() {
   openPanel('Menú', mission ? mission.d.name + ': ' + mission.d.text(mission) : taxi ? 'Trabajando de taxista' : 'Las misiones empiezan en el círculo morado (M), junto a tu piso.', [
     back('Seguir jugando'),
     { t: '🗺️ Mapa y GPS', f: () => { $('panel').classList.remove('on'); openMap(); } },
-    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar (a fondo corres). PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Está en el helipuerto (arriba a la derecha del mapa).\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 flamencos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J, K, espacio, L y E.', [back()]) },
+    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar (a fondo corres). PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Está en el helipuerto (arriba a la derecha del mapa).\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nAtracos: entra en cualquier negocio con un arma en la mano, acércate al mostrador y pulsa ATRACAR. Quédate cerca hasta vaciar la caja.\nPolicía: si te paras, bajan del coche e intentan sacarte del tuyo. ¡Acelera!\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 flamencos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J, K, espacio, L y E.', [back()]) },
     { t: '📻 Cambiar emisora', f: () => toast('📻 ' + Snd.nextStation()) || closePanel() },
     { t: `🖥️ Gráficos: ${gfx.quality}`, f: () => { autoQ = false; const q = Object.keys(QUALITY); changeQuality(q[(q.indexOf(gfx.quality) + 1) % 3], true); openMenu(); } },
     { t: Snd.enabled ? '🔊 Sonido: sí' : '🔇 Sonido: no', f: () => { Snd.toggle(); openMenu(); } },
@@ -249,6 +245,7 @@ function set(id, prop, v) { const k = id + prop; if (last[k] !== v) { last[k] = 
 const melee_ = k => WEAPONS[k].melee;
 function padLabel(id, icon, text) { set(id, 'innerHTML', `<b>${icon}</b>${text}`); }
 function updateHud(dt) {
+  const gone = !!P.dead && !P.arrest; if (last.gone !== gone) { last.gone = gone; cv.classList.toggle('gone', gone); }
   toastT -= dt; if (toastT <= 0) set('toast', 'textContent', ''); else set('toast', 'textContent', $('toast').textContent);
   redT -= dt; const red = redT > 0; if (last.red !== red) { last.red = red; $('hud').style.boxShadow = red ? 'inset 0 0 70px 20px #e6394699' : 'none'; }
   ctx = context();
@@ -258,7 +255,8 @@ function updateHud(dt) {
   const c = P.car;
   if (!c) {
     const melee = WEAPONS[S.weapon].melee;
-    padLabel('bA', S.weapon === 'punos' ? '👊' : melee ? '🏏' : S.weapon === 'cohete' ? '🚀' : '🔫', melee ? 'PEGAR' : 'DISPARAR');
+    if (robbable()) padLabel('bA', '💰', 'ATRACAR');
+    else padLabel('bA', S.weapon === 'punos' ? '👊' : melee ? '🏏' : S.weapon === 'cohete' ? '🚀' : '🔫', melee ? 'PEGAR' : 'DISPARAR');
     padLabel('bB', '🏃', 'CORRER'); padLabel('bC', '⤴', 'SALTAR'); padLabel('bD', '🔁', 'ARMA');
   } else if (c.type === 'heli') { padLabel('bA', '▲', 'SUBIR'); padLabel('bB', '▼', 'BAJAR'); padLabel('bC', '📻', 'RADIO'); padLabel('bD', '📢', 'CLAXON'); }
   else { padLabel('bA', '▲', 'GAS'); padLabel('bB', '▼', 'FRENO'); padLabel('bC', c.type === 'lancha' ? '📻' : '⟲', c.type === 'lancha' ? 'RADIO' : 'DERRAPE'); padLabel('bD', '📢', 'CLAXON'); }
@@ -303,7 +301,7 @@ function loop(now) {
     const a = now / 14000; camera.position.set(SIZE / 2 + Math.sin(a) * 210, 120, SIZE / 2 + Math.cos(a) * 210); camera.lookAt(SIZE / 2, 0, SIZE / 2);
     updateGfx(scene, camera, 18.7, now / 1000, SIZE / 2, SIZE / 2, false);
   } else if (!paused) {
-    watchFps((now - lastFrame) / 1000); update(dt); updateHud(dt);
+    watchFps((now - lastFrame) / 1000); update(P.dead && !P.arrest ? dt * .5 : dt); updateHud(dt);
     saveT += dt; if (saveT > 5) { saveT = 0; if (!P.dead) save(); }
   }
   renderer.render(scene, camera);

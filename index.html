@@ -8,7 +8,11 @@
 :root{--t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--pink:#ff4fa3;--cyan:#3ee6e0;--sun:#ffd166}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#140f2a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
-canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#game.gone{filter:grayscale(.85) contrast(1.1) brightness(.85)}
+#rob{display:none;position:absolute;left:50%;top:calc(172px + var(--t));transform:translateX(-50%);width:200px;height:14px;border:2px solid #fffc;border-radius:8px;background:#0008;overflow:hidden}
+#rob i{display:block;height:100%;width:0;background:#4ade80}
+@media (max-height:460px){#rob{top:calc(14px + var(--t))}#objective{top:calc(38px + var(--t))}}
+canvas#game{transition:filter 1.2s;position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px #000}
 #mini{position:absolute;left:calc(10px + var(--l));top:calc(10px + var(--t));width:112px;height:112px;border-radius:50%;border:3px solid #fff9;background:#223;pointer-events:auto}
 #stats{position:absolute;right:calc(10px + var(--r));top:calc(10px + var(--t));text-align:right}
@@ -62,7 +66,7 @@ button.btn.small{width:auto;padding:7px 12px;font-size:13px}
     <div id="weapon"></div><div id="clock"></div>
     <button class="btn small" id="menuBtn">☰ Menú</button>
   </div>
-  <div id="objective"></div><div id="toast"></div><div id="speed"></div>
+  <div id="objective"></div><div id="toast"></div><div id="rob"><i></i></div><div id="speed"></div>
   <button class="pad" id="bA"></button><button class="pad" id="bB"></button>
   <button class="pad" id="bC"></button><button class="pad" id="bD"></button>
   <button class="pad" id="bUse"></button>
@@ -76,10 +80,12 @@ button.btn.small{width:auto;padding:7px 12px;font-size:13px}
 <div class="screen" id="panel"></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="800" height="800"></canvas><p>Toca el mapa para marcar un destino GPS.</p><button class="btn main" id="mapClose">Volver</button></div>
 <script src="three.min.js"></script>
-<script src="gfx.js?v=2"></script>
-<script src="world.js?v=2"></script>
-<script src="audio.js?v=2"></script>
-<script src="game.js?v=2"></script>
-<script src="ui.js?v=2"></script>
+<script src="gfx.js?v=3"></script>
+<script src="world.js?v=3"></script>
+<script src="audio.js?v=3"></script>
+<script src="game.js?v=3"></script>
+<script src="ragdoll.js?v=3"></script>
+<script src="robos.js?v=3"></script>
+<script src="ui.js?v=3"></script>
 </body>
 </html>

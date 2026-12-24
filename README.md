@@ -4,6 +4,7 @@ Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original:
 
 - A pie, en coche, moto, lancha y helicóptero.
 - Locales en los que entrar: piso, armería, hamburguesería, ropa, banco, casino, discoteca, hospital, comisaría, concesionario y taller.
+- Atracos en cualquier negocio, policía que baja del coche a detenerte y caídas con física de cuerpos articulados.
 - Armas: bate, pistola, escopeta, subfusil y lanzacohetes.
 - 5 misiones, trabajo de taxista, policía con estrellas, 10 objetos ocultos, mapa con GPS y ciclo de día y noche.
 - Sol, sombras, cielo, reflejos y texturas generados por código, con calidad gráfica ajustable en el menú.

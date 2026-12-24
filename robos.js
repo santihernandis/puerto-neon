@@ -1,0 +1,73 @@
+/* Dependientes y atracos: cualquier negocio con caja se puede atracar */
+'use strict';
+// botín mínimo, máximo, segundos hasta vaciar la caja, gravedad del delito, probabilidad de que el dependiente se defienda
+const LOOT = {
+  armas: [600, 1100, 6, 40, .8], burger: [180, 420, 4, 26, .1], ropa: [250, 600, 4.5, 26, .1], banco: [1400, 2800, 9, 65, .25], casino: [1100, 2200, 8, 55, .5],
+  disco: [400, 800, 5, 30, .3], hospital: [250, 500, 5, 34, 0], coches: [700, 1300, 6, 34, .2], taller: [250, 500, 5, 26, .3],
+};
+const clerks = [];
+let rob = null;
+
+function buildClerks() {
+  for (const id in interiors) {
+    const r = interiors[id]; if (!r.clerk) continue;
+    scene.attach(r.clerk); clerks.push({ clerk: true, id, room: r, mesh: r.clerk, x: r.clerk.position.x, z: r.clerk.position.z, shirt: r.clerkShirt, a: 0, hp: 60, down: 0, cool: 1, robbed: 0 });
+  }
+  const t = places.find(p => p.id === 'taller'), m = makePerson('#c0632a', '#2f3d55'); scene.add(m);
+  clerks.push({ clerk: true, id: 'taller', room: null, mesh: m, x: t.x + 10, z: t.z, shirt: '#c0632a', a: -Math.PI / 2, a0: -Math.PI / 2, hp: 60, down: 0, cool: 1, robbed: 0 });
+}
+const roomClerk = () => clerks.find(c => c.room === P.inside);
+const nearClerk = () => P.car ? null : clerks.find(c => c.room === P.inside && dist(c, P) < 6);
+const armed = () => S.weapon !== 'punos';
+function robbable() { const c = nearClerk(); return c && !rob && !P.dead && LOOT[c.id] && T > c.robbed && armed() ? c : null; }
+
+function startRob(c) {
+  const [lo, hi, secs, sev, brave] = LOOT[c.id];
+  rob = { c, t: 0, secs, total: Math.round(rand(lo, hi)), got: 0 };
+  P.noFire = true; c.scared = true; c.robbed = T + 240;
+  if (!c.down && Math.random() < brave) c.fight = 1.6;
+  crime(sev); Snd.alarm(); toast(c.down ? 'Vaciando la caja…' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
+}
+function endRob(done) {
+  const { c, got } = rob; rob = null; $('rob').style.display = 'none';
+  if (got > 0) { Snd.coin(); toast(`${done ? 'Caja vacía' : 'Atraco a medias'}: $${got}\n¡Huye!`, 3); }
+  if (c.id === 'banco' && got > 0 && mission && mission.d === MISSIONS[4]) mission.step = 1;
+  save();
+}
+function updateRob(dt) {
+  if (rob) {
+    rob.t += dt;
+    const part = Math.min(rob.total, Math.round(rob.total * rob.t / rob.secs)); S.money += part - rob.got; rob.got = part;
+    if (!P.speed && !rob.c.down) { P.a = Math.atan2(rob.c.x - P.x, rob.c.z - P.z); P.aimT = Math.max(P.aimT || 0, .1); }
+    $('rob').style.display = 'block'; $('rob').firstElementChild.style.width = Math.min(100, rob.t / rob.secs * 100) + '%';
+    if (Math.floor(rob.t * 2) !== Math.floor((rob.t - dt) * 2)) Snd.alarm();
+    if (P.dead || P.car || P.inside !== rob.c.room || dist(P, rob.c) > 7.5) endRob(false); else if (rob.t >= rob.secs) endRob(true);
+  }
+  for (const c of clerks) {
+    const here = c.room === P.inside && dist(c, P) < 40;
+    if (c.down) {   // pasado un rato llega otro empleado
+      if (T > c.down + 150 && !here) { c.mesh = makePerson(c.shirt, '#333'); scene.add(c.mesh); c.down = 0; c.hp = 60; c.scared = false; c.fight = 0; c.mesh.position.set(c.x, 0, c.z); }
+      continue;
+    }
+    if (!here) { if (c.room !== P.inside) { c.scared = false; c.fight = 0; if (c.gun) { c.gun.parent.remove(c.gun); c.gun = null; } } if (c.room) continue; }
+    const face = c.scared || dist(c, P) < 6; c.a = face ? Math.atan2(P.x - c.x, P.z - c.z) : c.a0 || 0;
+    let aim = false;
+    if (c.fight > 0 && !P.dead) {
+      c.fight -= dt;
+      if (c.fight <= 0) { c.fight = .001; c.cool -= dt; aim = true; if (!c.gun) { c.gun = weaponModel(c.id === 'armas' ? 'escopeta' : 'pistola'); c.gun.scale.setScalar(.72); c.mesh.userData.hand.add(c.gun); toast('¡El dependiente está armado!'); c.cool = .7; } }
+      if (aim && c.cool <= 0) { c.cool = 1.5; Snd.shot(); tracer({ x: c.x, y: 1.4, z: c.z }, { x: P.x + rand(-.5, .5), y: 1.2, z: P.z }); if (Math.random() < .6) hurt(c.id === 'armas' ? 16 : 9, shotImp(c, P, 3)); }
+    }
+    c.mesh.position.set(c.x, c.room ? 0 : groundH(c.x, c.z), c.z); c.mesh.rotation.set(0, c.a, 0, 'YXZ'); animatePerson(c.mesh, T, 0, aim); flinch(c, dt);
+    if (c.scared && !aim) handsUp(c.mesh, T);
+  }
+}
+function handsUp(m, t) {
+  const u = m.userData, s = Math.sin(t * 17) * .04;
+  u.armL.rotation.set(-2.75 + s, 0, -.3); u.armR.rotation.set(-2.75 - s, 0, .3); u.elbL.rotation.x = u.elbR.rotation.x = -.35;
+}
+function talk(pl) {
+  const c = roomClerk();
+  if (c && c.down) return toast('No queda nadie para atender');
+  if (c && (c.scared || T < c.robbed)) return toast('«¡Fuera de aquí o llamo a la policía!»');
+  openShop(pl);
+}
