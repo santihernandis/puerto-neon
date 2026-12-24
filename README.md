@@ -6,6 +6,7 @@ Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original:
 - Locales en los que entrar: piso, armería, hamburguesería, ropa, banco, casino, discoteca, hospital, comisaría, concesionario y taller.
 - Armas: bate, pistola, escopeta, subfusil y lanzacohetes.
 - 5 misiones, trabajo de taxista, policía con estrellas, 10 objetos ocultos, mapa con GPS y ciclo de día y noche.
+- Sol, sombras, cielo, reflejos y texturas generados por código, con calidad gráfica ajustable en el menú.
 - La partida se guarda en el navegador.
 
 Es HTML y JavaScript sin paso de compilación. Para publicarlo: Settings → Pages → Deploy from a branch → `main` / `(root)`.

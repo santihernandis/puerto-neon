@@ -97,7 +97,7 @@ function openShop(pl, note) {
       const c = P.car;
       items = [item('Reparar, repintar y despistar a la policía', 150, () => {
         c.hp = c.t.hp; c.burn = 0; clearWanted();
-        if (c.type !== 'poli' && c.type !== 'taxi') { const body = c.mesh.children.find(m => m.isMesh && m.geometry === unitBox); const old = body.material, neu = mat(pick(PAINT)); c.mesh.traverse(m => { if (m.material === old) m.material = neu; }); }
+        if (c.type !== 'poli' && c.type !== 'taxi') c.mesh.userData.paint.material = paint(pick(PAINT));
       }, 'Listo. Ni tu madre reconocería el coche.')];
       break;
     }
@@ -111,6 +111,7 @@ function openMenu() {
     { t: '🗺️ Mapa y GPS', f: () => { $('panel').classList.remove('on'); openMap(); } },
     { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar (a fondo corres). PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Está en el helipuerto (arriba a la derecha del mapa).\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 flamencos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J, K, espacio, L y E.', [back()]) },
     { t: '📻 Cambiar emisora', f: () => toast('📻 ' + Snd.nextStation()) || closePanel() },
+    { t: `🖥️ Gráficos: ${gfx.quality}`, f: () => { autoQ = false; const q = Object.keys(QUALITY); changeQuality(q[(q.indexOf(gfx.quality) + 1) % 3], true); openMenu(); } },
     { t: Snd.enabled ? '🔊 Sonido: sí' : '🔇 Sonido: no', f: () => { Snd.toggle(); openMenu(); } },
     { t: '✖ Abandonar misión o trabajo', off: !mission && !taxi, f: () => { failMission('Abandonada'); taxi = null; closePanel(); } },
     { t: '🗑️ Borrar partida', f: () => openPanel('¿Borrar la partida?', 'Perderás dinero, armas, ropa, vehículos y progreso.', [{ t: 'Sí, borrar', f: () => { started = false; try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } }, back('No, volver')]) },
@@ -281,14 +282,28 @@ function resize() {
   camera.fov = camera.aspect < 1 ? 74 : 62;
   camera.updateProjectionMatrix();
 }
+// calidad: la elegida por el jugador o, si no hay, baja sola cuando el móvil va justo
+let autoQ = true, slowT = 0, frames = 0;
+function changeQuality(q, keep) {
+  setQuality(q); resize();
+  if (keep) try { localStorage.setItem('puertoNeonGfx', q); } catch (e) { /* sin almacenamiento */ }
+}
+function watchFps(dt) {
+  if (!autoQ || document.hidden) return;
+  slowT += dt; frames++;
+  if (slowT < 4) return;
+  const fps = frames / slowT; slowT = frames = 0;
+  if (fps < 27 && gfx.quality !== 'baja') changeQuality(gfx.quality === 'alta' ? 'media' : 'baja');
+}
 let prev = 0, saveT = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now;
+  const dt = Math.min(.05, (now - prev) / 1000 || 0), lastFrame = prev; prev = now;
   if (!started) { // vista aérea de portada
     const a = now / 14000; camera.position.set(SIZE / 2 + Math.sin(a) * 210, 120, SIZE / 2 + Math.cos(a) * 210); camera.lookAt(SIZE / 2, 0, SIZE / 2);
+    updateGfx(scene, camera, 18.7, now / 1000, SIZE / 2, SIZE / 2, false);
   } else if (!paused) {
-    update(dt); updateHud(dt);
+    watchFps((now - lastFrame) / 1000); update(dt); updateHud(dt);
     saveT += dt; if (saveT > 5) { saveT = 0; if (!P.dead) save(); }
   }
   renderer.render(scene, camera);
@@ -308,6 +323,9 @@ function boot(data) {
   try { initGame(cv); } catch (e) { $('loadMsg').textContent = 'Este navegador no puede mostrar gráficos 3D (WebGL).'; $('play').disabled = true; console.error(e); return; }
   load(data && data.S);
   drawMapBase();
+  let q = null; try { q = localStorage.getItem('puertoNeonGfx'); } catch (e) { /* sin almacenamiento */ }
+  if (QUALITY[q]) autoQ = false;
+  setQuality(QUALITY[q] ? q : 'alta');
   addEventListener('resize', resize); resize();
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); save(); Snd.pause(true); } else Snd.pause(false); });
   $('play').onclick = () => begin(false);

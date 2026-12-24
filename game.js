@@ -9,12 +9,9 @@ const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(65, 1, .5, 900);
 let renderer;
-const hemi = new THREE.HemisphereLight(0xffffff, 0x665577, .75);
-const sun = new THREE.DirectionalLight(0xfff0dd, .65);
-sun.position.set(120, 200, 80);
-scene.add(hemi, sun);
-scene.background = new THREE.Color(0x8fd8ff);
-scene.fog = new THREE.Fog(0x8fd8ff, 130, 420);
+scene.add(hemi, sun, sun.target, skyDome);
+scene.background = new THREE.Color(0x05040a);
+scene.fog = new THREE.Fog(0x8fd8ff, 90, 560);
 
 const input = { x: 0, y: 0, a: false, b: false, c: false, d: false, camDrag: 0, pitchDrag: 0 };
 const WEAPONS = {
@@ -90,8 +87,9 @@ function blockedLine(a, b) {
 /* ---------- efectos ---------- */
 function particle(x, y, z, color, size, vx, vy, vz, life, grav) {
   if (fx.length > 140) return;
-  const m = new THREE.Mesh(unitBox, glow(color)); m.position.set(x, y, z); m.scale.setScalar(size); scene.add(m);
-  fx.push({ m, vx, vy, vz, life, grav: grav || 0 });
+  const fire = /^#(ff|ea)/.test(color), k = fire ? 2 : 2.8;
+  const m = new THREE.Sprite(softMat(color, fire)); m.position.set(x, y, z); m.scale.setScalar(size * k); scene.add(m);
+  fx.push({ m, vx, vy, vz, life, grav: grav || 0, soft: fire ? -.9 : .5 });
 }
 function burst(x, y, z, colors, n, pow, size) {
   for (let i = 0; i < n; i++) particle(x, y, z, pick(colors), rand(size * .5, size), rand(-pow, pow), rand(0, pow), rand(-pow, pow), rand(.3, .9), 14);
@@ -107,6 +105,7 @@ function updateFx(dt) {
   for (let i = fx.length - 1; i >= 0; i--) {
     const f = fx[i]; f.life -= dt; f.vy -= f.grav * dt;
     f.m.position.x += f.vx * dt; f.m.position.y += f.vy * dt; f.m.position.z += f.vz * dt;
+    if (f.soft) f.m.scale.multiplyScalar(Math.max(.01, 1 + f.soft * dt));
     if (f.life <= 0) { scene.remove(f.m); fx.splice(i, 1); }
   }
 }
@@ -169,7 +168,8 @@ function damageCar(c, n, byPlayer) {
 function explode(c) {
   c.dead = 14; c.burn = 0; c.v = 0; c.ai = null; Snd.boom();
   burst(c.x, c.y + 1.5, c.z, ['#ff5400', '#ffbd00', '#fff', '#333'], 45, 13, .9);
-  c.mesh.traverse(o => { if (o.isMesh) o.material = mat('#22201f'); });
+  c.mesh.userData.fx.forEach(o => { o.visible = false; });
+  c.mesh.traverse(o => { if (o.isMesh && o.material !== blobMat) o.material = charred; });
   if (P.car === c) { exitCar(true); hurt(70); }
   else if (!P.inside && dist(c, P) < 8) hurt(45);
   for (const p of peds.concat(cops)) if (!p.down && dist(c, p) < 8) knock(p, 100, true);
@@ -249,8 +249,10 @@ function moveCar(c, dt) {
       else if (c.ai || c.driver) c.v = 0;
     }
   }
-  c.mesh.position.set(c.x, c.type === 'lancha' ? Math.sin(T * 2 + c.x) * .1 - .2 : c.y, c.z);
+  c.mesh.position.set(c.x, c.type === 'lancha' ? Math.sin(T * 2 + c.x) * .08 - .35 : c.y + (c.type === 'heli' ? groundH(c.x, c.z) : 0), c.z);
   c.mesh.rotation.y = c.a;
+  const steer = c === P.car ? -input.x * .45 : 0;
+  c.mesh.userData.wheels.forEach((w, i) => { w.rotation.x += c.v * dt / .42; if (i < c.mesh.userData.wheels.length / 2) w.rotation.y += (steer - w.rotation.y) * Math.min(1, dt * 10); });
   if (c.type === 'poli' && c.mesh.userData.red) { const f = wanted && c.driver && Math.floor(T * 5) % 2; c.mesh.userData.red.visible = !wanted || !!f; c.mesh.userData.blue.visible = !wanted || !f; }
 }
 
@@ -278,7 +280,7 @@ function walkTo(p, tx, tz, sp, dt) {
   p.x += Math.sin(p.a) * sp * dt; p.z += Math.cos(p.a) * sp * dt;
 }
 function placeNPC(p) {
-  p.mesh.position.set(p.x, p.down ? .25 : 0, p.z); p.mesh.rotation.set(p.down ? -Math.PI / 2 : 0, p.a, 0, 'YXZ');
+  p.mesh.position.set(p.x, groundH(p.x, p.z) + (p.down ? .2 : 0), p.z); p.mesh.rotation.set(p.down ? -Math.PI / 2 : 0, p.a, 0, 'YXZ');
   animatePerson(p.mesh, T + p.x, p.speed, p.aim);
 }
 function updatePeds(dt) {
@@ -427,11 +429,11 @@ function updatePolice(dt) {
 
 /* ---------- jugador ---------- */
 function holdWeapon() {
-  const hand = P.mesh.userData.armR;
+  const hand = P.mesh.userData.hand;
   if (P.held === S.weapon && P.gun && P.gun.parent === hand) return;
   if (P.gun && P.gun.parent) P.gun.parent.remove(P.gun);
   P.held = S.weapon; P.gun = weaponModel(S.weapon);
-  if (P.gun) { P.gun.position.set(0, -.72, .06); hand.add(P.gun); }
+  if (P.gun) { P.gun.scale.setScalar(.72); hand.add(P.gun); }
 }
 function weaponModel(k) {
   if (k === 'punos') return null;
@@ -472,7 +474,7 @@ function fireRocket() {
 }
 
 /* armas tiradas por la ciudad: reaparecen al minuto */
-const GUN_SPOTS = [['bate', 100, 318], ['pistola', 160, 186], ['escopeta', 40, 140], ['metra', 230, 317], ['cohete', 352, 52], ['escopeta', 310, 414]];
+const GUN_SPOTS = [['bate', 100, 318], ['pistola', 160, 186], ['escopeta', 40, 125], ['metra', 230, 317], ['cohete', 352, 52], ['escopeta', 310, 414]];
 let guns = [];
 function buildGunSpots() {
   guns = GUN_SPOTS.map(([k, x, z]) => {
@@ -599,7 +601,7 @@ function updatePlayer(dt) {
     if (dEdge) Snd.horn(), panic(c.x, c.z, 12);
     P.x = c.x; P.z = c.z; P.y = c.y; P.a = c.a; P.speed = Math.abs(c.v);
     P.mesh.visible = c.type === 'moto';
-    if (c.type === 'moto') { P.mesh.position.set(c.x, c.y + .35, c.z); P.mesh.rotation.set(.15, c.a, c.mesh.rotation.z, 'YXZ'); animatePerson(P.mesh, 0, 0, true); P.mesh.userData.legL.rotation.x = P.mesh.userData.legR.rotation.x = -1.2; }
+    if (c.type === 'moto') { P.mesh.position.set(c.x - Math.sin(c.a) * .38, c.y + .1, c.z - Math.cos(c.a) * .38); P.mesh.rotation.set(.22, c.a, c.mesh.rotation.z, 'YXZ'); animatePerson(P.mesh, 0, 0, true); P.mesh.userData.legL.rotation.x = P.mesh.userData.legR.rotation.x = -1.25; P.mesh.userData.kneeL.rotation.x = P.mesh.userData.kneeR.rotation.x = 1.5; }
     Snd.engine(Math.abs(c.v), c.type);
     return;
   }
@@ -633,11 +635,11 @@ function updatePlayer(dt) {
     toast(WEAPONS[S.weapon].name);
   }
   P.mesh.visible = true;
-  P.mesh.position.set(P.x, P.y + (swim ? -1.1 : 0), P.z);
+  P.mesh.position.set(P.x, P.y + (swim ? -1.75 : P.inside ? 0 : groundH(P.x, P.z)), P.z);
   P.mesh.rotation.set(0, P.a, 0, 'YXZ');
   animatePerson(P.mesh, T, P.y > 0 ? 0 : sp, P.aimT > 0 && !WEAPONS[S.weapon].melee);
   holdWeapon();
-  P.punch = (P.punch || 0) - dt; if (P.punch > 0) P.mesh.userData.armR.rotation.x = -1.6;
+  P.punch = (P.punch || 0) - dt; if (P.punch > 0) { P.mesh.userData.armR.rotation.x = -1.6; P.mesh.userData.elbR.rotation.x = -.1; }
   if (P.inside && P.inside.id === 'disco' && !sp) { const u = P.mesh.userData; u.armL.rotation.x = -2.5 + Math.sin(T * 8); u.armR.rotation.x = -2.5 - Math.sin(T * 8); P.mesh.rotation.y = P.a + Math.sin(T * 4); }
 }
 
@@ -758,18 +760,11 @@ function updateMission(dt) {
 function target() { return mission ? mission.target : taxi ? taxi.target : waypoint; }
 
 /* ---------- tiempo y cámara ---------- */
-const SKY = [[0, '#0d0b26'], [5, '#1a1440'], [7, '#ff9a8b'], [9, '#8fd8ff'], [17, '#8fd8ff'], [19.5, '#ff6fa8'], [21, '#2a1a55'], [24, '#0d0b26']];
-const c1 = new THREE.Color(), c2 = new THREE.Color();
 function updateSky(dt) {
   S.time = (S.time + dt / 25) % 24;       // un día dura 10 minutos
-  let i = 0; while (SKY[i + 1][0] < S.time) i++;
-  const k = (S.time - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0]);
-  c1.set(SKY[i][1]).lerp(c2.set(SKY[i + 1][1]), k);
-  const day = clamp(Math.min(S.time - 5.5, 20 - S.time) / 2, 0, 1);
-  if (P.inside) { scene.background.set('#0c0918'); hemi.intensity = .85; sun.intensity = .35; }
-  else { scene.background.copy(c1); hemi.intensity = .38 + day * .37; sun.intensity = .12 + day * .53; }
-  scene.fog.color.copy(scene.background);
-  windowMat.emissiveIntensity = (1 - day) * .9;
+  const f = P.inside ? 0 : 26;
+  updateGfx(scene, camera, S.time, T, P.x + Math.sin(camYaw) * f, P.z + Math.cos(camYaw) * f, !!P.inside);
+  city.userData.foam.position.z = BEACH_END - 1.2 + Math.sin(T * .6) * .9;
   if (P.inside && P.inside.tiles) {
     P.inside.tiles.forEach((t, n) => t.material.color.setHSL(((n * .13 + Math.floor(T * 2) * .21) % 1), .8, .5));
     P.inside.dancers.forEach((d, n) => { d.rotation.y = Math.sin(T * 3 + n) * 1.5; d.position.y = Math.abs(Math.sin(T * 6 + n)) * .25; const u = d.userData; u.armL.rotation.x = -2 + Math.sin(T * 7 + n); u.armR.rotation.x = -2 - Math.sin(T * 7 + n); });
@@ -794,7 +789,7 @@ function updateCamera(dt) {
   // acercar la cámara si hay un edificio en medio
   for (let s = 1.5; s <= d; s += .5) {
     const x = P.x + dx * s, z = P.z + dz * s, y = ty + dy * s;
-    if (near(x, z).some(o => y < o.h && o.x1 - o.x0 > 2 && x > o.x0 - .4 && x < o.x1 + .4 && z > o.z0 - .4 && z < o.z1 + .4)) { d = Math.max(2, s - .6); break; }
+    if (near(x, z).some(o => y < o.h && o.x1 - o.x0 > 2 && x > o.x0 - 1.3 && x < o.x1 + 1.3 && z > o.z0 - 1.3 && z < o.z1 + 1.3)) { d = Math.max(2, s - .6); break; }
   }
   camera.position.set(P.x + dx * d, Math.max(.6, ty + dy * d), P.z + dz * d);
   camera.lookAt(P.x, ty, P.z);
@@ -809,7 +804,7 @@ function update(dt) {
   if (cars.filter(c => c.ai).length < 14 && Math.random() < dt * 2) spawnTraffic(true);
   if (peds.length < 34 && Math.random() < dt * 2) spawnPed(true);
   updatePeds(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateFx(dt);
-  updateSky(dt); updateCamera(dt);
+  updateCamera(dt); updateSky(dt);
   const t = target();
   beacon.visible = !!t && !P.inside;
   if (beacon.visible) { beacon.position.set(t.x, 15, t.z); beacon.rotation.y += dt; beacon.material.opacity = clamp(dist(P, t) / 60, .12, .4); }
@@ -829,8 +824,7 @@ function parkedCars() {
   S.garage.forEach((type, i) => spawnCar(type, 1 * CELL + 14 + i * 8, 5 * CELL + 4.5, -Math.PI / 2, '#c77dff'));
 }
 function initGame(canvas) {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  initGfx(canvas); renderer = gfx.renderer;
   buildCity(); scene.add(city); indexSolids();
   Object.keys({ casa: 1, armas: 1, burger: 1, ropa: 1, banco: 1, casino: 1, disco: 1, hospital: 1, poli: 1, coches: 1 }).forEach((id, i) => buildInterior(id, i, scene));
   buildPackages(); buildGunSpots();

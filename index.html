@@ -47,6 +47,7 @@ button.btn:disabled{opacity:.45}
 button.btn.small{width:auto;padding:7px 12px;font-size:13px}
 #mapCv{width:min(92vw,70vh);height:min(92vw,70vh);border-radius:12px;touch-action:none;flex:none}
 #title{background:linear-gradient(#2a1458ee,#ff4fa3cc 70%,#ffd166cc)}
+@media (max-height:460px){#bUse{right:calc(100px + var(--r));bottom:calc(166px + var(--b))}}
 </style>
 </head>
 <body>
@@ -75,9 +76,10 @@ button.btn.small{width:auto;padding:7px 12px;font-size:13px}
 <div class="screen" id="panel"></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="800" height="800"></canvas><p>Toca el mapa para marcar un destino GPS.</p><button class="btn main" id="mapClose">Volver</button></div>
 <script src="three.min.js"></script>
-<script src="world.js"></script>
-<script src="audio.js"></script>
-<script src="game.js"></script>
-<script src="ui.js"></script>
+<script src="gfx.js?v=2"></script>
+<script src="world.js?v=2"></script>
+<script src="audio.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script src="ui.js?v=2"></script>
 </body>
 </html>
