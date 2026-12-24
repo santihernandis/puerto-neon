@@ -42,7 +42,7 @@ function ragAxes(r) {
   _a.addVectors(p.hL, p.hR).multiplyScalar(.5); _b.addVectors(p.sL, p.sR).multiplyScalar(.5);
   _u.subVectors(_b, _a).normalize(); _r.subVectors(p.sR, p.sL).add(p.hR).sub(p.hL); _r.addScaledVector(_u, -_r.dot(_u)).normalize(); _z.crossVectors(_r, _u);
 }
-const floorAt = (x, z, room) => room ? 0 : isWater(x, z) ? -.62 : groundH(x, z);
+const floorAt = (x, z, room) => room ? pisoDe(room, x, z) : isWater(x, z) ? -.62 : groundH(x, z);
 function ragStep(r) {
   const p = r.p; let move = 0;
   for (const n in p) {
@@ -62,7 +62,8 @@ function ragStep(r) {
   for (const n in p) {
     const a = p[n], q = r.q[n], rad = n === 'hd' ? .14 : n[0] === 'h' || n[0] === 's' ? .13 : .06;
     if (a.y <= floorAt(a.x, a.z, r.room) + rad + .004) { q.x += (a.x - q.x) * .28; q.z += (a.z - q.z) * .28; q.y = a.y; }   // rozamiento con el suelo
-    if (r.room) { a.x = clamp(a.x, r.room.ox - r.room.W / 2 + .15, r.room.ox + r.room.W / 2 - .15); a.z = clamp(a.z, r.room.oz - r.room.D / 2 + .15, r.room.oz + r.room.D / 2 - .15); }
+    if (r.room && r.room.paso) { if (zona(a.x - MX, a.z) === null) { a.x = q.x; a.z = q.z; } }
+    else if (r.room) { a.x = clamp(a.x, r.room.ox - r.room.W / 2 + .15, r.room.ox + r.room.W / 2 - .15); a.z = clamp(a.z, r.room.oz - r.room.D / 2 + .15, r.room.oz + r.room.D / 2 - .15); }
     else if (collide(a, .1, a.y)) { q.x += (a.x - q.x) * .7; q.z += (a.z - q.z) * .7; }
   }
   return move;

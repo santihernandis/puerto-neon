@@ -30,6 +30,7 @@ function pruebaVida(id) {
   S.vera = true; S.hero = v.who ? 0 : 1; dressPlayer(); swapHero(v); marca('o' + id);
 }
 function pruebaLugar(n, x, z, id) { if (!preparaPrueba(n, 'l', () => pruebaLugar(n, x, z, id))) return; dressPlayer(); if (id) enter(place(id)); else { P.x = x; P.z = z; collide(P, .55, 0); } }
+function pruebaMetro(m) { if (!preparaPrueba('Metro · ' + m.name, 'l', () => pruebaMetro(m))) return; dressPlayer(); entraMetro(m); }
 // junto al objetivo actual, con el vehículo si vas en uno
 function irAlObjetivo() {
   closePanel(); const t = target(); if (!t) return toast('Esta parte no tiene un punto al que ir'); if (P.inside) leave(); const c = P.car, m = mission;
@@ -59,16 +60,16 @@ function openNav() {
   });
   else if (TEST.tab === 'vecinos') VECINOS.forEach((v, i) => ficha(['v' + i + 0, 'v' + i + 1, 'v' + i + 2].every(k => hechas[k]) && (hechas['V' + i] = 1) && 'V' + i, CAST[v.id][0], [0, 1, 2].filter(n => hechas['v' + i + n]).length + ' de 3 capítulos probados', [0, 1, 2].map(n => ['Capítulo ' + (n + 1), () => pruebaVecino(i, n)])));
   else if (TEST.tab === 'vidas') for (const h of [0, 1]) { el('h2', 'Al cambiar a ' + HERO[h]); for (const v of VIDAS.filter(k => k.who === h)) ficha('o' + v.id, v.n, '«' + v.di + '»', [['Ver', () => pruebaVida(v.id)]]); }
-  else { ficha('', 'Aparecer en la calle', '', LUGARES.map(([n, x, z]) => [n, () => pruebaLugar(n, x, z)])); ficha('', 'Aparecer dentro', '', places.filter(p => interiors[p.id]).map(p => [p.name, () => pruebaLugar(p.name, 0, 0, p.id)])); }
+  else { ficha('', 'Bajar al metro', '', METRO.map(m => [m.name, () => pruebaMetro(m)])); ficha('', 'Aparecer en la calle', '', LUGARES.map(([n, x, z]) => [n, () => pruebaLugar(n, x, z)])); ficha('', 'Aparecer dentro', '', places.filter(p => interiors[p.id]).map(p => [p.name, () => pruebaLugar(p.name, 0, 0, p.id)])); }
   $('navEsc').style.display = TEST.tab === 'historia' ? '' : 'none'; box.scrollTop = 0;
 }
 function closeNav() { $('nav').classList.remove('on'); if (started) paused = false; }
 for (const b of $('navTabs').children) b.onclick = () => { TEST.tab = b.dataset.t; openNav(); };
 $('navClose').onclick = closeNav; $('testBtn').onclick = () => { if (!paused) openTest(); };
 $('playTest').onclick = openNav;
-// enlaces directos: #pruebas, #mision-7, #vida-trono
+// enlaces directos: #pruebas, #mision-7, #vida-trono, #metro-1
 function rutaPrueba() {
-  const [, k, id] = location.hash.match(/^#(pruebas|mision|vida)(?:-([a-z0-9-]+))?$/) || []; if (!k) return; if (k === 'pruebas') return openNav();
+  const [, k, id] = location.hash.match(/^#(pruebas|mision|vida|metro)(?:-([a-z0-9-]+))?$/) || []; if (!k) return; if (k === 'pruebas') return openNav(); if (k === 'metro') { const m = METRO[(id || 1) - 1] || METRO[0], b = $('playTest'); b.textContent = '🧪 PROBAR: metro de ' + m.name; b.classList.add('main'); $('play').classList.remove('main'); b.onclick = () => pruebaMetro(m); return; }
   const v = k === 'vida' && VIDAS.find(q => q.id === id), n = id - 1; if (!v && !(k === 'mision' && MISSIONS[n])) return openNav();
   const b = $('playTest'); b.textContent = '🧪 PROBAR: ' + (v ? v.n : MISSIONS[n].name); b.classList.add('main'); $('play').classList.remove('main'); b.onclick = () => v ? pruebaVida(id) : pruebaMision(n);
 }

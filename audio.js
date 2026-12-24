@@ -40,6 +40,16 @@ const Snd = (() => {
     punch() { noise(.09, .35, 600); },
     crash(v) { noise(.3, Math.min(.6, v), 1200); },
     boom() { noise(1.1, .9, 500); tone(80, .8, 'sine', .6, 0, 25); },
+    metro(k, v) {
+      if (!ac) return; const t = ac.currentTime;
+      if (k === 'aviso') { tone(659, .35, 'sine', .16); tone(523, .5, 'sine', .16, t + .28); }
+      else if (k === 'cierra') for (let i = 0; i < 5; i++) tone(880, .07, 'square', .05, t + i * .17);
+      else if (k === 'puertas') { noise(.7, .16, 1500); tone(784, .18, 'sine', .1, t + .1); tone(988, .25, 'sine', .1, t + .28); }
+      else if (k === 'llega') { noise(1, .22, 260); noise(1, .14, 600, t + 2); tone(2100, 1.6, 'sine', .018, t + 5.4, 1500); }
+      else if (k === 'rueda') { noise(.11, .24 * v, 420); noise(.09, .17 * v, 340, t + .09); tone(62, .16, 'sine', .12 * v); }
+      else if (k === 'pago') { tone(1175, .07, 'sine', .14); tone(1568, .12, 'sine', .14, t + .08); }
+      else if (k === 'guitarra') { const a = [[220, 262, 330], [196, 247, 294], [175, 220, 262], [165, 208, 247]][Math.floor(t / 2) % 4]; for (let i = 0; i < 6; i++) tone(a[(i * 2 + (i > 2)) % 3] * (i > 3 ? 2 : 1), .5, 'triangle', .05, t + i * .16); }
+    },
     alarm() { tone(1250, .18, 'square', .07); if (ac) tone(950, .18, 'square', .07, ac.currentTime + .2); },
     coin() { tone(988, .08, 'square', .15); if (ac) tone(1319, .2, 'square', .15, ac.currentTime + .08); },
     win() { if (ac) [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .3, ac.currentTime + i * .13)); },

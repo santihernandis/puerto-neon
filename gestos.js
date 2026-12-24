@@ -111,7 +111,7 @@ function updateAct(p, dt) {
 function sentidos(p, dt) {
   if (p.miedo) p.miedo = Math.max(0, p.miedo - dt * .02); if (p.ira) p.ira = Math.max(0, p.ira - dt * .015);
   if (p.thug) { if (!p.gun) { p.pose = 'pelea'; p.jab = (p.jab || 0) - dt; p.poseK = p.jab > 0 ? 1 : 0; if (p.riña && ((p.riña -= dt) <= 0 || dist(p, P) > 24 || p.hp < 28)) { p.thug = false; p.riña = 0; p.pose = null; p.hp < 28 ? huir(p, true) : dice(p, 'paz'); } } return; }
-  if (p.act || P.inside) return; const d = dist(p, P); if (d > 9) return;
+  if (p.act || (P.inside && P.inside !== p.room)) return; const d = dist(p, P); if (d > 9) return;
   // encañonar a alguien basta para que levante las manos; chocar con alguien, para que proteste
   if (P.aimT > 0 && armed() && !melee_(S.weapon) && !P.car && d < 7 && Math.abs(angDiff(Math.atan2(p.x - P.x, p.z - P.z), P.a)) < .35) { genio(p); return act(p, p.gen === 'miedoso' ? 'cubre' : 'manos', 2.2, { luego: () => huir(p, true) }); }
   if (!P.car && d < 1.05 && P.speed > 6 && !p.keep) { genio(p); sentir(p, 0, .3); dice(p, 'choque', 'ira'); act(p, p.ira > .6 ? 'encara' : 'molesto', 2.4); }

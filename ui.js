@@ -204,6 +204,7 @@ function drawMini() {
   const proj = (x, zz) => { const dx = x - P.x, dz = zz - P.z; return [R + (-dx * c + dz * s) * z, R - (dx * s + dz * c) * z]; };
   g.save(); g.beginPath(); g.arc(R, R, R, 0, 7); g.clip();
   g.fillStyle = '#1f8aa6'; g.fillRect(0, 0, 224, 224);
+  if (P.inside && P.inside.mini) P.inside.mini(g, (x, zz) => { const q = proj(x, zz); return [R + (q[0] - R) * 3, R + (q[1] - R) * 3]; });
   if (!P.inside) {
     const o = proj(MAP.x0, MAP.z0), k = z / MAP.s;
     g.setTransform(-c * k, -s * k, s * k, -c * k, o[0], o[1]); g.drawImage(mapBase, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -215,7 +216,7 @@ function drawMini() {
       dot(g, x, y, 12, m);
     }
   }
-  g.translate(R, R); g.rotate(P.inside ? 0 : angDiff(camYaw, P.a));
+  g.translate(R, R); g.rotate(P.inside && !P.inside.mini ? 0 : angDiff(camYaw, P.a));
   g.fillStyle = '#fff'; g.strokeStyle = '#140f2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fill(); g.stroke();
   g.restore();
 }

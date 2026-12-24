@@ -24,3 +24,4 @@ La persona dueña del proyecto comprueba el trabajo comparando el antes y el des
 - Nada de nombres, personajes, música, logotipos ni imágenes de juegos o marcas reales. Tampoco texturas de Google Maps: las fachadas se dibujan en `fachadas.js`.
 - Al publicar, sube el número `?v=` de todos los archivos en `index.html`.
 - Tiene que seguir siendo jugable en calidad mínima.
+- El metro es una sola sala (`METROI`) que `decora(i)` cambia según la parada. Quien ande por ella pasa por `METROI.paso` (alturas y zonas en `zona(x, z)`); la altura visible la da `pisoDe`.

@@ -329,12 +329,13 @@ function spawnPed(far) {
   }
 }
 function walkTo(p, tx, tz, sp, dt) {
+  if (p.room && p.room.rumbo) [tx, tz] = p.room.rumbo(p, tx, tz);
   p.a = Math.atan2(tx - p.x, tz - p.z); p.speed = sp;
   p.x += Math.sin(p.a) * sp * dt; p.z += Math.cos(p.a) * sp * dt;
 }
 function placeNPC(p, dt) {
   const vis = p.mesh.visible = dist(p, P) < Q().pfar; if (!vis) return;
-  p.mesh.position.set(p.x, p.room ? 0 : groundH(p.x, p.z), p.z); p.mesh.rotation.set(0, p.a, 0, 'YXZ');
+  p.mesh.position.set(p.x, p.room ? pisoDe(p.room, p.x, p.z) : groundH(p.x, p.z), p.z); p.mesh.rotation.set(0, p.a, 0, 'YXZ');
   animatePerson(p.mesh, T + p.phase, p.speed, p.aim); applyPose(p.mesh, p, dt || 0); flinch(p, dt || 0); updateHead(p.mesh, dist(p, P), p.aim || p.thug || p.pose === 'encara' || p.pose === 'molesto' ? 'enfado' : p.pose === 'risa' || p.pose === 'habla' ? 'alegre' : p.pose === 'huye' || p.pose === 'manos' || p.pose === 'miedo' || p.pose === 'cartera' || p.flee > 0 || p.scared || p.hitT > 0 ? 'miedo' : 'neutro', p.flee > 0 ? null : P, dt);
 }
 // encogerse al recibir un golpe sin caer
@@ -352,7 +353,7 @@ function updatePeds(dt) {
         const see = !P.inside && !P.dead && d < 42 && P.y < 30 && !blockedLine(p, P); p.aim = see && d < 28; p.speed = 0; p.cool -= dt;
         if (see && d > (p.boss ? 14 : 9)) walkTo(p, P.x, P.z, 4.6, dt); else if (see) p.a = Math.atan2(P.x - p.x, P.z - p.z);
         if (p.aim && p.cool <= 0) { p.cool = p.boss ? .45 : rand(1, 1.8); Snd.shot(); tracer({ x: p.x, y: 1.4, z: p.z }, { x: P.x + rand(-1, 1), y: P.y + 1.2, z: P.z + rand(-1, 1) }); if (Math.random() < .42) P.car ? damageCar(P.car, 6) : hurt(6, shotImp(p, P, 2.6)); }
-      } else if (!P.inside && d < 40) {
+      } else if ((P.inside || null) === (p.room || null) && d < 40) {
         if (d > 1.8) walkTo(p, P.x, P.z, 4.4, dt);
         else { p.speed = 0; p.a = Math.atan2(P.x - p.x, P.z - p.z); p.cool -= dt; if (p.cool <= 0 && !P.car) { p.cool = 1.1; p.jab = .22; hurt(p.riña ? 6 : 9); Snd.punch(); } }
       } else p.speed = 0;
@@ -360,12 +361,13 @@ function updatePeds(dt) {
     } else if (p.flee > 0) {
       p.flee -= dt; p.pose = 'huye'; walkTo(p, p.x * 2 - P.x, p.z * 2 - P.z, p.hp < 35 ? 3 : 6.5, dt);
     } else if (p.hold > 0) { p.speed = 0; }
+    else if (p.room) pasajero(p, dt);
     else {
       const t = p.loop[p.k];
       walkTo(p, t.x, t.z, p.walk, dt);
       if (Math.hypot(t.x - p.x, t.z - p.z) < .8) p.k = (p.k + 1) % p.loop.length;
     }
-    collide(p, .5, 0); if (isWater(p.x, p.z)) { p.x -= Math.sin(p.a); p.z -= Math.cos(p.a); p.flee = 0; }
+    if (p.room) p.room.paso(p); else collide(p, .5, 0); if (!p.room && isWater(p.x, p.z)) { p.x -= Math.sin(p.a); p.z -= Math.cos(p.a); p.flee = 0; }
     placeNPC(p, dt);
   }
 }
@@ -377,7 +379,7 @@ function knock(p, dmg, byPlayer, imp) {
   if (p.remote) { if (byPlayer && !(p.bump > 0)) { if (imp && imp.kind === 'car') p.bump = .7; netHit(p, dmg, imp); } return; }
   if (p.down) return;
   p.hp -= dmg; p.hitT = .4; imp = imp || { x: 0, y: 0, z: 0, kind: 'shot' };
-  if (imp.kind !== 'blast') for (let i = 0; i < 5; i++) particle(p.x, 1.35, p.z, '#5e0a0a', rand(.05, .11), imp.x * .3 + rand(-1, 1), rand(0, 1.6), imp.z * .3 + rand(-1, 1), rand(.25, .5), 9);
+  if (imp.kind !== 'blast') for (let i = 0; i < 5; i++) particle(p.x, 1.35 + pisoDe(p.room, p.x, p.z), p.z, '#5e0a0a', rand(.05, .11), imp.x * .3 + rand(-1, 1), rand(0, 1.6), imp.z * .3 + rand(-1, 1), rand(.25, .5), 9);
   if (p.hp <= 0) {
     p.down = T || .01; p.aim = false;
     // el cuerpo pasa a la física y deja de ser peatón, policía o dependiente
@@ -537,7 +539,8 @@ function updatePolice(dt) {
       k.pull = 0;
       if (d > (wanted > 1 && !P.stun ? (k.room ? 4 : 7) : 1.4) || (d > 1.4 && P.speed < 1)) walkTo(k, P.x, P.z, 5.6, dt); else face(P);
     }
-    if (k.room) { const r = k.room; k.x = clamp(k.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); k.z = clamp(k.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5); collide(k, .5, 0, r.boxes); }
+    if (k.room && k.room.paso) { collide(k, .4, 0, k.room.fijas); k.room.paso(k); }
+    else if (k.room) { const r = k.room; k.x = clamp(k.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); k.z = clamp(k.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5); collide(k, .5, 0, r.boxes); }
     else collide(k, .5, 0);
     for (const o of cops) if (o !== k && o.room === k.room) { const e = dist(o, k); if (e < 1 && e > .01) { k.x += (k.x - o.x) / e * (1 - e) * .5; k.z += (k.z - o.z) / e * (1 - e) * .5; } }
     k.cool -= dt;
@@ -669,7 +672,7 @@ function attack() {
   if (P.cool > 0) return;
   if (P.inside && (S.weapon === 'cohete' || S.weapon === 'granada')) { toast('¡Aquí dentro no!'); P.cool = 1; return; }
   P.cool = w.rate; P.aimT = .5;
-  const targets = P.inside ? clerks.concat(cops).filter(p => p.room === P.inside && !p.down) : outdoors();
+  const targets = P.inside ? clerks.concat(cops, peds).filter(p => p.room === P.inside && !p.down) : outdoors();
   if (w.melee) {
     P.punch = .25;
     const t = targets.find(p => dist(p, P) < w.range && Math.abs(angDiff(Math.atan2(p.x - P.x, p.z - P.z), P.a)) < 1.3);
@@ -713,7 +716,7 @@ function updatePlayer(dt) {
   if (P.dead) { P.dead -= dt; P.speed = 0;
     if (P.rag) { P.x = (P.rag.p.hL.x + P.rag.p.sR.x) / 2; P.z = (P.rag.p.hL.z + P.rag.p.sR.z) / 2; P.y = Math.max(-.6, P.rag.p.hL.y - .5); camYaw += dt * .35; camPitch += (.62 - camPitch) * dt * 1.5; }
     else if (P.arrest) {   // de rodillas y manos a la nuca
-      P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? 0 : groundH(P.x, P.z)) - .45 * Math.min(1, (3 - P.dead) * 2), P.z); P.mesh.rotation.set(0, P.a, 0, 'YXZ'); holdWeapon(); animatePerson(P.mesh, 0, 0, false); handsUp(P.mesh, 0);
+      P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) - .45 * Math.min(1, (3 - P.dead) * 2), P.z); P.mesh.rotation.set(0, P.a, 0, 'YXZ'); holdWeapon(); animatePerson(P.mesh, 0, 0, false); handsUp(P.mesh, 0);
       const k = Math.min(1, (3 - P.dead) * 2), u = P.mesh.userData; u.kneeL.rotation.x = u.kneeR.rotation.x = k * 1.5; u.elbL.rotation.x = u.elbR.rotation.x = -1.7 * k;
     }
     if (P.dead <= 0) { P.dead = 0; respawn(); } return; }
@@ -730,7 +733,7 @@ function updatePlayer(dt) {
   }
   if (P.stun > 0) {   // en el suelo; se levanta al final
     P.stun -= dt; P.speed = 0; const k = clamp(P.stun / .5, 0, 1);
-    P.mesh.visible = true; P.mesh.position.set(P.x, groundH(P.x, P.z) + .16 * k, P.z); P.mesh.rotation.set(-Math.PI / 2 * k, P.a, 0, 'YXZ'); animatePerson(P.mesh, 0, 0, false);
+    P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) + .16 * k, P.z); P.mesh.rotation.set(-Math.PI / 2 * k, P.a, 0, 'YXZ'); animatePerson(P.mesh, 0, 0, false);
     const u = P.mesh.userData; u.legL.rotation.x = -.7 * k; u.kneeL.rotation.x = 1.1 * k; u.armR.rotation.x = -.9 * k; u.elbL.rotation.x = -1.2 * k; return;
   }
   const swim = !P.inside && isWater(P.x, P.z);
@@ -750,7 +753,8 @@ function updatePlayer(dt) {
   P.vy -= (moon ? 7 : 22) * dt; const dive = skydive(dt, cEdge); if (dive && !P.chute) { P.x += Math.sin(P.a) * 6 * dt; P.z += Math.cos(P.a) * 6 * dt; }
   if (P.y > 0 && P.y + P.vy * dt <= 0 && P.vy < -19 && !swim) hurt((-P.vy - 17) * 6); if (P.dead) return;
   P.y = Math.max(0, P.y + P.vy * dt); if (P.y === 0) P.vy = 0;
-  if (P.inside) {
+  if (P.inside && P.inside.paso) { collide(P, .4, P.y, P.inside.boxes); P.inside.paso(P); }
+  else if (P.inside) {
     const r = P.inside;
     P.x = clamp(P.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); P.z = clamp(P.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5);
     collide(P, .5, 0, r.boxes);
@@ -770,7 +774,7 @@ function updatePlayer(dt) {
     toast(WEAPONS[S.weapon].name);
   }
   P.mesh.visible = true;
-  P.mesh.position.set(P.x, P.y + (swim ? -1.75 : P.inside ? 0 : groundH(P.x, P.z)), P.z);
+  P.mesh.position.set(P.x, P.y + (swim ? -1.75 : P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)), P.z);
   P.mesh.rotation.set(0, P.a, 0, 'YXZ');
   P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, P.y > 0 ? 0 : sp, P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt);
   updateHead(P.mesh, 1, P.aimT > 0 ? 'enfado' : S.hp < 30 ? 'cansado' : 'neutro', null, dt);
@@ -792,7 +796,7 @@ function context() {
   }
   if (P.stun > 0) return null;
   if (P.inside) {
-    const r = P.inside;
+    const r = P.inside; if (r.contexto) return r.contexto();
     if (P.z > r.oz + r.D / 2 - 2.2 && Math.abs(P.x - r.ox) < 2.5) return { label: 'Salir a la calle', run: leave };
     if (rob) return null;
     const near = r.id === 'casa' ? true : r.id === 'disco' ? P.z < 0 : P.z < 0 && Math.abs(P.x - r.ox) < 5 || (r.id === 'casino' && P.x > r.ox);
@@ -804,7 +808,7 @@ function context() {
   if (door) return { label: 'Entrar: ' + door.name, run: () => enter(door) };
   const deal = nearDeal(); if (deal) return { label: 'En venta: ' + deal.name, run: () => offerDeal(deal) };
   const v = nearVecino(); if (v) return { label: 'Hablar: ' + CAST[v.id][0].split(',')[0], run: () => talkVecino(v) };
-  const st = nearMetro(); if (st) return { label: 'Metro: ' + st.name, run: () => openMetro(st) };
+  const st = nearMetro(); if (st) return { label: 'Bajar al metro: ' + st.name, run: () => entraMetro(st) };
   if (nearArena()) return { label: 'Combate en el ruedo', run: openArena };
   const c = nearestCar(), p = nearPed();
   if (p && !(c && dist(c, P) < dist(p, P) + 1)) return { label: 'Hablar', ped: p, run: () => hablar(p) };
@@ -890,6 +894,8 @@ function updateCamera(dt) {
   input.camDrag = input.pitchDrag = 0;
   const c = P.car, fov = P.zoom ? 18 : camera.aspect < 1 ? 74 : 62; if (Math.abs(camera.fov - fov) > .5) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 10); camera.updateProjectionMatrix(); }
   if (P.zoom) { camera.position.set(P.x + Math.sin(camYaw) * .6 - Math.cos(camYaw) * .5, P.y + 1.95 + groundH(P.x, P.z), P.z + Math.cos(camYaw) * .6 + Math.sin(camYaw) * .5); camera.lookAt(P.x + Math.sin(camYaw) * 40, P.y + 1.5 - (camPitch - .3) * 26, P.z + Math.cos(camYaw) * 40); return; }
+  if (P.inside && P.inside.camara) return P.inside.camara();
+  if (camera.near !== .5) { camera.near = .5; camera.updateProjectionMatrix(); }
   if (P.inside) {
     const r = P.inside, portrait = camera.aspect < 1;
     const f = r.W > 18 ? .75 : .3, x = r.ox + (P.x - r.ox) * f, z = r.oz + (P.z - r.oz) * (r.D > 14 ? .7 : 0); let cx = x, cy = portrait ? 19 : 13, cz = z + (portrait ? 17 : 13), tx = x, ty = 0, tz = z;
@@ -922,7 +928,7 @@ function update(dt) {
   if (cars.filter(c => c.ai).length < Q().cars && Math.random() < dt * 2) spawnTraffic(true);
   if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 60) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
   if (peds.length < Q().peds && Math.random() < dt * 2) spawnPed(true);
-  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); updateMate(dt); updateVida(dt); updateVecinos(dt); updateFx(dt);
+  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); updateMate(dt); updateMetro(dt); updateVida(dt); updateVecinos(dt); updateFx(dt);
   updateCamera(dt); updateSky(dt);
   const t = target();
   beacon.visible = !!t && !P.inside;
