@@ -52,7 +52,12 @@ const Snd = (() => {
   }
   return {
     init,
-    shot() { noise(.18, .5, 2500); tone(160, .1, 'square', .2, 0, 50); },
+    // cada arma mezcla chasquido, golpe grave y cola distintos; se atenúan con la distancia
+    shot(kind, d) {
+      const v = 1 / (1 + (d || 0) / 22), [crack, body, tail, f, len] = { pistola: [.5, .3, .16, 170, .22], metra: [.36, .2, .08, 210, .12], fusil: [.55, .34, .16, 130, .2], escopeta: [.7, .6, .34, 90, .42], franco: [.8, .6, .4, 75, .8], cohete: [.3, .5, .5, 60, 1] }[kind] || [.45, .28, .14, 170, .2];
+      noise(.035, crack * v, 9000); noise(len * .45, body * v, 2200); noise(len * 1.6, tail * v, 700); tone(f * 1.8, len * .5, 'sine', body * v, 0, f * .4);
+      if (ac && !d && (kind === 'escopeta' || kind === 'franco')) { noise(.05, .16, 3500, ac.currentTime + .38); noise(.06, .2, 2600, ac.currentTime + .52); }
+    },
     punch() { noise(.09, .35, 600); },
     crash(v) { noise(.3, Math.min(.6, v), 1200); },
     boom() { noise(1.1, .9, 500); tone(80, .8, 'sine', .6, 0, 25); },

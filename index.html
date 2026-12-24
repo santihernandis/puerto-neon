@@ -58,6 +58,12 @@ button.btn.small{width:auto;padding:7px 12px;font-size:13px}
 #sub{position:absolute;left:50%;bottom:calc(34px + var(--b));transform:translateX(-50%);width:max-content;max-width:min(440px,44vw);text-align:center;font-size:13px;font-weight:600;line-height:1.35}
 #dlg{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;z-index:4;padding:0 calc(14px + var(--r)) calc(14px + var(--b)) calc(14px + var(--l));background:linear-gradient(#0000 40%,#000b)}
 #dlg.on{display:flex}
+#dlg:before,#dlg:after{content:"";position:absolute;left:0;right:0;height:7vh;background:#000}#dlg:before{top:0}#dlg:after{bottom:0}
+.cine #hud{visibility:hidden}.cine #dlg{background:linear-gradient(#0000 55%,#000a);padding-bottom:calc(max(7vh,14px) + 8px + var(--b));animation:cineIn .7s}@keyframes cineIn{from{background-color:#000}to{background-color:#0000}}
+.cine #dlgBox{position:relative;z-index:1;background:none;padding:0;text-shadow:0 1px 3px #000,0 0 10px #000;justify-content:center}.cine #dlgFace{display:none}.cine #dlgBody{text-align:center}.cine #dlgText{text-align:center;font-size:clamp(16px,2.4vh + 6px,21px);min-height:2.7em;line-height:1.35;text-wrap:balance}
+.cine.elige #dlgWho,.cine.elige #dlgText{display:none}.cine #dlgChoices{width:min(620px,100%);margin:auto}@media (orientation:landscape){.cine #dlgChoices{flex-direction:row}.cine #dlgChoices .btn{flex:1;width:auto}}
+#dlgSkip{position:absolute;z-index:2;top:calc(max(7vh,10px) + 8px);right:calc(14px + var(--r));background:#0007;color:#fff;border:0;border-radius:99px;padding:10px 16px;font:600 13px system-ui}
+#weapon img{display:block;height:30px;margin:2px 0 0 auto;filter:drop-shadow(0 1px 2px #000c)}.gunIcon{height:34px;vertical-align:middle;margin-right:10px;filter:brightness(1.5) drop-shadow(0 1px 1px #000)}
 #dlgBox{display:flex;gap:14px;width:min(620px,100%);max-height:calc(100vh - 28px);overflow-y:auto;background:#140f2af2;border-radius:16px;padding:14px 16px}
 #dlgFace{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 26px system-ui;color:#140f2a}
 #dlgBody{flex:1;min-width:0}#dlgWho{font-size:14px}
@@ -80,7 +86,7 @@ input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:1
   <div id="stats">
     <div id="money">0 €</div><div id="stars"></div>
     <div class="bar" id="hp"><i></i></div><div class="bar" id="ar"><i></i></div>
-    <div id="weapon"></div><div id="clock"></div>
+    <div id="weapon"><img id="gunImg" alt="" style="display:none"><span id="wName"></span></div><div id="clock"></div>
     <button class="btn small" id="heroBtn" style="display:none" aria-label="Cambiar de personaje"></button> <button class="btn small" id="chatBtn" style="display:none" aria-label="Mensajes">💬</button> <button class="btn small" id="menuBtn">☰ Menú</button>
   </div>
   <div id="objective"></div><div id="feed" role="log"></div><div id="cross"></div><div id="toast"></div><div id="rob"><i></i></div><div id="speed"></div><div id="zone"></div><div id="sub"></div>
@@ -96,23 +102,26 @@ input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:1
   <p id="loadMsg">Izquierda: moverte y girar. Arrastra a la derecha: cámara. Toca el minimapa: mapa y GPS.</p>
 </div>
 <div class="screen" id="panel"></div>
-<div id="dlg" role="dialog" aria-live="polite"><div id="dlgBox"><div id="dlgFace"></div><div id="dlgBody"><b id="dlgWho"></b><p id="dlgText"></p><div id="dlgChoices"></div><span id="dlgNext">Toca para seguir ▸</span></div></div></div>
+<div id="dlg" role="dialog"><button id="dlgSkip" type="button">Saltar ▸▸</button><div id="dlgBox"><div id="dlgFace"></div><div id="dlgBody"><b id="dlgWho"></b><p id="dlgText"></p><div id="dlgChoices"></div><span id="dlgNext">Toca para seguir ▸</span></div></div></div>
 <div id="flash"></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
 <script src="three.min.js"></script>
-<script src="gfx.js?v=5"></script>
-<script src="world.js?v=5"></script>
-<script src="madrid.js?v=5"></script>
-<script src="mapa2.js?v=5"></script>
-<script src="audio.js?v=5"></script>
-<script src="game.js?v=5"></script>
-<script src="ragdoll.js?v=5"></script>
-<script src="robos.js?v=5"></script>
-<script src="militar.js?v=5"></script>
-<script src="contenido.js?v=5"></script>
-<script src="historia.js?v=5"></script>
-<script src="online.js?v=5"></script>
-<script src="vecinos.js?v=5"></script>
-<script src="ui.js?v=5"></script>
+<script src="gfx.js?v=6"></script>
+<script src="world.js?v=6"></script>
+<script src="madrid.js?v=6"></script>
+<script src="mapa2.js?v=6"></script>
+<script src="audio.js?v=6"></script>
+<script src="game.js?v=6"></script>
+<script src="ragdoll.js?v=6"></script>
+<script src="robos.js?v=6"></script>
+<script src="militar.js?v=6"></script>
+<script src="contenido.js?v=6"></script>
+<script src="armas.js?v=6"></script>
+<script src="rostro.js?v=6"></script>
+<script src="cine.js?v=6"></script>
+<script src="historia.js?v=6"></script>
+<script src="online.js?v=6"></script>
+<script src="vecinos.js?v=6"></script>
+<script src="ui.js?v=6"></script>
 </body>
 </html>

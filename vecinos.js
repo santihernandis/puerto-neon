@@ -22,7 +22,7 @@ function talkPed(p, line) {
     { t: '💶 Darle 10 €', off: S.money < 10, f: () => { S.money -= 10; m(2); S.rep = Math.min(100, S.rep + 2); say('¿En serio? ¡Eres un sol!'); } },
     { t: '📸 Hacerse una foto', f: () => { if (w.mood < 0) return say('A mí no me saques.'); if (!w.photo) { w.photo = 1; S.rep = Math.min(100, S.rep + 1); } flashWhite(); say('¡A ver! Salgo con los ojos cerrados. Me encanta.'); } },
     { t: '🤬 Provocar', f: () => { S.rep = Math.max(-50, S.rep - 2); m(-2); closePanel(); toast(`«${pick(RUDE)}»`); if (Math.random() < .45) { p.thug = true; p.gun = false; p.hp = 70; } else p.flee = 6; } },
-    { t: '🔫 «La cartera, rápido»', off: !armed(), f: () => { closePanel(); S.rep = Math.max(-50, S.rep - 5); P.aimT = 1; if (Math.random() < .15) { p.thug = true; p.hp = 80; toast('«¡Conmigo no puedes!»'); } else { const n = rand(12, 75) | 0; earn(n); toast(`Te da la cartera: ${n} €`); p.flee = 9; } crime(14); } }, back('Despedirse')]);
+    { t: '🔫 «La cartera, rápido»', off: !armed(), f: () => { closePanel(); S.rep = Math.max(-50, S.rep - 5); P.aimT = 1; if (Math.random() < .15) { p.thug = true; p.hp = 80; toast('«¡Conmigo no puedes!»'); } else { const n = rand(12, 75) | 0; earn(n); toast(`Te da la cartera: ${n} €`); p.flee = 9; } maybeCrime(14, .45); } }, back('Despedirse')]);
 }
 let flashT = 0;
 function flashWhite() { $('flash').style.opacity = 1; setTimeout(() => { $('flash').style.opacity = 0; }, 90); Snd.coin(); }

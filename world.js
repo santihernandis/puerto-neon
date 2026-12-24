@@ -192,21 +192,25 @@ function buildInterior(id, idx, scene) {
 const SKINS = ['#e3b594', '#c98f68', '#94613f', '#5f3d29'];
 const personGeos = {};
 // look: {v, woman, style} fija el aspecto de los personajes con nombre
+const bustAt = (x, y) => .062 * Math.exp(-(((y - 1.415) / .085) ** 2)) * Math.exp(-((x / .16) ** 4)) * (1 - .18 * Math.exp(-((x / .03) ** 2)));
 function makePerson(shirt, pants, hair, look) {
-  const g = new THREE.Group(), cop = shirt === '#1c2f66', player = hair === '#2b1b12', v = look ? look.v : player ? 1 : (Math.random() * 8) | 0, skin = SKINS[v % 4];
+  const g = new THREE.Group(), cop = shirt === '#1c2f66', player = hair === '#2b1b12', v = look ? look.v : player ? 1 : (Math.random() * 8) | 0, skin = look && look.skin || SKINS[v % 4], film = look && look.film, SG = film ? 30 : lowSeg(12);
   // las personas de la misma variante y ropa comparten geometría: menos memoria y sin tirones al aparecer
   const key = [shirt, pants, hair, v, look ? look.woman + look.style : ''].join(), geos = personGeos[key] || (personGeos[key] = []); let gi = 0;
-  const woman = look ? !!look.woman : !player && !cop && v % 2 === (v > 3 ? 1 : 0), slim = woman ? .88 : 1, long = v % 3 === 0;   // long: manga larga
+  const woman = look ? !!look.woman : !player && !cop && v % 2 === (v > 3 ? 1 : 0), slim = woman ? .88 : 1, long = film ? !/camiseta/.test(look.style) : v % 3 === 0;   // long: manga larga
   const hc = hair || ['#1d1816', '#3b281b', '#a5814c', '#6e3524', '#77706a'][(v * 3) % 5], shoe = ['#26231f', '#e5e2da', '#5a3f2c'][v % 3];
   const mk = (b, parent) => { if (!geos[gi]) geos[gi] = b().geo(); const m = new THREE.Mesh(geos[gi++], skinMat); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
-  const lathe = (b, pts, sx, sz, color, x, y) => { if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse(); const q = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), lowSeg(12)); q.scale(sx, 1, sz); q.translate(x || 0, y || 0, 0); return b.add(q, color); };
+  const lathe = (b, pts, sx, sz, color, x, y) => { if (pts[0][1] > pts[pts.length - 1][1]) pts = pts.slice().reverse(); const q = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), SG); q.scale(sx, 1, sz); q.translate(x || 0, y || 0, 0); return b.add(q, color); };
   const hip = woman ? .225 : .2, wa = woman ? .165 : .195, ch = woman ? .2 : .235;
   const body = () => {
   const B = new Batch();
   lathe(B, [[0, .92], [hip * .8, .93], [hip, 1.02], [wa + .01, 1.14]], 1, .72, pants);
-  lathe(B, [[wa + .015, 1.12], [wa + .01, 1.2], [ch, 1.42], [ch * .98, 1.55], [ch * .6, 1.64], [.07, 1.67]], 1.04, .68, shirt);
-  if (woman) B.ball(0, 1.42, .1, .17, .09, .09, shirt, 8);
+  lathe(B, [[wa + .015, 1.12], [wa + .01, 1.2], ...(film ? [[wa + (ch - wa) * .45, 1.3], [ch * .985, 1.38]] : []), [ch, 1.42], ...(film ? [[ch, 1.48]] : []), ...(film ? [[ch * .97, 1.55], [ch * .84, 1.6], [ch * .57, 1.64]] : [[ch * .98, 1.55], [ch * .6, 1.64]]), [.07, 1.67]], 1.04, .68, shirt);
+  if (film) for (let i = 0; i < B.p.length; i += 3) if (woman && B.p[i + 2] > 0) B.p[i + 2] += bustAt(B.p[i], B.p[i + 1]);
+  if (film) for (const s of [-1, 1]) B.ball(s * (ch - .012), 1.535, 0, .088, .083, .08, shirt, 26);
+  if (woman && !film) B.ball(0, 1.42, .1, .17, .09, .09, shirt, 8);
   lathe(B, [[wa + .019, 1.1], [wa + .019, 1.145]], 1.04, .72, '#2a2420');
+  if (film) return B;      // en las escenas la cabeza la pone rostro.js
   B.cyl(0, 1.7, 0, .068, .062, .14, skin, 8); B.ball(0, 1.88, .005, .118, .155, .135, skin, 14); B.ball(0, 1.8, .035, .085, .075, .09, skin, 8);
   B.ball(0, 1.87, .14, .02, .035, .028, skin, 6);
   for (const s of [-1, 1]) { B.ball(s * .045, 1.905, .122, .019, .012, .012, '#f3efe8', 6); B.ball(s * .045, 1.905, .131, .009, .01, .008, '#1c1512', 6); B.box(s * .045, 1.935, .125, .045, .009, .015, hc); B.ball(s * .118, 1.875, 0, .018, .035, .025, skin, 6); }
@@ -225,8 +229,8 @@ function makePerson(shirt, pants, hair, look) {
     const k = joint(0, -.45, a); mk(() => { const b = lathe(new Batch(), [[0, .03], [.074, 0], [.078, -.12], [.058, -.41], [0, -.42]], slim, 1.05, pants); b.ball(0, -.46, .055, .056, .05, .14, shoe, 8); b.box(0, -.495, .055, .1, .025, .25, '#d8d4cb'); return b; }, k); return [a, k];
   };
   const arm = s => {
-    const a = joint(s * (ch + .045), 1.55, g); mk(() => { const up = lathe(new Batch(), [[0, .07], [.06, .03], [.062, -.08], [.05, -.3], [0, -.31]], slim, 1, skin);
-    lathe(up, [[0, .07], [.064, .03], [.067, -.1], [.062, long ? -.31 : -.17]], slim, 1.02, shirt); return up; }, a);
+    const a = joint(s * (ch + (film ? .024 : .045)), 1.55, g); mk(() => { const up = lathe(new Batch(), film ? [[.045, -.1], [.058, -.14], [.05, -.3], [0, -.31]] : [[0, .07], [.06, .03], [.062, -.08], [.05, -.3], [0, -.31]], slim, 1, skin);
+    lathe(up, film ? [[0, .068], [.03, .062], [.052, .043], [.066, .008], [.07, -.05], [.066, -.14], [.06, long ? -.31 : -.17]] : [[0, .07], [.064, .03], [.067, -.1], [.062, long ? -.31 : -.17]], slim, 1.02, shirt); return up; }, a);
     const e = joint(0, -.29, a); mk(() => { const b = lathe(new Batch(), [[0, .02], [.05, 0], [.048, -.08], [.034, -.25], [0, -.26]], slim, 1, skin); if (long) lathe(b, [[.055, .01], [.053, -.1], [.042, -.23]], slim, 1.02, shirt);
     b.ball(0, -.32, .005, .032, .07, .045, skin, 7); b.ball(s * -.02, -.3, .04, .013, .035, .015, skin, 5); return b; }, e); return [a, e];
   };
@@ -243,8 +247,13 @@ function animatePerson(g, t, speed, aiming) {
   u.kneeL.rotation.x = A ? Math.max(0, c) * A * 1.5 + .08 : 0; u.kneeR.rotation.x = A ? Math.max(0, -c) * A * 1.5 + .08 : 0;
   const idle = A ? 0 : Math.sin(t * 1.7) * .03;
   u.armL.rotation.x = -s * .9 + idle; u.elbL.rotation.x = run ? -1.4 : A ? -.35 : -.15;
-  u.armR.rotation.x = aiming ? -1.55 : s * .9 - idle; u.elbR.rotation.x = aiming ? 0 : run ? -1.4 : A ? -.35 : -.15;
+  u.armR.rotation.x = aiming ? -1.55 - (g.kick || 0) : s * .9 - idle; u.elbR.rotation.x = aiming ? 0 : run ? -1.4 : A ? -.35 : -.15;
   if (aiming && u.hand.children.length) { u.armL.rotation.x = -1.35; u.elbL.rotation.x = -.25; u.armL.rotation.z = .5; } else u.armL.rotation.z = -.07;
+  const gun = u.hand.children[0]; u.armR.rotation.z = .07;
+  if (gun && gun.userData.long && gun.visible) {      // armas largas a dos manos: en guardia baja o encaradas
+    if (aiming) { u.armR.rotation.x = -1.2 - (g.kick || 0); u.elbR.rotation.x = -.35; u.armR.rotation.z = -.12; u.armL.rotation.x = -1.3; u.elbL.rotation.x = -.25; u.armL.rotation.z = .42; }
+    else { const w = Math.sin(f) * A * .12; u.armR.rotation.x = -.25 + w; u.elbR.rotation.x = -.95; u.armL.rotation.x = -.7 + w; u.elbL.rotation.x = -.75; u.armL.rotation.z = .4; }
+  }
   u.torso.rotation.x = run ? .1 : 0; u.torso.position.y = A ? Math.abs(c) * .025 : 0;
 }
 

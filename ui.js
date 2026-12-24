@@ -13,7 +13,7 @@ function openPanel(title, text, buttons) {
   for (const b of buttons) {
     if (b.input) { const n = add('input', '', 'txt'); n.id = b.input; n.placeholder = b.ph; n.setAttribute('aria-label', b.ph); n.value = b.v; n.maxLength = b.max; n.autocomplete = 'off'; continue; }
     const e = add('button', b.t, 'btn' + (b.main ? ' main' : ''));
-    e.disabled = !!b.off; e.onclick = b.f;
+    e.disabled = !!b.off; e.onclick = b.f; if (b.icon && weaponIcon(b.icon)) { const i = document.createElement('img'); i.className = 'gunIcon'; i.alt = ''; i.src = weaponIcon(b.icon); e.prepend(i); }
   }
   p.classList.add('on');
 }
@@ -34,7 +34,7 @@ function openShop(pl, note) {
     case 'armas':
       for (const k of ['bate', 'pistola', 'escopeta', 'metra', 'fusil', 'franco', 'granada', 'cohete']) {
         const w = WEAPONS[k];
-        items.push(item(k === 'bate' ? w.name : `${w.name} (+${w.ammo} ${k === 'cohete' ? 'cohetes' : k === 'granada' ? 'unidades' : 'balas'})`, S.ammo[k] === undefined || k === 'bate' ? w.price : Math.round(w.price * .3), () => giveWeapon(k), `${w.name} lista. Cambia de arma con el botón ARMA.`, k === 'bate' && S.ammo.bate > 0));
+        items.push({ icon: k, ...item(k === 'bate' ? w.name : `${w.name} (+${w.ammo} ${k === 'cohete' ? 'cohetes' : k === 'granada' ? 'unidades' : 'balas'})`, S.ammo[k] === undefined || k === 'bate' ? w.price : Math.round(w.price * .3), () => giveWeapon(k), `${w.name} lista. Cambia de arma con el botón ARMA.`, k === 'bate' && S.ammo.bate > 0) });
       }
       items.push(item('Chaleco antibalas', 400, () => S.armor = 100, 'Chaleco puesto.', S.armor >= 100));
       break;
@@ -282,7 +282,7 @@ function keyAxes() {
 addEventListener('keydown', e => {
   if (!started) return;
   if (e.target.tagName === 'INPUT') return;
-  if (scene_) { if (/^(Space|Enter|KeyE|Escape)$/.test(e.code) && !e.repeat && !scene_.lines[scene_.i].choice) { e.preventDefault(); nextLine(); } return; }
+  if (scene_) { if (/^(Space|Enter|KeyE|Escape)$/.test(e.code) && !e.repeat && !scene_.lines[scene_.i].choice) { e.preventDefault(); tapTalk(); } return; }
   if (e.code === 'Escape') { if (paused) { $('mapScreen').classList.remove('on'); closePanel(); } else openMenu(); return; }
   if (paused) return;
   if (KEYMAP[e.code]) { input[KEYMAP[e.code]] = true; e.preventDefault(); }
@@ -325,7 +325,8 @@ function updateHud(dt) {
   set('stars', 'className', wanted && hidden > 1 ? 'blink' : '');
   $('hp').firstChild.style.width = clamp(S.hp, 0, 100) + '%';
   $('ar').firstChild.style.width = clamp(S.armor, 0, 100) + '%';
-  set('weapon', 'textContent', P.car && P.car.t.gun ? (P.car.t.gun === 'cannon' ? 'Cañón' : 'Misiles') : melee_(S.weapon) ? WEAPONS[S.weapon].name : `${WEAPONS[S.weapon].name} · ${S.ammo[S.weapon] || 0}`);
+  const wk = P.car && P.car.t.gun ? '' : S.weapon; if (hudGun !== wk) { hudGun = wk; const src = wk && weaponIcon(wk), im = $('gunImg'); im.style.display = src ? '' : 'none'; if (src) im.src = src; }
+  set('wName', 'textContent', P.car && P.car.t.gun ? (P.car.t.gun === 'cannon' ? 'Cañón' : 'Misiles') : melee_(S.weapon) ? WEAPONS[S.weapon].name : `${WEAPONS[S.weapon].name} · ${S.ammo[S.weapon] || 0}`);
   set('clock', 'textContent', String(S.time | 0).padStart(2, '0') + ':' + String((S.time % 1 * 60) | 0).padStart(2, '0'));
   set('speed', 'textContent', c ? `${Math.round(Math.abs(c.v) * 4)} km/h` + (isAir(c) ? ` · ${Math.round(c.y)} m` : '') + (c.hp < c.t.hp * .4 ? ' ⚠️' : '') : '');
   set('objective', 'textContent', mission ? mission.d.text(mission) : taxi ? (taxi.stage ? 'Lleva al pasajero a su destino' : 'Recoge al pasajero') : '');
@@ -343,7 +344,7 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 // calidad: la elegida por el jugador o, si no hay, baja sola cuando el móvil va justo
-let autoQ = true, slowT = 0, frames = 0;
+let hudGun = null, autoQ = true, slowT = 0, frames = 0;
 function changeQuality(q, keep) {
   setQuality(q); resize();
   const o = Q(); for (const c of [...cars]) if (c.driver === 'npc' && cars.filter(k => k.ai).length > o.cars && !c.keep) removeCar(c);
@@ -368,6 +369,7 @@ function loop(now) {
   if (!started) { // vista aérea de portada
     const a = now / 14000; camera.position.set(60 + Math.sin(a) * 230, 105, -40 + Math.cos(a) * 230); camera.lookAt(60, 0, -40);
     updateGfx(scene, camera, 18.7, now / 1000, 60, -40, false);
+  } else if (CINE.on) { cineFrame(dt); return;
   } else if (!paused) {
     watchFps((now - lastFrame) / 1000); update(P.dead && !P.arrest ? dt * .5 : dt); updateHud(dt);
     saveT += dt; if (saveT > 5) { saveT = 0; if (!P.dead) save(); }

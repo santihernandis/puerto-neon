@@ -5,6 +5,7 @@ Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original:
 - Mapa con las calles principales del centro (Gran Vía, Alcalá, Paseo del Prado, Bailén…), glorietas y monumentos: Sol, Plaza Mayor, Cibeles, Neptuno, Puerta de Alcalá, Palacio Real, Debod, Retiro, Atocha, Las Ventas y las Cuatro Torres.
 - Base militar (este), aeródromo de la Casa de Campo (oeste) e isla del Tesorillo (sur).
 - Historia en tres actos y epílogo, 12 misiones. Protagonistas: Nico Salcedo y Vera Montoya, que acompaña al jugador y con la que se puede cambiar de personaje.
+- Modo película en los diálogos: planos cortos, fondo desenfocado, caras con gestos, parpadeo y labios que siguen el texto. Se puede saltar.
 - Un atraco que se planifica: plan, equipo, reconocimiento, preparativos y coche de huida cambian el golpe y el reparto.
 - Conversación con cualquier peatón, encargos y cuatro vecinos con historia propia.
 - 18 interiores: Museo del Prado, Palacio Real, catedral, mercado, Atocha, tablao, chocolatería, taberna, banco, casino, discoteca y más. Taller sin bajar del coche.
@@ -12,8 +13,8 @@ Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original:
 - A pie, en coche, moto, lancha, helicóptero, avioneta, caza y tanque, con paracaídas y rampas de salto.
 - Atracos en los negocios, policía que baja del coche a detenerte y caídas con física de cuerpos articulados.
 - Modo online para hasta 8 jugadores, con salas privadas por código y salas públicas.
-- Armas: bate, pistola, escopeta, subfusil, fusil, rifle de precisión, granadas y lanzacohetes.
-- Negocios que comprar, tuning, trucos, trabajo de taxista, policía con estrellas, 10 objetos ocultos, mapa con GPS y ciclo de día y noche.
+- Armas: bate, pistola, escopeta, subfusil, fusil, rifle de precisión, granadas y lanzacohetes, con modelos propios sin marcas, fogonazo, retroceso y sonido distinto.
+- Negocios que comprar, tuning, trucos, trabajo de taxista, policía con estrellas (los delitos menores solo cuentan si alguien llama), 10 objetos ocultos, mapa con GPS y ciclo de día y noche.
 - Sol, sombras, cielo, reflejos y texturas generados por código, con cuatro niveles de calidad (de alta a mínima) que se ajustan solos o desde el menú.
 - La partida se guarda en el navegador.
 

@@ -27,7 +27,7 @@ function startRob(c) {
   rob = { c, t: 0, secs: secs * (S.hero ? 1 : .8), total: Math.round(rand(lo, hi)), got: 0 };
   P.noFire = true; c.scared = true; c.robbed = T + 240;
   if (!c.down && Math.random() < brave) c.fight = 1.6;
-  crime(sev); Snd.alarm(); toast(c.down ? 'Vaciando la caja…' : c.id === 'prado' ? '«¡El cuadro no, por favor!»\nNo te alejes del mostrador' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
+  crime(Math.round(sev * .8)); Snd.alarm(); toast(c.down ? 'Vaciando la caja…' : c.id === 'prado' ? '«¡El cuadro no, por favor!»\nNo te alejes del mostrador' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
 }
 function endRob(done) {
   const { c, got } = rob; rob = null; $('rob').style.display = 'none';
