@@ -31,11 +31,11 @@ function dent(c, x, z, nx, nz, sp) {
   }
   if (sp > 11) {      // rueda torcida, faro roto y trozos por el suelo
     let best = null, bd = 9; for (const w of u.wheels) { const d = Math.hypot(w.position.x - cx, w.position.z - cz); if (d < bd) { bd = d; best = w; } } if (best && bd < 1.5) { best.rotation.z = clamp(best.rotation.z + (cx > 0 ? -1 : 1) * big * .3, -.35, .35); if (!best.userData.x) best.userData.x = [best.position.x, best.position.z]; best.position.z -= Math.sign(cz) * big * .14; }
-    if (cz > 1.4 && u.fx[1] && sp > 17) u.fx[1].visible = false, c.tuerto = true;
+    if (cz > 1.4 && sp > 17) c.tuerto = true;
     if (!low || sp > 18) for (let i = 0; i < 4 + big * 7; i++) particle(x + rand(-.4, .4), c.y + rand(.5, 1.1), z + rand(-.4, .4), pick([c.color, '#cfe4ea', '#2a2c2e', '#cfe4ea']), rand(.06, .2), nx * rand(1, 5) + rand(-3, 3), rand(2, 5), nz * rand(1, 5) + rand(-3, 3), rand(.6, 1.1), 14);
   }
 }
-function repair(c) { const u = c.mesh.userData; c.hp = c.t.hp; c.burn = 0; c.ko = false; c.tuerto = false; if (u.golpes) { for (const [o, g] of u.golpes.orig) { o.geometry.dispose(); o.geometry = g; o.userData.rota = false; } u.golpes = null; } for (const w of u.wheels) { w.rotation.z = 0; if (w.userData.x) w.position.z = w.userData.x[1]; } if (u.fx[1]) u.fx[1].visible = true; }
+function repair(c) { const u = c.mesh.userData; c.hp = c.t.hp; c.burn = 0; c.ko = false; c.tuerto = false; if (u.golpes) { for (const [o, g] of u.golpes.orig) { o.geometry.dispose(); o.geometry = g; o.userData.rota = false; } u.golpes = null; } for (const w of u.wheels) { w.rotation.z = 0; if (w.userData.x) w.position.z = w.userData.x[1]; } }
 function dropDents(c) { const g = c.mesh.userData.golpes; if (g) for (const [o] of g.orig) o.geometry.dispose(); }
 /* los golpes rompen el motor, pero no hacen estallar el coche: eso queda para balas, fuego y explosivos */
 function golpe(c, n, byPlayer) {

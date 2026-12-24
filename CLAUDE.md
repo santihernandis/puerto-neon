@@ -25,3 +25,4 @@ La persona dueña del proyecto comprueba el trabajo comparando el antes y el des
 - Al publicar, sube el número `?v=` de todos los archivos en `index.html`.
 - Tiene que seguir siendo jugable en calidad mínima.
 - El metro es una sola sala (`METROI`) que `decora(i)` cambia según la parada. Quien ande por ella pasa por `METROI.paso` (alturas y zonas en `zona(x, z)`); la altura visible la da `pisoDe`.
+- Las luces de noche se pintan en dos mapas vistos desde arriba (`luces.js`) que leen todos los materiales Standard y Lambert: para añadir un foco usa `mancha`, `luzBreve` o `lampSpots`; no pongas luces de three.js ni manchas aditivas en el suelo. Los baches están en `BACHES`.

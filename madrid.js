@@ -108,8 +108,8 @@ const METRO = [['Sol', 22, -13], ['Gran Vía', 'LUI GAL', .3, -1], ['Plaza de Es
 /* ---------- construcción ---------- */
 function buildCity() {
   const r = rng(12345), q = rng(555);
-  const B = {}; for (const k of ['asphalt', 'walk', 'grass', 'sand', 'marks', 'props', 'leaves', 'shade', 'pools', 'shops', 'wood']) B[k] = new Batch();
-  const { asphalt, walk, grass, sand, marks, props, leaves, shade, pools, shops, wood } = B, facades = TONES.map(() => new Batch()), lampPos = [];
+  const B = {}; for (const k of ['asphalt', 'walk', 'grass', 'sand', 'marks', 'props', 'leaves', 'shade', 'shops', 'wood']) B[k] = new Batch();
+  const { asphalt, walk, grass, sand, marks, props, leaves, shade, shops, wood } = B, facades = TONES.map(() => new Batch());
   const signDefs = [];
   const flatQuad = (b, p, y, s, col) => { const a = (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]) - (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]); if (a < 0) p = [p[0], p[3], p[2], p[1]]; const v = p.map(t => [t[0], y, t[1]]); b.quad(v[0], v[1], v[2], v[3], p.map(t => [t[0] / s, t[1] / s]), col || '#ffffff'); };
   const strip = (b, e, t0, t1, o0, o1, y, s, col) => { const P = (t, o) => { const p = edgePt(e, t, o); return [p.x, p.z]; }; flatQuad(b, [P(t0, o0), P(t1, o0), P(t1, o1), P(t0, o1)], y, s, col); };
@@ -156,16 +156,15 @@ function buildCity() {
     for (const t of [a - 3.4, z + .4]) if (t > 4 && t < e.len - 6) for (let k = -e.hw + .8; k < e.hw - .5; k += 1.4) strip(marks, e, t, t + 3, k, k + .7, .048, 1, '#e4e2db');
     if (!gfx.low) for (const s of [-1, 1]) for (let t = a; t < Math.min(z, a + 9); t += 1.8) { const p = edgePt(e, t, s * (e.hw + .7)); props.cyl(p.x, .4, p.z, .09, .09, .8, '#3a3d40', 6); }
     for (let t = a + 4, k = 0; t < z; t += e.trees ? 24 : 30, k++) {      // farolas fernandinas
-      const s = k % 2 ? 1 : -1, p = edgePt(e, t, s * (e.hw + .8)), h = edgePt(e, t, s * (e.hw - .4)); props.cyl(p.x, 2.5, p.z, .11, .06, 5, '#2f3a36', 7); props.cyl(p.x, .4, p.z, .2, .14, .8, '#2f3a36', 8); props.box((p.x + h.x) / 2, 5, (p.z + h.z) / 2, Math.abs(h.x - p.x) + .1, .08, Math.abs(h.z - p.z) + .1, '#2f3a36'); props.cyl(h.x, 4.75, h.z, .12, .2, .4, '#e9e2cc', 8);
-      lampPos.push(h.x, 4.75, h.z); pools.floor(h.x - 7, h.x + 7, h.z - 7, h.z + 7, .06, 1, '#ffb468'); fixUV(pools);
+      const s = k % 2 ? 1 : -1, p = edgePt(e, t, s * (e.hw + .8)), h = edgePt(e, t, s * (e.hw - .4)); farola(props, p.x, p.z, h.x, h.z);
     }
+    pintaBaches(marks, walk, e, a, z);
     if (e.trees) for (let t = a + 9; t < z; t += gfx.low ? 26 : 13) for (const s of [-1, 1]) { const p = edgePt(e, t, s * (e.hw + 2.3)); tree(p.x, p.z, false); }
   });
   for (const n of Object.values(NODES)) {
     const w = Math.max(...n.adj.filter(e => !e.ped).map(e => e.hw), 0); if (!n.rb) { if (w && n.id !== 'WBR' && n.id !== 'EBR') disc(asphalt, n.x, n.z, .05, w * 1.12, .034, 14, '#ffffff', 16); continue; }
     disc(asphalt, n.x, n.z, n.rb * .4, n.rb, .036, 14, '#ffffff', 30); disc(marks, n.x, n.z, n.rb * .4 - .1, n.rb * .4 + .25, .06, 1, '#cfcabf', 30); disc(marks, n.x, n.z, n.rb, n.rb + .3, .05, 1, '#cfcabf', 30); disc(grass, n.x, n.z, .05, n.rb * .4, .04, 12, '#ffffff', 20);
   }
-  function fixUV(b) { const u = b.u, n = u.length - 12; [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]].forEach((v, i) => { u[n + i * 2] = v[0]; u[n + i * 2 + 1] = v[1]; }); }
 
   /* árboles */
   function tree(x, z, palm) {
@@ -229,7 +228,7 @@ function buildCity() {
     F.box(0, 1.75, v + .1, 4.2, 3.5, .3, '#3a3734'); if (!noCanopy) { F.box(0, 4.05, v + 1, 9, .3, 2.2, '#2f2d2c'); F.box(0, 4.05, v + 2.12, 9, .32, .06, sp.color); }
     for (const s of [-1, 1]) { F.box(s * .92, 1.65, v + .3, 1.75, 2.9, .08, '#33434c'); F.box(s * .15, 1.5, v + .38, .06, .9, .06, '#c9c4b8'); F.cyl(s * 3, .5, v + 1, .45, .55, .8, '#a65f3e', 10); F.ball(s * 3, 1.3, v + 1, .6, .6, .6, '#4d7436', 8, leaves); }
     const p = F.pt(0, v + 1.8), n = [-F.s, F.c]; places.push(Object.assign({}, sp, { x: p[0], z: p[1], nx: n[0], nz: n[1] })); if (!noCanopy) F.sign(sp.name, sp.color, 0, 5.4, v + .45, 11);
-    const L = F.pt(0, v + 4); pools.floor(L[0] - 7, L[0] + 7, L[1] - 7, L[1] + 7, .07, 1, sp.color); fixUV(pools);
+    const L = F.pt(0, v + 4); portales.push(L);
   };
 
   buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B, q, r, facades });
@@ -268,16 +267,13 @@ function buildCity() {
   buildOutskirts({ asphalt, grass, sand, marks, props, leaves, wood, walk }, { tree, addSign, addSolid });
 
   const flat = (map, o) => new THREE.MeshLambertMaterial(Object.assign({ map, vertexColors: true }, o));
-  city.add(asphalt.chunks(std({ map: groundTex('#434345', .22, .4), vertexColors: true, roughness: .88 }, .6)));
+  city.add(asphalt.chunks(std({ map: groundTex('#434345', .22, .4), vertexColors: true, roughness: .88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, .6)));
   city.add(walk.chunks(flat(groundTex('#b8b0a2', .1, .22, (g, w) => { g.fillStyle = 'rgba(40,36,30,.42)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 128, 0, 2.5, w); g.fillRect(0, i * 128, w, 2.5); } for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(${i % 2 ? '0,0,0' : '255,255,255'},.05)`; g.fillRect((i % 4) * 128, ((i * 7) % 16 >> 2) * 128, 128, 128); } }))));
   city.add(grass.mesh(flat(groundTex('#5f7f3c', .35, .7)))); city.add(sand.mesh(flat(groundTex('#dcc59a', .13, .22))));
   city.add(marks.chunks(flat(null, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   city.add(props.chunks(flat(null), true), wood.mesh(flat(null), true), leaves.chunks(flat(null, { side: THREE.DoubleSide }), true), shops.chunks(shopMat(), true));
   facades.forEach((b, i) => { const m = b.chunks(facadeMat(i, 11 + i * 7), true, 0); if (i === 0) windowMat = m.material; city.add(m); });
   city.add(shade.chunks(new THREE.MeshBasicMaterial({ color: 0, map: radialTex, transparent: true, opacity: .5, depthWrite: false }), false, 1));
-  const poolMat = new THREE.MeshBasicMaterial({ map: radialTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); city.add(pools.chunks(poolMat, false, 2)); lampMats.push([poolMat, .8]);
-  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(lampPos, 3));
-  const haloMat = new THREE.PointsMaterial({ map: radialTex, color: lin('#ffd9a0'), size: 3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); city.add(new THREE.Points(pg, haloMat)); lampMats.push([haloMat, 1], [beamMat, .75]);
   // agua
   const waterMat = std({ color: lin('#1d6f86'), roughness: .2, metalness: .25, normalMap: waterNormal, normalScale: new THREE.Vector2(.55, .55), transparent: true, opacity: .93 }, 1.1);
   const sheet = (w, d, x, y, z) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 12.7, uv.getY(i) * d / 12.7); const m = new THREE.Mesh(g, waterMat); m.position.set(x, y, z); m.receiveShadow = true; city.add(m); };

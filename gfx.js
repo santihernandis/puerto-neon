@@ -70,6 +70,7 @@ function lowOf(m) {
   const u = m.userData; if (u.low) return u.low;
   const l = u.low = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side });
   if (m.metalness > .4) l.color = m.color.clone().multiplyScalar(1.25);
+  if (m.polygonOffset) { l.polygonOffset = true; l.polygonOffsetFactor = m.polygonOffsetFactor; l.polygonOffsetUnits = m.polygonOffsetUnits; }
   l.userData.hi = m; return l;
 }
 const M = m => gfx.flat ? lowOf(m) : m;
@@ -84,7 +85,6 @@ const partsMat = std({ vertexColors: true, roughness: .5, metalness: .25 }, .9);
 const skinMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const charred = std({ color: 0x050505, roughness: .95 }, .2);
 const blobMat = new THREE.MeshBasicMaterial({ color: 0, map: radialTex, transparent: true, opacity: .75, depthWrite: false });
-const beamMat = new THREE.MeshBasicMaterial({ color: lin('#ffedc2'), map: radialTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
 
 /* ---------- geometría ---------- */
 const lowSeg = n => gfx.low ? Math.max(4, Math.round(n * .55)) : n;
@@ -270,4 +270,5 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
   sun.target.position.set(fx, 0, fz); sun.position.set(fx + sv.x * 200, sv.y * 200, fz + sv.z * 200); sun.target.updateMatrixWorld();
   for (const [m, o, k] of lampMats) { if (k) { m.emissiveIntensity = n * o; if (m.userData.low) m.userData.low.emissiveIntensity = n * o; } else { m.opacity = n * o; m.visible = n > .02; } }
   waterNormal.offset.set(t * .012, t * .02);
+  if (!inside) { hemi.intensity *= 1 - n * .3; sun.intensity *= 1 - n * .35; } updateLuces(camera, t, inside);
 }

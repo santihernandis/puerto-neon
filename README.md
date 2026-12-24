@@ -5,6 +5,7 @@ Juego 3D de ciudad abierta para jugar en el móvil desde el navegador. Original:
 - Mapa con las calles principales del centro (Gran Vía, Alcalá, Paseo del Prado, Bailén…), glorietas y monumentos: Sol, Plaza Mayor, Cibeles, Neptuno, Puerta de Alcalá, Palacio Real, Debod, Retiro, Atocha, Las Ventas y las Cuatro Torres.
 - Base militar (este), aeródromo de la Casa de Campo (oeste) e isla del Tesorillo (sur).
 - Historia en tres actos y epílogo, 12 misiones. Protagonistas: Nico Salcedo y Vera Montoya, cada uno con su vida: solo van juntos en las misiones de los dos. Al cambiar de personaje (⇄ o C), el otro aparece en casa o en plena ocurrencia (`vidas.js`).
+- Luz nocturna (`luces.js`): farolas, faros, frenos, sirenas y explosiones alumbran suelo, fachadas, gente y coches. Con la suspensión, un coche que pisa un bache te deslumbra (Menú → Deslumbramiento para suavizarlo).
 - Metro por dentro (`metro.js`): 12 estaciones con vestíbulo, tornos, escaleras mecánicas, andenes, viajeros y trenes en los que se viaja parada a parada. Línea, rótulos y trenes inventados.
 - Modo película en los diálogos: planos cortos, fondo desenfocado, caras con gestos, parpadeo y labios que siguen el texto. Se puede saltar.
 - Un atraco que se planifica: plan, equipo, reconocimiento, preparativos y coche de huida cambian el golpe y el reparto.

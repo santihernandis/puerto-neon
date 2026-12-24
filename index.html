@@ -73,6 +73,7 @@ button.btn.small{width:auto;padding:7px 12px;font-size:13px}
 #dlgText{text-align:left;max-width:none;font-size:16px;margin:3px 0 6px}
 #dlgNext{font-size:12px;color:#fff9}
 #dlgChoices{display:flex;flex-direction:column;gap:8px}#dlgChoices .btn{width:100%}
+#ciega,#ciega i,#ciega b{position:fixed;inset:0;pointer-events:none}#ciega i,#ciega b{opacity:0;display:block}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s;z-index:6}
 #feed{position:absolute;left:calc(12px + var(--l));top:calc(158px + var(--t));max-width:230px;font-size:12px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
 #cross{display:none;position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:2px solid #fffc;border-radius:50%;background:radial-gradient(circle,#ff2e3e 2px,transparent 3px)}
@@ -119,29 +120,30 @@ input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:1
 <div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
 <script src="three.min.js"></script>
-<script src="gfx.js?v=9"></script>
-<script src="fachadas.js?v=9"></script>
-<script src="world.js?v=9"></script>
-<script src="madrid.js?v=9"></script>
-<script src="mapa2.js?v=9"></script>
-<script src="radio.js?v=9"></script>
-<script src="audio.js?v=9"></script>
-<script src="choques.js?v=9"></script>
-<script src="game.js?v=9"></script>
-<script src="ragdoll.js?v=9"></script>
-<script src="robos.js?v=9"></script>
-<script src="militar.js?v=9"></script>
-<script src="contenido.js?v=9"></script>
-<script src="armas.js?v=9"></script>
-<script src="rostro.js?v=9"></script>
-<script src="cine.js?v=9"></script>
-<script src="gestos.js?v=9"></script>
-<script src="historia.js?v=9"></script>
-<script src="online.js?v=9"></script>
-<script src="vecinos.js?v=9"></script>
-<script src="metro.js?v=9"></script>
-<script src="vidas.js?v=9"></script>
-<script src="pruebas.js?v=9"></script>
-<script src="ui.js?v=9"></script>
+<script src="gfx.js?v=10"></script>
+<script src="luces.js?v=10"></script>
+<script src="fachadas.js?v=10"></script>
+<script src="world.js?v=10"></script>
+<script src="madrid.js?v=10"></script>
+<script src="mapa2.js?v=10"></script>
+<script src="radio.js?v=10"></script>
+<script src="audio.js?v=10"></script>
+<script src="choques.js?v=10"></script>
+<script src="game.js?v=10"></script>
+<script src="ragdoll.js?v=10"></script>
+<script src="robos.js?v=10"></script>
+<script src="militar.js?v=10"></script>
+<script src="contenido.js?v=10"></script>
+<script src="armas.js?v=10"></script>
+<script src="rostro.js?v=10"></script>
+<script src="cine.js?v=10"></script>
+<script src="gestos.js?v=10"></script>
+<script src="historia.js?v=10"></script>
+<script src="online.js?v=10"></script>
+<script src="vecinos.js?v=10"></script>
+<script src="metro.js?v=10"></script>
+<script src="vidas.js?v=10"></script>
+<script src="pruebas.js?v=10"></script>
+<script src="ui.js?v=10"></script>
 </body>
 </html>

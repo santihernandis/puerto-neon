@@ -79,6 +79,7 @@ function weaponIcon(k) {
 const mzv = new THREE.Vector3();
 function muzzle(gun, who, k) {
   if (!gun || !gun.userData.muz || !gun.parent) return null; gun.updateWorldMatrix(true, false); gun.userData.muz.getWorldPosition(mzv); const p = { x: mzv.x, y: mzv.y, z: mzv.z }, big = k === 'escopeta' || k === 'franco' ? 1.7 : 1, a = who.a;
+  luzBreve(p.x + Math.sin(a), p.z + Math.cos(a), 9, .9 * big, .09);
   const s = new THREE.Sprite(softMat('#ffd27a', true)); s.position.set(p.x + Math.sin(a) * .12, p.y, p.z + Math.cos(a) * .12); s.scale.setScalar((.34 + Math.random() * .16) * big); scene.add(s); fx.push({ m: s, vx: 0, vy: 0, vz: 0, life: .045, grav: 0 });
   if (!gfx.flat) { for (let i = 0; i < 2; i++) particle(p.x, p.y, p.z, '#8a8a88', .1 * big, Math.sin(a) * 2 + rand(-.3, .3), .5, Math.cos(a) * 2 + rand(-.3, .3), .35, -1); }
   if (k !== 'escopeta' && k !== 'franco' && fx.length < 60) { const c = new THREE.Mesh(unitBox, glow('#b98a3a')); c.position.set(p.x - Math.sin(a) * .5, p.y + .03, p.z - Math.cos(a) * .5); c.scale.set(.016, .016, .045); c.rotation.set(rand(0, 3), rand(0, 3), 0); scene.add(c); const r = rand(1.4, 2.4); fx.push({ m: c, vx: -Math.cos(a) * r, vy: rand(1.6, 2.6), vz: Math.sin(a) * r, life: .55, grav: 14 }); }

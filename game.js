@@ -193,7 +193,7 @@ function damageCar(c, n, byPlayer) {
 function explode(c) {
   if (mission && mission.d.wreck && !c.contado) { c.contado = true; mission.d.wreck(mission); }
   if (c.type === 'blindado' && !c.saqueado) { c.saqueado = true; for (let i = 0; i < 6; i++) dropMoney(c.x + rand(-4, 4), c.z + rand(-4, 4), rand(120, 320) | 0); }
-  c.dead = 14; c.burn = 0; c.v = 0; c.ai = null; Snd.boom();
+  c.dead = 14; c.burn = 0; c.v = 0; c.ai = null; Snd.boom(); luzBreve(c.x, c.z, 28, 3.4, .9);
   burst(c.x, c.y + 1.5, c.z, ['#ff5400', '#ffbd00', '#fff', '#333'], 45, 13, .9);
   c.mesh.userData.fx.forEach(o => { o.visible = false; });
   c.mesh.traverse(o => { if (o.isMesh && o.material !== blobMat) o.material = M(charred); });
@@ -264,7 +264,7 @@ function moveCar(c, dt) {
       if (f - c.y > 1.1) { c.x = ox; c.z = oz; c.v *= -.3; }
       else if (c.y > f + .06) { c.vy -= (moon ? 7 : 20) * dt; c.y += c.vy * dt; c.airT += dt; if (c.y <= f) { c.y = f; stunt(c, c.airT); if (c.vy < -13 && c === P.car) { Snd.crash(.3); damageCar(c, (-c.vy - 13) * 2); } c.vy = 0; c.airT = 0; } }
       else { c.vy = clamp((f - (c.fl || 0)) / dt, 0, 15); c.y = f; c.airT = 0; }
-      c.fl = f; const tilt = c.airT || f ? -Math.atan2(c.vy, Math.max(6, Math.abs(c.v))) * Math.sign(c.v || 1) : 0; if (c.type !== 'lancha') c.mesh.rotation.x += (tilt - c.mesh.rotation.x) * Math.min(1, dt * 9);
+      c.fl = f; const tilt = c.airT || f ? -Math.atan2(c.vy, Math.max(6, Math.abs(c.v))) * Math.sign(c.v || 1) : 0; c.tilt = (c.tilt || 0) + (tilt - (c.tilt || 0)) * Math.min(1, dt * 9); muelles(c, dt); c.mesh.rotation.x = c.tilt - c.sp;
     }
   }
   if (hit && c.t.plane && Math.abs(c.v) > 14) { wreck(c); return; }
@@ -300,6 +300,7 @@ function moveCar(c, dt) {
   }
   c.mesh.position.set(c.x, c.type === 'lancha' ? Math.sin(T * 2 + c.x) * .08 - .35 : c.y + (c.t.air ? Math.max(0, groundH(c.x, c.z)) : 0), c.z);
   if (c.alzaY || c.alza) { c.alzaY = (c.alzaY || 0) + ((c.alza || 0) - (c.alzaY || 0)) * Math.min(1, dt * 8); c.mesh.position.y += c.alzaY; c.alza = 0; if (c.alzaY < .01) c.alzaY = 0; }
+  if (c.sy) c.mesh.position.y += Math.max(-.05, c.sy);
   c.mesh.rotation.y = c.a;
   const far = dist(c, P), show = c.mesh.visible = far < Q().far, det = far < Q().lod;
   if (c.rider) { c.rider.visible = far < Q().pfar; if (c.rider.visible) poseRider(c.rider, c); }
@@ -568,7 +569,7 @@ function holdWeapon() {
   if (P.gun) { P.gun.scale.setScalar(.72); hand.add(P.gun); }
 }
 const rockets = [];
-function blastFx(x, y, z) { Snd.boom(); burst(x, y, z, ['#ff5400', '#ffbd00', '#fff', '#444'], gfx.flat ? 16 : 40, 12, .8); }
+function blastFx(x, y, z) { luzBreve(x, z, 26, 3, .7); Snd.boom(); burst(x, y, z, ['#ff5400', '#ffbd00', '#fff', '#444'], gfx.flat ? 16 : 40, 12, .8); }
 function boom(x, y, z, R) {
   blastFx(x, y, z); R = R || 7; netSend({ k: 'boom', x, y, z });
   for (const p of outdoors()) if (!p.remote && y < 6 && Math.hypot(p.x - x, p.z - z) < R) knock(p, 250, true, blastImp({ x, z }, p));
@@ -948,7 +949,7 @@ function initGame(canvas) {
   initGfx(canvas); renderer = gfx.renderer;
   buildCity(); scene.add(city); indexSolids();
   ['casa', 'armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao'].forEach((id, i) => buildInterior(id, i, scene));
-  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); buildVecinos(); scene.add(chute, spot, hoop, ring);
+  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); buildVecinos(); scene.add(chute, spot, hoop, ring); montaLuces();
 }
 function startGame() {
   const home = places.find(p => p.id === 'casa');
