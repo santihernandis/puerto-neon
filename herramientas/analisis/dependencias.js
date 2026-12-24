@@ -1,0 +1,15 @@
+/* Quién depende de quién. node herramientas/analisis/dependencias.js [--detalle] [--fijar]
+   Trinquete: las cifras de limites.json solo pueden bajar. --fijar guarda las actuales tras una mejora. */
+'use strict';
+const fs = require('fs'), path = require('path'), acorn = require('acorn'), es = require('eslint-scope');
+const RAIZ = path.join(__dirname, '../..'), LIM = path.join(__dirname, 'limites.json');
+const F = [...fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8').matchAll(/<script src="([\w./-]+\.js)/g)].map(m => m[1]).filter(f => !/\.min\.js$/.test(f));
+const def = {}, info = {}, usos = {}, ajenas = {};
+for (const f of F) { const ast = acorn.parse(fs.readFileSync(path.join(RAIZ, f), 'utf8'), { ecmaVersion: 2022, ranges: true, locations: true }), g = es.analyze(ast, { ecmaVersion: 2022, sourceType: 'script' }).globalScope; info[f] = g; for (const v of g.variables) { if (def[v.name]) console.log('DUPLICADA', v.name, def[v.name], f); def[v.name] = f; } }
+for (const f of F) for (const r of info[f].through) { const n = r.identifier.name, d = def[n]; if (!d || d === f) continue; ((usos[f] = usos[f] || {})[d] = usos[f][d] || new Set()).add(n); if (r.isWrite()) (ajenas[n] = ajenas[n] || new Set()).add(f); }
+let atras = 0, mutuas = 0; for (const f in usos) for (const d in usos[f]) { if (F.indexOf(d) > F.indexOf(f)) { atras++; if (usos[d] && usos[d][f]) mutuas++; } }
+const largo = Math.max(...F.map(f => fs.readFileSync(path.join(RAIZ, f), 'utf8').split('\n').length));
+const x = { globales: Object.keys(def).length, haciaArriba: atras, parejasMutuas: mutuas, escritasDesdeFuera: Object.keys(ajenas).length, lineasDelMayor: largo };
+if (process.argv.includes('--detalle')) { for (const f of F) for (const d in usos[f] || {}) console.log(F.indexOf(d) > F.indexOf(f) ? '↑' : ' ', f, '→', d, [...usos[f][d]].join(' ')); for (const n in ajenas) console.log('escrita desde fuera', n, '(' + def[n] + ') ←', [...ajenas[n]].join(' ')); }
+console.log(x); if (process.argv.includes('--fijar') || !fs.existsSync(LIM)) fs.writeFileSync(LIM, JSON.stringify(x, null, 2) + '\n');
+const L = JSON.parse(fs.readFileSync(LIM, 'utf8')), peor = ['haciaArriba', 'parejasMutuas', 'escritasDesdeFuera'].filter(k => x[k] > L[k]); if (peor.length) { console.log('FALLA: empeora', peor.map(k => `${k} ${L[k]} → ${x[k]}`).join(', ')); process.exit(1); } console.log('OK dependencias · ERR []');

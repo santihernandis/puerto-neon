@@ -2,7 +2,7 @@
    Cada jugador simula su propio tráfico y su propia policía; se comparten jugadores, vehículos, disparos, hora y marcador. */
 'use strict';
 const NET = { on: false, host: false, pub: false, peer: null, conns: new Map(), hostConn: null, players: new Map(), id: '', name: '', code: '', t: 0, kills: 0, deaths: 0, hitBy: null, hitT: 0 };
-const MAX_PLAYERS = 8, ROOM = 'puerto-neon-v2-', PHRASES = ['¡Hola!', '¡Vamos a la base!', '¡Necesito ayuda!', '¡Sígueme!', '¿Carrera?', '¡Buena!', 'Ja, ja, ja', '¡Revancha!'];
+const MAX_PLAYERS = 8, ROOM = (window.BETA ? 'beta-' : '') + 'puerto-neon-v2-', PHRASES = ['¡Hola!', '¡Vamos a la base!', '¡Necesito ayuda!', '¡Sígueme!', '¿Carrera?', '¡Buena!', 'Ja, ja, ja', '¡Revancha!'];
 const TINTS = ['#ff4fa3', '#3ee6e0', '#ffd166', '#8dff9a', '#c77dff', '#ff8c42', '#4d8dff', '#ff5964'];
 const netPlayers = () => NET.on ? [...NET.players.values()].filter(r => r.mesh && !r.dead) : [];
 const num = (v, a, b) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : 0; };
@@ -12,7 +12,7 @@ const color = v => /^#[0-9a-f]{6}$/i.test(v) ? v : '#888888';
 
 /* ---------- conexión ---------- */
 function loadPeer() {
-  return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'peerjs.min.js'; s.onload = ok; s.onerror = () => no(new Error('No se ha podido cargar el módulo online')); document.head.appendChild(s); });
+  return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'librerias/peerjs.min.js'; s.onload = ok; s.onerror = () => no(new Error('No se ha podido cargar el módulo online')); document.head.appendChild(s); });
 }
 const newPeer = id => new Promise((ok, no) => {
   const o = Object.assign({ debug: 0 }, window.PEER_OPTS), p = id ? new Peer(id, o) : new Peer(o), t = setTimeout(() => { p.destroy(); no(new Error('El servidor de salas no responde')); }, 12000);

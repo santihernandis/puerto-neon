@@ -12,6 +12,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'revision-'));
 // copia de una versión en una carpeta aparte, sin tocar la de trabajo
 function checkout(ref, d) { if (ref === 'actual') return ROOT; const out = path.join(tmp, d); fs.mkdirSync(out); fs.writeFileSync(path.join(tmp, d + '.tar'), execFileSync('git', ['-C', ROOT, 'archive', ref], { maxBuffer: 1 << 28 })); execFileSync('tar', ['-xf', path.join(tmp, d + '.tar'), '-C', out]); return out; }
 
+// lista de todas las revisiones guardadas
+function indice(d) { const l = fs.readdirSync(d).filter(f => /^\d{4}-.*\.html$/.test(f)).sort().reverse().map(f => { const c = path.join(dir, f.replace(/html$/, 'js')); return `<li><a href="${f}">${fs.existsSync(c) ? require(c).titulo : f}</a> <small>${f.slice(0, 10)}</small></li>`; }); fs.writeFileSync(path.join(d, 'todas.html'), '<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Revisiones</title><style>body{font:18px/1.9 system-ui;max-width:640px;margin:32px auto;padding:0 20px;background:#14121f;color:#eee}a{color:#ffd166}small{opacity:.6}</style><h1>Revisiones</h1><ul>' + l.join('') + '</ul></html>'); }
+
 async function open(browser, folder, sc) {
   const p = await browser.newPage({ viewport: { width: sc.w || 1120, height: sc.h || 630 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
   // mismo azar en las dos versiones para que solo cambie lo que se ha modificado
@@ -41,5 +44,5 @@ async function side(browser, folder, which) {
   // las imágenes repetidas (un mismo «antes» en varias escenas) se guardan una sola vez
   data.img = [...new Set(data.fotos.flatMap(f => [f.a, f.b]))]; for (const f of data.fotos) { f.a = data.img.indexOf(f.a); f.b = data.img.indexOf(f.b); }
   const out = path.resolve(opt.salida || path.join(ROOT, 'revision.html')); fs.writeFileSync(out, fs.readFileSync(path.join(__dirname, 'plantilla.html'), 'utf8').replace('/*DATOS*/null', () => JSON.stringify(data).replace(/</g, '\\u003c')));
-  fs.mkdirSync(path.join(ROOT, 'revision'), { recursive: true }); fs.copyFileSync(out, path.join(ROOT, 'revision', 'index.html')); fs.rmSync(tmp, { recursive: true, force: true }); console.log(out, Math.round(fs.statSync(out).size / 1024) + ' KB', '| fotos', data.fotos.filter(f => data.img[f.a] && data.img[f.b]).length + '/' + data.fotos.length, '| errores', b.errores.length ? b.errores : 'ninguno'); if (a.errores.length) console.log('avisos en la versión anterior', a.errores);
+  fs.mkdirSync(path.join(ROOT, 'revision'), { recursive: true }); fs.copyFileSync(out, path.join(ROOT, 'revision', 'index.html')); fs.copyFileSync(out, path.join(ROOT, 'revision', name + '.html')); indice(path.join(ROOT, 'revision')); fs.rmSync(tmp, { recursive: true, force: true }); console.log(out, Math.round(fs.statSync(out).size / 1024) + ' KB', '| fotos', data.fotos.filter(f => data.img[f.a] && data.img[f.b]).length + '/' + data.fotos.length, '| errores', b.errores.length ? b.errores : 'ninguno'); if (a.errores.length) console.log('avisos en la versión anterior', a.errores);
 })().catch(e => { console.error(e); process.exit(1); });

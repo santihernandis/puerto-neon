@@ -1,0 +1,17 @@
+# Tareas
+
+Una por ronda: programar, probar, publicar en la beta, preparar su revisión y anotarla aquí. El juego principal no cambia hasta que la persona dueña del proyecto apruebe la beta.
+
+## En orden
+
+1. **Reestructurar el código** sin perder nada. Pasos en `docs/ARQUITECTURA.md`. Hechos: 0 y 1.
+2. **El Retiro**: versión reducida con todo, y que sea una preciosidad. Agua en movimiento, animales, árboles, edificios. Buscar fotos en internet como referencia de formas y proporciones; modelos y texturas propios. Buen equilibrio entre realismo y fluidez.
+3. **Monumentos**: rehacer el modelado de todos con el mismo espíritu.
+
+## Para decidir contigo
+
+- Cuándo pasa la beta a ser el juego principal.
+
+## Hecho
+
+- Red de seguridad y carpetas por capas.

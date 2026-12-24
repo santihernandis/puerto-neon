@@ -4,88 +4,7 @@
 <meta charset="utf-8">
 <title>Madrid Neón</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style>
-:root{--t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--pink:#ff4fa3;--cyan:#3ee6e0;--sun:#ffd166}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#140f2a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
-canvas#game.gone{filter:grayscale(.85) contrast(1.1) brightness(.85)}
-#rob{display:none;position:absolute;left:50%;top:calc(172px + var(--t));transform:translateX(-50%);width:200px;height:14px;border:2px solid #fffc;border-radius:8px;background:#0008;overflow:hidden}
-#rob i{display:block;height:100%;width:0;background:#4ade80}
-@media (max-height:460px){#rob{top:calc(14px + var(--t))}#objective{top:calc(38px + var(--t))}}
-canvas#game{transition:filter 1.2s;position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px #000}
-#mini{position:absolute;left:calc(10px + var(--l));top:calc(10px + var(--t));width:112px;height:112px;border-radius:50%;border:3px solid #fff9;background:#223;pointer-events:auto}
-#stats{position:absolute;right:calc(10px + var(--r));top:calc(10px + var(--t));text-align:right}
-#money{font:800 22px/1.1 ui-monospace,Menlo,monospace;color:#8dff9a}
-#stars{font-size:20px;letter-spacing:1px;color:var(--sun);min-height:24px}
-#stars.blink{animation:bl .5s steps(2) infinite}
-@keyframes bl{50%{opacity:.25}}
-.bar{width:120px;height:8px;background:#0008;border-radius:5px;margin:4px 0 0 auto;overflow:hidden}
-.bar i{display:block;height:100%;width:100%}
-#hp i{background:#ff5964}#ar i{background:var(--cyan)}
-#weapon,#clock{font-size:12px;font-weight:700;margin-top:4px}
-#menuBtn{pointer-events:auto;margin-top:6px}
-#objective{position:absolute;left:50%;top:calc(132px + var(--t));transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;font-size:14px;font-weight:700;background:#140f2acc;border-radius:10px;padding:6px 12px}
-#objective:empty,#toast:empty{display:none}
-#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:max-content;max-width:90vw;text-align:center;font:900 20px/1.35 system-ui;white-space:pre-line;color:var(--sun);text-shadow:0 2px 6px #000,0 0 14px #000}
-#speed{position:absolute;left:50%;bottom:calc(8px + var(--b));transform:translateX(-50%);font:800 16px ui-monospace,monospace}
-.pad{pointer-events:auto;position:absolute;border:2px solid #fff8;background:#140f2a88;color:#fff;border-radius:50%;width:64px;height:64px;font:800 11px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;text-align:center;line-height:1.15}
-.pad b{font-size:22px;line-height:1.1}
-.pad.on{background:var(--pink)}
-#bA{right:calc(14px + var(--r));bottom:calc(30px + var(--b));width:78px;height:78px}
-#bB{right:calc(100px + var(--r));bottom:calc(22px + var(--b))}
-#bC{right:calc(18px + var(--r));bottom:calc(118px + var(--b))}
-#bD{right:calc(96px + var(--r));bottom:calc(98px + var(--b));width:56px;height:56px}
-#bE{right:calc(176px + var(--r));bottom:calc(24px + var(--b));background:#e6394699}
-#bUse{right:calc(14px + var(--r));bottom:calc(196px + var(--b));width:auto;min-width:96px;height:48px;border-radius:24px;padding:0 14px;font-size:13px;background:#ff4fa3dd}
-#acts{position:absolute;right:calc(14px + var(--r));bottom:calc(216px + var(--b));gap:8px}@media (orientation:landscape){#acts{right:auto;left:50%;bottom:calc(14px + var(--b));transform:translateX(-56%)}}#acts button{pointer-events:auto;border:2px solid #fff8;background:#140f2ad0;color:#fff;border-radius:14px;min-width:82px;height:56px;padding:4px 8px;font:800 12px system-ui;touch-action:none}#acts b{display:block;font-size:19px;line-height:1.15}#acts button:active{background:var(--pink)}
-#bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none}.bub{position:absolute;left:0;top:0;width:max-content;max-width:190px;background:#fffdf6;color:#1a1722;border-radius:12px;padding:6px 10px;font:600 13px/1.3 system-ui;box-shadow:0 2px 8px #0006}.bub.yo{background:#ffd9ea}.bub.ira{background:#ffd0c4}.bub.miedo{background:#dfe9ff}
-#radio{pointer-events:auto;position:absolute;left:calc(12px + var(--l));top:calc(150px + var(--t));max-width:215px;text-align:left;border:0;background:#140f2ab8;color:#fff;border-radius:10px;padding:7px 11px;font:600 12px/1.35 system-ui}#radio b{display:block;color:var(--sun)}
-#stickZone{position:absolute;left:0;bottom:0;width:46%;height:60%;pointer-events:auto}
-#stick{position:absolute;left:calc(26px + var(--l));bottom:calc(34px + var(--b));width:120px;height:120px;border-radius:50%;border:2px solid #fff6;background:#140f2a55;pointer-events:none}
-#knob{position:absolute;left:34px;top:34px;width:48px;height:48px;border-radius:50%;background:#fffc}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) calc(16px + var(--l));background:#140f2aee;overflow-y:auto;touch-action:pan-y;z-index:5}
-.screen.on{display:flex}
-h1{font:900 italic clamp(40px,13vw,76px)/.95 system-ui;text-align:center;letter-spacing:-2px;color:var(--pink);text-shadow:4px 4px 0 var(--cyan)}
-h2{color:var(--cyan);font-size:22px;text-align:center}
-p{font-size:14px;line-height:1.45;max-width:420px;text-align:center;color:#e8e2ff}
-button.btn{pointer-events:auto;border:0;border-radius:12px;padding:12px 18px;font:800 15px system-ui;background:#3a2d6b;color:#fff;width:min(360px,100%);flex:none;touch-action:pan-y}
-button.btn.main{background:var(--pink)}
-button.btn:disabled{opacity:.45}
-button.btn.small{width:auto;padding:7px 12px;font-size:13px}
-#mapBtns{display:flex;gap:8px;width:min(460px,100%);flex:none}#mapBtns .btn{padding:12px 8px}
-#mapCv{width:min(94vw,82vh);height:auto;aspect-ratio:4/3;border-radius:12px;touch-action:none;flex:none}
-#title{background:linear-gradient(#2a1458ee,#ff4fa3cc 70%,#ffd166cc)}
-#chatBtn,#heroBtn{pointer-events:auto;margin-top:6px}
-#zone{position:absolute;left:calc(12px + var(--l));top:calc(126px + var(--t));max-width:210px;font-size:11px;font-weight:700;color:#fffd}
-#sub{position:absolute;left:50%;bottom:calc(34px + var(--b));transform:translateX(-50%);width:max-content;max-width:min(440px,44vw);text-align:center;font-size:13px;font-weight:600;line-height:1.35}
-#dlg{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;z-index:4;padding:0 calc(14px + var(--r)) calc(14px + var(--b)) calc(14px + var(--l));background:linear-gradient(#0000 40%,#000b)}
-#dlg.on{display:flex}
-#dlg:before,#dlg:after{content:"";position:absolute;left:0;right:0;height:7vh;background:#000}#dlg:before{top:0}#dlg:after{bottom:0}
-.cine #hud{visibility:hidden}.cine #dlg{background:linear-gradient(#0000 55%,#000a);padding-bottom:calc(max(7vh,14px) + 8px + var(--b));animation:cineIn .7s}@keyframes cineIn{from{background-color:#000}to{background-color:#0000}}
-.cine #dlgBox{position:relative;z-index:1;background:none;padding:0;text-shadow:0 1px 3px #000,0 0 10px #000;justify-content:center}.cine #dlgFace{display:none}.cine #dlgBody{text-align:center}.cine #dlgText{text-align:center;font-size:clamp(16px,2.4vh + 6px,21px);min-height:2.7em;line-height:1.35;text-wrap:balance}
-.cine.elige #dlgWho,.cine.elige #dlgText{display:none}.cine #dlgChoices{width:min(620px,100%);margin:auto}@media (orientation:landscape){.cine #dlgChoices{flex-direction:row}.cine #dlgChoices .btn{flex:1;width:auto}}
-#dlgSkip{position:absolute;z-index:2;top:calc(max(7vh,10px) + 8px);right:calc(14px + var(--r));background:#0007;color:#fff;border:0;border-radius:99px;padding:10px 16px;font:600 13px system-ui}
-#weapon img{display:block;height:30px;margin:2px 0 0 auto;filter:drop-shadow(0 1px 2px #000c)}.gunIcon{height:34px;vertical-align:middle;margin-right:10px;filter:brightness(1.5) drop-shadow(0 1px 1px #000)}
-#dlgBox{display:flex;gap:14px;width:min(620px,100%);max-height:calc(100vh - 28px);overflow-y:auto;background:#140f2af2;border-radius:16px;padding:14px 16px}
-#dlgFace{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 26px system-ui;color:#140f2a}
-#dlgBody{flex:1;min-width:0}#dlgWho{font-size:14px}
-#dlgText{text-align:left;max-width:none;font-size:16px;margin:3px 0 6px}
-#dlgNext{font-size:12px;color:#fff9}
-#dlgChoices{display:flex;flex-direction:column;gap:8px}#dlgChoices .btn{width:100%}
-#ciega,#ciega i,#ciega b{position:fixed;inset:0;pointer-events:none}#ciega i,#ciega b{opacity:0;display:block}
-#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s;z-index:6}
-#feed{position:absolute;left:calc(12px + var(--l));top:calc(158px + var(--t));max-width:230px;font-size:12px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
-#cross{display:none;position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:2px solid #fffc;border-radius:50%;background:radial-gradient(circle,#ff2e3e 2px,transparent 3px)}
-input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:12px;padding:11px 14px;font:700 16px system-ui;background:#fff;color:#140f2a;-webkit-user-select:text;user-select:text;touch-action:auto}
-@media (max-height:460px){#bUse{right:calc(100px + var(--r));bottom:calc(166px + var(--b))}}
-@media (orientation:landscape) and (max-height:560px){#btns{position:absolute;top:0;right:calc(100% + 12px);white-space:nowrap}#btns .btn{margin-top:0}}#testBtn{pointer-events:auto;margin-top:6px;background:#ffd166;color:#140f2a}
-#cambio{position:fixed;inset:0;z-index:5;display:none;background:#140f2a}#cambio.on{display:block}#cambioCv{width:100%;height:100%;display:block}#cambio div{position:absolute;left:calc(22px + var(--l));bottom:calc(22px + var(--b));font:700 16px system-ui;text-shadow:0 1px 4px #000}#cambio b{display:block;font-size:clamp(28px,7vw,44px);line-height:1.1}
-#nav{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;background:#17132b;padding:calc(12px + var(--t)) calc(16px + var(--r)) 0 calc(16px + var(--l))}#nav.on{display:flex}#nav header{display:flex;justify-content:space-between;align-items:center;gap:12px}#nav h1{font:800 20px system-ui;color:#fff;text-shadow:none;letter-spacing:0;text-align:left}
-#navTabs{display:flex;gap:4px;margin:10px 0 6px;overflow-x:auto;flex:none}#navTabs button{border:0;background:none;color:#cfc8e8;font:700 15px system-ui;padding:10px 12px;border-bottom:3px solid #0000;min-height:44px}#navTabs button[aria-selected=true]{color:#fff;border-color:var(--sun)}
-#nav p{text-align:left;max-width:62ch}#navNota{font-size:13px;margin-bottom:8px}#navNota label{display:inline-block;padding:6px 0;margin-left:6px;font-weight:700}#navLista{flex:1;overflow-y:auto;touch-action:pan-y;padding-bottom:calc(20px + var(--b));display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));align-content:start}#navLista h2{grid-column:1/-1;font-size:15px;text-align:left;margin-top:10px;color:var(--sun)}
-.ficha{background:#241e40;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}.ficha h3{font:700 16px/1.3 system-ui}.ficha p{font-size:13px;flex:1}.ficha .hecha{font:700 12px system-ui;color:#7dd87d}.ficha .fila{display:flex;flex-wrap:wrap;gap:6px}.ficha .btn{width:auto;padding:11px 14px;font-size:13px}
-</style>
+<link rel="stylesheet" href="estilos/juego.css?v=11">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -119,31 +38,31 @@ input.txt{width:min(360px,100%);flex:none;border:2px solid #fff6;border-radius:1
 <div id="cambio" aria-live="polite"><canvas id="cambioCv"></canvas><div><b id="cambioQuien"></b><span id="cambioDonde"></span> · <span id="cambioHora"></span></div></div>
 <div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
-<script src="three.min.js"></script>
-<script src="gfx.js?v=10"></script>
-<script src="luces.js?v=10"></script>
-<script src="fachadas.js?v=10"></script>
-<script src="world.js?v=10"></script>
-<script src="madrid.js?v=10"></script>
-<script src="mapa2.js?v=10"></script>
-<script src="radio.js?v=10"></script>
-<script src="audio.js?v=10"></script>
-<script src="choques.js?v=10"></script>
-<script src="game.js?v=10"></script>
-<script src="ragdoll.js?v=10"></script>
-<script src="robos.js?v=10"></script>
-<script src="militar.js?v=10"></script>
-<script src="contenido.js?v=10"></script>
-<script src="armas.js?v=10"></script>
-<script src="rostro.js?v=10"></script>
-<script src="cine.js?v=10"></script>
-<script src="gestos.js?v=10"></script>
-<script src="historia.js?v=10"></script>
-<script src="online.js?v=10"></script>
-<script src="vecinos.js?v=10"></script>
-<script src="metro.js?v=10"></script>
-<script src="vidas.js?v=10"></script>
-<script src="pruebas.js?v=10"></script>
-<script src="ui.js?v=10"></script>
+<script src="librerias/three.min.js"></script>
+<script src="src/motor/gfx.js?v=11"></script>
+<script src="src/motor/luces.js?v=11"></script>
+<script src="src/mundo/fachadas.js?v=11"></script>
+<script src="src/mundo/world.js?v=11"></script>
+<script src="src/mundo/madrid.js?v=11"></script>
+<script src="src/mundo/mapa2.js?v=11"></script>
+<script src="src/interfaz/radio.js?v=11"></script>
+<script src="src/motor/audio.js?v=11"></script>
+<script src="src/vehiculos/choques.js?v=11"></script>
+<script src="src/juego/game.js?v=11"></script>
+<script src="src/personajes/ragdoll.js?v=11"></script>
+<script src="src/juego/robos.js?v=11"></script>
+<script src="src/vehiculos/militar.js?v=11"></script>
+<script src="src/juego/contenido.js?v=11"></script>
+<script src="src/juego/armas.js?v=11"></script>
+<script src="src/personajes/rostro.js?v=11"></script>
+<script src="src/historia/cine.js?v=11"></script>
+<script src="src/personajes/gestos.js?v=11"></script>
+<script src="src/historia/historia.js?v=11"></script>
+<script src="src/online/online.js?v=11"></script>
+<script src="src/personajes/vecinos.js?v=11"></script>
+<script src="src/mundo/metro.js?v=11"></script>
+<script src="src/personajes/vidas.js?v=11"></script>
+<script src="src/interfaz/pruebas.js?v=11"></script>
+<script src="src/interfaz/ui.js?v=11"></script>
 </body>
 </html>

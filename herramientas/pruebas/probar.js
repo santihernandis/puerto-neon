@@ -1,0 +1,35 @@
+/* Todas las pruebas: npm run probar [-- nombre nombre…]   JUEGO=<carpeta> prueba otra versión.
+   Cada caso debe terminar sin errores de JavaScript, contener todo lo de «pide» y nada de «veta».
+   Se ejecutan de tres en tres; el resultado queda en salida/resultado.json, listo para --pruebas= de la revisión. */
+'use strict';
+const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), { SALIDA } = require('./navegador');
+const n = (re, t) => (t.match(re) || []).length;
+const CASOS = [
+  { id: 'huella', t: 'Idéntico a la versión de referencia', a: ['huella'], veta: [/^FALLA/m] },
+  { id: 'historia1', t: 'Misiones 1 a 6', a: ['historia', 0, 5], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },
+  { id: 'historia2', t: 'Misiones 7 a 12, golpe a lo bruto', a: ['historia', 6, 11], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },
+  { id: 'sigilo', t: 'Golpe con sigilo', a: ['historia', 8, 9, 'sigilo'], pide: [t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA/] },
+  { id: 'disfraz', t: 'Golpe con disfraz, jugando con Vera', a: ['historia', 8, 9, 'disfraz', 'wifi', 'bruno', 1], pide: [t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA/] },
+  { id: 'vecinos', t: 'Vecinos, metro rápido, trenes, locales y atracos', a: ['vecinos_locales'], pide: [t => n(/ENCARGO SUPERADO|-> [123] /g, t) >= 12, /arena victorias [1-9]/, /heroe [01]/], veta: [/^contexto|sin encargo|^METRO /m] },
+  { id: 'vehiculos', t: 'Coche, huida, puentes, caza, lancha, tanque y partida antigua', a: ['vehiculos'], pide: [/sacado\/detenido 1/, /caza altura [1-9]\d/, /lancha .*agua true/, /cañon true|cañon false/, /rampa salto [2-9]/, /reaparece en .* hp 100/, /"m":7777,"w":"metra","mi":0/] },
+  { id: 'controles', t: 'Teclado, botones, radio y trato con la gente', a: ['calle', 'ctrl'], pide: [t => n(/^OK /gm, t) >= 8], veta: [/^MAL/m] },
+  { id: 'gente', t: 'Reacciones según el carácter', a: ['calle', 'gente'], pide: [/^OK /m], veta: [/^MAL/m] },
+  { id: 'choques', t: 'Abolladuras, taller y tanque', a: ['calle', 'coche'], pide: [t => n(/^OK /gm, t) === 4], veta: [/^MAL/m] },
+  { id: 'policia', t: 'Persecuciones sin patrullas que exploten', a: ['calle', 'poli'], pide: [t => n(/^OK /gm, t) === 2], veta: [/^MAL/m] },
+  { id: 'vidas_nico', t: 'Situaciones de Nico', a: ['vidas', 0], pide: [t => n(/→/g, t) >= 10], veta: [/→.*(undefined|NaN)/] },
+  { id: 'vidas_vera', t: 'Situaciones de Vera', a: ['vidas', 1], pide: [t => n(/→/g, t) >= 10], veta: [/→.*NaN/] },
+  { id: 'navegador', t: 'Navegador de misiones, cambio de personaje y guardado', a: ['navegador'], pide: [t => n(/^OK /gm, t) >= 15], veta: [/^FALLA/m] },
+  { id: 'metro', t: 'Recorrido completo del metro', a: ['metro'], pide: [/fuera true/, /arrollado true/, /revive true/, /torno sin pagar ATASCADO/, t => n(/ATASCADO/g, t) === 1], veta: [/EXC|NaN/] },
+  { id: 'online', t: 'Online en local con tres jugadores', a: ['online'], pide: [/muerta C true/, /C rehace sala true,true/, /img 0/], veta: [/fallo/] },
+];
+const elegidos = process.argv.slice(2), lista = CASOS.filter(c => !elegidos.length || elegidos.includes(c.id)), res = {};
+if (!lista.length) { console.log('Casos: ' + CASOS.map(c => c.id).join(', ')); process.exit(1); }
+const corre = c => new Promise(ok => {
+  const t0 = Date.now(), h = spawn(process.execPath, [path.join(__dirname, 'casos', c.a[0] + '.js'), ...c.a.slice(1).map(String)], { env: process.env }); let t = ''; h.stdout.on('data', d => { t += d; }); h.stderr.on('data', d => { t += d; });
+  const plazo = setTimeout(() => { t += '\nSIN TIEMPO'; h.kill(); }, 170000);
+  h.on('close', cod => { clearTimeout(plazo); const mal = []; if (cod) mal.push('código ' + cod); if (!/ERR (\[\] ?)+/.test(t) || /ERR .*\[ *['"\n]/.test(t)) mal.push('errores de JavaScript');
+    for (const p of c.pide || []) if (!(typeof p === 'function' ? p(t) : p.test(t))) mal.push('falta ' + p); for (const v of c.veta || []) if (v.test(t)) mal.push('aparece ' + (t.match(new RegExp('.*(' + v.source + ').*', v.flags.replace('g', ''))) || [v])[0].slice(0, 160));
+    fs.writeFileSync(path.join(SALIDA, c.id + '.txt'), t); res[c.id] = [c.t, !mal.length, mal.join('; ')]; console.log((mal.length ? 'FALLA ' : 'PASA  ') + c.id.padEnd(12) + ((Date.now() - t0) / 1000).toFixed(0).padStart(4) + ' s  ' + c.t + (mal.length ? '\n      ' + mal.join('\n      ') : '')); ok(); });
+});
+(async () => { let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < lista.length) await corre(lista[i++]); }));
+  const r = lista.map(c => res[c.id]); fs.writeFileSync(path.join(SALIDA, 'resultado.json'), JSON.stringify(r)); const mal = r.filter(x => !x[1]).length; console.log(mal ? mal + ' de ' + r.length + ' fallan' : 'Todo pasa (' + r.length + ')'); process.exit(mal ? 1 : 0); })();
