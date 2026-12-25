@@ -15,14 +15,15 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Repaso de fluidez en las cuatro calidades: cielo al final, piedra en trozos, reflejo sin lo que no se ve y sombras alternas a pie
 2. **Monumentos**: rehacer el modelado de todos con el mismo espíritu. Versiones propias y reducidas, sin copiar rótulos ni marcas. Una parte por ronda, empezando por los más visibles:
    - [x] Plaza de la Cibeles: la fuente y el palacio (diseños propios)
-   - [ ] Puerta de Alcalá, plaza y entorno
+   - [x] Puerta de Alcalá y su glorieta (diseño propio, con nido de cigüeñas)
    - [ ] Sol y Gran Vía: edificio del reloj, estatua ecuestre y torres de la Gran Vía
    - [ ] Palacio Real y catedral de la Almudena
    - [ ] Plaza Mayor y mercado de San Miguel
    - [ ] Museo del Prado y estación de Atocha
    - [ ] Templo de Debod, plaza de España y teatro
    - [ ] San Francisco, banco, plaza de toros y Cuatro Torres
-   - [ ] Repaso de fluidez de los monumentos en las cuatro calidades
+   - [ ] Neptuno, Colón y Puerta de Toledo
+   - [ ] Repaso de fluidez de los monumentos (Cibeles cuesta aún un 18 % más en mínima; medir siempre comprobando que la cámara mira al monumento) en las cuatro calidades
 
 ## Para decidir contigo
 

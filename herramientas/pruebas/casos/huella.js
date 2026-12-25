@@ -7,7 +7,7 @@ const FUERA = `(() => { let s = 12345; Math.random = () => (s = (s * 16807) % 21
 // el Retiro se está rehaciendo a propósito: lo que cae dentro no cuenta; fuera, los vértices deben ser los mismos
 const ZONA = process.env.ZONA === '' ? null : [299.5, 388.5, -84.5, 202.5];
 // monumentos con modelo nuevo: cambia lo que se ve, pero sus choques sí se comparan
-const MONUMENTOS = [[224, 262, -61, -26], [197.5, 212.5, -77.5, -62.5]];
+const MONUMENTOS = [[224, 262, -61, -26], [197.5, 212.5, -77.5, -62.5], [282, 298, -103, -87]];
 const MUNDO = `(() => { const Z = ${JSON.stringify(ZONA)}, en = (x, z, q) => x > q[0] && x < q[1] && z > q[2] && z < q[3], parque = (x, z) => Z && en(x, z, Z), dentro = (x, z) => Z && (en(x, z, Z) || ${JSON.stringify(MONUMENTOS)}.some(q => en(x, z, q))), mez = (a, v) => { v = Math.round(v * 1000) | 0; for (let i = 0; i < 4; i++) { a = Math.imul(a ^ (v & 255), 16777619); v >>= 8; } return a; }, txt = (a, t) => { for (const c of String(t)) a = Math.imul(a ^ c.charCodeAt(0), 16777619); return a; };
   const o = {}; let nm = 0, nv = 0, suma = 0; scene.updateMatrixWorld(true); const v3 = new THREE.Vector3(), vistos = new Set();
   scene.traverse(m => { const g = m.geometry && m.geometry.attributes.position; if (!g) return; const e = m.matrixWorld.elements, suelta = e[12] || e[14]; if (suelta && dentro(e[12], e[14])) return; let h = txt(2166136261, m.type); if (m.material && m.material.color) h = txt(h, m.material.color.getHexString()); let n = 0;

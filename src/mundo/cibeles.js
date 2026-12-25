@@ -25,14 +25,14 @@ const laminaVanos = luz => canvasTex(256 * CELDAS, 256, (g, W, H) => {
 
 /* ---------- palacio ---------- */
 function palacio(B) {
-  const { x, z } = PALACIO_C, f = en(B.pi, x, z, Math.PI), t = en(B.te, x, z, Math.PI), w = en(B.va, x, z, Math.PI), o = en(B.or, x, z, Math.PI), baja = gfx.low;
+  const { x, z } = PALACIO_C, f = en(B.pi, x, z, Math.PI), t = en(B.te, x, z, Math.PI), w = en(B.va, x, z, Math.PI), o = en(B.or, x, z, Math.PI), me = en(B.me, x, z, Math.PI), baja = gfx.low;
   // un paño de pared entre dos puntos, con sus ventanas; tono: algo más oscuro en los costados
   const pano = (a, e, y0, y1, c, ancho, col) => { const L = Math.hypot(e[0] - a[0], e[1] - a[1]), n = Math.max(1, Math.round(L / ancho)), P = i => [a[0] + (e[0] - a[0]) * i / n, a[1] + (e[1] - a[1]) * i / n]; for (let i = 0; i < n; i++) { const p = P(i), q = P(i + 1), k = typeof c === 'function' ? c(i, n) : c; w.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], col || '#e4dccb', [[(k + .004) / CELDAS, 0], [(k + .996) / CELDAS, 0], [(k + .996) / CELDAS, 1], [(k + .004) / CELDAS, 1]]); } };
   const anillo = (X, Z, W, D) => [[X - W, Z + D], [X + W, Z + D], [X + W, Z - D], [X - W, Z - D]], caja = (X, Z, W, D, y0, y1, c, ancho, delante) => { const r = anillo(X, Z, W, D); for (let k = 0; k < 4; k++) pano(r[k], r[(k + 1) % 4], y0, y1, k === 0 && delante ? delante : c, ancho, k % 2 ? '#d6cdbd' : '#e4dccb'); };
   const faja = (X, Z, W, D, y, h, s, col) => f.box(X, y, Z, W * 2 + s, h, D * 2 + s, col || PC2), cornisa = (X, Z, W, D, y) => { faja(X, Z, W, D, y - .28, .22, .3, PC3); faja(X, Z, W, D, y, .34, .9, PC); };
   const pinaculo = (X, y, Z, k) => f.torno(X, y, Z, [[.3 * k, 0], [.3 * k, .5 * k], [.2 * k, .6 * k], [.26 * k, .85 * k], [.12 * k, 1.2 * k], [.02, 2.3 * k]], PC, 6);
   const capirote = (X, y, Z, r, h, s) => { t.torno(X, y, Z, [[r * 1.12, 0], [r * 1.02, h * .06], [r * .8, h * .24], [r * .5, h * .52], [r * .2, h * .84], [.03, h]], PIZARRA, s); o.hueso([X, y + h - .1, Z], [X, y + h + 1, Z], .05, .02, ORO_V, 5).bola(X, y + h + .25, Z, .17, .17, .17, ORO_V, 7); };
-  const antepecho = (a, e, y) => { const L = Math.hypot(e[0] - a[0], e[1] - a[1]), ux = Math.abs(e[0] - a[0]) > .1, X = (a[0] + e[0]) / 2, Z = (a[1] + e[1]) / 2; f.box(X, y + .95, Z, ux ? L : .34, .16, ux ? .34 : L, PC); if (baja) { f.box(X, y + .45, Z, ux ? L : .12, .85, ux ? .12 : L, PC2); return; } const n = Math.round(L / .55); for (let i = 0; i <= n; i++) f.torno(a[0] + (e[0] - a[0]) * i / n, y, a[1] + (e[1] - a[1]) * i / n, [[.1, 0], [.13, .3], [.06, .62], [.1, .9]], PC2, 5); };
+  const antepecho = (a, e, y) => { const L = Math.hypot(e[0] - a[0], e[1] - a[1]), ux = Math.abs(e[0] - a[0]) > .1, X = (a[0] + e[0]) / 2, Z = (a[1] + e[1]) / 2; f.box(X, y + .95, Z, ux ? L : .34, .16, ux ? .34 : L, PC); if (baja) { f.box(X, y + .45, Z, ux ? L : .12, .85, ux ? .12 : L, PC2); return; } const n = Math.round(L / .7); for (let i = 0; i <= n; i++) me.torno(a[0] + (e[0] - a[0]) * i / n, y, a[1] + (e[1] - a[1]) * i / n, [[.1, 0], [.13, .3], [.06, .62], [.1, .9]], PC2, 4); };
   /* cuerpo principal: soportal, planta noble y ático */
   const W = 17.1, D = 14.1; faja(0, 0, W, D, .35, .7, .5, PC3); caja(0, 0, W, D, .7, 5.3, 0, 3.8); faja(0, 0, W, D, 5.3, .3, .44); caja(0, 0, W, D, 5.45, 9.7, 1, 3.4); faja(0, 0, W, D, 9.7, .24, .36); caja(0, 0, W, D, 9.8, 13, 2, 3.4); cornisa(0, 0, W, D, 13.15); f.box(0, 13.4, 0, W * 2 - .4, .1, D * 2 - .4, '#a9a294');
   for (const s of [-1, 1]) { antepecho([s * 8.4, D + .1], [s * 11.6, D + .1], 13.32); antepecho([s * (W + .1), 8.4], [s * (W + .1), -8.4], 13.32); } antepecho([-11.6, -D - .1], [11.6, -D - .1], 13.32);
@@ -96,19 +96,20 @@ function fuente(B) {
   for (const s of [-1, 1]) L.push([[s * .6, 3.3, -2.5], [s * .3, .7, -2.4], .78, 40, .14]); for (let i = 0; i < 5; i++) { const u = (i - 2) * .55; L.push([[u * .4, 1.3, 2.7], [u, 7.4 - Math.abs(u) * 1.5, .5], 1.5 - Math.abs(u) * .28, 46, .3]); }
   for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, c = Math.cos(a), s = Math.sin(a); L.push([[c * 3.5, 1.24, s * 3.5], [c * .5, 0, s * .5], .36, 12, .14]); }
   /* flores entre el pilón y el bordillo */
-  const n = baja ? 40 : 190; for (let i = 0; i < n; i++) { const a = i / n * 6.283, r = 6.82 + (i * 7 % 5 - 2) * .1, k = baja ? 1.7 : .8 + i * 3 % 4 * .12; if (!baja || i % 2) B.fl.ball(x + Math.cos(a) * r, .1, z + Math.sin(a) * r, .13 * k, .13 * k, .13 * k, '#3f6b30', 5); B.fl.ball(x + Math.cos(a + .012) * r, .13 + .1 * k, z + Math.sin(a + .012) * r, .075 * k, .05 * k, .075 * k, ['#b8303f', '#b8303f', '#c98f2a', '#cfc6b4'][(i / 8 | 0) % 4], 4); }
+  const n = baja ? 40 : 130; for (let i = 0; i < n; i++) { const a = i / n * 6.283, r = 6.82 + (i * 7 % 5 - 2) * .1, k = baja ? 1.7 : .8 + i * 3 % 4 * .12; if (!baja || i % 2) B.fl.ball(x + Math.cos(a) * r, .1, z + Math.sin(a) * r, .13 * k, .13 * k, .13 * k, '#3f6b30', 5); B.fl.ball(x + Math.cos(a + .012) * r, .13 + .1 * k, z + Math.sin(a + .012) * r, .075 * k, .05 * k, .075 * k, ['#b8303f', '#b8303f', '#c98f2a', '#cfc6b4'][(i / 8 | 0) % 4], 4); }
   return chorros(city, x, z, L, 8);
 }
 
-const CIBELES = { gotas: null, menudo: [] };
+const CIBELES = { gotas: null, menudo: [], balaustres: [] };
 function construyeCibeles() {
-  const B = { pi: new Batch(), va: new Batch(), te: new Batch(), or: new Batch(), es: new Batch(), ag: new Batch(), fl: new Batch() }; palacio(B); CIBELES.gotas = fuente(B);
+  const B = { pi: new Batch(), me: new Batch(), va: new Batch(), te: new Batch(), or: new Batch(), es: new Batch(), ag: new Batch(), fl: new Batch() }; palacio(B); CIBELES.gotas = fuente(B);
   const mapa = groundTex('#f4f0e8', .08, .16), noche = (m, k) => { lampMats.push([m, k, 1]); return m; }, pon = (b, m, som, orden) => { const g = b.chunks(M(m), som, orden || 0); city.add(g); return g; };
-  pon(B.pi, noche(std({ map: mapa, vertexColors: true, roughness: .86, emissive: lin('#a86c34') , emissiveIntensity: 0 }, .55), .2), true);
-  pon(B.va, noche(std({ map: laminaVanos(), emissiveMap: laminaVanos(true), vertexColors: true, roughness: .6, emissive: lin('#ffe6c4'), emissiveIntensity: 0 }, .7), .8), true);
+  pon(B.pi, noche(new THREE.MeshLambertMaterial({ map: mapa, vertexColors: true, emissive: lin('#a86c34'), emissiveIntensity: 0 }), .2), true);
+  if (B.me.p.length) for (const m of pon(B.me, new THREE.MeshLambertMaterial({ vertexColors: true }), false).children) CIBELES.balaustres.push(m);      // de lejos, el pasamanos basta
+  pon(B.va, noche(new THREE.MeshLambertMaterial({ map: laminaVanos(), emissiveMap: laminaVanos(true), vertexColors: true, emissive: lin('#ffe6c4'), emissiveIntensity: 0 }), .8), true);
   pon(B.te, std({ vertexColors: true, roughness: .5, metalness: .15, side: THREE.DoubleSide }, .9), true); pon(B.or, std({ vertexColors: true, roughness: .35, metalness: .6 }, 1.3), false);
   pon(B.es, noche(std({ vertexColors: true, roughness: .6, side: THREE.DoubleSide, emissive: lin('#b57a40'), emissiveIntensity: 0 }, .8), .26), true); pon(B.ag, std({ color: lin('#17424a'), roughness: .16, metalness: 0, normalMap: gfx.flat ? null : waterNormal, transparent: true, opacity: .8 }, .55), false, 2); CIBELES.menudo = pon(B.fl, new THREE.MeshLambertMaterial({ vertexColors: true }), false).children;
 }
-escucha('luces', cam => { if (!CIBELES.gotas) return; const d = Math.hypot(cam.position.x - FUENTE_C.x, cam.position.z - FUENTE_C.z); CIBELES.gotas.visible = d < (gfx.low ? 60 : 130); for (const m of CIBELES.menudo) m.visible = d < (gfx.low ? 50 : 100); });
+escucha('luces', cam => { if (!CIBELES.gotas) return; const d = Math.hypot(cam.position.x - FUENTE_C.x, cam.position.z - FUENTE_C.z); CIBELES.gotas.visible = d < (gfx.low ? 60 : 130); for (const m of CIBELES.menudo) m.visible = d < (gfx.low ? 50 : 70); for (const m of CIBELES.balaustres) m.visible = d < 90; });
 
 export { construyeCibeles };
