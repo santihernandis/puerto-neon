@@ -12,7 +12,7 @@ const LUZ_MAX = 24, RAYOS = 9, ANCHO = .62;      // coches con faros, rayos por 
 
 /* ---------- lectura del mapa en todos los materiales ---------- */
 THREE.Material.prototype.onBeforeCompile = function (s) {
-  const mat = this; if (!(mat.isMeshStandardMaterial || mat.isMeshLambertMaterial) || !s.fragmentShader.includes('#include <aomap_fragment>')) return;
+  const mat = this; if (!(mat.isMeshStandardMaterial || mat.isMeshLambertMaterial || mat.userData.mate) || !s.fragmentShader.includes('#include <aomap_fragment>')) return;
   s.uniforms.lzA = LZ.a; s.uniforms.lzB = LZ.b; s.uniforms.lzW = LZ.w; s.uniforms.lzH = REL.mapa; s.uniforms.lzC = REL.caja;
   s.vertexShader = 'varying vec3 vLzP, vLzN;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
     { vec4 lp = vec4(transformed, 1.); vec3 ln = objectNormal;

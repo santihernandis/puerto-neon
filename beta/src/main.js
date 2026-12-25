@@ -57,6 +57,7 @@ import './vehiculos/dinamica.js';
 import './juego/guardado.js';
 import './motor/colisiones.js';
 import './motor/efectos.js';
+import './motor/oclusion.js';
 import './vehiculos/vehiculos.js';
 import './vehiculos/trafico.js';
 import './vehiculos/danos.js';

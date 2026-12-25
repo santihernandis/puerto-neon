@@ -72,7 +72,7 @@ function std(p, env) {
 }
 // versión barata (sin reflejos ni cálculo por píxel) de un material estándar; se usa en calidad baja y mínima
 function lowOf(m) {
-  if (!m.isMeshStandardMaterial) return m;
+  if (!m.isMeshStandardMaterial && !m.userData.mate) return m;
   const u = m.userData; if (u.low) return u.low;
   const l = u.low = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest });
   if (m.metalness > .4) l.color = m.color.clone().multiplyScalar(1.25);
@@ -201,7 +201,13 @@ const SKY = [
   [19.2, '#3a4a86', '#ff9259', '#ff9a55', 1.5, .55], [20.4, '#1a2250', '#a8566f', '#c98aa0', .5, .4], [21.6, '#070d24', '#1b2142', '#93a3cc', .34, .36], [24, '#050a1c', '#141b36', '#93a3cc', .34, .36],
 ];
 const skyKeys = SKY.map(k => ({ t: k[0], top: lin(k[1]), hor: lin(k[2]), sun: lin(k[3]), i: k[4], a: k[5] }));
-const envs = {};
+const envs = {}, AMBIENTE = { luz: { value: new THREE.Color(0, 0, 0) } };
+// luz que un suelo mate recibe del entorno: se mide una vez pintando un cuadro blanco, y así el suelo de calidad media no lee reflejos en cada píxel
+function mideAmbiente(r, env) {
+  const esc = new THREE.Scene(), c = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 9), t = new THREE.WebGLRenderTarget(4, 4), px = new Uint8Array(64), antes = r.getRenderTarget(), tono = r.toneMapping, m = new THREE.MeshStandardMaterial({ roughness: .88, envMap: env, envMapIntensity: .25 });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), m); esc.add(q); c.position.set(0, 4, 0); c.up.set(0, 0, -1); c.lookAt(0, 0, 0); r.toneMapping = THREE.NoToneMapping;
+  r.setRenderTarget(t); r.render(esc, c); r.readRenderTargetPixels(t, 1, 1, 1, 1, px); r.setRenderTarget(antes); r.toneMapping = tono; t.dispose(); m.dispose(); q.geometry.dispose(); return new THREE.Color(px[0] / 63.75, px[1] / 63.75, px[2] / 63.75);
+}
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x665544, .6);
 const sun = new THREE.DirectionalLight(0xffffff, 2);
@@ -235,7 +241,7 @@ function makeEnvs() {
   const rr = seeded(3), dark = new THREE.MeshBasicMaterial({ color: 0x3a3c40 });
   for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, m = new THREE.Mesh(unitBox, dark); m.scale.set(9, 8 + rr() * 22, 9); m.position.set(Math.cos(a) * 60, m.scale.y / 2 - 3, Math.sin(a) * 60); m.lookAt(0, m.position.y, 0); sil.add(m); }
   const gr = new THREE.Mesh(new THREE.CircleGeometry(95, 24), dark); gr.rotation.x = -Math.PI / 2; gr.position.y = -3; sil.add(gr); s.add(dome, sil);
-  for (const [k, h, c] of [['day', 13, 0x40444a], ['dusk', 19.3, 0x2a1c1c], ['night', 0, 0x0c0b10]]) { skyAt(h); dark.color.set(c); envs[k] = pm.fromScene(s, .02, .1, 200).texture; }
+  for (const [k, h, c] of [['day', 13, 0x40444a], ['dusk', 19.3, 0x2a1c1c], ['night', 0, 0x0c0b10]]) { skyAt(h); dark.color.set(c); envs[k] = pm.fromScene(s, .02, .1, 200).texture; AMBIENTE[k] = mideAmbiente(gfx.renderer, envs[k]); }
   pm.dispose();
 }
 // pr: resolución, sh: sombras, far: distancia de dibujado, cars/peds: habitantes, pfar: distancia a la que se ven personas, lod: detalle de coches
@@ -271,6 +277,7 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
   skyDome.visible = !inside; skyDome.position.copy(camera.position);
   scene.environment = gfx.flat ? null : inside || (h > 7.4 && h < 18.3) ? envs.day : (h > 5.9 && h <= 7.4) || (h >= 18.3 && h < 20.5) ? envs.dusk : envs.night;
   const e = inside ? .45 : 1 - n * .25;
+  if (!gfx.flat) { const a = scene.environment === envs.day ? AMBIENTE.day : scene.environment === envs.dusk ? AMBIENTE.dusk : AMBIENTE.night; if (a) AMBIENTE.luz.value.copy(a).multiplyScalar(.55 * e); }
   if (!gfx.flat) for (const m of gfx.envMats) m.envMapIntensity = m.userData.env * e;
   if (inside) { sun.color.set(0xfff0dc); sun.intensity = 1.5; hemi.color.set(0xffffff); hemi.groundColor.set(0x776655); hemi.intensity = .75; sv.set(.35, 1, .3).normalize(); scene.fog.color.set(0x05040a); }
   else {
@@ -291,4 +298,4 @@ scene.add(hemi, sun, sun.target, skyDome); for (const o of [hemi, sun, sun.targe
 scene.background = new THREE.Color(0x05040a);
 scene.fog = new THREE.Fog(0x8fd8ff, 90, 560);
 
-export { Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, datosTex, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowSeg, mat, paint, partsMat, radialTex, seeded, setQuality, skinMat, skyDome, skyU, smooth, softMat, std, sun, sv, unitBox, updateGfx, waterNormal };
+export { AMBIENTE, Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, datosTex, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowSeg, mat, paint, partsMat, radialTex, seeded, setQuality, skinMat, skyDome, skyU, smooth, softMat, std, sun, sv, unitBox, updateGfx, waterNormal };

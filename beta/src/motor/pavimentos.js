@@ -1,5 +1,5 @@
 /* Texturas de suelo hechas píxel a píxel: cada pavimento es una función que da altura y color, y de la altura sale el relieve. */
-import { cloudField, datosTex, gfx, seeded, std } from './gfx.js';
+import { AMBIENTE, cloudField, datosTex, gfx, seeded, std } from './gfx.js';
 const mod = (a, n) => ((a % n) + n) % n, azar2 = (i, j, k) => { const s = Math.sin(i * 127.1 + j * 311.7 + (k || 0) * 74.7) * 43758.5453; return s - Math.floor(s); };
 const borde = (u, v, w, h, j, b) => Math.min(1, Math.max(0, (Math.min(u, w - u, v, h - v) - j / 2) / b));      // 0 en la junta, 1 en la pieza
 // {m: metros que cubre la textura, f(x, z, grano) → [altura en mm, tono, r, g, b]}; x, z en metros
@@ -37,14 +37,14 @@ function manchado(m, fuerza, metros) {
   if (!ruidoS.value) { const d = new Uint8ClampedArray(256 * 256 * 4), c = (x, y) => cloudField[(y & 255) * 256 + (x & 255)]; for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const k = (y * 256 + x) * 4; d[k] = c(x, y) * 255; d[k + 1] = c(x * 4 + 91, y * 4 + 37) * 255; d[k + 2] = c(x * 3 + 17, y * 3 + 150) * 255; d[k + 3] = 255; } ruidoS.value = datosTex(d, 256, 256, false); ruidoS.value.anisotropy = 1; }
   const u = { value: new THREE.Vector3(metros / 43, metros / 11, fuerza) };
   m.onBeforeCompile = function (s) {
-    THREE.Material.prototype.onBeforeCompile.call(this, s); s.uniforms.ruidoS = ruidoS; s.uniforms.ruidoK = u;
-    s.fragmentShader = 'uniform sampler2D ruidoS; uniform vec3 ruidoK;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    THREE.Material.prototype.onBeforeCompile.call(this, s); s.uniforms.ruidoS = ruidoS; s.uniforms.ruidoK = u; s.uniforms.ambiente = AMBIENTE.luz; const mate = this.userData.mate;
+    s.fragmentShader = 'uniform sampler2D ruidoS; uniform vec3 ruidoK, ambiente;\n' + (mate ? s.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse += ambiente * diffuseColor.rgb;\n#include <aomap_fragment>') : s.fragmentShader).replace('#include <map_fragment>', `#include <map_fragment>
       { vec2 n = texture2D(ruidoS, vUv * ruidoK.x).rg; diffuseColor.rgb *= 1. + ruidoK.z * ((n.x - .5) * 1.1 + (n.y - .5) * .7 - smoothstep(.62, .8, n.y) * .34); }`);
-  }; m.customProgramCacheKey = () => 'manchado'; return m;
+  }; m.customProgramCacheKey = () => 'manchado' + (m.userData.mate ? 1 : 0); return m;
 }
 function matSuelo(n, o) {
   const t = texturas(n), p = Object.assign({ map: t.map, vertexColors: true, roughness: n === 'asfalto' ? .9 : .84 }, o); let m;
-  if (gfx.flat) { delete p.roughness; m = new THREE.MeshLambertMaterial(p); } else { if (n !== 'bordillo' || gfx.quality === 'alta') p.normalMap = t.nor; m = std(p, .55); }
+  if (gfx.flat) { delete p.roughness; m = new THREE.MeshLambertMaterial(p); } else { if (n !== 'bordillo' || gfx.quality === 'alta') p.normalMap = t.nor; if (gfx.quality === 'media' && !window.SUELO_CARO) { delete p.roughness; m = new THREE.MeshPhongMaterial(Object.assign(p, { specular: new THREE.Color(.06, .06, .06), shininess: 2 })); m.userData.mate = true; } else m = std(p, .55); }
   return manchado(m, n === 'asfalto' ? .62 : .42, t.m);
 }
 
