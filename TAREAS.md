@@ -17,7 +17,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Plaza de la Cibeles: la fuente y el palacio (diseños propios)
    - [x] Puerta de Alcalá y su glorieta (diseño propio, con nido de cigüeñas)
    - [x] Sol y Gran Vía: edificio del reloj, estatua ecuestre y torres de la Gran Vía
-   - [ ] Palacio Real y catedral de la Almudena
+   - [x] Palacio Real y catedral de la Almudena
    - [ ] Plaza Mayor y mercado de San Miguel
    - [ ] Museo del Prado y estación de Atocha
    - [ ] Templo de Debod, plaza de España y teatro

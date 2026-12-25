@@ -12,6 +12,9 @@
     // Sol y Gran Vía: el reloj da la hora del juego y los edificios y estatuas paran
     const hora=t=>{camera.position.set(-14,3,-10);updateGfx(scene,camera,t,5,-14,-10,false);const r=RELOJ.agujas.slice(0,2).map(a=>((-a.h.rotation.z/6.28318)%1+1)%1);return Math.abs(r[0]*12-t%12)<.01&&Math.abs(r[1]-t%1)<.01};ok('El reloj da la hora',hora(9.5)&&hora(15.25)&&hora(21));
     camera.position.set(200,3,-90);updateGfx(scene,camera,12,5,200,-90,false);ok('Las agujas no se dibujan de lejos',RELOJ.agujas.every(a=>!a.g.visible));
-    const libre=[RELOJ,JINETE,GATO_M,RADIO_T,PROA,ROTONDA].filter(q=>!solids.some(s=>q.x>s.x0&&q.x<s.x1&&q.z>s.z0&&q.z<s.z1&&s.h>1)).length;ok('Edificios y estatuas de Sol y Gran Vía paran',!libre,libre);return R})()`.replace('camYaw=P.a=c', 'cambia.camYaw(c);P.a=c'));
+    const libre=[RELOJ,JINETE,GATO_M,RADIO_T,PROA,ROTONDA].filter(q=>!solids.some(s=>q.x>s.x0&&q.x<s.x1&&q.z>s.z0&&q.z<s.z1&&s.h>1)).length;ok('Edificios y estatuas de Sol y Gran Vía paran',!libre,libre);
+    // palacio y catedral: a la vista desde la calle, se llega andando a sus puertas y el resto para
+    const anda=(x,z,X,Z)=>{P.x=x;P.z=z;P.y=P.vy=0;for(let i=0;i<260&&Math.hypot(P.x-X,P.z-Z)>1.2;i++){limpia();S.hp=100;const a=Math.atan2(X-P.x,Z-P.z);cambia.camYaw(a);P.a=a;input.y=-1;input.x=0;update(1/30)}input.y=0;return Math.hypot(P.x-X,P.z-Z)},L1=places.find(q=>q.id==='palacio'),L2=places.find(q=>q.id==='catedral');const d1=anda(-212,-22,L1.x,L1.z),d2=anda(-212,58,L2.x,L2.z);ok('Se llega andando a palacio y catedral',d1<1.3&&d2<1.3,d1.toFixed(1)+' '+d2.toFixed(1));
+    ok('Se entra al patio por la verja abierta',anda(-234,29,-248,29)<1.3);ok('Palacio, catedral y estatuas paran',[[-258,-22],[-256,58],[-226,-42],[-226,-7],[-226,27],[-226,73],[-241,18]].every(q=>solids.some(s=>q[0]>s.x0&&q[0]<s.x1&&q[1]>s.z0&&q[1]<s.z1&&s.h>1)));return R})()`.replace('camYaw=P.a=c', 'cambia.camYaw(c);P.a=c'));
   console.log(r.join('\n')); console.log('ERR', JSON.stringify(errs)); await b.close(); process.exit(errs.length || r.some(l => l.startsWith('MAL')) ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

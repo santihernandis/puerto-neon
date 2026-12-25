@@ -104,12 +104,15 @@ function rotonda(B) {
   { const Y = 34, D = '#d8aa48'; o.hueso([0, 33, 0], [0, 33.9, 0], .07, .05, D, 5).hueso([0, Y - .2, -.9], [0, Y + .15, .6], .12, .32, D, 8).bola(0, Y + .3, .85, .26, .24, .3, D, 8).hueso([0, Y + .3, 1.1], [0, Y + .24, 1.42], .08, .01, D, 5); for (const s of [-1, 1]) { o.quad([0, Y + .2, .5], [s * 1.5, Y + 1.25, .1], [s * 1.35, Y + 1, -.45], [0, Y, -.4], D); o.quad([s * 1.5, Y + 1.25, .1], [s * 2.9, Y + 1.3, -1.3], [s * 2.9, Y + 1.3, -1.3], [s * 1.35, Y + 1, -.45], D); o.quad([0, Y - .1, -.7], [s * .3, Y - .15, -.8], [s * .75, Y - .5, -2.1], [s * .6, Y - .5, -2.1], D); } }
 }
 
-function construyeSol() {
-  const nuevo = () => ({ pi: new Batch(), va: new Batch(), vo: new Batch(), te: new Batch(), or: new Batch(), es: new Batch(), br: new Batch() }), S1 = nuevo(), G = nuevo(); casaReloj(S1); farolero(S1); gatoMadrono(S1); torreRadio(G); proa(G); rotonda(G);
-  const luz = (m, k) => { lampMats.push([m, k, 1]); return m; }, lam = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o)), calida = { emissive: lin('#a86c34'), emissiveIntensity: 0 };
-  const mats = { pi: luz(lam(Object.assign({ map: groundTex('#f4f0e8', .08, .16), side: THREE.DoubleSide }, calida)), .13), va: luz(lam({ map: laminaVanos(), emissiveMap: laminaVanos(true), emissive: lin('#ffe6c4'), emissiveIntensity: 0 }), .8), vo: lam({ map: laminaVanos() }), te: lam({ side: THREE.DoubleSide }), or: M(std({ vertexColors: true, roughness: .4, metalness: .45, side: THREE.DoubleSide }, 1.1)), es: luz(lam({ emissive: lin('#ffd48a'), emissiveIntensity: 0 }), .75), br: M(std({ vertexColors: true, roughness: .5, metalness: .25, side: THREE.DoubleSide }, .9)) };
-  for (const b of [S1, G]) for (const k in mats) if (b[k].p.length) city.add(b[k].chunks(mats[k], k !== 'es' && k !== 'or', 0));
+/* lotes de piezas y sus materiales, compartidos por todos los monumentos de este estilo */
+const lotes = () => ({ pi: new Batch(), va: new Batch(), vo: new Batch(), te: new Batch(), or: new Batch(), es: new Batch(), br: new Batch(), me: new Batch(), ve: new Batch() });
+let MATS_O = null;
+function matsObra() {
+  if (MATS_O) return MATS_O; const luz = (m, k) => { lampMats.push([m, k, 1]); return m; }, lam = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o)), calida = { emissive: lin('#a86c34'), emissiveIntensity: 0 };
+  return MATS_O = { pi: luz(lam(Object.assign({ map: groundTex('#f4f0e8', .08, .16), side: THREE.DoubleSide }, calida)), .13), va: luz(lam({ map: laminaVanos(), emissiveMap: laminaVanos(true), emissive: lin('#ffe6c4'), emissiveIntensity: 0 }), .8), vo: lam({ map: laminaVanos() }), te: lam({ side: THREE.DoubleSide }), or: M(std({ vertexColors: true, roughness: .4, metalness: .45, side: THREE.DoubleSide }, 1.1)), es: luz(lam({ emissive: lin('#ffd48a'), emissiveIntensity: 0 }), .75), br: M(std({ vertexColors: true, roughness: .5, metalness: .25, side: THREE.DoubleSide }, .9)), me: lam(), ve: lam() };
 }
+const ponObra = B => { const m = matsObra(), r = {}; for (const k in m) if (B[k].p.length) city.add(r[k] = B[k].chunks(m[k], !['es', 'or', 'me'].includes(k), 0)); return r; };
+function construyeSol() { const S1 = lotes(), G = lotes(); casaReloj(S1); farolero(S1); gatoMadrono(S1); torreRadio(G); proa(G); rotonda(G); ponObra(S1); ponObra(G); }
 escucha('luces', (cam, t, dentro, h) => { const cerca = Math.hypot(cam.position.x - RELOJ.x, cam.position.z - RELOJ.z) < 110; for (const a of RELOJ.agujas) { a.g.visible = cerca; if (cerca) a.h.rotation.z = -(a.larga ? h % 1 : h / 12) * 6.28318; } });
 
-export { construyeSol };
+export { construyeSol, lotes, obra, pina, ponObra };
