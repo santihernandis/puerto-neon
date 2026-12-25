@@ -1,0 +1,5 @@
+'use strict';
+vecino({ id: 'julian', donde: 'en el Retiro', x: 344, z: 10, shirt: '#4d6a4a', pants: '#2f3d55', hair: '#1d1816', look: { v: 2, woman: false, style: 'gorra' }, steps: [
+  { say: [['julian', 'Tocaba aquí cada tarde hasta que un listo salió corriendo con la guitarra.']], task: () => TASKS.ladron(300, 'la guitarra', 344, 130), end: [['julian', '¡Está entera! Le falta una cuerda, como a mí.']] },
+  { say: [['julian', 'En el Tablao La Candela hacen pruebas. Me tiemblan las manos solo de pensarlo. ¿Preguntas por mí?']], task: () => TASKS.ir(200, 'tablao', 'Habla con el Tablao La Candela (F)'), end: [['julian', '¿Que sí? ¿Que me escuchan el viernes? ¡Ay, madre!']] },
+  { say: [['julian', 'Es la noche. Me he dejado la guitarra buena en Chueca y quedan dos minutos para salir.']], task: () => TASKS.llevar(600, 'ANT NEP', .45, -1, 130, 'la guitarra de Julián al tablao'), end: [['julian', 'Lloraban. En la segunda fila lloraban. Tienes mesa en La Candela para siempre.']] }], after: ['julian', 'Esta la he escrito yo. Se llama «Isla sin mar que la quiera».'] });

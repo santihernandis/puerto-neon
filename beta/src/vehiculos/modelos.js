@@ -1,22 +1,6 @@
-/* Modelos de los vehículos y sus características. */
+/* Modelos de los vehículos (sus características, en src/contenido/vehiculos.js). */
 'use strict';
 /* ---------- vehículos ---------- */
-const CAR_TYPES = {
-  sedan: { max: 27, acc: 13, turn: 2.3, hp: 100, name: 'Sedán', price: 1500 },
-  deportivo: { max: 42, acc: 22, turn: 2.6, hp: 90, name: 'Rayo GT', price: 6000 },
-  furgo: { max: 22, acc: 9, turn: 1.9, hp: 170, name: 'Furgoneta', price: 2200 },
-  taxi: { max: 29, acc: 14, turn: 2.4, hp: 110, name: 'Taxi' },
-  poli: { max: 34, acc: 18, turn: 2.6, hp: 140, name: 'Patrulla' },
-  moto: { max: 37, acc: 24, turn: 3, hp: 60, name: 'Moto', price: 2500 },
-  lancha: { max: 28, acc: 11, turn: 1.8, hp: 120, name: 'Lancha' },
-  heli: { max: 34, acc: 15, turn: 2, hp: 150, name: 'Helicóptero', air: true, heli: true },
-  helimil: { max: 42, acc: 20, turn: 2.1, hp: 320, name: 'Helicóptero Avispón', air: true, heli: true, gun: 'missile' },
-  caza: { max: 88, acc: 26, turn: 1.15, hp: 220, name: 'Caza Marrajo', air: true, plane: true, vmin: 30, gun: 'missile' },
-  avioneta: { max: 46, acc: 13, turn: 1.2, hp: 110, name: 'Avioneta', air: true, plane: true, vmin: 17 },
-  tanque: { max: 15, acc: 9, turn: 2.2, hp: 1000, name: 'Tanque Galápago', gun: 'cannon', big: true },
-  jeep: { max: 31, acc: 16, turn: 2.5, hp: 200, name: 'Todoterreno militar' },
-  blindado: { max: 24, acc: 9, turn: 1.9, hp: 420, name: 'Furgón blindado' },
-};
 
 // rueda con neumático, llanta de radios y disco; el eje va en X
 function wheelGeometry(rad, w) {

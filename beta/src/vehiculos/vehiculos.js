@@ -1,9 +1,8 @@
 /* Crear y quitar vehículos, motoristas y caídas. */
 'use strict';
 /* ---------- vehículos ---------- */
-const PAINT = ['#e63946', '#3a86ff', '#8338ec', '#06d6a0', '#f4a261', '#ffffff', '#2b2d42', '#ff70a6'];
 function spawnCar(type, x, z, a, color) {
-  const mesh = makeCar(type, color || (type === 'taxi' ? '#ffcc00' : type === 'poli' ? '#1d2b53' : type === 'heli' ? '#e63946' : type === 'blindado' ? '#46544c' : pick(PAINT)));
+  const mesh = makeCar(type, color || CAR_TYPES[type].pintura || pick(PAINT));
   mesh.rotation.order = 'YXZ';
   scene.add(mesh);
   const c = { type, t: CAR_TYPES[type], x, z, y: 0, a, v: 0, hp: CAR_TYPES[type].hp, mesh, driver: null, ai: null, burn: 0, dead: 0, vy: 0, airT: 0, color: '#' + mesh.userData.paint.material.color.clone().convertLinearToSRGB().getHexString() };
