@@ -64,3 +64,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 
 ## En cola
 - [x] **Real Conservatorio Superior de Música de Madrid**, en la calle Doctor Mata 2, junto al Museo Reina Sofía. Primera planta: aula 102, clase de trombón, en la esquina más al oeste del edificio. Tercera planta: sala Tomás Luis de Victoria, donde ensaya la Orquesta Sinfónica. Nada más dentro.
+- [x] **Semáforos.** 27 cruces con verde, ámbar y rojo por turnos; nadie entra si la calle de salida está llena; cada conductor gira según su carril. Pendiente si se pide: que los peatones esperen su luz y que la policía multe por saltarse un rojo.
