@@ -4,7 +4,7 @@ import { escucha, hurt, reune, toast } from '../nucleo/eventos.js';
 import { P, S, T, camYaw, cambia, cars, cops, heat, input, peds, wanted } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
 import { desnivel } from '../motor/relieve.js';
-import { Q, glow, lin, unitBox } from '../motor/gfx.js';
+import { Q, glow, unitBox } from '../motor/gfx.js';
 import { groundH } from '../mundo/world.js';
 import { makePerson } from '../personajes/persona.js';
 import { isAir } from '../vehiculos/modelos.js';
@@ -65,19 +65,6 @@ function updateRockets(dt) {
   }
 }
 
-/* ---------- paracaídas ---------- */
-const chute = new THREE.Group(); {
-  const g = new THREE.SphereGeometry(2.6, 14, 6, 0, 6.2832, 0, 1.25); g.scale(1, .7, .8), chute.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: lin('#ff4fa3'), side: THREE.DoubleSide }))); chute.children[0].position.y = 3.2;
-  for (const x of [-1, 1]) for (const z of [-1, 1]) { const m = new THREE.Mesh(unitBox, glow('#dddddd')); m.scale.set(.025, 3.5, .025); m.position.set(x * 1.15, 2.6, z * .9); m.rotation.set(z * .5, 0, -x * .6); chute.add(m); } chute.visible = false;
-}
-function skydive(dt, jump) {      // devuelve true mientras cae desde altura
-  if (P.y <= 0) { if (P.chute) { P.chute = false; chute.visible = false; } P.air = P.borde = false; return false; }
-  if (!P.air && P.y < 6) return false;
-  P.air = true; if (!P.chute && (jump || P.y < 34 && !P.borde)) { P.chute = true; toast('¡Paracaídas abierto!'); }
-  P.vy = Math.max(P.chute ? -5.5 : -38, P.vy); if (P.chute && P.vy < -5.5) P.vy = -5.5;
-  chute.visible = P.chute; chute.position.set(P.x, P.y + 1.1, P.z); chute.rotation.y = P.a; return true;
-}
-
 /* ---------- guardias ---------- */
 const guards = GUARDS.map(([x, z]) => ({ x, z, x0: x, z0: z, a: -Math.PI / 2, mesh: null, hp: 110, down: 0, cop: true, soldier: true, speed: 0, phase: x, cool: 1, hold: 0, pull: 0, gone: 0 }));
 function dressSoldier(k) { k.mesh = makePerson('#56633f', '#4a5437', '#3c4a2c'); scene.add(k.mesh); const g = weaponModel('fusil'); g.scale.setScalar(.72); k.mesh.userData.hand.add(g); }
@@ -113,4 +100,4 @@ function updateCopter(dt) {
 
 escucha('gatillo', (c, dt) => { if (canFire(c)) vehicleFire(c, dt); });
 
-export { canFire, chute, guards, lockOn, shell, skydive, updateBase, updateCopter, updateRockets };
+export { canFire, guards, lockOn, shell, updateBase, updateCopter, updateRockets };

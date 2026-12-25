@@ -106,6 +106,7 @@ import './personajes/equilibrio.js';
 import './juego/robos.js';
 import './juego/foco_heli.js';
 import './juego/militar.js';
+import './juego/paracaidas.js';
 import './juego/negocios.js';
 import './juego/armas.js';
 import './personajes/rostro.js';

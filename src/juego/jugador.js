@@ -25,7 +25,7 @@ import { rumboPalanca } from './camara_sigue.js';
 import { dropRag, rags, startRag } from '../personajes/ragdoll.js';
 import { choqueGente } from '../personajes/equilibrio.js';
 import { handsUp, robbable, startRob } from './robos.js';
-import { chute, skydive } from './militar.js';
+import { chute, vuela } from './paracaidas.js';
 import { updateHead } from '../personajes/rostro.js';
 import { act, dice, genio, huir, updatePlayerPose } from '../personajes/gestos.js';
 const VERA_LOOK = { id: 'vera' };
@@ -94,7 +94,7 @@ escucha('bajar', function exitCar(force) {
   }
   if (!ok) { P.x = c.x; P.z = c.z; }
   if (c.type === 'lancha' && Math.abs(c.x + 82) < 16 && c.z < 452) { P.x = -82; P.z = clamp(c.z, 406, 436); }
-  P.y = high ? alt : 0; P.vy = 0; P.air = high; P.a = c.a; if (high && !force) toast('¡Salto! El paracaídas se abre solo');
+  P.y = high ? alt : 0; P.vy = 0; P.air = high; P.a = c.a; if (high) { avisa('ha saltado del aire', Math.sin(c.a) * c.v * .7, Math.cos(c.a) * c.v * .7); if (!force) toast('¡Fuera! Abre el paracaídas'); }
   if (taxi) { cambia.taxi(null); toast('Turno de taxi terminado'); }
   if (salta) avisa('ha saltado', c, ok || 2.4, salta); else if (ok && !force && !high) avisa('ha bajado', c, ok);
 });
@@ -135,6 +135,8 @@ function updatePlayer(dt) {
     P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) + .16 * k, P.z); P.mesh.rotation.set(-Math.PI / 2 * k, P.a, 0, 'YXZ'); animatePerson(P.mesh, 0, 0, false);
     const u = P.mesh.userData; u.legL.rotation.x = -.7 * k; u.kneeL.rotation.x = 1.1 * k; u.armR.rotation.x = -.9 * k; u.elbL.rotation.x = -1.2 * k; return;
   }
+  if (!P.inside && vuela(dt, cEdge)) { updateHead(P.mesh, 2, 'miedo', null, dt); holdWeapon(true); if (P.gun) P.gun.visible = false; return; }
+  if (P.gun) P.gun.visible = true;
   const swim = !P.inside && enMar(P.x, P.z), x0 = P.x, z0 = P.z;
   let jx = input.x, jy = input.y, m = Math.min(1, Math.hypot(jx, jy));
   // CORRER: mantener pulsado, o un toque para dejarlo puesto hasta que te pares
@@ -146,7 +148,7 @@ function updatePlayer(dt) {
     P.vx = P.vx || 0; P.vz = P.vz || 0; const ex = tx - P.vx, ez = tz - P.vz, e = Math.hypot(ex, ez), q = Math.min(1, (P.y > 0 ? 12 : swim ? 14 : sp ? 42 : 34) * dt / (e || 1)); P.vx += ex * q; P.vz += ez * q; P.x += P.vx * dt; P.z += P.vz * dt; }
   const va = Math.hypot(P.vx, P.vz), tras = tambaleo(P, dt); P.speed = va < .05 ? 0 : va;
   if (cEdge && P.y === 0 && !swim) P.vy = moon ? 9 : 7.5;
-  P.vy -= (moon ? 7 : 22) * dt; const dive = skydive(dt, cEdge); if (dive && !P.chute) { P.x += Math.sin(P.a) * 6 * dt; P.z += Math.cos(P.a) * 6 * dt; }
+  P.vy -= (moon ? 7 : 22) * dt;
   if (P.y > 0 && P.y + P.vy * dt <= 0 && P.vy < -19 && !swim) hurt((-P.vy - 17) * 6); if (P.dead) return;
   P.y = Math.max(0, P.y + P.vy * dt); if (P.y === 0) P.vy = 0;
   if (P.inside && P.inside.paso) { collide(P, .4, P.y, P.inside.boxes); P.inside.paso(P); }
@@ -175,7 +177,7 @@ function updatePlayer(dt) {
   P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, P.y > 0 ? 0 : Math.max(P.speed, tras * 1.3), P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt);
   updateHead(P.mesh, 1, P.aimT > 0 ? 'enfado' : S.hp < 30 ? 'cansado' : 'neutro', null, dt);
   for (const k of ['golpeo', 'saca', 'recoge']) P[k] = Math.max(0, (P[k] || 0) - dt); holdWeapon(); if (P.recoge && !swim) agacha(P.mesh, Math.sin(P.recoge / .55 * Math.PI)); P.quieto = P.y > 0 || swim;
-  remata(P.mesh, dt, P, P.aimT > 0 && !WEAPONS[S.weapon].melee); if (P.chute) handsUp(P.mesh, 0);
+  remata(P.mesh, dt, P, P.aimT > 0 && !WEAPONS[S.weapon].melee);
   P.zoom = input.e && S.weapon === 'franco' && !P.inside; if (P.zoom) { P.a = camYaw; P.aimT = .1; }
   if (S.hp < 50 && T - (P.lastHurt || 0) > 8) S.hp = Math.min(50, S.hp + dt * 3);
   if (P.inside && P.inside.id === 'disco' && !sp) { const u = P.mesh.userData; u.armL.rotation.x = -2.5 + Math.sin(T * 8); u.armR.rotation.x = -2.5 - Math.sin(T * 8); P.mesh.rotation.y = P.a + Math.sin(T * 4); }

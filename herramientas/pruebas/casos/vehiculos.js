@@ -11,7 +11,7 @@ S.vera=true;
 {P.dead=0;P.stun=0;const c=spawnCar('sedan',495,57.5,Math.PI/2);at(c);input.a=true;step(130,()=>{S.hp=100;c.hp=c.t.hp;P.invul=9});rel();L.push('puente base x '+c.x.toFixed(0)+' estrellas '+wanted+' en base '+inBase(c.x,c.z));clearWanted();if(P.car)exitCar(true)}
 {const c=spawnCar('sedan',-670,167.5,-Math.PI/2);at(c);input.a=true;step(130);rel();L.push('puente aerodromo x '+c.x.toFixed(0)+' z '+c.z.toFixed(0));exitCar(true)}
 // caza
-{const c=jetHome();c.x=602.75;c.z=170.5;c.a=Math.PI/2;at(c);step(330,i=>{S.hp=100;c.hp=c.t.hp;P.invul=9;input.a=true;input.y=c.v>32?-1:0});L.push('caza altura '+c.y.toFixed(0)+' x '+c.x.toFixed(0)+' v '+c.v.toFixed(0));rel();exitCar();step(60);L.push('paracaidas y '+P.y.toFixed(0));P.y=0;P.air=false;P.chute=false;clearWanted()}
+{const c=jetHome();c.x=602.75;c.z=170.5;c.a=Math.PI/2;at(c);step(330,i=>{S.hp=100;c.hp=c.t.hp;P.invul=9;input.a=true;input.y=c.v>32?-1:0});L.push('caza altura '+c.y.toFixed(0)+' x '+c.x.toFixed(0)+' v '+c.v.toFixed(0));rel();exitCar();step(20);abreParacaidas();step(60);L.push('paracaidas y '+P.y.toFixed(0)+' abierto '+P.chute);P.y=0;P.air=false;P.chute=false;clearWanted()}
 // lancha
 {P.x=-80;P.z=430;P.y=0;const c=cars.find(k=>k.type==='lancha'&&k.z<456);at(c);c.a=0;input.a=true;step(160);rel();L.push('lancha z '+c.z.toFixed(0)+' x '+c.x.toFixed(0)+' agua '+isWater(c.x,c.z));exitCar(true);step(5);L.push('a pie en '+P.x.toFixed(0)+','+P.z.toFixed(0)+' agua '+isWater(P.x,P.z))}
 // tanque

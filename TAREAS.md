@@ -75,7 +75,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] Las llantas delanteras giran con el volante.
 - [x] Sacar al conductor: agarrarlo, cabezazo contra el claxon y fuera.
 - [x] Bajar del coche en marcha: caída, arrastre y daño.
-- [ ] Equilibrio: choques entre personas, caídas y paracaídas (abrir a mano).
+- [x] Equilibrio: chocar corriendo da traspié o caída (nadie salta a un lado); caída sin control y paracaídas de ala que se abre a mano.
 - [ ] Tres helicópteros y un aeropuerto con terminal, pasarelas y aviones grandes.
 - [ ] Retiro rehecho: más cosas, secretos, cascadas y agua de lago.
 
