@@ -7,7 +7,7 @@ const BASE = `P.ocio = null; avisa('vida', .01); CAP.limpia(); if (P.car) exitCa
 const e = (titulo, mira, calidad, codigo) => ({ titulo, mira, calidad, compresion: .38, foco: [50, 50], codigo: BASE + codigo });
 module.exports = {
   titulo: 'Semáforos: el tráfico ya no se bloquea',
-  resumen: ['Hay semáforos en 27 cruces, con verde, ámbar y rojo. Cada calle tiene su turno: se alarga si hay cola y se acorta si no viene nadie.', 'El verde no cambia de calle hasta que el cruce queda vacío.', 'Nadie entra en un cruce si la calle de salida está llena; si no cabe, elige otra salida.', 'Los conductores eligen el giro según su carril y no se meten en calles sin salida.', 'Las glorietas siguen sin semáforos: manda quien ya está dentro.'],
+  resumen: ['Hay semáforos en 27 cruces, con verde, ámbar y rojo. Cada calle tiene su turno: se alarga si hay cola y se acorta si no viene nadie.', 'El verde no cambia de calle hasta que el cruce queda vacío.', 'Nadie entra en un cruce si la calle de salida está llena; si no cabe, elige otra salida.', 'Los conductores eligen el giro según su carril y no se meten en calles sin salida.', 'Medido con 56 coches durante 3 minutos, coches parados más de 25 segundos al final: La Latina, de 39 a 9; calle Mayor, de 24 a 2; Plaza de España, de 14 a 0.', 'Las glorietas siguen sin semáforos: manda quien ya está dentro.'],
   escenas: [
     e('La Latina, tras 90 segundos de tráfico', 'Mismo cruce y mismo número de coches al empezar. Mira las colas.', 'baja', `alto(atasco('LAT', 0, 90), 34, 24);`),
     e('Calle Mayor, tras 90 segundos de tráfico', 'Igual, en otro cruce.', 'baja', `alto(atasco('VIL', 0, 90), 34, 24);`),
@@ -15,7 +15,7 @@ module.exports = {
     e('Semáforo en La Latina', 'En las estrechas, solo el poste, detrás del paso de peatones.', 'media', `poste('LAT', 0, 12);`),
     e('De noche', 'Brilla solo la luz encendida.', 'media', `poste('ESP', 1, 22);`),
   ],
-  datos: [['La Latina: coches parados más de 25 s tras 3 minutos, de 56', '39', '9'], ['Calle Mayor: lo mismo', '24', '2'], ['Plaza de España: lo mismo', '14', '0']],
+  datos: [],
   manual: [
     ['Conduce por la Gran Vía', 'Los coches paran en rojo y arrancan en verde.'], ['Espera un par de minutos en un cruce de La Latina', 'Las colas avanzan en cada verde. Tras un minuto no debe quedar todo parado.'],
     ['Sáltate un rojo', 'Puedes hacerlo: la policía no te multa por eso. Los demás intentan frenar.'],
