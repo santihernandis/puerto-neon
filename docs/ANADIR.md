@@ -87,3 +87,5 @@ Los nodos y los monumentos se escriben en coordenadas del plano. `alMundo(x, z)`
 ## Semáforos
 
 Salen solos (`src/mundo/semaforos.js`) en todo cruce sin glorieta al que llegan coches por dos o más calles, si se juntan tres, o dos con una de sentido único. Al añadir una calle en `madrid.js` no hay que hacer nada más. `luzDe(nodo, calle)` dice qué luz ve quien llega; `espera()` en `trafico.js` decide si se para: rojo, glorieta ocupada o calle de salida llena.
+
+Los peatones tienen su propio turno, con todos los coches en rojo, cuando alguien lo pide (`pidePaso`, `pasoAbierto`). Quien cree o quite gente en la calle debe preguntar antes a `enPantalla(x, z)`: nadie aparece ni desaparece a la vista. Los vecinos que se alejan pasan a transeúntes sencillos (`deLejos`) y al revés (`deVerdad`).

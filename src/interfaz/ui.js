@@ -18,6 +18,7 @@ import { back, closePanel, openPanel } from '../motor/paneles.js';
 import { KEY, load } from '../juego/guardado.js';
 import { solids } from '../motor/colisiones.js';
 import { removeCar } from '../vehiculos/vehiculos.js';
+import { enPantalla } from '../personajes/peatones.js';
 import { guns } from '../juego/combate.js';
 import { nearestCar } from '../juego/jugador.js';
 import { subeA } from '../juego/subir.js';
@@ -277,7 +278,7 @@ let hudGun = null, autoQ = true, slowT = 0, frames = 0;
 function changeQuality(q, keep) {
   setQuality(q); resize();
   const o = Q(); for (const c of [...cars]) if (c.driver === 'npc' && cars.filter(k => k.ai).length > o.cars && !c.keep) removeCar(c);
-  while (peds.length > o.peds) { const i = peds.findIndex(p => !p.keep); if (i < 0) break; scene.remove(peds[i].mesh); peds.splice(i, 1); }
+  while (peds.length > o.peds) { const i = peds.findIndex(p => !p.keep && !enPantalla(p.x, p.z)); if (i < 0) break; scene.remove(peds[i].mesh); peds.splice(i, 1); }
   if (keep) try { localStorage.setItem('puertoNeonGfx', q); } catch (e) { /* sin almacenamiento */ }
 }
 function watchFps(dt) {
