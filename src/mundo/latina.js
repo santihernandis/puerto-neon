@@ -4,6 +4,7 @@ import { escucha } from '../nucleo/eventos.js';
 import { LATINA_CALLES, LATINA_EDIFICIOS, LATINA_ZONAS } from '../contenido/barrio_latina.js';
 import { Batch, M, canvasTex, gfx, groundTex, lampMats, seeded, std } from '../motor/gfx.js';
 import { lampSpots } from '../motor/luces.js';
+import { PIEZAS, matSuelo } from '../motor/pavimentos.js';
 import { city } from './world.js';
 import { EDGES } from './madrid.js';
 import { solids } from '../motor/colisiones.js';
@@ -171,7 +172,7 @@ function pinta(B) {
   const media = gfx.flat ? 42 : gfx.low ? 60 : 95, fina = gfx.low ? 12 : gfx.quality === 'alta' ? 30 : 20, pon = (b, m, som, cerca) => { if (!b.p.length || gfx.flat && cerca === fina) return; const g = b.chunks(M(m), som, 0, cerca === fina ? 22 : 36); g.name = 'latina_' + Object.keys(B).find(k => B[k] === b); city.add(g); for (const x of g.children) { x.geometry.computeBoundingSphere(); x.userData.cerca = cerca; CERCA.push(x); } }; CERCA.length = 0;
   const revoco = std({ map: groundTex('#f4f1ea', .06, .2), vertexColors: true, roughness: .93 }, .7), menudo = std({ vertexColors: true, roughness: .75, side: S.DoubleSide }, .7); pon(B.pared, revoco, true); pon(B.moldura, revoco, false, fina); pon(B.fino, menudo, false, fina); pon(B.carp, carp, false); if (!plano_) pon(B.carpN, carpN, false); pon(B.teja, std({ map: tejaTex(), vertexColors: true, roughness: .9, side: S.DoubleSide }, .6), true); pon(B.menudo, menudo, !gfx.low, media);
   pon(B.hierro, std({ map, vertexColors: true, roughness: .6, alphaTest: gfx.low ? .5 : .35, side: S.DoubleSide }, .5), false, plano_ ? 0 : media); pon(B.rot, rot, false);
-  pon(B.suelo, std({ map: groundTex('#a29a8d', .16, .3, (g, w) => { const r = seeded(4), k = w / 20; for (let j = 0; j < 20; j++) for (let i = -1; i < 20; i++) { const x = i * k + (j % 2) * k / 2, y = j * k; g.fillStyle = `rgba(${r() < .5 ? '30,26,22' : '255,250,240'},${r() * .16})`; g.fillRect(x, y, k, k); g.fillStyle = 'rgba(38,32,26,.42)'; g.fillRect(x, y, k, 2); g.fillRect(x, y, 2, k); } }), vertexColors: true, roughness: .92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, .6), false);
+  { const u = B.suelo.u, k = 5 / PIEZAS.adoquin.m; for (let q = 0; q < u.length; q++) u[q] *= k; pon(B.suelo, matSuelo('adoquin', { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false); }
 }
 // lo menudo solo se dibuja de cerca; y se pinta de delante hacia atrás, para no calcular la luz de lo que queda tapado
 const CERCA = [];

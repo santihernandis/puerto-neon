@@ -56,3 +56,7 @@ La memoria (`memoria.js`) guarda como mucho 10 recuerdos graves durante 10 minut
 ## Relieve
 
 La lógica del juego es llana: coloca las cosas con «y» medida desde el suelo y el relieve se suma solo. La geometría añadida a `city` antes de terminar `initGame` se moldea al terreno (`aplicaRelieve`); lo que se añade a `scene` sube al dibujarse, según su posición. Si algo ya trae su altura definitiva, márcalo con `userData.fijo = true` (en `city`, `'abs'`). Para dibujar por tu cuenta, usa `alturaDe(x, z)`. Una plaza nueva que deba ser llana va en `explanadas()`. `herramientas/datos/relieve.py` recalcula las cotas. `isWater` significa «fuera de la ciudad» (incluye la playa); el agua de verdad es `enMar`.
+
+## Suelos
+
+`src/motor/pavimentos.js` tiene los pavimentos (`PIEZAS`): cada uno es una función que da altura y color, y de ahí salen la textura y su relieve. Para añadir uno, crea su ficha y asígnalo a un barrio en `ACERAS_` o `PEATON` (`src/mundo/calzada.js`). La calzada va hundida `HONDO` metros: `hundido(x, z)` dice cuánto baja en un punto y `enVia(x, z)` si es calzada. Lo que se pinte en `asphalt`, `marks` o `calco` sobre una calle baja solo. El desgaste (parches, grietas, tapas, baches, badenes) está en `src/mundo/firme.js`.
