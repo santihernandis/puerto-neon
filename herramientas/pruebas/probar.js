@@ -32,6 +32,8 @@ const CASOS = [
   { id: 'gente_trato', t: 'Reacciones según el carácter: al hablar y al atracar', a: ['calle', 'gente', 'hablar,atracar'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },
   { id: 'escala', t: 'La ciudad a escala: estatura, torres, aceras, carriles, sentidos únicos, aparcamiento y gentío', a: ['escala'], pide: [t => n(/^OK /gm, t) === 14], veta: [/^FALLA/m] },
   { id: 'coches', t: '20 coches nuevos: modelo, conducción, golpes, tráfico y venta', a: ['coches'], pide: [t => n(/^OK /gm, t) === 13], veta: [/^FALLA/m] },
+  { id: 'semaforos_latina', t: 'Semáforos y tráfico denso en La Latina', a: ['semaforos', 'LAT'], pide: [t => n(/^OK /gm, t) === 5], veta: [/^MAL/m] },
+  { id: 'semaforos_mayor', t: 'Semáforos y tráfico denso en la calle Mayor', a: ['semaforos', 'VIL'], pide: [t => n(/^OK /gm, t) === 5], veta: [/^MAL/m] },
   { id: 'choques', t: 'Abolladuras, taller y tanque', a: ['calle', 'coche'], pide: [t => n(/^OK /gm, t) === 4], veta: [/^MAL/m] },
   { id: 'policia_coche', t: 'Persecución en coche sin patrullas que exploten', a: ['calle', 'poli', 'coche'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },
   { id: 'policia_tanque', t: 'Persecución en tanque sin patrullas que exploten', a: ['calle', 'poli', 'tanque'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },

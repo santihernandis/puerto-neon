@@ -83,3 +83,7 @@ Los nodos y los monumentos se escriben en coordenadas del plano. `alMundo(x, z)`
 - `abre(c, lado)` y `cierra(c, lado)` valen para cualquier coche con ficha `m`. La puerta se recorta de la carrocería, así que un modelo nuevo no necesita nada más que `puertas` en su ficha.
 - Los faros se localizan solos a partir de la pieza `luz` del modelo: lo rojo de atrás es piloto y lo claro de delante, faro.
 - `golpeado(c, velocidad)` decide la reacción de quien conduce; el carácter está en `TEMPLE`.
+
+## Semáforos
+
+Salen solos (`src/mundo/semaforos.js`) en todo cruce sin glorieta al que llegan coches por dos o más calles, si se juntan tres, o dos con una de sentido único. Al añadir una calle en `madrid.js` no hay que hacer nada más. `luzDe(nodo, calle)` dice qué luz ve quien llega; `espera()` en `trafico.js` decide si se para: rojo, glorieta ocupada o calle de salida llena.

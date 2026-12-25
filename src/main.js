@@ -25,6 +25,7 @@ import './motor/luz_sala.js';
 import './motor/luces.js';
 import './motor/pavimentos.js';
 import './mundo/alumbrado.js';
+import './mundo/semaforos.js';
 import './mundo/calzada.js';
 import './mundo/firme.js';
 import './mundo/fachadas.js';
