@@ -306,6 +306,8 @@ function loop(now) {
   }
   // con un menú abierto o en la portada basta con unos pocos fotogramas
   drawT += (now - lastFrame) / 1000; if ((paused && started && drawT < (NET.on ? .05 : .25)) || (!started && drawT < (gfx.flat ? .2 : .03))) return;
+  // las pruebas dibujan de tarde en tarde para no gastar el procesador, pero la cámara y la escena se ponen al día igual
+  if (window.DIBUJA_CADA && drawT < window.DIBUJA_CADA) { scene.updateMatrixWorld(); camera.updateMatrixWorld(); return; }
   drawT = 0; renderer.render(scene, camera);
 }
 function begin(resume) {

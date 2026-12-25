@@ -11,6 +11,7 @@ import { dentroCoche, medidas } from '../vehiculos/cajas.js';
 import { abre, cierra, conPuertas, delCoche, vano } from '../vehiculos/puertas.js';
 import { asusta } from '../vehiculos/conductores.js';
 import { collide } from '../motor/colisiones.js';
+import { particle } from '../motor/efectos.js';
 import { remata } from '../personajes/cuerpo.js';
 import { PED_COLORS, makeNPC } from '../personajes/peatones.js';
 import { makeCop } from './policia.js';
@@ -26,21 +27,32 @@ const punto = (c, l, f) => ({ x: c.x + Math.cos(c.a) * l + Math.sin(c.a) * f, z:
 const asiento = c => { if (!conPuertas(c)) return c.type === 'moto' ? [0, .1, -.38] : [.3, .1, 0]; const { e, z1, W } = vano(c); return [W * .42, e.roof - 1.86, z1 + .26]; }, sitioPuerta = c => { const w = medidas(c)[0]; if (!conPuertas(c)) return [w + .55, c.type === 'moto' ? -.3 : 0]; const { z0, z1 } = vano(c); return [w + .42, mez(z0, z1, .8)]; };
 const cabeEn = (c, lado) => { const [w, f] = sitioPuerta(c), p = punto(c, lado * (w + .2), f); return !collide({ x: p.x, z: p.z }, .4, c.y) && !cars.some(o => o !== c && dentroCoche(o, p.x, p.z, .25)); };
 
+// mientras dura el forcejeo las lunas se aclaran, para que se vea lo que pasa dentro
+const CLARAS = new Map();
+const PUESTAS = new WeakMap();      // fuera de userData: allí solo puede haber datos que se puedan copiar
+function lunas(c, claras) {
+  const u = c.mesh.userData, puestas = PUESTAS.get(c); if (!u.glass || claras === !!puestas) return;
+  let par = puestas; if (claras) { const de = u.glass.material; let a = CLARAS.get(de); if (!a) { const datos = de.userData; de.userData = {}; a = de.clone(); de.userData = datos; a.userData.mate = datos.mate; a.transparent = true; a.opacity = .26; a.depthWrite = false; CLARAS.set(de, a); } par = [de, a]; PUESTAS.set(c, par); }
+  const [de, a] = par, x = claras ? de : a, y = claras ? a : de; c.mesh.traverse(m => { if (m.material === x) m.material = y; }); if (!claras) PUESTAS.delete(c);
+}
+
 /* ---------- posturas ---------- */
 function enAsiento(m, c, l, dt, lado, saca) {      // l: sitio en el coche; saca: 0 al volante, 1 medio cuerpo fuera
   const [x, y, z] = l, q = suaviza(saca || 0), p = delCoche(c, mez(x, lado * (medidas(c)[0] + .25), q), mez(y, y + .12, q), z + .1 * q); m.visible = true; m.position.copy(p); m.rotation.set(c.mesh.rotation.x, c.a + lado * 1.25 * q, c.mesh.rotation.z - lado * .5 * q, 'YXZ'); animatePerson(m, T, 0, false); const u = m.userData, s = Math.sin(T * 23) * q * .2;
   u.legL.rotation.x = u.legR.rotation.x = -1.45 + .35 * q; u.kneeL.rotation.x = u.kneeR.rotation.x = 1.3 - .2 * q; u.torso.rotation.x = -.18; u.armL.rotation.x = -1.05 - 1.1 * q + s; u.armR.rotation.x = -1.05 - .6 * q - s; u.elbL.rotation.x = u.elbR.rotation.x = -.45;
 }
-function dePie(dt, v, tira) {      // quien juega, junto al coche; tira: fuerza con la que agarra
+function dePie(dt, v, tira, mete) {      // quien juega, junto al coche; tira: fuerza con la que agarra; mete: cuánto se asoma dentro (agachado, brazos abajo)
   const m = P.mesh; m.visible = true; m.position.set(P.x, groundH(P.x, P.z) + P.y, P.z); m.rotation.set(0, P.a, 0, 'YXZ'); animatePerson(m, T, v, false); const u = m.userData;
   if (tira) { const s = Math.sin(T * 13) * .16 * tira; u.armL.rotation.x = -1.35 + s; u.armR.rotation.x = -1.35 - s; u.elbL.rotation.x = -.5 - .5 * tira - s; u.elbR.rotation.x = -.5 - .5 * tira + s; m.rotation.x = -.2 * tira + s * .5; u.legR.rotation.x = -.45 * tira; u.legL.rotation.x = .35 * tira; u.kneeL.rotation.x = .3 * tira; }
+  if (mete) { const q = mete.q, h = mete.golpe || 0; u.torso.rotation.x = .62 * q + .25 * h; u.legL.rotation.x = -.45 * q; u.legR.rotation.x = .15 * q; u.kneeL.rotation.x = .75 * q; u.kneeR.rotation.x = .55 * q; m.position.y -= .12 * q; m.position.x += Math.sin(P.a) * .2 * q; m.position.z += Math.cos(P.a) * .2 * q;
+    u.armL.rotation.x = u.armR.rotation.x = -1.95 * q + .5 * h + .45 * (mete.tiron || 0); u.elbL.rotation.x = u.elbR.rotation.x = -.35 * q - .9 * (mete.tiron || 0); u.armL.rotation.z = .12 * q; u.armR.rotation.z = -.12 * q; }
   holdWeapon(true); if (P.gun) P.gun.visible = false; P.manosLibres = true; remata(m, dt, P, false); updateHead(m, 1, tira ? 'enfado' : 'neutro', null, dt);
 }
 const mira = (o, dt) => { P.a += angDiff(Math.atan2(o.x - P.x, o.z - P.z), P.a) * Math.min(1, dt * 14); };
 
 /* ---------- subir ---------- */
 function acabaSubir(ok) {
-  const { c, k } = ASALTO; ASALTO.on = false; if (P.ocio === pasoSubir) P.ocio = null; P.manosLibres = false; if (P.gun) P.gun.visible = true; ASALTO.k = null; if (!c) return;
+  const { c, k } = ASALTO; if (c) lunas(c, false); ASALTO.on = false; if (P.ocio === pasoSubir) P.ocio = null; P.manosLibres = false; if (P.gun) P.gun.visible = true; ASALTO.k = null; if (!c) return;
   if (k) { scene.remove(k.mesh); if (c.type === 'moto') { c.rider = k.mesh; scene.add(k.mesh); } } c.atraco = false;
   if (ok) { c.driver = null; enterCar(c); return; } cierra(c, ASALTO.lado); if (cars.includes(c)) asusta(c);
 }
@@ -59,10 +71,18 @@ function pasoSubir(dt) {
     // por fuera del coche: si estás al otro lado, se rodea por la esquina más cercana
     const [l, z] = local(c, P), [mw, ml] = medidas(c); let t = H; if (l * s.lado < mw + .15 && Math.abs(z) < ml + .5) t = punto(c, l + Math.sign(l || 1) * .3, (z > 0 ? 1 : -1) * (ml + .8)); else if (l * s.lado < mw + .15) t = punto(c, s.lado * (mw + .7), Math.sign(z) * (ml + .75));
     const d = dist(P, t), v = Math.min(5.2, 2 + d * 3); mira(t, dt); P.x += (t.x - P.x) / (d || 1) * Math.min(d, v * dt); P.z += (t.z - P.z) / (d || 1) * Math.min(d, v * dt); collide(P, .3, P.y); P.speed = v; dePie(dt, v, 0);
-    if (t === H && d < .12 && Math.abs(c.v) < 1 || s.t > 3.2) { P.x = H.x; P.z = H.z; fase('abre'); abre(c, s.lado); if (s.hay) sacaMuneco(); } return true;
+    if (t === H && d < .12 && Math.abs(c.v) < 1 || s.t > 3.2) { P.x = H.x; P.z = H.z; fase('abre'); abre(c, s.lado); if (s.hay) { sacaMuneco(); lunas(c, true); } } return true;
   }
   P.speed = 0; const g = punto(c, 0, f - .1);
-  if (s.f === 'abre') { P.x = H.x; P.z = H.z; mira(g, dt); dePie(dt, 0, .35 * Math.sin(clamp(s.t / .36, 0, 1) * 3.14)); if (s.k) colocaMuneco(dt, 0); if (s.t > (c.type === 'moto' ? .12 : .36)) { fase(s.hay ? 'forcejeo' : 'mete'); if (s.hay) { bubble(s.k, s.cop ? '¡Alto! ¡Suelte el vehículo!' : pick(QUEJAS), 'miedo'); Snd.punch(); } } return true; }
+  if (s.f === 'abre') { P.x = H.x; P.z = H.z; mira(g, dt); dePie(dt, 0, .35 * Math.sin(clamp(s.t / .36, 0, 1) * 3.14)); if (s.k) colocaMuneco(dt, 0); if (s.t > (c.type === 'moto' ? .12 : .36)) { fase(!s.hay ? 'mete' : c.type !== 'moto' && conPuertas(c) ? 'cabezazo' : 'forcejeo'); if (s.hay) { bubble(s.k, s.cop ? '¡Alto! ¡Suelte el vehículo!' : pick(QUEJAS), 'miedo'); s.pito = 0; } } return true; }
+  if (s.f === 'cabezazo') {      // lo agarra, tira de él hacia atrás y le estampa la cabeza contra el claxon
+    P.x = H.x; P.z = H.z; mira(g, dt); const t = s.t, coge = suaviza(t / .2), atras = suaviza((t - .2) / .26) * (1 - suaviza((t - .5) / .1)), pum = suaviza((t - .5) / .1), suelta = suaviza((t - 1.05) / .25);
+    dePie(dt, 0, 0, { q: coge * (1 - .15 * suelta), tiron: atras, golpe: pum * (1 - suelta) });
+    colocaMuneco(dt, 0, { dobla: -.32 * atras + .95 * pum - .25 * suelta, nuca: -.45 * atras + .55 * pum, ladea: .2 * pum * s.lado, brazos: mez(-1.05 + .5 * coge, -.15, pum) });
+    if (pum >= 1 && s.pito === 0) { s.pito = 1; Snd.punch(); Snd.horn(); c.bv = (c.bv || 0) + .9 * s.lado; }
+    if (s.pito === 1 && t > .92) { s.pito = 2; Snd.horn(); }
+    if (t > 1.3) { fase('forcejeo'); s.dura *= .6; } return true;
+  }
   if (s.f === 'forcejeo') {
     // tira y afloja: sale a trompicones
     const k = s.t / s.dura, q = clamp(k * .75 + Math.sin(s.t * 9) * .13 * (1 - k), 0, .8), a = .12 * Math.sin(s.t * 9); P.x = H.x + Math.cos(c.a) * s.lado * a; P.z = H.z - Math.sin(c.a) * s.lado * a; mira(g, dt); dePie(dt, 0, 1); colocaMuneco(dt, q); c.bv = (c.bv || 0) + Math.sin(s.t * 9) * dt * 1.6 * s.lado; if (k >= 1) { expulsa(); fase('aparta'); } return true;
@@ -76,7 +96,8 @@ function sacaMuneco() {
   const s = ASALTO, c = s.c, k = s.k = s.cop ? makeNPC(c.x, c.z, '#1c2f66', '#111') : makeNPC(c.x, c.z, pick(PED_COLORS), '#333'); if (c.rider) { scene.remove(k.mesh); k.mesh = c.rider; c.rider = null; } if (c.ai && c.ai.gen) { genio(k); k.gen = c.ai.gen; } genio(k); s.dura = s.cop ? 1.3 : AGUANTE[k.gen] * (armed() ? .7 : 1) * (c.type === 'moto' ? .6 : 1); colocaMuneco(.016, 0);
   if (s.cop) crime(30); else maybeCrime(14, .22);
 }
-function colocaMuneco(dt, q) { const s = ASALTO, L = asiento(s.c); enAsiento(s.k.mesh, s.c, L, dt, s.lado, q); s.k.x = s.k.mesh.position.x; s.k.z = s.k.mesh.position.z; s.k.a = s.k.mesh.rotation.y; updateHead(s.k.mesh, 2, 'miedo', null, dt); }
+function colocaMuneco(dt, q, cabeza) { const s = ASALTO, L = asiento(s.c); enAsiento(s.k.mesh, s.c, L, dt, s.lado, q);
+  if (cabeza) { const u = s.k.mesh.userData; u.torso.rotation.x = -.18 + cabeza.dobla; u.neck.rotation.x = cabeza.nuca; u.neck.rotation.z = cabeza.ladea || 0; u.armL.rotation.x = u.armR.rotation.x = cabeza.brazos; u.elbL.rotation.x = u.elbR.rotation.x = -.9; } s.k.x = s.k.mesh.position.x; s.k.z = s.k.mesh.position.z; s.k.a = s.k.mesh.rotation.y; updateHead(s.k.mesh, 2, 'miedo', null, dt); }
 function expulsa() {      // al suelo, y que se levante cuando pueda
   const s = ASALTO, c = s.c; let k = s.k; s.k = null; c.driver = null; c.ai = null; const X = Math.cos(c.a) * s.lado, Z = -Math.sin(c.a) * s.lado, b = rand(.8, 1.5), imp = { x: X * 3.1 - Math.sin(c.a) * b, y: 1, z: Z * 3.1 - Math.cos(c.a) * b, kind: 'shot' }; Snd.punch();
   if (s.cop) { const m = k.mesh; k = makeCop(k.x, k.z, null); k.mesh.position.copy(m.position); k.mesh.rotation.copy(m.rotation); k.mesh.quaternion.copy(m.quaternion); scene.remove(m); derriba(k, imp, q => { q.cool = 1; }); return; }
@@ -90,6 +111,26 @@ escucha('vida', () => { if (ASALTO.on && P.ocio !== pasoSubir) acabaSubir(false)
 escucha('ha bajado', (c, l) => {      // la posición ya es la definitiva: esto solo es el gesto
   if (P.ocio || !P.mesh || c.caja || c.t.air || c.t.big || c.type === 'lancha' || Math.abs(c.v) > 7) return; const lado = Math.sign(l), fin = { x: P.x, z: P.z }, D = c.type === 'moto' ? .4 : .62; abre(c, lado); let t = 0;
   P.ocio = dt => { t += dt; if (P.dead || P.stun > 0 || dist(P, fin) > 1.5) { P.manosLibres = false; return false; } const L = asiento(c), k = suaviza((t - .18) / (D - .18)); enAsiento(P.mesh, c, [L[0] * (c.type === 'moto' ? 0 : lado), L[1], L[2]], dt, lado, k); const m = P.mesh, u = m.userData; m.position.x = mez(m.position.x, fin.x, k); m.position.z = mez(m.position.z, fin.z, k); m.position.y = mez(m.position.y, groundH(fin.x, fin.z), k); m.rotation.x *= 1 - k; m.rotation.z *= 1 - k; for (const q of ['legL', 'legR', 'kneeL', 'kneeR', 'armL', 'armR']) u[q].rotation.x *= 1 - k; P.speed = 0; P.a = m.rotation.y; if (P.gun) P.gun.visible = k > .9; if (t < D) return true; if (Math.abs(c.v) < 2) cierra(c, lado); return false; };
+});
+// tirarse en marcha: sales con la velocidad del coche, ruedas por el asfalto y cuesta levantarse
+escucha('ha saltado', (c, l, vel) => {
+  if (!P.mesh || P.dead) return; const lado = Math.sign(l) || 1, f = Math.sign(vel); let vx = Math.sin(c.a) * vel * .8 + Math.cos(c.a) * lado * 2.6, vz = Math.cos(c.a) * vel * .8 - Math.sin(c.a) * lado * 2.6, t = 0, giro = 0, arriba = 0, roce = 0;
+  const rumbo = c.a + (f < 0 ? Math.PI : 0); abre(c, Math.sign(l) || 1); P.run = false; P.vx = P.vz = 0; Snd.punch(); hurt(Math.round(Math.min(60, 2 + Math.abs(vel) * 1.1)), { x: vx, y: 2, z: vz, kind: 'blast' }); if (P.dead) return; toast('¡Te has tirado en marcha!');
+  P.ocio = dt => {
+    t += dt; if (P.dead) return false; const m = P.mesh, u = m.userData; if (P.gun) P.gun.visible = false; m.visible = true; const v = Math.hypot(vx, vz);
+    if (!arriba) {
+      // vuelo corto y luego roce con el suelo, que frena mucho
+      const frena = Math.max(0, v - (t < .28 ? 2 : 11) * dt); vx *= frena / (v || 1); vz *= frena / (v || 1); P.x += vx * dt; P.z += vz * dt; const antes = { x: P.x, z: P.z }; collide(P, .45, P.y); if (Math.hypot(P.x - antes.x, P.z - antes.z) > .05) { if (v > 7) { hurt(Math.round(v)); Snd.crash(.25); } vx *= .2; vz *= .2; }
+      giro += frena * dt * 1.7; const vuelo = Math.max(0, 1 - t / .28), a = rumbo + Math.PI / 2 * lado, y = groundH(P.x, P.z) + .2 + .55 * vuelo;
+      m.position.set(P.x + Math.sin(a) * .85, y, P.z + Math.cos(a) * .85); m.rotation.set(-Math.PI / 2 * (1 - vuelo * .7), a, 0, 'YXZ'); m.rotateY(-giro * lado); animatePerson(m, T, 0, false);
+      const s = Math.sin(t * 17) * Math.min(1, frena / 8); u.armL.rotation.x = -1.6 + s; u.armR.rotation.x = -.6 - s; u.elbL.rotation.x = u.elbR.rotation.x = -.9; u.legL.rotation.x = -.6 + s * .5; u.legR.rotation.x = .2 - s * .5; u.kneeL.rotation.x = 1.1; u.kneeR.rotation.x = .7; u.torso.rotation.x = .3;
+      if ((roce -= dt) <= 0 && frena > 3 && t > .25) { roce = .07; particle(P.x, groundH(P.x, P.z) + .15, P.z, '#8f8a80', rand(.12, .24), rand(-1, 1), rand(.4, 1.4), rand(-1, 1), .5, 0); }
+      if (t > .5 && frena < .4) { arriba = t; P.a = rumbo; } P.speed = 0; return true;
+    }
+    const q = 1 - suaviza((t - arriba) / 1.25), d = Math.sin(Math.min(1, q * 1.3) * Math.PI); m.position.set(P.x, groundH(P.x, P.z) + .16 * q, P.z); m.rotation.set(-Math.PI / 2 * q, P.a, 0, 'YXZ'); animatePerson(m, T, 0, false);
+    u.legL.rotation.x = -1.1 * d; u.kneeL.rotation.x = 1.7 * d; u.legR.rotation.x = -.5 * d; u.kneeR.rotation.x = 1.1 * d; u.armR.rotation.x = .9 * d; u.armL.rotation.x = -.7 * d; u.elbL.rotation.x = -1.1 * d; u.torso.rotation.x = .35 * d; P.speed = 0;
+    if (q > .001) return true; if (P.gun) P.gun.visible = true; m.rotation.set(0, P.a, 0); return false;
+  };
 });
 // alguien tira de ti desde fuera
 escucha('te sacan', p => {

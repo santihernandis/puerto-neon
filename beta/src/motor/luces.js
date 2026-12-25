@@ -50,8 +50,8 @@ THREE.Material.prototype.onBeforeCompile = function (s) {
         float bajo = 1. - smoothstep(1.4, 5., y); luz += (vec3(1., .05, .03) * a.g + vec3(.08, .22, 1.) * a.b * 1.4) * bajo * .8;
         luz += vec3(1., .8, .58) * a.a * (1. - smoothstep(4., 11., y));
         // faros: rasantes en el suelo, de frente en lo que está de pie y con corte por arriba
-        vec2 d = vec2(b.r - b.g, b.b - b.a); float total = b.r + b.g + b.b + b.a, corte = 1. - smoothstep(.95, 2.3, y);
-        vec3 blanca = vec3(1., .93, .8) * 3.4; luz += blanca * (max(dot(n.xz, -d), 0.) * 1.5 + total * (.62 * sobre + .04)) * corte;
+        vec2 d = vec2(b.r - b.g, b.b - b.a); float total = b.r + b.g + b.b + b.a; vec4 cara = sqrt(b * total); float corte = 1. - smoothstep(.95, 2.3, y);
+        vec3 blanca = vec3(1., .93, .8) * 3.4; luz += blanca * (dot(cara, max(vec4(-n.x, n.x, -n.z, n.z), 0.)) * 1.5 + total * (.76 * sobre + .05)) * corte;
         float metal = 0.;
         #ifdef STANDARD
           metal = metalnessFactor; vec3 v = normalize(cameraPosition - vLzP); float g = max(dot(normalize(d + 1e-5), normalize(v.xz + 1e-5)), 0.);
@@ -70,16 +70,17 @@ const LZ_LIGERO = f => 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB, lzH
       float borde = min((.5 - max(e.x, e.y)) * 14., 1.) * lzW.w, y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(vLzN.y, 0.); vec4 a = texture2D(lzA, q), b = texture2D(lzB, q);
       vec3 luz = vec3(2.3, 1.56, .87) * a.r * (y < 4.7 ? 1.2 : max(0., 1.2 - (y - 4.7) * .3)) * (.5 + .5 * sobre); float bajo = max(0., 1. - max(y - .95, 0.) * .7);
       luz += (vec3(.8, .04, .03) * a.g + vec3(.09, .25, 1.1) * a.b + vec3(1., .8, .58) * a.a) * bajo;
-      vec2 d = vec2(b.r - b.g, b.b - b.a); luz += vec3(3.4, 3.16, 2.72) * (max(dot(vLzN.xz, -d), 0.) * 1.5 + (abs(d.x) + abs(d.y)) * (.62 * sobre + .04)) * bajo;
+      float total = b.r + b.g + b.b + b.a; luz += vec3(3.4, 3.16, 2.72) * (dot(sqrt(b * total), max(vec4(-vLzN.x, vLzN.x, -vLzN.z, vLzN.z), 0.)) * 1.5 + total * (.76 * sobre + .05)) * bajo;
       reflectedLight.indirectDiffuse += luz * diffuseColor.rgb * borde; } }`);
 
 /* ---------- lo que se pinta en los mapas ---------- */
-const lzVert = `attribute vec4 k; attribute vec4 m; uniform vec4 w; varying vec4 vk; varying vec4 vm; varying vec2 vp; void main() { vk = k; vm = m; vp = position.xz; gl_Position = vec4((position.xz - w.xy) * w.z * 2. - 1., 0., 1.); }`;
-const lzMat = f => new THREE.ShaderMaterial({ uniforms: { w: LZ.w }, vertexShader: lzVert, fragmentShader: 'varying vec4 vk; varying vec4 vm; varying vec2 vp;\n' + f, depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, toneMapped: false });
+const lzVert = `attribute vec4 k, m, h, g; uniform vec4 w; varying vec4 vk, vm, vh, vg; varying vec2 vp; void main() { vk = k; vm = m; vh = h; vg = g; vp = position.xz; gl_Position = vec4((position.xz - w.xy) * w.z * 2. - 1., 0., 1.); }`;
+const lzMat = f => new THREE.ShaderMaterial({ uniforms: { w: LZ.w }, vertexShader: lzVert, fragmentShader: 'varying vec4 vk, vm, vh, vg; varying vec2 vp;\n' + f, depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, toneMapped: false });
 // malla de triángulos sueltos con posición (x, z) y ocho datos por vértice
-function lzMalla(max, mat, fijo) { const g = new THREE.BufferGeometry(), at = (n, k) => { const a = new THREE.BufferAttribute(new Float32Array(max * k), k); if (!fijo) a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a.array; }; const o = { p: at('position', 3), k: at('k', 4), m: at('m', 4), n: 0, g }; const mesh = o.mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; return o; }
-function lzVer(o, x, z, k, m) { const i = o.n++; o.p[i * 3] = x; o.p[i * 3 + 2] = z; for (let j = 0; j < 4; j++) { o.k[i * 4 + j] = k[j]; o.m[i * 4 + j] = m[j]; } }
-function lzFin(o) { for (const n of ['position', 'k', 'm']) o.g.attributes[n].needsUpdate = true; o.g.setDrawRange(0, o.n); }
+function lzMalla(max, mat, fijo) { const g = new THREE.BufferGeometry(), at = (n, k) => { const a = new THREE.BufferAttribute(new Float32Array(max * k), k); if (!fijo) a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a.array; }; const o = { p: at('position', 3), k: at('k', 4), m: at('m', 4), h: at('h', 4), s: at('g', 4), n: 0, g }; const mesh = o.mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; return o; }
+const SIN = [0, 0, 0, 0];
+function lzVer(o, x, z, k, m, h = SIN, g = SIN) { const i = o.n++; o.p[i * 3] = x; o.p[i * 3 + 2] = z; for (let j = 0; j < 4; j++) { o.k[i * 4 + j] = k[j]; o.m[i * 4 + j] = m[j]; o.h[i * 4 + j] = h[j]; o.s[i * 4 + j] = g[j]; } }
+function lzFin(o) { for (const n of ['position', 'k', 'm', 'h', 'g']) o.g.attributes[n].needsUpdate = true; o.g.setDrawRange(0, o.n); }
 // mancha redonda: k = canales, m = centro y radio
 function mancha(o, x, z, r, k) { if ((o.n + 6) * 3 > o.p.length) return; const m = [x, z, r, 0]; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) lzVer(o, x + a * r, z + b * r, k, m); }
 
