@@ -78,3 +78,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [ ] Equilibrio: choques entre personas, caídas y paracaídas (abrir a mano).
 - [ ] Tres helicópteros y un aeropuerto con terminal, pasarelas y aviones grandes.
 - [ ] Retiro rehecho: más cosas, secretos, cascadas y agua de lago.
+
