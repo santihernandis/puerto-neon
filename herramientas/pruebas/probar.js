@@ -27,6 +27,7 @@ const CASOS = [
   { id: 'controles', t: 'Teclado, botones, radio y trato con la gente', a: ['calle', 'ctrl'], pide: [t => n(/^OK /gm, t) >= 8], veta: [/^MAL/m] },
   { id: 'habitantes', t: 'Habitantes: motivos, caminos, reacción según la gravedad, rasgos y memoria', a: ['habitantes'], pide: [t => n(/^OK /gm, t) === 14], veta: [/^MAL/m] },
   { id: 'gente', t: 'Reacciones según el carácter', a: ['calle', 'gente'], pide: [/^OK /m], veta: [/^MAL/m] },
+  { id: 'coches', t: '20 coches nuevos: modelo, conducción, golpes, tráfico y venta', a: ['coches'], pide: [t => n(/^OK /gm, t) === 13], veta: [/^FALLA/m] },
   { id: 'choques', t: 'Abolladuras, taller y tanque', a: ['calle', 'coche'], pide: [t => n(/^OK /gm, t) === 4], veta: [/^MAL/m] },
   { id: 'policia', t: 'Persecuciones sin patrullas que exploten', a: ['calle', 'poli'], pide: [t => n(/^OK /gm, t) === 2], veta: [/^MAL/m] },
   { id: 'vidas_nico', t: 'Situaciones de Nico', a: ['vidas', 0], pide: [t => n(/→/g, t) >= 10], veta: [/→.*(undefined|NaN)/] },

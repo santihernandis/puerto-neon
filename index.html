@@ -36,7 +36,7 @@
 <div id="dlg" role="dialog"><button id="dlgSkip" type="button">Saltar ▸▸</button><div id="dlgBox"><div id="dlgFace"></div><div id="dlgBody"><b id="dlgWho"></b><p id="dlgText"></p><div id="dlgChoices"></div><span id="dlgNext">Toca para seguir ▸</span></div></div></div>
 <div id="flash"></div>
 <div id="cambio" aria-live="polite"><canvas id="cambioCv"></canvas><div><b id="cambioQuien"></b><span id="cambioDonde"></span> · <span id="cambioHora"></span></div></div>
-<div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
+<div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="coches" type="button">Coches</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
 <script src="librerias/three.min.js"></script>
 <!-- módulos: lo escribe «npm run importes» -->
@@ -45,7 +45,8 @@
 "./src/nucleo/eventos.js":"./src/nucleo/eventos.js?v=0db4f2a3",
 "./src/contenido/armas.js":"./src/contenido/armas.js?v=3a287e5a",
 "./src/contenido/ropa.js":"./src/contenido/ropa.js?v=0cabe015",
-"./src/contenido/vehiculos.js":"./src/contenido/vehiculos.js?v=62dc30c3",
+"./src/contenido/vehiculos.js":"./src/contenido/vehiculos.js?v=bdf7991b",
+"./src/contenido/coches.js":"./src/contenido/coches.js?v=ed3b36fe",
 "./src/contenido/personajes.js":"./src/contenido/personajes.js?v=9c09c84a",
 "./src/contenido/locales.js":"./src/contenido/locales.js?v=e278d983",
 "./src/contenido/cartas.js":"./src/contenido/cartas.js?v=5b4d6f93",
@@ -68,9 +69,11 @@
 "./src/mundo/firme.js":"./src/mundo/firme.js?v=5ee30beb",
 "./src/mundo/fachadas.js":"./src/mundo/fachadas.js?v=ce04acee",
 "./src/mundo/world.js":"./src/mundo/world.js?v=31dd7ac9",
-"./src/juego/interiores.js":"./src/juego/interiores.js?v=2d1d105d",
+"./src/juego/interiores.js":"./src/juego/interiores.js?v=2b116542",
 "./src/personajes/persona.js":"./src/personajes/persona.js?v=8563940a",
-"./src/vehiculos/modelos.js":"./src/vehiculos/modelos.js?v=8256a924",
+"./src/vehiculos/carroceria.js":"./src/vehiculos/carroceria.js?v=9eebcf6b",
+"./src/vehiculos/ruedas.js":"./src/vehiculos/ruedas.js?v=4c633db2",
+"./src/vehiculos/modelos.js":"./src/vehiculos/modelos.js?v=0586598a",
 "./src/mundo/madrid.js":"./src/mundo/madrid.js?v=9c61b595",
 "./src/mundo/relieve.js":"./src/mundo/relieve.js?v=3d237912",
 "./src/mundo/costa.js":"./src/mundo/costa.js?v=c9e802a4",
@@ -96,17 +99,17 @@
 "./src/motor/radio.js":"./src/motor/radio.js?v=08588ae4",
 "./src/motor/audio.js":"./src/motor/audio.js?v=8cfc703d",
 "./src/motor/paneles.js":"./src/motor/paneles.js?v=49482ab3",
-"./src/vehiculos/choques.js":"./src/vehiculos/choques.js?v=2b5b0c14",
-"./src/vehiculos/suspension.js":"./src/vehiculos/suspension.js?v=45fdec9a",
-"./src/vehiculos/dinamica.js":"./src/vehiculos/dinamica.js?v=bc0b46d2",
+"./src/vehiculos/choques.js":"./src/vehiculos/choques.js?v=3a03d4fa",
+"./src/vehiculos/suspension.js":"./src/vehiculos/suspension.js?v=6e562fb7",
+"./src/vehiculos/dinamica.js":"./src/vehiculos/dinamica.js?v=2acd5adb",
 "./src/juego/guardado.js":"./src/juego/guardado.js?v=8ac33273",
 "./src/motor/colisiones.js":"./src/motor/colisiones.js?v=8d92083f",
 "./src/motor/efectos.js":"./src/motor/efectos.js?v=964c92e8",
 "./src/motor/oclusion.js":"./src/motor/oclusion.js?v=86109e72",
-"./src/vehiculos/vehiculos.js":"./src/vehiculos/vehiculos.js?v=c02a0cae",
-"./src/vehiculos/trafico.js":"./src/vehiculos/trafico.js?v=05b45445",
+"./src/vehiculos/vehiculos.js":"./src/vehiculos/vehiculos.js?v=9e229557",
+"./src/vehiculos/trafico.js":"./src/vehiculos/trafico.js?v=90e71493",
 "./src/vehiculos/danos.js":"./src/vehiculos/danos.js?v=25c7197b",
-"./src/vehiculos/conduccion.js":"./src/vehiculos/conduccion.js?v=81e68cab",
+"./src/vehiculos/conduccion.js":"./src/vehiculos/conduccion.js?v=9dda5338",
 "./src/vehiculos/aviones.js":"./src/vehiculos/aviones.js?v=b9246b30",
 "./src/personajes/cuerpo.js":"./src/personajes/cuerpo.js?v=e770e615",
 "./src/personajes/peatones.js":"./src/personajes/peatones.js?v=be892d2a",
@@ -118,7 +121,7 @@
 "./src/juego/encargos.js":"./src/juego/encargos.js?v=8a6f478c",
 "./src/juego/camara_sigue.js":"./src/juego/camara_sigue.js?v=d285cba8",
 "./src/juego/camara.js":"./src/juego/camara.js?v=64f6d3cc",
-"./src/juego/luces_calle.js":"./src/juego/luces_calle.js?v=7676e5b6",
+"./src/juego/luces_calle.js":"./src/juego/luces_calle.js?v=ee9a4564",
 "./src/juego/barcas.js":"./src/juego/barcas.js?v=748b8508",
 "./src/juego/cisnes.js":"./src/juego/cisnes.js?v=722da34b",
 "./src/juego/fauna.js":"./src/juego/fauna.js?v=f9d9e336",
@@ -127,7 +130,7 @@
 "./src/juego/banda.js":"./src/juego/banda.js?v=3cfe8017",
 "./src/juego/parque.js":"./src/juego/parque.js?v=32d02b8e",
 "./src/juego/ambiente.js":"./src/juego/ambiente.js?v=d0478251",
-"./src/juego/bucle.js":"./src/juego/bucle.js?v=fcce45a1",
+"./src/juego/bucle.js":"./src/juego/bucle.js?v=7ef74c48",
 "./src/personajes/ragdoll.js":"./src/personajes/ragdoll.js?v=355bd67c",
 "./src/juego/robos.js":"./src/juego/robos.js?v=79bebca3",
 "./src/juego/militar.js":"./src/juego/militar.js?v=5d2ae256",
@@ -150,11 +153,11 @@
 "./src/historia/misiones/06-el-desahucio.js":"./src/historia/misiones/06-el-desahucio.js?v=709defda",
 "./src/historia/misiones/07-cielo-caliente.js":"./src/historia/misiones/07-cielo-caliente.js?v=1dee2e9d",
 "./src/historia/misiones/08-la-gata.js":"./src/historia/misiones/08-la-gata.js?v=9e5efa48",
-"./src/historia/misiones/09-la-pizarra.js":"./src/historia/misiones/09-la-pizarra.js?v=d2652274",
+"./src/historia/misiones/09-la-pizarra.js":"./src/historia/misiones/09-la-pizarra.js?v=5424814e",
 "./src/historia/misiones/10-el-golpe.js":"./src/historia/misiones/10-el-golpe.js?v=27327d03",
 "./src/historia/misiones/11-el-marques.js":"./src/historia/misiones/11-el-marques.js?v=64990351",
 "./src/historia/misiones/12-mano-dura.js":"./src/historia/misiones/12-mano-dura.js?v=aea42348",
-"./src/online/online.js":"./src/online/online.js?v=c7c06cf9",
+"./src/online/online.js":"./src/online/online.js?v=30fb452d",
 "./src/historia/vecinos.js":"./src/historia/vecinos.js?v=f186563d",
 "./src/historia/vecinos/paca.js":"./src/historia/vecinos/paca.js?v=b3a7239b",
 "./src/historia/vecinos/julian.js":"./src/historia/vecinos/julian.js?v=f51ff7a7",
@@ -169,11 +172,11 @@
 "./src/juego/musicos.js":"./src/juego/musicos.js?v=57571848",
 "./src/juego/conservatorio.js":"./src/juego/conservatorio.js?v=0c53dde3",
 "./src/historia/vidas.js":"./src/historia/vidas.js?v=2c74954b",
-"./src/interfaz/pruebas.js":"./src/interfaz/pruebas.js?v=1ca9dd53",
+"./src/interfaz/pruebas.js":"./src/interfaz/pruebas.js?v=e784c67d",
 "./src/interfaz/sin_zoom.js":"./src/interfaz/sin_zoom.js?v=e6280a21",
 "./src/interfaz/ui.js":"./src/interfaz/ui.js?v=d352e083",
-"./src/interfaz/tiendas.js":"./src/interfaz/tiendas.js?v=333d6497",
-"./src/main.js":"./src/main.js?v=d7d8aaef"
+"./src/interfaz/tiendas.js":"./src/interfaz/tiendas.js?v=d31fc52e",
+"./src/main.js":"./src/main.js?v=df9f2322"
 }}</script>
 <script>
 // adelanta la descarga; los móviles sin mapa de módulos cargan los archivos sin versión y no deben bajarlos dos veces

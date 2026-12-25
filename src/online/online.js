@@ -131,7 +131,7 @@ function netFrame(dt) {       // también corre con el menú abierto
     if (!r.tag || r.tagN !== r.name) { if (r.tag) scene.remove(r.tag); r.tag = nameTag(r.name, r.tint); r.tagN = r.name; }
     const water = enMar(r.x, r.z) && r.x < 1500, g = r.x > 1500 ? 0 : Math.max(0, groundH(r.x, r.z)), d = dist(r, P); r.mesh.visible = !r.type || r.type === 'moto'; if (d > Q().far) r.mesh.visible = false;
     if (r.cm) {
-      r.cm.position.set(r.x, r.y + (r.type === 'lancha' ? -.35 : CAR_TYPES[r.type].air ? g : 0), r.z); r.cm.rotation.set(r.pi, r.a, r.ro); const u = r.cm.userData; u.wheels.forEach(w => { w.rotation.x += r.speed * dt / .42; }); if (u.rotor) u.rotor.rotation[CAR_TYPES[r.type].plane ? 'z' : 'y'] += dt * 28; if (u.turret) u.turret.rotation.y = r.tu;
+      r.cm.position.set(r.x, r.y + (r.type === 'lancha' ? -.35 : CAR_TYPES[r.type].air ? g : 0), r.z); r.cm.rotation.set(r.pi, r.a, r.ro); const u = r.cm.userData; u.wheels.forEach(w => { w.rotation.x += r.speed * dt / w.userData.r; }); if (u.rotor) u.rotor.rotation[CAR_TYPES[r.type].plane ? 'z' : 'y'] += dt * 28; if (u.turret) u.turret.rotation.y = r.tu;
       if (r.type === 'moto') poseRider(r.mesh, { x: r.x, y: r.y, z: r.z, a: r.a, mesh: r.cm });
       // choque sencillo contra el vehículo del otro
       if (P.car && Math.abs(P.y - r.y) < 2.5 && d < 3 && d > .01) { P.car.x += (P.car.x - r.x) / d * (3 - d); P.car.z += (P.car.z - r.z) / d * (3 - d); if (Math.abs(P.car.v) > 9 && r.bump <= 0) { r.bump = .7; netHit(r, Math.abs(P.car.v) * 1.2, { x: 0, y: 0, z: 0, kind: 'car' }); Snd.crash(.4); P.car.v *= .5; } }

@@ -63,8 +63,8 @@ const TIENDAS = {
   },
   coches(pl, openShop, item) {
     const text = 'Lo que compres te lo aparcan debajo de casa (máximo 4).';
-    const items = Object.keys(CAR_TYPES).filter(k => CAR_TYPES[k].price).sort((a, b) => CAR_TYPES[a].price - CAR_TYPES[b].price).map(k => item(CAR_TYPES[k].name, CAR_TYPES[k].price, () => {
-      S.garage.push(k); spawnCar(k, ...GARAGE(S.garage.length - 1), '#c77dff');
+    const items = Object.keys(CAR_TYPES).filter(k => CAR_TYPES[k].price).sort((a, b) => CAR_TYPES[a].price - CAR_TYPES[b].price).map(k => item(CAR_TYPES[k].name + (CAR_TYPES[k].clase ? ' (' + CAR_TYPES[k].clase.toLowerCase() + ')' : ''), CAR_TYPES[k].price, () => {
+      S.garage.push(k); spawnCar(k, ...GARAGE(S.garage.length - 1), CAR_TYPES[k].colores ? CAR_TYPES[k].colores[0] : '#c77dff');
     }, 'Ya está aparcado junto a tu piso.', S.garage.length >= 4));
     return { text, items };
   },

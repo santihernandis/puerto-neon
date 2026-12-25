@@ -106,7 +106,7 @@ function buildInterior(id, idx, scene) {
     for (let x = 4; x <= 8.5; x += .7) furn(x, -2, .15, 3.6, .15, '#222');
     furn(-7, 1, 1.8, 1, 4, '#6b4a35');
   } else if (id === 'coches') {
-    for (const [x, c] of [[-5.5, '#e63946'], [5.5, '#ffd166']]) { const car = makeCar('deportivo', c); car.position.set(x, 0, 1); car.rotation.y = x < 0 ? .6 : -.6; g.add(car); boxes.push({ x0: ox + x - 2, x1: ox + x + 2, z0: -1.5, z1: 3.5 }); }
+    for (const [x, c, tipo] of [[-5.5, '#b5161f', 'alar'], [5.5, '#f0b51c', 'centella']]) { const car = makeCar(tipo, c); car.position.set(x, 0, 1); car.rotation.y = x < 0 ? .6 : -.6; g.add(car); boxes.push({ x0: ox + x - 2, x1: ox + x + 2, z0: -1.5, z1: 3.5 }); }
   }
   extra.clerkShirt = id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : id === 'disco' ? '#3ee6e0' : theme[1];
   return interiors[id] = Object.assign({ id, g, ox, oz, W, D, boxes, focos: focos.concat(LUZ_EXTRA[id] || []), quietos: gente }, extra);

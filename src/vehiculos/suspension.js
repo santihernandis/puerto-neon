@@ -6,7 +6,7 @@ import { hundido } from '../mundo/calzada.js';
 import { BACHES } from '../mundo/firme.js';
 import { Snd } from '../motor/audio.js';
 function muelles(c, dt) {
-  const M2 = c.type === 'moto', w = M2 ? 1 : 1.42; if (c.sp === undefined) { c.sp = c.sw = c.sy = c.syv = 0; c.pv = c.v; }
+  const M2 = c.type === 'moto', w = M2 ? 1 : c.t.m ? c.t.m.wz || 1.32 : 1.42; if (c.sp === undefined) { c.sp = c.sw = c.sy = c.syv = 0; c.pv = c.v; }
   if (Math.abs(c.v) > 2 && c.y < .3) for (const b of BACHES) {
     const X = c.x - b.x, Z = c.z - b.z; if (X * X + Z * Z > 90) continue; const f = X * b.dx + Z * b.dz, l = X * b.dz - Z * b.dx, m = Math.sin(c.a) * b.dx + Math.cos(c.a) * b.dz; if (Math.abs(l - b.lado) > b.hw || Math.abs(m) < .4) continue;
     const g = Math.min(1.25, Math.abs(c.v) / 11) * b.h;

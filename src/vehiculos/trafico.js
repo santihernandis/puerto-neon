@@ -1,5 +1,6 @@
 /* Tráfico: aparición y conducción automática por las calles. */
 import { angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { cocheDeCalle } from '../contenido/coches.js';
 import { P, cars, peds } from '../nucleo/estado.js';
 import { EDGES, edgePt } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
@@ -14,7 +15,7 @@ function spawnTraffic(far) {
     const e = pick(ROADS), dir = Math.random() < .5 ? 1 : -1; if (e.len < 30) continue;
     const p = laneAt(e, dir, rand(12, e.len - 12)), d = dist(p, P);
     if ((far && d < 70) || d > 210 || cars.some(c => dist(c, p) < 10)) continue;
-    const c = spawnCar(Math.random() < .035 ? 'blindado' : pick(['sedan', 'sedan', 'sedan', 'taxi', 'furgo', 'deportivo', 'moto']), p.x, p.z, Math.atan2(e.dx * dir, e.dz * dir));
+    const c = spawnCar(Math.random() < .035 ? 'blindado' : cocheDeCalle(), p.x, p.z, Math.atan2(e.dx * dir, e.dz * dir));
     c.driver = 'npc'; c.traffic = true; if (c.type === 'moto') addRider(c); c.ai = { e, dir, q: [], stuck: 0 };
     return;
   }

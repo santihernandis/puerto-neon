@@ -6,6 +6,7 @@ Un archivo nuevo hay que añadirlo a `src/main.js`, junto a los de su tipo. Los 
 
 | Quiero añadir… | Dónde | Además |
 |---|---|---|
+| Coche de calle | `src/contenido/coches.js` | Una ficha con medidas, colores, `trafico` y `price`: el taller (`src/vehiculos/carroceria.js`) lo dibuja, circula, se vende y sale en Probar misiones → Coches |
 | Vehículo | `src/contenido/vehiculos.js` | Si no se parece a un coche normal, su modelo en `src/vehiculos/modelos.js`. Con `price` sale solo en Autos Goya |
 | Arma | `src/contenido/armas.js` | Su modelo en `GUNS` (`src/juego/armas.js`). Con `mostrador` sale sola en la armería |
 | Ropa | `src/contenido/ropa.js`, al final | Nada |

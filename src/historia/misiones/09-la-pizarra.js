@@ -24,6 +24,6 @@ mision({ act: 'ACTO III · El golpe', name: '9 · La pizarra', duo: m => !!(S.he
       if (h.plan === 'bruto') m.van = P.car && P.car.type === 'jeep' ? P.car : cars.filter(c => c.type === 'jeep' && !c.dead && c.x > 480)[0] || cars.find(c => c.type === 'jeep' && !c.dead) || spawnCar('jeep', 542, 40, 1.57, '#5f6b45');
       m.target = P.car === m.van ? tab : m.van; if (P.car === m.van && dist(P, tab) < 13) { h.gear = true; const v = m.van; exitCar(true); removeCar(v); m.van = null; clearWanted(); Snd.coin(); toast('Material listo'); save(); } return;
     }
-    if (!h.car) { m.target = HEIST_EXIT; const c = P.car; if (c && ['deportivo', 'moto', 'poli'].includes(c.type) && dist(P, HEIST_EXIT) < 6 && Math.abs(c.v) < 4) { h.car = c.type; exitCar(true); removeCar(c); Snd.coin(); toast('Vehículo de huida preparado'); save(); } return; }
+    if (!h.car) { m.target = HEIST_EXIT; const c = P.car; if (c && !c.t.air && !c.t.big && c.t.max >= 34 && dist(P, HEIST_EXIT) < 6 && Math.abs(c.v) < 4) { h.car = c.type; exitCar(true); removeCar(c); Snd.coin(); toast('Vehículo de huida preparado'); save(); } return; }
     m.target = tab; if (P.inside && P.inside.id === 'taberna') return true;
   }, end() { ring.visible = false; }, outro: [['wifi', 'Señores, señora: el sistema es del siglo pasado. Como yo, pero sin encanto.', 'orgullo'], ['vera', 'Descansad. Cuando queráis, vamos.']] });
