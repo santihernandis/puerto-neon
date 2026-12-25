@@ -65,7 +65,7 @@ function traza(p) {      // próximo tramo: unas calles y, al final, una parada 
 function sitioDe(p) {
   for (const z of PLAZAS) if (Math.abs(p.x - z[0]) < z[2] + 2 && Math.abs(p.z - z[1]) < z[3] + 2) return { plz: z };
   let b = null, d = 1e9, s = 1; for (const e of EDGES) { const X = p.x - e.a.x, Z = p.z - e.a.z, t = clamp(X * e.dx + Z * e.dz, 0, e.len), l = Z * e.dx - X * e.dz, k = Math.hypot(e.a.x + e.dx * t - p.x, e.a.z + e.dz * t - p.z); if (k < d) { d = k; b = e; s = l < 0 ? -1 : 1; } }
-  return { e: b, s: b.ped ? 1 : s, dir: Math.random() < .5 ? 1 : -1, l: b.ped ? rand(-3, 3) : rand(-1, 1) };
+  return { e: b, s: b.ped ? 1 : s, dir: Math.random() < .5 ? 1 : -1, l: b.ped ? rand(-1, 1) * (b.estrecha ? 1.2 : 3) : rand(-1, 1) };
 }
 
 /* ---------- andar: girar con el cuerpo, rodear y no quedarse contra una pared ---------- */
