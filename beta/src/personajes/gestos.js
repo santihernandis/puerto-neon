@@ -61,14 +61,20 @@ function mirones(p, r, susto) { for (const o of peds) if (o !== p && !o.thug && 
 function huir(p, grito) { act(p, 'huye', rand(5, 9)); if (grito) dice(p, 'huye', 'miedo'); }
 function pelear(p) { p.act = null; p.thug = true; p.riña = 18; p.gun = false; p.hp = Math.max(p.hp, p.gen === 'chulo' ? 85 : 70); p.cool = .6; dice(p, 'pelea', 'ira'); }
 
+const NAMES = [['Paco', 'Manolo', 'Iker', 'Adrián', 'Omar', 'Luis', 'Fermín', 'Chen', 'Mateo', 'Yeray'], ['Carmen', 'Pilar', 'Noa', 'Fátima', 'Rocío', 'Inés', 'Lola', 'Wei', 'Marta', 'Abril']];
+const JOBS = [['turista', 'Llevo una hora buscando el centro. ¿Es esto? ¿Todo?'], ['camarero/camarera', 'Doce mesas, dos manos y una terraza al sol. Haz cuentas.'], ['opositor/opositora', 'Me sé la Constitución entera. Pregúntame lo que quieras. Bueno, no.'], ['taxista', 'Por la M-30 se llegaba antes, cuando había M-30.'], ['jubilado/jubilada', 'Esa obra la empezaron mal. La miro todos los días y te lo digo.'], ['músico/música', 'Toco en tres grupos y vivo en un cuarto. En un cuarto de cuarto.'], ['repartidor/repartidora', 'Tercero sin ascensor. Siempre es tercero sin ascensor.'], ['informático/informática', 'He dejado de contestar «¿lo has reiniciado?». Ahora solo miro.'], ['portero/portera', 'Yo no cotilleo. Yo documento.'], ['estudiante', 'El examen era ayer, ¿verdad? Lo sabía.'], ['cocinero/cocinera', 'La tortilla, con cebolla. Y no hay más que hablar.'], ['paseador de perros/paseadora de perros', 'Hoy traía cuatro. Ahora no quiero pensar en cuántos traigo.']];
+const HELLO = ['¡Buenas!', '¿Qué pasa, majo?', 'Hombre, por fin alguien que saluda.', 'Hola, hola. Con prisa, pero hola.', '¿Nos conocemos?', 'De Madrid al cielo, y yo aquí en la acera.'];
+function persona(p) { if (!p.who) { const w = p.mesh.userData.woman ? 1 : 0; const [j, say] = pick(JOBS), f = j.split('/'); p.who = { name: pick(NAMES[w]), job: [f[w] || f[0], say], mood: (Math.random() * 3 | 0) - 1 }; } return p.who; }
+function nearPed() { if (P.car || (P.inside && !P.inside.gente) || P.y > 1) return null; let b = null, d = 2.3; for (const p of peds) if (!p.thug && !(p.flee > 0) && !p.boss && !p.fijo && !(p.act && /huye|cubre|llama/.test(p.act.k))) { const k = dist(p, P); if (k < d) { d = k; b = p; } } return b; }
+
 function hablar(p) {
   const w = persona(p), g = genio(p); P.trato = p; gesto('habla', 1.6); bubble(YO, pick(DICE.tu), 'yo'); P.aimT = 0;
   if (p.ira > .55 || w.mood < -1) { act(p, 'molesto', 2.5); p.dirá = ['frio']; return; }
   if (armed() && !melee_(S.weapon) && p.gen !== 'valiente') { sentir(p, .22, 0); act(p, p.miedo > .7 ? 'miedo' : 'charla', 3.5, { tenso: true }); setTimeout(() => p.act && dice(p, 'arma', 'miedo'), 600); if (p.miedo > .9) huir(p, true); return; }
   // cada vez que insistes, la conversación avanza
-  const n = w.n = (w.n || 0) + 1, listo = [() => pick(HELLO), () => w.job[1], () => tipoff(), () => { p.act.ríe = 1.6; return pick(DICE.risa) + ' ' + pick(['Me alegras la mañana.', 'Cuéntame otro.']); }, () => pick([`Aquí en ${barrioAt(P.x, P.z)} nos conocemos todos.`, S.time > 21 || S.time < 6 ? 'A estas horas solo quedamos los buenos y tú.' : 'Con este sol, terraza o terraza.', S.mission > 5 ? 'Dicen que a El Marqués le han plantado cara. Ya era hora.' : 'Un tal Marqués está comprando media calle. No me gusta.'])];
+  const n = w.n = (w.n || 0) + 1, listo = [() => pick(HELLO), () => w.job[1], () => primera('rumor'), () => { p.act.ríe = 1.6; return pick(DICE.risa) + ' ' + pick(['Me alegras la mañana.', 'Cuéntame otro.']); }, () => pick([`Aquí en ${barrioAt(P.x, P.z)} nos conocemos todos.`, S.time > 21 || S.time < 6 ? 'A estas horas solo quedamos los buenos y tú.' : 'Con este sol, terraza o terraza.', S.mission > 5 ? 'Dicen que a El Marqués le han plantado cara. Ya era hora.' : 'Un tal Marqués está comprando media calle. No me gusta.'])];
   w.mood = clamp(w.mood + .5, -2, 2); sentir(p, -.2, -.2); act(p, 'charla', 5.5); if (n === 1) S.rep = Math.min(100, S.rep + 1);
-  if (n === 4 && !mission && !taxi && w.mood > 0 && !w.asked) { w.asked = true; return offerFavor(p, w); }
+  if (n === 4 && !mission && !taxi && w.mood > 0 && !w.asked) { w.asked = true; return avisa('favor', p, w); }
   const text = listo[(n - 1) % listo.length](); p.act.di = { t: .9, text: `${n === 1 ? w.name + ': ' : ''}${text}` };
 }
 function provocar(p) {

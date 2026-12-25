@@ -15,16 +15,14 @@ function context() {
     if (P.z > r.oz + r.D / 2 - 2.2 && Math.abs(P.x - r.ox) < 2.5) return { label: 'Salir a la calle', run: leave };
     if (rob) return null;
     const near = r.id === 'casa' ? true : r.id === 'disco' ? P.z < 0 : P.z < 0 && Math.abs(P.x - r.ox) < 5 || (r.id === 'casino' && P.x > r.ox);
-    const act = roomAction(r); if (act) return act; if (r.id === 'palacio' || r.id === 'catedral') return null;
+    const act = primera('acción en sala', r); if (act) return act; if (r.id === 'palacio' || r.id === 'catedral') return null;
     if (near) return { label: { taberna: 'La Chata', churros: 'Pedir', mercado: 'Comprar', prado: 'Taquilla', atocha: 'Billetes', tablao: 'Barra',  casa: 'Mi piso', armas: 'Comprar', burger: 'Pedir', ropa: 'Probarme ropa', banco: 'Ventanilla', casino: 'Apostar', disco: 'Pinchadiscos', hospital: 'Recepción', poli: 'Mostrador', coches: 'Comprar vehículo' }[r.id], run: () => talk(r.place) };
     return null;
   }
   const door = places.find(p => !p.drive && dist(p, P) < 3.2);
   if (door) return { label: 'Entrar: ' + door.name, run: () => enter(door) };
   const deal = nearDeal(); if (deal) return { label: 'En venta: ' + deal.name, run: () => offerDeal(deal) };
-  const v = nearVecino(); if (v) return { label: 'Hablar: ' + CAST[v.id][0].split(',')[0], run: () => talkVecino(v) };
-  const st = nearMetro(); if (st) return { label: 'Bajar al metro: ' + st.name, run: () => entraMetro(st) };
-  if (nearArena()) return { label: 'Combate en el ruedo', run: openArena };
+  const algo = primera('acción en la calle'); if (algo) return algo;
   const c = nearestCar(), p = nearPed();
   if (p && !(c && dist(c, P) < dist(p, P) + 1)) return { label: 'Hablar', ped: p, run: () => hablar(p) };
   if (c) return { label: c.driver ? 'Robar ' + c.t.name : 'Subir: ' + c.t.name, run: () => enterCar(c) };

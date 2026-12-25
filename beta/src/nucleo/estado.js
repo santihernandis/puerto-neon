@@ -27,6 +27,8 @@ let cars = [], peds = [], cops = [], fx = [], pickups = [];
 let wanted = 0, heat = 0, hidden = 0, T = 0, paused = true, started = false;
 let camYaw = Math.PI, camPitch = .4, camIdle = 9;
 let mission = null, waypoint = null, taxi = null;
+// quien te acompaña en las misiones de dos
+const mate = { x: 0, z: 0, a: 0, mesh: null, speed: 0, cool: 0, phase: 3, ride: false, hero: -1, hitT: 0, wait: 0, adios: 0 };
 
 // pruebas y partida en línea
 const melee_ = k => WEAPONS[k].melee;

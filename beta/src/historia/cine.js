@@ -126,3 +126,5 @@ function cineFrame(dt) {
   }
   r.autoClear = false; r.clear(); r.render(gfx.flat ? C.copy : C.quad, C.flatCam); r.clearDepth(); r.render(C.scene, c); r.autoClear = true;
 }
+
+aporta('escena abierta', () => CINE.on);

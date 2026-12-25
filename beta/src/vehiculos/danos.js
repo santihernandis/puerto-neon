@@ -17,5 +17,5 @@ function explode(c) {
   if (P.car === c) { exitCar(true); hurt(70, blastImp(c, P)); }
   else if (P.car && dist(c, P) < 8) { if (!P.car.t.big) damageCar(P.car, 40); }      // dentro de un vehículo, el golpe se lo lleva la chapa
   else if (!P.inside && dist(c, P) < 8) hurt(45, blastImp(c, P));
-  for (const p of outdoors()) if (!p.down && dist(c, p) < 8) knock(p, 100, true, blastImp(c, p));
+  for (const p of reune('gente')) if (!p.down && dist(c, p) < 8) knock(p, 100, true, blastImp(c, p));
 }

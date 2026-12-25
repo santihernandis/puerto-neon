@@ -40,3 +40,6 @@ function blockedLine(a, b) {
   }
   return false;
 }
+
+// altura del suelo en una sala; casi todas son llanas
+const pisoDe = (sala, x, z) => sala && sala.piso ? sala.piso(x, z) : 0;

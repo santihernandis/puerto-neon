@@ -125,7 +125,7 @@ function cambioEnMision() {
 function planoCambio(de, h, llega, fin) {
   cambia.paused(true); releaseAll(); Snd.engine(-1); Snd.siren(0); const el = $('cambio'), cvs = $('cambioCv'), g = cvs.getContext('2d'); el.classList.add('on');
   const W = cvs.width = Math.min(1100, innerWidth), H = cvs.height = Math.round(W * innerHeight / innerWidth), t0 = performance.now(), D = VIDA.rapido ? 60 : 2300, col = h ? '#8dff9a' : '#ff8fc0'; let a = null, hora = S.time; const h0 = S.time;
-  const px = p => [(p.x - MAP.x0) * MAP.s, (p.z - MAP.z0) * MAP.s];
+  const { MAP, mapBase } = primera('plano'), px = p => [(p.x - MAP.x0) * MAP.s, (p.z - MAP.z0) * MAP.s];
   const paso = now => {
     const k = Math.min(1, (now - t0) / D); if (!a && k > .22) { a = llega(); hora = S.time; $('cambioQuien').textContent = CAST[heroId(h)][0]; $('cambioQuien').style.color = col; $('cambioDonde').textContent = barrioAt(a.x, a.z); }
     const A = px(de), B = px(a || de), c = Math.min(1, Math.max(0, (k - .24) / .5)), e = c * c * (3 - 2 * c), v = Math.min(W, H) / (MAP.s * (260 + 330 * Math.sin(e * Math.PI))), dx = B[0] - A[0], dz = B[1] - A[1], q = Math.min(Math.abs(dx), Math.abs(dz)), M = Math.abs(dx) > Math.abs(dz) ? [B[0] - Math.sign(dx) * q, A[1]] : [A[0], B[1] - Math.sign(dz) * q];
@@ -139,3 +139,5 @@ function planoCambio(de, h, llega, fin) {
   };
   $('cambioQuien').textContent = CAST[heroId(1 - h)][0]; $('cambioQuien').style.color = '#fff'; $('cambioDonde').textContent = barrioAt(de.x, de.z); requestAnimationFrame(paso);
 }
+
+escucha('vida', updateVida); aporta('situación', () => VIDA.v);
