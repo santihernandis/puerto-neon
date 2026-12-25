@@ -44,7 +44,7 @@ escucha('montar', montaBarcas);
 escucha('luces', (cam, t, dentro) => {
   const lejos = dentro || Math.hypot(cam.position.x - LAKE.x, cam.position.z - LAKE.z) > Math.min(Q().far, 230);
   for (const k of BARCAS) {
-    k.g.visible = !lejos; if (k.e) k.e.visible = !lejos; if (lejos) continue; const g = k.g;
+    k.g.visible = !lejos && !k.fuera; if (k.e) k.e.visible = !lejos; if (lejos) continue; const g = k.g;
     if (k.va) {
       const w = t * .042, golpe = t * 2.1 + k.f, p = ruta(k, w + Math.sin(golpe) * .0022), q = ruta(k, w + .012); k.x = p[0]; k.z = p[1]; const q2 = ruta(k, w); k.a = Math.atan2(q[0] - q2[0], q[1] - q2[1]);
       const s = Math.sin(golpe), c = Math.cos(golpe); for (const o of k.remos) { const l = o.userData.l; o.rotation.y = (l > 0 ? 0 : Math.PI) + l * s * .5; o.rotation.z = -.24 + Math.max(0, c) * .3; }
@@ -55,3 +55,5 @@ escucha('luces', (cam, t, dentro) => {
     g.position.set(k.x, AGUA + .02 + Math.sin(t * 1.3 + k.f) * .025, k.z); g.rotation.set(Math.sin(t * 1.1 + k.f) * .02, k.a, Math.sin(t * .9 + k.f * 2) * .035);
   }
 });
+
+export { BARCAS, casco, estelaTex, remo, sienta };

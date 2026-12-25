@@ -6,14 +6,14 @@ const HIERRO_V = '#1f3b33', HIERRO_O = '#1c2422', ORO = '#c9a045', CALIZA = '#c4
 const CONTORNO = { x0: 300.6, x1: 387.4, z0: -83.4, z1: 201.4 };
 // huecos de la verja: lado, centro y media anchura; g: puerta grande
 const PUERTASJ = [{ l: 'n', c: 344, m: 4.6, g: 1 }, { l: 's', c: 344, m: 4.6, g: 1 }, ...[-45, 3, 62.5, 178.5].map(c => ({ l: 'o', c, m: 3.2 })), ...[-45, 3, 62.5, 123, 178.5].map(c => ({ l: 'e', c, m: 3.2 }))];
-const FUENTE = { x: 344, z: -63 }, DANZA = { x: 344, z: 153 }, TEMPLETE = { x: 328.5, z: 190.5, r: 3.7 };
+const FUENTE = { x: 344, z: -63 }, DANZA = { x: 344, z: 153 }, TEMPLETE = { x: 328.5, z: 190.5, r: 3.7 }, PICNIC = { x: 328.5, z: 15.2 };
 const QUIOSCOS = [{ x: 337, z: -53.4, a: 0, n: 1, nombre: 'Horchata y limón', cosa: 'una horchata bien fría' }, { x: 354, z: 9.4, a: Math.PI, n: 2, nombre: 'Helados', cosa: 'un helado de turrón' }, { x: 382.6, z: 172.4, a: 0, n: 3, nombre: 'Barquillos', cosa: 'un cucurucho de barquillos' }];
 const FUENTECILLAS = [[339.4, -50.5, 1.57], [311, 70, 1.57], [377, 112, -1.57], [339.6, 184, 1.57]];
 const H = Math.PI / 2;
 // x, z, giro (mira hacia +z girado)
 const BANCOS = [
   ...[17, 36, 74, 93, 112].flatMap(z => [[318.9, z, -H], [369.1, z, H]]), ...[-26, -6.5, 50, 101, 149].flatMap(z => [[311.1, z, H], [376.9, z, -H]]),
-  ...[17, 27, 37, 47].flatMap(z => [[339.9, z, H], [348.1, z, -H]]), ...[325, 334, 354, 363].map(x => [x, 6.9, Math.PI]),
+  ...[17, 27, 37, 47].flatMap(z => [[339.9, z, H], [348.1, z, -H]]), ...[325, 334, 363].map(x => [x, 6.9, Math.PI]),
   ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([s, t]) => [FUENTE.x + s * 4.9, FUENTE.z + t * 4.9, Math.atan2(-s, -t)]),
 ];
 const FAROLAS = [];
@@ -21,7 +21,7 @@ for (let z = -34, i = 0; z < 172; z += 27, i++) FAROLAS.push([i % 2 ? 311.2 : 31
 FAROLAS.push([339.5, 12.3], [348.5, 31.3], [339.5, 50.3], [336, 67], [352, 67], [334, 118.6], [354, 118.6], [340.4, 128.6], [347.6, 145], [340.4, 160], [347.6, 172], [340.4, 186], [347.7, 194], [338, -70], [350, -56], [333.4, 187], [334.1, -50.2], [357.3, 7.4], [379.2, 171.4]);
 
 // lo que ocupa cada pieza, para que no se plante un árbol encima: [x, z, _, radio]
-const ocupado = () => [...BANCOS.map(b => [b[0], b[1], 0, 1.7]), ...FAROLAS.map(f => [f[0], f[1], 0, 1.3]), [FUENTE.x, FUENTE.z, 0, 8.4], [TEMPLETE.x, TEMPLETE.z, 0, 6.6], ...QUIOSCOS.map(q => [q.x, q.z, 0, 4.4]), ...FUENTECILLAS.map(f => [f[0], f[1], 0, 1.5])];
+const ocupado = () => [...BANCOS.map(b => [b[0], b[1], 0, 1.7]), ...FAROLAS.map(f => [f[0], f[1], 0, 1.3]), [FUENTE.x, FUENTE.z, 0, 8.4], [TEMPLETE.x, TEMPLETE.z, 0, 6.6], [PICNIC.x, PICNIC.z, 0, 2.6], ...QUIOSCOS.map(q => [q.x, q.z, 0, 4.4]), ...FUENTECILLAS.map(f => [f[0], f[1], 0, 1.5])];
 // paseos cortos que unen cada puerta con los de dentro
 const accesos = () => PUERTASJ.filter(p => !p.g && p.c < 170).map(p => p.l === 'o' ? [300, 312, p.c - 2.5, p.c + 2.5] : [376, 388, p.c - 2.5, p.c + 2.5]);
 
@@ -124,7 +124,7 @@ function templete(B, addSolid) {      // quiosco de música: ocho columnas, bara
   f.torno(0, 3.62, 0, [[0, .06], [R * 1.14, .02], [R * 1.14, .1], [R * .82, .5], [R * .45, 1.02], [R * .24, 1.55], [R * .27, 1.62], [R * .1, 1.95], [.05, 2.15], [.02, 2.75]], '#7f9791', 8).bola(0, 6, 0, .15, .15, .15, ORO, 8);
   if (!baja) for (let i = 0; i < 8; i++) { const a = at(i), P = (k, y) => [a[0] * k, y, a[1] * k]; f.cinta([P(1.14, 3.73), P(.82, 4.14), P(.45, 4.66), P(.24, 5.2)], .035, '#5f7872'); }
   /* atriles y sillas que esperan a la banda */
-  for (const [u, v, a] of [[-1.3, .5, .6], [0, 1.1, 0], [1.3, .5, -.6]]) { const g = en(B.hi, x + u, z + v, a + Math.PI, .12); g.box(0, .44, 0, .4, .04, .4, '#7b4f30').box(0, .72, -.19, .4, .34, .03, '#7b4f30'); if (!baja) for (const [c, d] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) g.hueso([c, 0, d], [c, .44, d], .015, .015, HIERRO_O, 4); g.hueso([0, 0, .6], [0, 1, .6], .015, .015, HIERRO_O, 4).box(0, 1.12, .6, .46, .32, .02, '#f2efe4', -.35); }
+  for (const [u, v, a] of [[-1.3, .5, .6], [0, 1.1, 0], [1.3, .5, -.6]]) { const g = en(B.hi, x + u, z + v, a + Math.PI, .12); g.box(0, .44, 0, .4, .04, .4, '#7b4f30').box(0, .72, -.19, .4, .34, .03, '#7b4f30'); if (!baja) for (const [c, d] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) g.hueso([c, 0, d], [c, .44, d], .015, .015, HIERRO_O, 4); g.hueso([.3, 0, .78], [.3, .72, .78], .015, .015, HIERRO_O, 4).box(.3, .84, .78, .42, .28, .02, '#f2efe4'); }
 }
 
 /* ---------- fuentes ---------- */
@@ -175,4 +175,4 @@ function amueblaRetiro(city, addSolid, suelo, piedra) {
   pon(B.re, new THREE.MeshLambertMaterial({ map: laminaVerja(), vertexColors: true, transparent: true, alphaTest: .06, depthWrite: false, side: THREE.DoubleSide }), false, 2, 30); pon(B.ro, new THREE.MeshLambertMaterial({ map: laminaRotulos(), vertexColors: true }), false, 0, 1, 44, v); pon(B.ag, aguaMat(), false, 2, 1, 44, v);
 }
 
-export { QUIOSCOS, accesos, amueblaRetiro, ocupado };
+export { BANCOS, PICNIC, QUIOSCOS, TEMPLETE, accesos, amueblaRetiro, ocupado };

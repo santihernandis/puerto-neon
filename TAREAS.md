@@ -10,7 +10,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Palacio de cristal, con su laguna, cipreses en el agua, cisnes y surtidor
    - [x] Animales: patos con crías, ardillas, gorriones, palomas, pavos reales y perros con su dueño
    - [x] Verja con once puertas, dos fuentes, bancos, farolas del parque, quioscos y templete
-   - [ ] Gente del parque y cosas que hacer: alquilar una barca, músicos, corredores, picnic
+   - [x] Gente del parque y cosas que hacer: barca de alquiler, banda con música propia, corredores, merienda y bancos para sentarse
    - [ ] Luz y sonido: rayos entre las copas, hojas al viento, pájaros y agua
    - [ ] Repaso de fluidez en las cuatro calidades
 2. **Monumentos**: rehacer el modelado de todos con el mismo espíritu.
