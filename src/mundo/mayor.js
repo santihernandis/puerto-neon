@@ -100,4 +100,4 @@ function construyeMayor(tiendas) {
 }
 escucha('luces', cam => { const p = cam.position; for (const [m, d] of MAYOR.menudo) { const s = m.geometry.boundingSphere; m.visible = Math.hypot(p.x - s.center.x, p.z - s.center.z) < (gfx.low ? d * .6 : d) + s.radius * .4; } });
 
-export { construyeMayor };
+export { calado, construyeMayor };
