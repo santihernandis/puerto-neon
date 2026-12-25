@@ -6,6 +6,7 @@ import { CONSERVA } from '../contenido/conservatorio.js';
 import { Batch, clamp01, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
 import { lampSpots, portales } from '../motor/luces.js';
 import { farola } from './alumbrado.js';
+import { construyeSemaforos } from './semaforos.js';
 import { construyeCalzada, enVia, trazaVias } from './calzada.js';
 import { envejece, pintaBaches } from './firme.js';
 import { LOCALES, MEZCLA, TONES, facadeMat, shopMat, zonaDe } from './fachadas.js';
@@ -158,6 +159,7 @@ function buildCity() {
     const o = outline(l, 14), sh = new THREE.Shape(); o.forEach((p, i) => i ? sh.lineTo(p[0], -p[1]) : sh.moveTo(p[0], -p[1])); const enEsta = Math.abs(LAKE.x - l.x) < l.hw && Math.abs(LAKE.z - l.z) < l.hd, base = new THREE.ShapeGeometry(sh), g = enEsta ? recorta(base, LAKE) : base, uv = g.attributes.uv, k = l.green ? 12 : 4; g.rotateX(-Math.PI / 2); g.translate(0, l.green ? -.05 : 0, 0); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / k, uv.getY(i) / k);
     (l.green ? grass : walk).add(g, '#ffffff');
   }
+  construyeSemaforos(props);
   for (const b of BRIDGES) { asphalt.floor(b.x0, b.x1, b.z0 + 2, b.z1 - 2, .02, 14); walk.floor(b.x0, b.x1, b.z0, b.z0 + 2, .03, 4); walk.floor(b.x0, b.x1, b.z1 - 2, b.z1, .03, 4); for (const z of [b.z0, b.z1]) { props.box((b.x0 + b.x1) / 2, .5, z, b.x1 - b.x0, 1, .4, '#c9c1b0'); addSolid(b.x0 + 6, b.x1 - 6, z - .3, z + .3, 1); } for (let x = b.x0 + 14; x < b.x1; x += 17) props.box(x, -2.6, (b.z0 + b.z1) / 2, 3.4, 5, 16.4, '#b5ad9c'); props.box((b.x0 + b.x1) / 2, -.35, (b.z0 + b.z1) / 2, b.x1 - b.x0, .6, 16.2, '#b5ad9c'); }
   asphalt.floor(-420, -398, 123, 137, .01, 14); asphalt.floor(516, 524, 53, 67, .01, 14);
 
