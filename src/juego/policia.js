@@ -4,9 +4,9 @@
 const STARS = [12, 30, 52, 74, 94];      // delitos acumulados que hacen falta para cada estrella
 let report = null;
 function crime(n) {
-  heat = Math.min(100, heat + n); hidden = 0;
+  cambia.heat(Math.min(100, heat + n)); cambia.hidden(0);
   let w = 0; while (w < 5 && heat >= STARS[w]) w++;
-  if (w > wanted) { wanted = w; toast('★ Te busca la policía'); Radio.event(w > 2 ? 'muchas' : 'estrellas'); }
+  if (w > wanted) { cambia.wanted(w); toast('★ Te busca la policía'); Radio.event(w > 2 ? 'muchas' : 'estrellas'); }
 }
 // delitos menores: solo cuentan si alguien los ve y se decide a llamar
 function maybeCrime(n, base) {
@@ -15,8 +15,8 @@ function maybeCrime(n, base) {
   if (Math.random() < chance && !report) report = { n, t: law ? .3 : rand(2.5, 6), law };
 }
 function clearWanted() {
-  wanted = 0; heat = 0; hidden = 0; report = null;
-  for (const c of cops) if (!c.soldier) scene.remove(c.mesh); cops = [];
+  cambia.wanted(0); cambia.heat(0); cambia.hidden(0); report = null;
+  for (const c of cops) if (!c.soldier) scene.remove(c.mesh); cambia.cops([]);
   for (const c of [...cars]) if (c.chase && c !== P.car) removeCar(c);
   Snd.siren(0);
 }
@@ -42,7 +42,7 @@ function dragOut(k) {
 }
 function updatePolice(dt) {
   if (report && (report.t -= dt) <= 0) { const r = report; report = null; toast(r.law ? 'Una patrulla lo ha visto todo' : 'Un testigo ha llamado a la policía'); crime(r.n); }
-  if (!wanted) { heat = Math.max(0, heat - dt); Snd.siren(0); return; }
+  if (!wanted) { cambia.heat(Math.max(0, heat - dt)); Snd.siren(0); return; }
   // si estás en un local, la policía acude a la puerta
   const W = P.inside ? P.back : P, pc = P.car, home = P.inside && P.inside.id === 'casa';
   const stopped = pc && pc.y < 1 && pc.type !== 'lancha' && !pc.t.big && !pc.t.air && Math.abs(pc.v) < 5, reach = !pc || stopped;
@@ -131,7 +131,7 @@ function updatePolice(dt) {
     else k.hold = Math.min(k.hold, 0);
     placeNPC(k, dt);
   }
-  hidden = seen ? 0 : hidden + dt;
+  cambia.hidden(seen ? 0 : hidden + dt);
   if (hidden > 7 + wanted * 2.5) { clearWanted(); toast('Has despistado a la policía'); }
   Snd.siren(nearest < 70 ? 1 - nearest / 70 : 0);
 }

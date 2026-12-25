@@ -22,7 +22,7 @@ const V_ = {
     if (o.act) act(k, o.act, o.t || 60, { cerca: true, luego: () => huir(k, true) }); if (o.di) VIDA.habla.push([o.cuando || 2.6, k, o.di]); if (o.ko) knock(k, 999, false, { x: rand(-2, 2), y: 1, z: rand(-2, 2), kind: 'shot' }); return k;
   },
   coche(tipo, u, f, giro, color) { const q = V_.at(u, f), c = spawnCar(tipo, q.x, q.z, P.a + (giro || 0), color); c.keep = true; VIDA.coches.push(c); return c; },
-  sube(tipo, v, color) { const c = V_.coche(tipo, 0, 0, 0, color); c.used = true; c.driver = 'player'; P.car = c; c.v = v || 0; camIdle = 9; Snd.music(true); return c; },
+  sube(tipo, v, color) { const c = V_.coche(tipo, 0, 0, 0, color); c.used = true; c.driver = 'player'; P.car = c; c.v = v || 0; cambia.camIdle(9); Snd.music(true); return c; },
   caja(u, y, f, w, h, d, col, giro) { const q = V_.at(u, f), g = new THREE.Group(); bx(g, 0, 0, 0, w, h, d, col); g.position.set(q.x, y + (P.inside ? 0 : groundH(q.x, q.z)), q.z); g.rotation.y = P.a + (giro || 0); scene.add(g); VIDA.props.push(g); return g; },
   sala(id, dx, dz, a) { enter(place(id)); const r = P.inside; P.x = r.ox + dx; P.z = r.oz + dz; P.a = a; },
 };
@@ -71,7 +71,7 @@ function montaVida(v) {
   if (!P.inside && !P.car && P.y < 1 && !(v.id === 'pesca')) collide(P, .55, 0);
   VIDA.v = v; VIDA.t = 0; VIDA.sala = P.inside; VIDA.x = P.x; VIDA.z = P.z; if (v.pose) { P.pose = v.pose; P.poseT = 1e4; P.pw = 1; P.pc = null; }
   // la cámara empieza de cara, para que se vea qué está haciendo
-  camYaw = P.car || P.inside ? P.a : P.a + 2.5; camPitch = .3; camIdle = P.car ? 9 : 0;
+  cambia.camYaw(P.car || P.inside ? P.a : P.a + 2.5); cambia.camPitch(.3); cambia.camIdle(P.car ? 9 : 0);
 }
 function updateVida(dt) {
   if (P.inside && P.inside.id === 'casa' && VIDA.casa === null) VIDA.casa = hasMate() && !conmigo() && !VIDA.v && !(S.otro && Date.now() - S.otro.cuando < 45000) && Math.random() < .4 ? otroEnCasa() : false;
@@ -108,9 +108,9 @@ function swapHero(forzada) {
   if (!forzada) { if (wanted) return toast('Despista antes a la policía'); if (P.air || P.y > 2 || (P.car && isAir(P.car) && P.car.y > 1)) return toast('Aterriza primero'); }
   const de = P.inside ? { x: P.back.x, z: P.back.z } : { x: P.x, z: P.z }, h = S.hero ? 0 : 1, mia = guardaVida(), suya = S.otro && S.otro.h === h ? S.otro : null; VIDA.cambia = true; mate.adios = 0;
   const llega = () => {
-    if (P.car) { const c = P.car; exitCar(true); if (VIDA.coches.includes(c)) VIDA.coches.splice(VIDA.coches.indexOf(c), 1); } if (P.inside) leave(); clearWanted(); taxi = null; if (VIDA.casa) { scene.remove(VIDA.casa.mesh); } VIDA.casa = null; limpiaVida(); while (bubbles.length) dropBubble(0);
+    if (P.car) { const c = P.car; exitCar(true); if (VIDA.coches.includes(c)) VIDA.coches.splice(VIDA.coches.indexOf(c), 1); } if (P.inside) leave(); clearWanted(); cambia.taxi(null); if (VIDA.casa) { scene.remove(VIDA.casa.mesh); } VIDA.casa = null; limpiaVida(); while (bubbles.length) dropBubble(0);
     S.hero = h; S.otro = mia; S.hp = suya ? Math.max(40, suya.hp) : 100; S.armor = suya ? suya.armor : 0; S.weapon = suya && (suya.weapon === 'punos' || S.ammo[suya.weapon] > 0) ? suya.weapon : 'punos'; dressPlayer(); chute.visible = false;
-    if (!forzada && suya && Date.now() - suya.cuando < 45000) { P.x = suya.x; P.z = suya.z; P.a = camYaw = suya.a; P.y = P.vy = 0; if (suya.car) { const c = cars.find(k => k.type === suya.car && !k.driver && !k.dead && dist(k, P) < 6) || spawnCar(suya.car, P.x, P.z, P.a, suya.color); enterCar(c); } else { collide(P, .55, 0); if (suya.sala) enter(place(suya.sala)); } }
+    if (!forzada && suya && Date.now() - suya.cuando < 45000) { P.x = suya.x; P.z = suya.z; P.a = cambia.camYaw(suya.a); P.y = P.vy = 0; if (suya.car) { const c = cars.find(k => k.type === suya.car && !k.driver && !k.dead && dist(k, P) < 6) || spawnCar(suya.car, P.x, P.z, P.a, suya.color); enterCar(c); } else { collide(P, .55, 0); if (suya.sala) enter(place(suya.sala)); } }
     else montaVida(forzada || eligeVida(h));
     P.mesh.visible = !P.car; toast('', 0); return P.inside ? { x: P.back.x, z: P.back.z } : { x: P.x, z: P.z };
   };
@@ -118,12 +118,12 @@ function swapHero(forzada) {
 }
 // en las misiones de los dos, el cambio es inmediato y en el sitio
 function cambioEnMision() {
-  S.hero = S.hero ? 0 : 1; if (!P.car && !P.inside && P.y < 1 && !mate.ride && dist(mate, P) < 60 && !isWater(mate.x, mate.z)) { const x = P.x, z = P.z; P.x = mate.x; P.z = mate.z; mate.x = x; mate.z = z; camYaw = P.a = mate.a; }
+  S.hero = S.hero ? 0 : 1; if (!P.car && !P.inside && P.y < 1 && !mate.ride && dist(mate, P) < 60 && !isWater(mate.x, mate.z)) { const x = P.x, z = P.z; P.x = mate.x; P.z = mate.z; mate.x = x; mate.z = z; cambia.camYaw(P.a = mate.a); }
   dressPlayer(); dressMate(); toast(S.hero ? 'Vera\nConduce mejor' : 'Nico\nAtraca más rápido'); save();
 }
 /* ---------- transición: una línea de metro sobre el plano une a los dos ---------- */
 function planoCambio(de, h, llega, fin) {
-  paused = true; releaseAll(); Snd.engine(-1); Snd.siren(0); const el = $('cambio'), cvs = $('cambioCv'), g = cvs.getContext('2d'); el.classList.add('on');
+  cambia.paused(true); releaseAll(); Snd.engine(-1); Snd.siren(0); const el = $('cambio'), cvs = $('cambioCv'), g = cvs.getContext('2d'); el.classList.add('on');
   const W = cvs.width = Math.min(1100, innerWidth), H = cvs.height = Math.round(W * innerHeight / innerWidth), t0 = performance.now(), D = VIDA.rapido ? 60 : 2300, col = h ? '#8dff9a' : '#ff8fc0'; let a = null, hora = S.time; const h0 = S.time;
   const px = p => [(p.x - MAP.x0) * MAP.s, (p.z - MAP.z0) * MAP.s];
   const paso = now => {
@@ -135,7 +135,7 @@ function planoCambio(de, h, llega, fin) {
     for (const [p, on] of [[A, true], [B, c >= 1]]) if (on) { g.beginPath(); g.arc(p[0], p[1], 11 / v, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 5 / v; g.strokeStyle = '#140f2a'; g.stroke(); }
     const ho = (h0 + ((hora - h0 + 24) % 24) * e) % 24; $('cambioHora').textContent = String(ho | 0).padStart(2, '0') + ':' + String(ho % 1 * 60 | 0).padStart(2, '0');
     el.style.opacity = Math.min(1, k / .1, (1 - k) / .12); if (k < 1) return requestAnimationFrame(paso);
-    el.classList.remove('on'); paused = false; fin();
+    el.classList.remove('on'); cambia.paused(false); fin();
   };
   $('cambioQuien').textContent = CAST[heroId(1 - h)][0]; $('cambioQuien').style.color = '#fff'; $('cambioDonde').textContent = barrioAt(de.x, de.z); requestAnimationFrame(paso);
 }

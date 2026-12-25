@@ -12,8 +12,8 @@ function updateSky(dt) {
   }
 }
 function updateCamera(dt) {
-  if (input.camDrag || input.pitchDrag) camIdle = 0; else camIdle += dt;
-  camYaw -= input.camDrag * .008; camPitch = clamp(camPitch + input.pitchDrag * .004, .08, 1.1);
+  if (input.camDrag || input.pitchDrag) cambia.camIdle(0); else cambia.camIdle(camIdle + (dt));
+  cambia.camYaw(camYaw - (input.camDrag * .008)); cambia.camPitch(clamp(camPitch + input.pitchDrag * .004, .08, 1.1));
   input.camDrag = input.pitchDrag = 0;
   const c = P.car, fov = P.zoom ? 18 : camera.aspect < 1 ? 74 : 62; if (Math.abs(camera.fov - fov) > .5) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 10); camera.updateProjectionMatrix(); }
   if (P.zoom) { camera.position.set(P.x + Math.sin(camYaw) * .6 - Math.cos(camYaw) * .5, P.y + 1.95 + groundH(P.x, P.z), P.z + Math.cos(camYaw) * .6 + Math.sin(camYaw) * .5); camera.lookAt(P.x + Math.sin(camYaw) * 40, P.y + 1.5 - (camPitch - .3) * 26, P.z + Math.cos(camYaw) * 40); return; }
@@ -28,7 +28,7 @@ function updateCamera(dt) {
     camera.position.set(cx, cy, cz); camera.lookAt(tx, ty, tz);
     return;
   }
-  if (c && camIdle > 1.2 && Math.abs(c.v) > 1) camYaw += angDiff(c.a + (c.v < -3 ? Math.PI : 0), camYaw) * Math.min(1, dt * (c.t.plane ? 5 : c.t.big ? .8 : 3));
+  if (c && camIdle > 1.2 && Math.abs(c.v) > 1) cambia.camYaw(camYaw + (angDiff(c.a + (c.v < -3 ? Math.PI : 0), camYaw) * Math.min(1, dt * (c.t.plane ? 5 : c.t.big ? .8 : 3))));
   let d = c ? (c.t.plane ? 19 + c.v * .05 : c.t.heli ? 18 : c.t.big ? 14 : 11 + Math.abs(c.v) * .08) : 7.5;
   if (camera.aspect < 1) d *= 1.4;
   const ty = P.y + (c ? 2 : 1.8);

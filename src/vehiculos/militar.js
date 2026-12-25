@@ -87,7 +87,7 @@ function dressSoldier(k) { k.mesh = makePerson('#56633f', '#4a5437', '#3c4a2c');
 let warnT = 0;
 function updateBase(dt) {
   const inside = !P.inside && inBase(P.x, P.z) && P.y < 60; warnT -= dt;
-  if (inside && !P.dead) { if (heat < 82) { heat = 82; wanted = Math.max(wanted, 4); toast('ZONA MILITAR RESTRINGIDA\n¡Los soldados abren fuego!', 3); } hidden = 0; }
+  if (inside && !P.dead) { if (heat < 82) { cambia.heat(82); cambia.wanted(Math.max(wanted, 4)); toast('ZONA MILITAR RESTRINGIDA\n¡Los soldados abren fuego!', 3); } cambia.hidden(0); }
   for (const k of guards) {
     if (k.down) { if (T > k.down + 90 && dist({ x: k.x0, z: k.z0 }, P) > 90) { Object.assign(k, { down: 0, hp: 110, x: k.x0, z: k.z0, mesh: null }); } else continue; }
     const fight = cops.includes(k), d = Math.hypot(k.x - P.x, k.z - P.z);
@@ -110,7 +110,7 @@ function updateCopter(dt) {
   if (!wanted || c.burn) { if (!c.burn) { c.y += 8 * dt; if (c.y > 110) { removeCar(c); copter = null; } } else c.y = Math.max(0, c.y - 14 * dt); if (c.mesh) c.mesh.userData.rotor.rotation.y += dt * 30; spot.visible = false; return; }
   const W = P.inside ? P.back : P; c.orb += dt * .35; const tx = W.x + Math.sin(c.orb) * 17, tz = W.z + Math.cos(c.orb) * 17, ty = (P.inside ? 0 : P.y) + 30, k = Math.min(1, dt * .9);
   const dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz), v = Math.min(34, d * 1.2); c.x += dx / (d || 1) * v * dt; c.z += dz / (d || 1) * v * dt; c.y += (Math.max(24, ty) - c.y) * k; c.v = 0; c.a += clamp(angDiff(Math.atan2(W.x - c.x, W.z - c.z), c.a), -2 * dt, 2 * dt); c.mesh.rotation.x = v * .006; c.mesh.userData.rotor.rotation.y += dt * 30;
-  const g = dist(c, W); if (g < 70 && !P.inside) hidden = 0;
+  const g = dist(c, W); if (g < 70 && !P.inside) cambia.hidden(0);
   spot.visible = gfx.night > .2 && g < 80; if (spot.visible) { spot.position.set(c.x, c.y, c.z); _a.set(c.x - W.x, c.y, c.z - W.z); const L = _a.length(); spot.scale.set(1, L, 1); spot.quaternion.setFromUnitVectors(UP, _a.normalize()); }
   c.cool -= dt; if (c.cool <= 0 && g < 45 && !P.inside && !P.dead) { c.cool = rand(1.2, 2.4); Snd.shot(); tracer({ x: c.x, y: c.y + 1, z: c.z }, { x: P.x + rand(-1.5, 1.5), y: P.y + 1, z: P.z + rand(-1.5, 1.5) }); if (Math.random() < .35) P.car ? damageCar(P.car, 8) : hurt(7, shotImp(c, P, 2.5)); }
 }

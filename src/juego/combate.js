@@ -80,5 +80,5 @@ function attack() {
   netSend({ k: 'shot', x: P.x, y: P.y + 1.4, z: P.z, X: end.x, Y: end.y, Z: end.z });
   if (best) { if (best.remote) netHit(best, w.dmg, shotImp(P, best, 2.8)); else if (best.rider) throwRider(best, shotImp(P, best, 3), true); else if (best.t) damageCar(best, w.dmg * .45, true); else knock(best, w.dmg, true, shotImp(P, best, S.weapon === 'escopeta' ? 6.5 : 2.8)); }
   panic(P.x, P.z, 30); crime(best && !best.thug ? 2 : 1);
-  if (mission && mission.thugs) heat = Math.min(heat, 10);
+  if (mission && mission.thugs) cambia.heat(Math.min(heat, 10));
 }

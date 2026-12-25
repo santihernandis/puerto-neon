@@ -9,6 +9,6 @@ function save() {
 }
 function load(data) {
   try { const d = data || JSON.parse(localStorage.getItem(KEY)); if (!d) return;
-    if (d.v !== 2) { S = fresh(); for (const k of ['money', 'armor', 'weapon', 'ammo', 'outfit', 'outfits', 'garage', 'jobs']) if (d[k] !== undefined) S[k] = d[k]; S.moved = true; return; }      // partida del mapa anterior: se conservan dinero y pertenencias
-    S = Object.assign(fresh(), d); S.arcs = Object.assign(fresh().arcs, d.arcs); S.veraGone = false; } catch (e) { /* partida nueva */ }
+    if (d.v !== 2) { cambia.S(fresh()); for (const k of ['money', 'armor', 'weapon', 'ammo', 'outfit', 'outfits', 'garage', 'jobs']) if (d[k] !== undefined) S[k] = d[k]; S.moved = true; return; }      // partida del mapa anterior: se conservan dinero y pertenencias
+    cambia.S(Object.assign(fresh(), d)); S.arcs = Object.assign(fresh().arcs, d.arcs); S.veraGone = false; } catch (e) { /* partida nueva */ }
 }

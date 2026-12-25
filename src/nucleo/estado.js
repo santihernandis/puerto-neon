@@ -27,3 +27,21 @@ let cars = [], peds = [], cops = [], fx = [], pickups = [];
 let wanted = 0, heat = 0, hidden = 0, T = 0, paused = true, started = false;
 let camYaw = Math.PI, camPitch = .4, camIdle = 9;
 let mission = null, waypoint = null, taxi = null;
+
+// Los demás archivos leen estas variables, pero solo se cambian desde aquí: cambia.paused(true)
+const cambia = {
+  S(v) { return S = v; },
+  hidden(v) { return hidden = v; },
+  heat(v) { return heat = v; },
+  cops(v) { return cops = v; },
+  wanted(v) { return wanted = v; },
+  camPitch(v) { return camPitch = v; },
+  camYaw(v) { return camYaw = v; },
+  taxi(v) { return taxi = v; },
+  camIdle(v) { return camIdle = v; },
+  mission(v) { return mission = v; },
+  started(v) { return started = v; },
+  waypoint(v) { return waypoint = v; },
+  T(v) { return T = v; },
+  paused(v) { return paused = v; },
+};

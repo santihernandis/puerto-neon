@@ -9,11 +9,11 @@ const CAST = {
 let scene_ = null;
 // lines: [quién, texto] o {choice:[[texto, función]]}
 function talkScene(lines, done) {
-  if (P.car) P.car.v *= .2; scene_ = { lines, i: -1, done }; paused = true; releaseAll(); Radio.frame(0, true); Snd.engine(-1); Snd.siren(0); $('dlg').classList.add('on'); cineStart(lines); nextLine();
+  if (P.car) P.car.v *= .2; scene_ = { lines, i: -1, done }; cambia.paused(true); releaseAll(); Radio.frame(0, true); Snd.engine(-1); Snd.siren(0); $('dlg').classList.add('on'); cineStart(lines); nextLine();
 }
 function nextLine() {
   const s = scene_; if (!s) return; const l = s.lines[++s.i];
-  cineLine(l); if (!l) { scene_ = null; cineEnd(); $('dlg').classList.remove('on'); paused = false; if (s.done) s.done(); return; }
+  cineLine(l); if (!l) { scene_ = null; cineEnd(); $('dlg').classList.remove('on'); cambia.paused(false); if (s.done) s.done(); return; }
   document.body.classList.toggle('elige', !!l.choice); const box = $('dlgChoices'); box.textContent = ''; $('dlgNext').style.display = l.choice ? 'none' : '';
   if (l.choice) { l.choice.forEach(([t, f], k) => { const b = document.createElement('button'); b.className = 'btn' + (k ? '' : ' main'); b.textContent = t; b.onclick = e => { e.stopPropagation(); const more = f(); if (more) s.lines.splice(s.i + 1, 0, ...more); nextLine(); }; box.appendChild(b); }); return; }
   const c = CAST[l[0]] || [l[0], '#fff']; $('dlgWho').textContent = c[0]; $('dlgWho').style.color = c[1]; $('dlgFace').textContent = c[0].replace(/^(La|El|Don|Inspectora) /, '')[0]; $('dlgFace').style.background = c[1]; $('dlgText').textContent = CINE.on ? '' : l[1];
@@ -220,3 +220,4 @@ const HEIST_EXIT = S_('CIB NEP', .55, 1, -2);
 function clearBags() { for (const b of bags) scene.remove(b); bags.length = 0; }
 // escena en la taberna: La Chata comenta cómo va la historia
 const CHATA = ['El que trabaja aquí come aquí. Lo del paquete sigue en pie.', 'Cuentan que hay un coche rojo muy mal aparcado.', 'Esa chica conduce como si la persiguiera alguien. Y suele perseguirla alguien.', 'En el Rastro andan revueltos con Los Cangrejos.', 'El Marqués… Ese no compra casas, compra miedos.', 'Mañana abro a las siete. Pase lo que pase.', 'Para pelear con uno así hace falta dinero. Mucho.', 'Vera tiene algo dentro que no cuenta. Dale tiempo.', 'Las cosas grandes, en la pizarra. Que luego se olvidan.', 'Comed algo antes. Los golpes, con el estómago lleno.', 'Ya falta poco, hijos.', 'Míralos. Y yo que no daba un duro por vosotros.', 'Cuarenta y un años abriendo a las siete. Y los que queden.'];
+function ponSubT(v) { return subT = v; }

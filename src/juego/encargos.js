@@ -8,7 +8,7 @@ scene.add(starter);
 const START = curbAt('SBE TRI', .72, 1, 2);   // junto a tu piso
 
 function roadSpot(minD) { for (;;) { const e = pick(ROADS), p = laneAt(e, Math.random() < .5 ? 1 : -1, rand(12, Math.max(13, e.len - 12))); if (dist(p, P) > minD) return p; } }
-function startTaxi() { taxi = { stage: 0, n: 0 }; nextFare(); }
+function startTaxi() { cambia.taxi({ stage: 0, n: 0 }); nextFare(); }
 function nextFare() { taxi.stage = 0; taxi.target = roadSpot(60); toast('Recoge al pasajero'); }
 function updateTaxi() {
   if (!taxi || !P.car) return;
@@ -21,14 +21,14 @@ function updateTaxi() {
 
 const MISSIONS = [];      // se rellenan en historia.js
 function startMission() {
-  const d = MISSIONS[S.mission % MISSIONS.length], go = () => { mission = { d }; taxi = null; d.start(mission); toast(d.act ? d.act + '\n' + d.name : d.name, 3); };
+  const d = MISSIONS[S.mission % MISSIONS.length], go = () => { cambia.mission({ d }); cambia.taxi(null); d.start(mission); toast(d.act ? d.act + '\n' + d.name : d.name, 3); };
   d.intro ? talkScene(d.intro, go) : go();
 }
 function failMission(why) {
   if (!mission) return;
   if (mission.d.end) mission.d.end(mission);
   if (mission.car && P.car !== mission.car && cars.includes(mission.car)) removeCar(mission.car);
-  mission = null; if (why) { toast('Misión fallida\n' + why); Snd.fail(); }
+  cambia.mission(null); if (why) { toast('Misión fallida\n' + why); Snd.fail(); }
 }
 function updateMission(dt) {
   starter.visible = !mission && !P.inside;
@@ -43,7 +43,7 @@ function updateMission(dt) {
 }
 function finishMission() {
     const m = mission, d = m.d, pay = d.pay; if (d.end) d.end(m);
-    mission = null; if (d.side) { S.favors++; if (d.win) d.win(); } else S.mission++;
+    cambia.mission(null); if (d.side) { S.favors++; if (d.win) d.win(); } else S.mission++;
     earn(pay); Snd.win(); S.rep = Math.min(100, S.rep + 1);
     const msg = `${d.side ? 'ENCARGO COMPLETADO' : 'MISIÓN SUPERADA'}${pay ? `\n+${pay} €` : ''}` + (!d.side && S.mission === MISSIONS.length ? '\n¡La isla de Madrid es vuestra!' : ''), out = typeof d.outro === 'function' ? d.outro(m) : d.outro;
     const fin = () => { toast(msg, 4); save(); }; if (TEST.on && !m.forzada) marca(TEST.id); out ? talkScene(out, fin) : fin();

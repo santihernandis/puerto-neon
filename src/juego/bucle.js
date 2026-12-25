@@ -2,8 +2,8 @@
 'use strict';
 /* ---------- bucle ---------- */
 function update(dt) {
-  T += dt; updateBubbles(dt);
-  updatePlayer(dt); OUT = outdoors();
+  cambia.T(T + (dt)); updateBubbles(dt);
+  updatePlayer(dt); ponOUT(outdoors());
   for (const c of [...cars]) { if (c.ai && !c.dead) trafficAI(c, dt); moveCar(c, dt); }
   for (const c of [...cars]) if ((c.driver === 'npc' && !c.keep && dist(c, P) > 230) || (c.traffic && !c.driver && !c.used && !P.inside && dist(c, P) > 130)) removeCar(c);
   if (cars.filter(c => c.ai).length < Q().cars && Math.random() < dt * 2) spawnTraffic(true);
@@ -14,7 +14,7 @@ function update(dt) {
   const t = target();
   beacon.visible = !!t && !P.inside;
   if (beacon.visible) { beacon.position.set(t.x, 15, t.z); beacon.rotation.y += dt; beacon.material.opacity = clamp(dist(P, t) / 60, .12, .4); }
-  if (waypoint && !P.inside && dist(P, waypoint) < 7) { waypoint = null; toast('Has llegado'); }
+  if (waypoint && !P.inside && dist(P, waypoint) < 7) { cambia.waypoint(null); toast('Has llegado'); }
 }
 
 const GARAGE = i => { const p = curbAt('SBE TRI', .28 + i * .09, 1, -1.6); return [p.x, p.z, p.along]; };
@@ -26,17 +26,17 @@ function parkedCars() {
   S.garage.forEach((type, i) => spawnCar(type, ...GARAGE(i), '#c77dff'));
 }
 function initGame(canvas) {
-  initGfx(canvas); renderer = gfx.renderer;
+  initGfx(canvas); ponRenderer(gfx.renderer);
   buildCity(); scene.add(city); indexSolids();
   ['casa', 'armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao'].forEach((id, i) => buildInterior(id, i, scene));
   buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); buildVecinos(); scene.add(chute, spot, hoop, ring); montaLuces();
 }
 function startGame() {
   const home = places.find(p => p.id === 'casa');
-  P.x = S.x || home.x + home.nx; P.z = S.z || home.z + home.nz; P.a = camYaw = home ? Math.atan2(home.nx, home.nz) : 0;
+  P.x = S.x || home.x + home.nx; P.z = S.z || home.z + home.nz; P.a = cambia.camYaw(home ? Math.atan2(home.nx, home.nz) : 0);
   if (S.hp <= 0) S.hp = 100;
   dressPlayer(); parkedCars();
   for (let i = 0; i < Q().cars; i++) spawnTraffic(false);
   for (let i = 0; i < Q().peds; i++) spawnPed(false);
-  started = true;
+  cambia.started(true);
 }
