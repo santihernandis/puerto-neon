@@ -17,19 +17,19 @@ const endGap = n => n.cl + (n.rb ? 3 : 1);
 const laneAt = (e, dir, t, k) => edgePt(e, dir > 0 ? t : e.len - t, ejeCarril(e, dir, Math.min(k || 0, Math.max(0, carriles(e, dir) - 1))));
 const azarCarril = (e, dir) => Math.random() * carriles(e, dir) | 0, sentido = e => e.uni || Math.random() < .5 ? 1 : -1;
 /* ---------- aparecer y desaparecer ---------- */
-const alcance = () => clamp(Q().far * .92, 172, 330);      // hasta dónde hay tráfico: lo que alcanza la vista
+const alcance = () => clamp(Q().far * .92, 172, 270);      // hasta dónde hay tráfico: lo que alcanza la vista
 const enVista = (p, d) => Math.abs(angDiff(Math.atan2(p.x - P.x, p.z - P.z), camYaw)) < 1 && !blockedLine(p, P) && d < alcance();
 const ENTORNO = { x: 1e9, z: 0, l: [] };
 function callesCerca() {
   if (Math.hypot(ENTORNO.x - P.x, ENTORNO.z - P.z) < 25) return ENTORNO.l; ENTORNO.x = P.x; ENTORNO.z = P.z; const R = alcance();
   // las calles anchas y las que se ven desde aquí salen más veces en el sorteo
   const l = ROADS.filter(e => { const t = clamp((P.x - e.a.x) * e.dx + (P.z - e.a.z) * e.dz, 0, e.len); return e.len > 30 && Math.hypot(e.a.x + e.dx * t - P.x, e.a.z + e.dz * t - P.z) < R; });
-  ENTORNO.v = new Set(l.filter(e => [.1, .3, .5, .7, .9].some(f => !blockedLine(edgePt(e, e.len * f, 0), P)))); return ENTORNO.l = l.flatMap(e => Array(Math.max(1, e.car | 0) * (ENTORNO.v.has(e) ? 5 : 1)).fill(e));
+  ENTORNO.v = new Set(l.filter(e => [.1, .3, .5, .7, .9].some(f => !blockedLine(edgePt(e, e.len * f, 0), P)))); return ENTORNO.l = l.flatMap(e => Array(Math.max(1, e.car | 0) * (ENTORNO.v.has(e) ? 9 : 1)).fill(e));
 }
 function spawnTraffic(far) {
   const R = alcance(), L = callesCerca(), v = P.car ? P.car.v : 0; if (!L.length) return;
   for (let tries = 0; tries < 70; tries++) {
-    const e = pick(L), dir = sentido(e), k = azarCarril(e, dir), p = laneAt(e, dir, rand(e.a.cl + 2, e.len - e.b.cl - 2), k), d = dist(p, P); if (d > (ENTORNO.v.has(e) ? R : 150) || cars.some(c => dist(c, p) < 11)) continue;
+    const e = pick(L), dir = sentido(e), k = azarCarril(e, dir), p = laneAt(e, dir, rand(e.a.cl + 2, e.len - e.b.cl - 2), k), d = dist(p, P); if (d > (ENTORNO.v.has(e) ? R : 115) || cars.some(c => dist(c, p) < 11)) continue;
     // a la vista solo aparecen en el fondo; conduciendo, casi todos por delante
     if (far && (d < 45 || d < R * .72 && enVista(p, d))) continue; if (far && v > 8 && tries < 45 && (p.x - P.x) * Math.sin(P.a) + (p.z - P.z) * Math.cos(P.a) < d * .2) continue;
     const c = spawnCar(Math.random() < .035 ? 'blindado' : cocheDeCalle(), p.x, p.z, Math.atan2(e.dx * dir, e.dz * dir));
@@ -40,8 +40,8 @@ function spawnTraffic(far) {
 function renuevaTrafico(dt) {
   const R = alcance(), v = P.car ? Math.abs(P.car.v) : 0; let n = 0;
   for (const c of [...cars]) { const d = dist(c, P), atras = v > 10 && (c.x - P.x) * Math.sin(P.a) + (c.z - P.z) * Math.cos(P.a) < -d * .4;
-    if (c.driver === 'npc' && !c.keep && (d > R + 40 || atras && d > 120 || d > 175 && Math.random() < dt * 2 && !(ENTORNO.v && ENTORNO.v.has(c.ai && c.ai.e)) && blockedLine(c, P)) || c.traffic && !c.driver && !c.used && !P.inside && d > 130) removeCar(c); else if (c.ai) n++; }
-  if (n < Q().cars && Math.random() < dt * (v > 10 ? 14 : 6)) spawnTraffic(true);
+    if (c.driver === 'npc' && !c.keep && (d > R + 40 || atras && d > 120 || d > 140 && Math.random() < dt * 2 && !(ENTORNO.v && ENTORNO.v.has(c.ai && c.ai.e)) && blockedLine(c, P)) || c.traffic && !c.driver && !c.used && !P.inside && d > 130) removeCar(c); else if (c.ai) n++; }
+  if (n < Q().cars && Math.random() < dt * (v > 10 ? 26 : 12)) spawnTraffic(true);
 }
 /* ---------- conducir ---------- */
 function nextStreet(ai) {
