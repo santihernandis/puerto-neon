@@ -4,6 +4,7 @@ import { avisa, crime, dropMoney, hurt, netHit } from '../nucleo/eventos.js';
 import { TELAS } from '../contenido/habitantes.js';
 import { P, S, T, camYaw, cops, melee_, peds } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
+import { alturaDe } from '../motor/relieve.js';
 import { Q } from '../motor/gfx.js';
 import { PLAZAS } from '../mundo/alumbrado.js';
 import { groundH } from '../mundo/world.js';
@@ -12,6 +13,7 @@ import { EDGES, edgePt, isWater } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
 import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
 import { particle, tracer } from '../motor/efectos.js';
+import { escondido } from '../motor/oclusion.js';
 import { damageCar } from '../vehiculos/danos.js';
 import { remata, sacude, tambaleo } from './cuerpo.js';
 import { startRag } from './ragdoll.js';
@@ -44,7 +46,7 @@ function walkTo(p, tx, tz, sp, dt) {
   p.x += Math.sin(h) * v * dt; p.z += Math.cos(h) * v * dt;
 }
 function placeNPC(p, dt) {
-  const vis = p.mesh.visible = dist(p, P) < Q().pfar; if (!vis) return;
+  const vis = p.mesh.visible = dist(p, P) < Q().pfar && !(!p.room && escondido(p.x, alturaDe(p.x, p.z), p.z, 1.5, 3)); if (!vis) return;
   p.mesh.position.set(p.x, p.room ? pisoDe(p.room, p.x, p.z) : groundH(p.x, p.z), p.z); p.mesh.rotation.set(0, p.a, 0, 'YXZ');
   const tr = tambaleo(p, dt || 0); if (tr) p.mesh.position.x = p.x, p.mesh.position.z = p.z; if (p.hitT > 0) p.hitT -= dt || 0; if (p.golpeo > 0) p.golpeo -= dt || 0; if (p.kick) p.kick = p.mesh.kick = Math.max(0, p.kick - (dt || 0) * 2.6);
   animatePerson(p.mesh, T + p.phase, Math.max(p.speed, tr * 1.3), p.aim); applyPose(p.mesh, p, dt || 0); updateHead(p.mesh, dist(p, P), p.aim || p.thug || p.pose === 'encara' || p.pose === 'molesto' ? 'enfado' : p.pose === 'risa' || p.pose === 'habla' ? 'alegre' : p.pose === 'huye' || p.pose === 'manos' || p.pose === 'miedo' || p.pose === 'cartera' || p.flee > 0 || p.scared || p.hitT > 0 ? 'miedo' : 'neutro', p.flee > 0 ? null : p.mirada ? p.mirada : P, dt); remata(p.mesh, dt || 0, p, p.aim);

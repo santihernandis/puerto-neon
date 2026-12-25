@@ -28,7 +28,7 @@ function montaLuces() {
 
 /* ---------- cada fotograma ---------- */
 const lzV = new THREE.Vector3(), lzM = new THREE.Vector3(); let lzT = 0, lzK = 0;
-const conFaros = c => (c.driver || c.ai || c === P.car) && !c.dead && !c.flat && !c.t.air && c.type !== 'lancha' && c.mesh.visible;
+const conFaros = c => (c.driver || c.ai || c === P.car) && !c.dead && !c.flat && !c.t.air && c.type !== 'lancha' && (c.mesh.visible || c.tapado);
 const alturaFaro = c => c.type === 'moto' ? .95 : BODIES[c.type] ? BODIES[c.type].nose - .1 : c.t.big ? 1.2 : .9;
 function rayosDe(c, fx, fz) {      // hasta dónde llega cada rayo antes de dar con una pared u otro coche
   const R = c.rayos || (c.rayos = new Float32Array(RAYOS).fill(30)), max = 46;

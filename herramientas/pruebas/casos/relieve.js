@@ -3,7 +3,7 @@
 const { abrir } = require('../navegador');
 (async () => {
   const { b, p, errs } = await abrir('minima', { width: 480, height: 270 }); let mal = 0;
-  const r = await p.evaluate(`(() => { const o = [], di = (t, ok, d) => o.push([t, !!ok, d]), h = k => alturaDe(NODES[k].x, NODES[k].z), u = (n, f) => { for (let i = 0; i < n; i++) { if (f) f(i); update(1 / 30); } };
+  const r = await p.evaluate(`(() => { OCL.on = false; descubre(); const o = [], di = (t, ok, d) => o.push([t, !!ok, d]), h = k => alturaDe(NODES[k].x, NODES[k].z), u = (n, f) => { for (let i = 0; i < n; i++) { if (f) f(i); update(1 / 30); } };
     paused = true; skipTalk(); Q().cars = 0; Q().peds = 0; const calle = () => { for (const c of [...cars]) removeCar(c); for (const q of peds) scene.remove(q.mesh); peds.length = 0; clearWanted(); S.hp = 100; P.invul = 1e9; }; calle();
     const suelto = (x, z, a) => { P.car = null; P.inside = null; P.dead = 0; P.x = x; P.z = z; P.y = 0; P.vx = P.vz = P.vy = 0; P.a = a; camYaw = a; input.x = input.y = 0; input.a = input.b = false; };
     // cotas

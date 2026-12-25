@@ -4,7 +4,7 @@ const { abrir } = require('../navegador');
 (async () => {
   const { b, p, errs } = await abrir('minima', { width: 480, height: 270 }); let mal = 0;
   const r = await p.evaluate(`(() => { const o = [], di = (t, ok, d) => o.push([t, !!ok, d]), u = (n, f) => { for (let i = 0; i < n; i++) { if (f) f(i); update(1 / 30); } };
-    paused = true; skipTalk(); Q().cars = 0; Q().peds = 0; for (const c of [...cars]) removeCar(c); for (const q of peds) scene.remove(q.mesh); peds.length = 0; S.hp = 100; P.invul = 1e9;
+    paused = true; skipTalk(); OCL.on = false; descubre(); Q().cars = 0; Q().peds = 0; for (const c of [...cars]) removeCar(c); for (const q of peds) scene.remove(q.mesh); peds.length = 0; S.hp = 100; P.invul = 1e9;
     const calles = EDGES.filter(e => !e.ped && !e.quiet && e.len > 40), suelo = city.children.filter(g => /^suelo_/.test(g.name)), capa = n => suelo.find(g => g.name === 'suelo_' + n);
     di('hay ocho pavimentos y calcomanías', ['granito', 'loseta', 'losa', 'adoquin', 'espiga', 'botones', 'asfalto', 'bordillo', 'calco'].filter(n => capa(n)).length === 9, suelo.map(g => g.name.slice(6)).join(' '));
     { let bien = 0, n = 0; for (const e of calles) for (const s of [-1, 1]) { const m = e.len * .5, a = edgePt(e, m, s * (e.hw - 1.2)), c = edgePt(e, m, s * (e.hw + 1.2)); if (enVia(c.x, c.z)) continue; n++; const h = hundido(a.x, a.z), k = hundido(c.x, c.z); if (h > .11 && h < .15 && k === 0) bien++; } di('la calzada queda unos 12 cm por debajo de la acera', bien === n, bien + ' de ' + n); }

@@ -227,7 +227,7 @@ function buildCity() {
     if (y0 && !opt.place && q() < .5) { const g = new THREE.BoxGeometry(4, .08, 1.3); g.rotateX(.36); g.translate((q() - .5) * W, 3.4, D + .7); F.add(props, g, ['#8c2f2f', '#2f5d50', '#b98a3a', '#33507a'][(q() * 4) | 0]); }
     const S2 = (u0_, v0_, u1, v1, du, dv) => { const P = (u, v) => { const p = F.pt(u, v); return [p[0], .055, p[1]]; }; shade.quad(P(u1, v1), P(u0_, v0_), P(u0_ + du - dv * .0, v0_ + dv), P(u1 + du, v1 + dv), [[.5, .5], [.5, .5], [1, .5], [1, .5]], '#ffffff'); };
     S2(-W, D, W, D, 0, 2.2); S2(W, D, W, -D, 2.2, 0); S2(-W, -D, -W, D, -2.2, 0);
-    F.solid(0, 0, W * 2, D * 2, h); return F;
+    F.solid(0, 0, W * 2, D * 2, h); solids[solids.length - 1].opaco = h; return F;
   };
   const door = (F, v, sp, noCanopy) => {   // portal de un local
     F.box(0, 1.75, v + .1, 4.2, 3.5, .3, '#3a3734'); if (!noCanopy) { F.box(0, 4.05, v + 1, 9, .3, 2.2, '#2f2d2c'); F.box(0, 4.05, v + 2.12, 9, .32, .06, sp.color); }
@@ -276,7 +276,7 @@ function buildCity() {
 
   const flat = (map, o) => new THREE.MeshLambertMaterial(Object.assign({ map, vertexColors: true }, o));
   construyeCalzada(B);
-  for (const [b, m] of [[grass, flat(groundTex('#5f7f3c', .35, .7))], [sand, flat(groundTex('#dcc59a', .13, .22))]]) city.add(b.chunks(m, false, 5));      // después de lo que tienen encima: menos píxeles pintados dos veces
+  for (const [b, m] of [[grass, flat(groundTex('#5f7f3c', .35, .7))], [sand, flat(groundTex('#dcc59a', .13, .22))]]) { const g = b.chunks(m, false, 5); g.name = 'terreno'; city.add(g); }      // después de lo que tienen encima: menos píxeles pintados dos veces
   city.add(marks.chunks(flat(null, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   city.add(props.chunks(flat(null), true), wood.mesh(flat(null), true), leaves.chunks(flat(null, { side: THREE.DoubleSide }), true), shops.chunks(shopMat(), true));
   facades.forEach((b, i) => { const m = b.chunks(facadeMat(i, 11 + i * 7), true, 0); if (i === 0) ponWindowMat(m.material); city.add(m); });

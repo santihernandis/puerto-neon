@@ -38,7 +38,7 @@ function construyeCosta() {
   }
   for (const b of BAJADAS) if (b.L > 0) escalones(piedra, b);
   const mr = new THREE.MeshLambertMaterial({ map: groundTex('#d8d0c4', .3, .5), vertexColors: true, side: THREE.DoubleSide }), ma = new THREE.MeshLambertMaterial({ map: groundTex('#dcc59a', .13, .22), vertexColors: true }), mp = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const G = new THREE.Group(); G.userData.fijo = 'abs'; G.add(roca.chunks(mr, true), arena.chunks(ma), piedra.chunks(mp, true));
+  const G = new THREE.Group(); G.userData.fijo = 'abs'; G.add(roca.chunks(mr, true), arena.chunks(ma), piedra.chunks(mp, true)); for (const g of G.children) g.name = 'terreno';
   const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4, depthWrite: false, map: canvasTex(512, 64, (g, w, h) => { for (let x = 0; x < w; x++) { const e = h * (.35 + .3 * cloudField[(x >> 1) + 256 * 40] + .12 * Math.sin(x / w * 18.85)); for (let y = 0; y < h; y++) { const a = Math.max(0, 1 - Math.abs(y - e) / 9) * (.4 + cloudField[((y * 4) & 255) * 256 + ((x * 3) & 255)]); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, 1, 1); } } }) });
   const m = espuma.mesh(mat, false, false); G.add(m); city.userData.foam = m; city.add(G);
 }

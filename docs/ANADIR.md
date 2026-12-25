@@ -60,3 +60,7 @@ La lógica del juego es llana: coloca las cosas con «y» medida desde el suelo 
 ## Suelos
 
 `src/motor/pavimentos.js` tiene los pavimentos (`PIEZAS`): cada uno es una función que da altura y color, y de ahí salen la textura y su relieve. Para añadir uno, crea su ficha y asígnalo a un barrio en `ACERAS_` o `PEATON` (`src/mundo/calzada.js`). La calzada va hundida `HONDO` metros: `hundido(x, z)` dice cuánto baja en un punto y `enVia(x, z)` si es calzada. Lo que se pinte en `asphalt`, `marks` o `calco` sobre una calle baja solo. El desgaste (parches, grietas, tapas, baches, badenes) está en `src/mundo/firme.js`.
+
+## Fluidez: lo que tapan los edificios
+
+`src/motor/oclusion.js` no dibuja lo que queda detrás de las casas. Tapan los obstáculos con `opaco` (su altura maciza): ponlo solo en edificios cerrados, nunca en arcos o soportales. Lo que se añada a `city` o lleve `userData.fijo` participa solo si no se mueve. La prueba `oclusion` compara la imagen con y sin ello.

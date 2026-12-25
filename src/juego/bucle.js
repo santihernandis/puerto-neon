@@ -12,6 +12,7 @@ import { construyeCosta } from '../mundo/costa.js';
 import { PARKED2 } from '../mundo/mapa2.js';
 import { indexSolids } from '../motor/colisiones.js';
 import { updateFx } from '../motor/efectos.js';
+import { preparaOclusion } from '../motor/oclusion.js';
 import { poseRider, removeCar, spawnCar } from '../vehiculos/vehiculos.js';
 import { spawnTraffic, trafficAI } from '../vehiculos/trafico.js';
 import { moveCar } from '../vehiculos/conduccion.js';
@@ -63,7 +64,7 @@ function initGame(canvas) {
   initGfx(canvas); ponRenderer(gfx.renderer);
   preparaRelieve(); buildCity(); construyeCosta(); scene.add(city); indexSolids();
   ['casa', 'armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao'].forEach((id, i) => buildInterior(id, i, scene));
-  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); avisa('montar vecinos'); scene.add(chute, spot); avisa('montar'); montaLuces(); aplicaRelieve();
+  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); avisa('montar vecinos'); scene.add(chute, spot); avisa('montar'); montaLuces(); aplicaRelieve(); preparaOclusion([city, ...scene.children.filter(o => o !== city && o.userData.fijo)]);
 }
 function startGame() {
   const home = places.find(p => p.id === 'casa');
