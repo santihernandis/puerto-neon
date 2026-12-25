@@ -10,7 +10,7 @@ import { groundH } from '../mundo/world.js';
 import { personGeos } from '../personajes/persona.js';
 import { isWater } from '../mundo/madrid.js';
 import { enMar } from '../mundo/relieve.js';
-import { collide } from '../motor/colisiones.js';
+import { collide, pisoDe } from '../motor/colisiones.js';
 import { clerks } from '../juego/robos.js';
 import { LOOKS, MOODS, VISEME, clothTex, filmMats, makeActor, plain } from '../personajes/rostro.js';
 import { VECINOS } from './vecinos.js';
@@ -52,8 +52,9 @@ const personShared = g => Object.values(personGeos).some(l => l.includes(g));
 const SLOTS = [[-.56, 0], [.56, 0], [-.05, -.95], [.95, -.85], [-1, -.85]];
 // busca un hueco despejado cerca, con sitio para la cámara y la luz de cara
 function cineSpot() {
-  const C = CINE, ins = P.inside; C.air = !ins && (P.y > 3 || enMar(P.x, P.z)); C.y = ins ? 0 : C.air ? Math.max(P.y, 1) : 0;
+  const C = CINE, ins = P.inside; C.air = !ins && (P.y > 3 || enMar(P.x, P.z)); C.y = ins ? pisoDe(ins, P.x, P.z) : C.air ? Math.max(P.y, 1) : 0;
   const free = (x, z, r) => {
+    if (ins && ins.pisable) return ins.pisable(x, z) && !collide({ x, z }, r, 0, ins.boxes);
     if (ins) { if (Math.abs(x - ins.ox) > ins.W / 2 - r || Math.abs(z - ins.oz) > ins.D / 2 - r) return false; return !collide({ x, z }, r, 0, ins.boxes); }
     return !isWater(x, z) && !collide({ x, z }, r, 0) && !cars.some(c => Math.hypot(c.x - x, c.z - z) < r + 1.9);
   };

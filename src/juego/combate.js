@@ -9,7 +9,7 @@ import { luzBreve } from '../motor/luces.js';
 import { groundH } from '../mundo/world.js';
 import { animatePerson } from '../personajes/persona.js';
 import { Snd } from '../motor/audio.js';
-import { blockedLine } from '../motor/colisiones.js';
+import { blockedLine, pisoDe } from '../motor/colisiones.js';
 import { burst, tracer } from '../motor/efectos.js';
 import { throwRider } from '../vehiculos/vehiculos.js';
 import { damageCar } from '../vehiculos/danos.js';
@@ -95,7 +95,8 @@ function attack() {
     if (s < score && !blockedLine(P, t)) { score = s; best = t; }
   }
   if (best) P.a = Math.atan2(best.x - P.x, best.z - P.z); else P.a = aim;
-  const end = best ? { x: best.x, y: (best.y || 0) + 1.2, z: best.z } : { x: P.x + Math.sin(P.a) * w.range, y: 1.4, z: P.z + Math.cos(P.a) * w.range };
+  const suelo = pisoDe(P.inside, P.x, P.z);
+  const end = best ? { x: best.x, y: (best.y || 0) + 1.2 + (P.inside ? pisoDe(P.inside, best.x, best.z) : 0), z: best.z } : { x: P.x + Math.sin(P.a) * w.range, y: 1.4 + suelo, z: P.z + Math.cos(P.a) * w.range };
   if (!P.car) { P.mesh.rotation.set(0, P.a, 0, 'YXZ'); animatePerson(P.mesh, T, P.speed, true); remata(P.mesh, 0, P, true); }      // el cañón ya apunta cuando sale el disparo
   const mz = !P.car && !zoom && muzzle(P.gun, P, S.weapon); if (S.weapon === 'escopeta') for (let i = 0; i < 4; i++) tracer(mz || { x: P.x + Math.sin(P.a), y: P.y + 1.4, z: P.z + Math.cos(P.a) }, { x: end.x + rand(-.8, .8), y: end.y + rand(-.4, .4), z: end.z + rand(-.8, .8) });
   else tracer(mz || { x: P.x + Math.sin(P.a), y: P.y + 1.4, z: P.z + Math.cos(P.a) }, end);

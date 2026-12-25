@@ -33,6 +33,7 @@ function collide(o, rad, y, list) {
   return hit;
 }
 function blockedLine(a, b) {
+  const sala = a.room || b.room || a.inside || b.inside; if (sala) return !!sala.tapa && sala.tapa(a, b);
   const n = Math.ceil(dist(a, b) / 3);
   for (let i = 1; i < n; i++) {
     const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n;

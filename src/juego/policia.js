@@ -9,7 +9,7 @@ import { inBase } from '../mundo/mapa2.js';
 import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
 import { vira } from '../vehiculos/dinamica.js';
-import { blockedLine, collide } from '../motor/colisiones.js';
+import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
 import { tracer } from '../motor/efectos.js';
 import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
 import { drivable, laneAt } from '../vehiculos/trafico.js';
@@ -145,7 +145,7 @@ function updatePolice(dt) {
     k.cool -= dt;
     if (k.aim && k.cool <= 0) {
       face(P); k.cool = rand(1, 1.9) - wanted * .1; const gk = k.soldier ? 'fusil' : 'pistola'; Snd.shot(gk, d); const kg = k.mesh.userData.hand.children[0];
-      tracer((kg && muzzle(kg, k, gk)) || { x: k.x, y: 1.4, z: k.z }, { x: P.x + rand(-1, 1), y: P.y + 1.2, z: P.z + rand(-1, 1) });
+      tracer((kg && muzzle(kg, k, gk)) || { x: k.x, y: 1.4 + pisoDe(k.room, k.x, k.z), z: k.z }, { x: P.x + rand(-1, 1), y: P.y + 1.2 + pisoDe(k.room, P.x, P.z), z: P.z + rand(-1, 1) });
       if (Math.random() < .5) { if (pc && P.car) damageCar(pc, pc.t.big ? 1 : 5); else hurt((k.soldier ? 3 : 5) + wanted, shotImp(k, P, 2.8)); }
       if (P.dead) return;
     }

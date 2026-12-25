@@ -3,8 +3,9 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#140f2a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none}
 canvas#game.gone{filter:grayscale(.85) contrast(1.1) brightness(.85)}
 #rob{display:none;position:absolute;left:50%;top:calc(172px + var(--t));transform:translateX(-50%);width:200px;height:14px;border:2px solid #fffc;border-radius:8px;background:#0008;overflow:hidden}
+#vig{display:none;position:absolute;left:50%;top:calc(192px + var(--t));transform:translateX(-50%);width:170px;height:18px;border-radius:9px;background:#0009;overflow:hidden;text-align:center;pointer-events:none}#vig b{position:relative;z-index:1;font:700 11px/18px system-ui,sans-serif;color:#fff;letter-spacing:.06em}#vig i{position:absolute;left:0;top:0;height:100%;width:0;background:#7d8a86}#vig.ojo i{background:#d97a1f}#vig.mal i{background:#d3202e}
 #rob i{display:block;height:100%;width:0;background:#4ade80}
-@media (max-height:460px){#rob{top:calc(14px + var(--t))}#objective{top:calc(38px + var(--t))}}
+@media (max-height:460px){#rob{top:calc(14px + var(--t))}#vig{top:calc(66px + var(--t))}#objective{top:calc(38px + var(--t))}}
 canvas#game{transition:filter 1.2s;position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px #000}
 #mini{position:absolute;left:calc(10px + var(--l));top:calc(10px + var(--t));width:112px;height:112px;border-radius:50%;border:3px solid #fff9;background:#223;pointer-events:auto}

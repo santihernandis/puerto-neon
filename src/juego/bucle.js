@@ -30,6 +30,7 @@ import { chute, guards, spot, updateBase, updateCopter, updateRockets } from './
 import { buildDeals, updateDeals } from './negocios.js';
 import { updateBubbles } from '../personajes/gestos.js';
 import { updateMetro } from './metro.js';
+import { updateBanco } from './banco.js';
 // toda la gente que hay en la calle
 const outdoors = () => peds.concat(cops.filter(k => !k.room), guards.filter(g => g.mesh && !g.down && !cops.includes(g)), reune('remotos'), clerks.filter(c => !c.room && !c.down));
 aporta('gente', outdoors);
@@ -44,7 +45,7 @@ function update(dt) {
   if (cars.filter(c => c.ai).length < Q().cars && Math.random() < dt * 2) spawnTraffic(true);
   if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 60) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
   if (peds.length < gentio() && Math.random() < dt * 2) spawnPed(true);
-  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); avisa('compañía', dt); updateMetro(dt); avisa('vida', dt); avisa('vecinos', dt); updateFx(dt);
+  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); avisa('compañía', dt); updateMetro(dt); updateBanco(dt); avisa('vida', dt); avisa('vecinos', dt); updateFx(dt);
   updateCamera(dt); updateSky(dt);
   const t = target();
   beacon.visible = !!t && !P.inside;

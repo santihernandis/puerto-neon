@@ -65,3 +65,7 @@ La lógica del juego es llana: coloca las cosas con «y» medida desde el suelo 
 
 `src/motor/oclusion.js` no dibuja lo que queda detrás de las casas. Tapan los obstáculos con `opaco` (su altura maciza): ponlo solo en edificios cerrados, nunca en arcos o soportales. Lo que se añada a `city` o lleve `userData.fijo` participa solo si no se mueve. La prueba `oclusion` compara la imagen con y sin ello.
 Si la casa no es rectangular, añade `planta` (sus anillos de puntos) junto a `opaco`: es lo que se usa para saber qué tapa. Para paredes y piezas mates usa `matMate(...)` en vez de `std(...)`: en calidad media se ahorra los reflejos.
+
+## Una sala o un control del banco
+
+Todo sale de `src/contenido/banco.js`. Una sala nueva en `SALAS` (sus medidas y su altura) y la puerta que la une a otra en `PUERTAS_B` bastan para que tenga paredes, suelo, luz, camino para los vigilantes, sitio en el minimapa y hueco para la cámara. Las salas no pueden solaparse en planta aunque estén a distinta altura. Los muebles van en `src/juego/banco_muebles.js`. Prueba: `node herramientas/pruebas/probar.js banco`.

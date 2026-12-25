@@ -36,7 +36,7 @@ function startRob(c) {
   rob = { c, t: 0, secs: secs * (S.hero ? 1 : .8), total: Math.round(rand(lo, hi)), got: 0 };
   P.noFire = true; c.scared = true; c.robbed = T + 240; apunta('atraco', 3, c.room ? P.back.x : c.x, c.room ? P.back.z : c.z, c.id); if (!P.inside) avisa('suceso', 'atraco', c.x, c.z); else apunta('atraco', 3, P.back.x, P.back.z);
   if (!c.down && Math.random() < brave) c.fight = 1.6;
-  crime(Math.round(sev * .8)); Snd.alarm(); Radio.event('atraco'); toast(c.down ? 'Vaciando la caja…' : c.id === 'prado' ? '«¡El cuadro no, por favor!»\nNo te alejes del mostrador' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
+  if (c.room && c.room.suena) c.room.suena('Atraco en la ventanilla', Math.round(sev * .8)); else crime(Math.round(sev * .8)); Snd.alarm(); Radio.event('atraco'); toast(c.down ? 'Vaciando la caja…' : c.id === 'prado' ? '«¡El cuadro no, por favor!»\nNo te alejes del mostrador' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
 }
 function endRob(done) {
   const { c, got } = rob; rob = null; $('rob').style.display = 'none';
