@@ -6,6 +6,7 @@ import { portales } from '../motor/luces.js';
 import { farola, pintaBaches } from './alumbrado.js';
 import { LOCALES, MEZCLA, TONES, facadeMat, shopMat, zonaDe } from './fachadas.js';
 import { addSign, addSolid, city, groundH, places, ponWindowMat, rng } from './world.js';
+import { MUELLE, construyeEstanque, enColumnata, recorta } from './retiro.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
 import { solids } from '../motor/colisiones.js';
 const WORLD = { x0: -690, x1: 840, z0: -430, z1: 520 };
@@ -17,7 +18,7 @@ const PIER = { x0: 56, x1: 64, z0: 286, z1: 322 }, LAKE = { x: 344, z: -22, hw: 
 const landDist = (l, x, z) => { const a = Math.abs(x - l.x) - l.hw + l.r, b = Math.abs(z - l.z) - l.hd + l.r; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - l.r; };
 const inRect = (r, x, z) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1;
 const onPier = (x, z) => inRect(PIER, x, z) || (Math.abs(x - 16) < 2.4 && z > 381 && z < 404);
-const inLake = (x, z) => Math.abs(x - LAKE.x) < LAKE.hw && Math.abs(z - LAKE.z) < LAKE.hd;
+const inLake = (x, z) => Math.abs(x - LAKE.x) < LAKE.hw && Math.abs(z - LAKE.z) < LAKE.hd && !inRect(MUELLE, x, z);
 function isWater(x, z) {
   if (x > 1500) return false;
   if (landDist(CITY, x, z) < 0) return inLake(x, z);
@@ -128,7 +129,7 @@ function buildCity() {
   const outline = (l, n) => { const o = []; for (let k = 0; k < 4; k++) for (let i = 0; i <= n; i++) { const a = k * Math.PI / 2 + i / n * Math.PI / 2; o.push([l.x + (k === 0 || k === 3 ? 1 : -1) * (l.hw - l.r) + Math.cos(a) * l.r, l.z + (k < 2 ? 1 : -1) * (l.hd - l.r) + Math.sin(a) * l.r]); } return o; };
   const foamB = new Batch();
   for (const l of LANDS) {
-    const o = outline(l, 14), sh = new THREE.Shape(); o.forEach((p, i) => i ? sh.lineTo(p[0], -p[1]) : sh.moveTo(p[0], -p[1])); const g = new THREE.ShapeGeometry(sh), uv = g.attributes.uv, k = l.green ? 12 : 4; g.rotateX(-Math.PI / 2); g.translate(0, l.green ? -.05 : 0, 0); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / k, uv.getY(i) / k);
+    const o = outline(l, 14), sh = new THREE.Shape(); o.forEach((p, i) => i ? sh.lineTo(p[0], -p[1]) : sh.moveTo(p[0], -p[1])); const enEsta = Math.abs(LAKE.x - l.x) < l.hw && Math.abs(LAKE.z - l.z) < l.hd, base = new THREE.ShapeGeometry(sh), g = enEsta ? recorta(base, LAKE) : base, uv = g.attributes.uv, k = l.green ? 12 : 4; g.rotateX(-Math.PI / 2); g.translate(0, l.green ? -.05 : 0, 0); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / k, uv.getY(i) / k);
     (l.green ? grass : walk).add(g, '#ffffff'); let acc = 0;
     o.forEach((p, i) => { const e = o[(i + 1) % o.length], len = Math.hypot(e[0] - p[0], e[1] - p[1]); if (len < .1) return; const nx = (e[1] - p[1]) / len, nz = -(e[0] - p[0]) / len, U = [[0, 0], [1, 0], [1, 1], [0, 1]];
       leaves.quad([e[0], -3, e[1]], [p[0], -3, p[1]], [p[0], 0, p[1]], [e[0], 0, e[1]], U, l.green ? '#8a7a5c' : '#a9a295', [.6, .6, 1, 1]);
@@ -271,7 +272,7 @@ function buildCity() {
   // agua
   const waterMat = std({ color: lin('#1d6f86'), roughness: .2, metalness: .25, normalMap: waterNormal, normalScale: new THREE.Vector2(.55, .55), transparent: true, opacity: .93 }, 1.1);
   const sheet = (w, d, x, y, z) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 12.7, uv.getY(i) * d / 12.7); const m = new THREE.Mesh(g, waterMat); m.position.set(x, y, z); m.receiveShadow = true; city.add(m); };
-  sheet(3000, 2600, 75, -.45, 45); sheet(LAKE.hw * 2, LAKE.hd * 2, LAKE.x, .07, LAKE.z);
+  sheet(3000, 2600, 75, -.45, 45);
   const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4, depthWrite: false, map: canvasTex(512, 64, (g, w, h) => { for (let x = 0; x < w; x++) { const e = h * (.35 + .3 * cloudField[(x >> 1) + 256 * 40] + .12 * Math.sin(x / w * 18.85)); for (let y = 0; y < h; y++) { const a = Math.max(0, 1 - Math.abs(y - e) / 9) * (.4 + cloudField[((y * 4) & 255) * 256 + ((x * 3) & 255)]); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, 1, 1); } } }) });
   const foam = foamB.mesh(foamMat, false, false); city.add(foam); city.userData.foam = foam;
 }
@@ -331,11 +332,11 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   /* Cuatro Torres */
   F = fr('torres'); [[-40, 84, '#a9c2cf'], [-14, 98, '#cfd8dc'], [12, 104, '#9fb4c0'], [38, 90, '#c3d2da']].forEach(([u, h, c], i) => { const p = F.pt(u, 0); building(obb(p[0], p[1], 8, 7, F.ang), h, { style: 2, tint: c, place: true, noShop: true, flat: true }); i === 0 ? F.box(0 + u, h + 4, 0, 1.6, 8, 12, '#d8dcde') : i === 1 ? F.cyl(u, h + 3, 0, 6, 5, 6, '#8d9aa2', 18) : i === 2 ? F.box(u - 3, h + 3, 0, 9, 6, 13, '#8fa6b2') : F.gable(u, h, 0, 15, 8, 13, '#aebfc8'); });
   /* Retiro */
-  F = frame(344, 59, 0); flatQuad(grass, [[300, -84], [388, -84], [388, 202], [300, 202]], .016, 12); for (const [x0, x1, z0, z1] of [[312, 376, -48, -42], [312, 376, 0, 6], [312, 318, -48, 180], [370, 376, -48, 180], [312, 376, 60, 65], [312, 376, 120, 126], [341, 347, 0, 200], [341, 347, -84, -42], [300, 388, 176, 181]]) sand.floor(x0, x1, z0, z1, .03, 9, '#e8dccb');
-  { const f = frame(LAKE.x, LAKE.z, 0), W = LAKE.hw, D = LAKE.hd; for (const [u, v, w, d] of [[0, D + .5, W * 2 + 2, 1], [0, -D - .5, W * 2 + 2, 1], [W + .5, 0, 1, D * 2], [-W - .5, 0, 1, D * 2]]) f.box(u, .3, v, w, .6, d, STONE); for (let k = -5; k <= 5; k++) { const a = k * .28; f.cyl(W + 5 - Math.cos(a) * 1 + 1, 3, Math.sin(a) * 15, .5, .45, 6, STONE, 8); } f.box(W + 6, 6.3, 0, 2, .8, 31, STONE).box(W + 6, 5, 0, 5, 10, 5, STONE).solid(W + 6, 0, 5, 30, 10); horse(frame(LAKE.x + W + 6, LAKE.z, 1.57), 0, 0, 10.2, '#5d6b58'); for (const [u, v, a] of [[-12, 4, .4], [6, -7, 1.9], [12, 8, 2.8]]) { const b = frame(LAKE.x + u, LAKE.z + v, a); b.box(0, .25, 0, 3, .5, 1.2, '#3f6f8a').box(0, .5, 0, 1.6, .08, 1, '#8a6242'); } }
+  F = frame(344, 59, 0); for (const [x0, x1, z0, z1] of [[300, 388, -84, LAKE.z - LAKE.hd], [300, 388, LAKE.z + LAKE.hd, 202], [300, LAKE.x - LAKE.hw, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd], [LAKE.x + LAKE.hw, 388, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd]]) flatQuad(grass, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], .016, 12); for (const [x0, x1, z0, z1] of [[312, 376, -48, -42], [312, 376, 0, 6], [312, 318, -48, 180], [370, 376, -48, 180], [312, 376, 60, 65], [312, 376, 120, 126], [341, 347, 0, 200], [341, 347, -84, -42], [300, 388, 176, 181]]) sand.floor(x0, x1, z0, z1, .03, 9, '#e8dccb');
+  construyeEstanque(city, addSolid, groundTex('#f1ede4', .1, .16));
   { const f = frame(344, 92, 0), I = '#e8eeee'; for (let i = 0; i <= 6; i++) for (const v of [-7, 7]) { if (i === 3 && v > 0) continue; f.cyl(-12 + i * 4, 3, v, .13, .13, 6, I, 6); } for (const u of [-12, 12]) for (let i = 1; i < 4; i++) f.cyl(u, 3, -7 + i * 3.5, .13, .13, 6, I, 6); for (const v of [-7, 7]) f.box(0, 6.1, v, 24.4, .25, .25, I); for (const u of [-12, 12]) f.box(u, 6.1, 0, .25, .25, 14.4, I); const glassB = new Batch(), sg = (u, y, v, w, h, d) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(u, y, v); glassB.add(g, '#ffffff', f.M); }; sg(0, 3, -7, 24, 6, .05); sg(-7, 3, 7, 10, 6, .05); sg(7, 3, 7, 10, 6, .05); sg(12, 3, 0, .05, 6, 14); sg(-12, 3, 0, .05, 6, 14); for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(24, .05, 7.8); g.rotateX(s * .42); g.translate(0, 7.6, s * 3.5); glassB.add(g, '#ffffff', f.M); } const d = new THREE.SphereGeometry(4, 14, 6, 0, 6.2832, 0, 1.57); d.translate(0, 8.2, 0); glassB.add(d, '#ffffff', f.M); city.add(glassB.mesh(M(std({ color: lin('#bfe0e6'), roughness: .08, metalness: .3, transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false }, 1.4)))); f.solid(0, -7, 24, .4, 6).solid(-7, 7, 10, .4, 6).solid(7, 7, 10, .4, 6).solid(12, 0, .4, 14, 6).solid(-12, 0, .4, 14, 6); for (const u of [-8, 8]) f.ball(u, .8, -3, 1.2, .9, 1.2, '#4d7436', 8, leaves); walk.floor(332, 356, 85, 99, .045, 4); }
   { const f = frame(344, 153, 0); f.cyl(0, .6, 0, 5, 5, 1.2, STONE, 20).cyl(0, 3.4, 0, 1, .7, 4.6, STONE, 8).solid(0, 0, 8, 8, 6).ball(0, 6.6, 0, .5, 1, .5, '#4d5a50', 8); }
-  for (let k = 0, n = 0; k < 400 && n < (gfx.low ? 44 : 84); k++) { const x = 303 + q() * 82, z = -80 + q() * 278; if (Math.abs(x - LAKE.x) < LAKE.hw + 12 && Math.abs(z - LAKE.z) < LAKE.hd + 5) continue; if ((x > 310 && x < 320) || (x > 368 && x < 378) || Math.abs(x - 344) < 5 || [-45, 3, 62.5, 123, 178].some(t => Math.abs(z - t) < 5) || (Math.abs(x - 344) < 15 && Math.abs(z - 92) < 11) || Math.hypot(x - 344, z - 153) < 8) continue; tree(x, z, false); n++; }
+  for (let k = 0, n = 0; k < 400 && n < (gfx.low ? 44 : 84); k++) { const x = 303 + q() * 82, z = -80 + q() * 278; if (Math.abs(x - LAKE.x) < LAKE.hw + 12 && Math.abs(z - LAKE.z) < LAKE.hd + 5) continue; if ((x > 310 && x < 320) || (x > 368 && x < 378) || Math.abs(x - 344) < 5 || [-45, 3, 62.5, 123, 178].some(t => Math.abs(z - t) < 5) || (Math.abs(x - 344) < 15 && Math.abs(z - 92) < 11) || Math.hypot(x - 344, z - 153) < 8) continue; enColumnata(x, z) ? tree(305 + (x - 370) * .4, z, false) : tree(x, z, false); n++; }
   for (const [x, z, a] of [[320, 20, 1.57], [320, 80, 1.57], [368, 40, -1.57], [335, 4, 0], [352, 124, 0], [330, -44, 0]]) bench(x, z, a);
   /* playa de Madrid y embarcadero */
   sand.floor(-10, 130, 268, 288, .02, 16); for (let z = PIER.z0; z < PIER.z1; z += .8) wood.box(60, .02, z + .4, 8, .14, .74, ['#8d6a4b', '#7d5d41', '#97755a'][(q() * 3) | 0]); for (let z = PIER.z0; z < PIER.z1; z += 5) for (const x of [56.2, 63.8]) wood.cyl(x, -.5, z, .18, .18, 3.2, '#5d4531', 8);

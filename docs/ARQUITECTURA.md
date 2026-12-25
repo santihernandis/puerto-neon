@@ -62,7 +62,7 @@ Las salas especiales, como el metro, se describen con funciones propias: `piso` 
 
 ## Red de seguridad
 
-- `npm run probar`: 18 pruebas en unos dos minutos (necesita Playwright; `NODE_PATH=$(npm root -g)` si es global).
-- `npm run huella`: con el mismo azar, mundo, simulación e imágenes deben ser idénticos a `estable-1`. Durante la reestructuración no se aceptan diferencias. Tras un cambio visual aprobado, se crea otra etiqueta y se usa con `REF=`.
+- `npm run probar`: 19 pruebas en unos dos minutos (necesita Playwright; `NODE_PATH=$(npm root -g)` si es global).
+- `npm run huella`: con el mismo azar, mundo, simulación e imágenes deben coincidir con la etiqueta `antes-retiro` **fuera del Retiro**, que se está rehaciendo a propósito. `ZONA=` (vacío) compara también el parque; `REF=` elige otra etiqueta.
 - `npm run dependencias`: las cifras de `limites.json` solo pueden bajar. Se miden por capas, no por archivos, para que dividir un archivo no cuente como empeorar. En `estable-1` había 269 llamadas de una capa a otra superior. Detalle con `-- --detalle`; tras mejorar, `-- --fijar`.
 - `herramientas/publicar-beta.sh "qué cambia"`: publica en `/beta/`, con partida y salas propias.

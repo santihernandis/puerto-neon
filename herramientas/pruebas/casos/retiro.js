@@ -1,0 +1,9 @@
+/* El Retiro: se anda por donde se debe, se sale del agua y las barcas no se salen ni se tocan. */
+(async () => {
+  const { b, p, errs } = await require('../navegador').abrir('minima', { width: 480, height: 270 });
+  const r = await p.evaluate(`(()=>{const R=[];paused=true;const va=(x,z,a,s)=>{for(const c of [...cars])removeCar(c);P.x=x;P.z=z;P.y=P.vy=0;let agua=0;for(let i=0;i<s*30;i++){camYaw=P.a=a;input.y=-1;input.x=0;S.hp=100;update(1/30);agua+=isWater(P.x,P.z)?1:0}input.y=0;return agua};const ok=(n,v,d)=>R.push((v?'OK ':'MAL ')+n+' '+(d||'')+' ('+P.x.toFixed(1)+', '+P.z.toFixed(1)+')');
+    va(323.2,-43,0,1.4);ok('El embarcadero se pisa',!isWater(P.x,P.z)&&P.z>-40);va(345,-46,0,4);ok('La barandilla norte para',P.z<-39);va(345,3,Math.PI,4);ok('La barandilla sur para',P.z>-5);const n=va(355,-22,Math.PI/2,6);ok('Se nada y se sale por la escalinata',n>30&&!isWater(P.x,P.z)&&P.x>370);va(379.5,2,Math.PI,5);ok('Se entra en la columnata',P.z<-3);
+    P.x=330;P.z=-20;const c=spawnCar('lancha',340,-20,Math.PI/2);enterCar(c);for(let i=0;i<90;i++){input.a=true;update(1/30)}input.a=false;ok('Una lancha no se sale del estanque',isWater(c.x,c.z));exitCar(true);
+    let f=0,ch=99;for(let t=0;t<900;t+=.5){const q=BARCAS.filter(k=>k.va).map(k=>ruta(k,t*.042));q.forEach((a,i)=>{if(Math.abs(a[0]-LAKE.x)>LAKE.hw-2||Math.abs(a[1]-LAKE.z)>LAKE.hd-1.5||(a[0]<MUELLE.x1+2&&a[1]<MUELLE.z1+5))f++;for(let j=0;j<i;j++)ch=Math.min(ch,Math.hypot(a[0]-q[j][0],a[1]-q[j][1]))})}ok('Las barcas no chocan con nada',!f&&ch>4,'fuera '+f+', separación mínima '+ch.toFixed(1));return R})()`);
+  console.log(r.join('\n')); console.log('ERR', errs); await b.close();
+})();

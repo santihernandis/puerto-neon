@@ -4,11 +4,20 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 
 ## En orden
 
-1. **El Retiro**: versión reducida con todo, y que sea una preciosidad. Agua en movimiento, animales, árboles, edificios. Buscar fotos en internet como referencia de formas y proporciones; modelos y texturas propios. Buen equilibrio entre realismo y fluidez.
+1. **El Retiro**: versión reducida con todo, y que sea una preciosidad. Modelos y texturas propios. Buen equilibrio entre realismo y fluidez. Una parte por ronda:
+   - [x] Estanque: agua hundida con reflejos, columnata de las gatas, escalinata, embarcadero, barcas con gente remando
+   - [ ] Árboles, paseos y praderas: especies distintas, hojas de verdad, setos, flores
+   - [ ] Palacio de Cristal, con su laguna, cipreses en el agua, cisnes y surtidor
+   - [ ] Animales: patos, ardillas, gorriones, palomas, pavos reales, perros paseando
+   - [ ] Verjas, puertas, fuentes, bancos, farolas del parque y quioscos
+   - [ ] Gente del parque y cosas que hacer: alquilar una barca, músicos, corredores, picnic
+   - [ ] Luz y sonido: rayos entre las copas, hojas al viento, pájaros y agua
+   - [ ] Repaso de fluidez en las cuatro calidades
 2. **Monumentos**: rehacer el modelado de todos con el mismo espíritu.
 
 ## Para decidir contigo
 
+- Las webs de fotos (Wikimedia, esmadrid.com) están bloqueadas en el entorno de trabajo; se trabaja con descripciones. Se pueden permitir en los ajustes de red.
 - Cuándo pasa la beta a ser el juego principal.
 
 ## Hecho

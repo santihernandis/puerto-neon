@@ -278,4 +278,4 @@ scene.add(hemi, sun, sun.target, skyDome);
 scene.background = new THREE.Color(0x05040a);
 scene.fog = new THREE.Fog(0x8fd8ff, 90, 560);
 
-export { Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowSeg, mat, paint, partsMat, radialTex, seeded, setQuality, skinMat, smooth, softMat, std, sv, unitBox, updateGfx, waterNormal };
+export { Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowSeg, mat, paint, partsMat, radialTex, seeded, setQuality, skinMat, skyDome, skyU, smooth, softMat, std, sv, unitBox, updateGfx, waterNormal };
