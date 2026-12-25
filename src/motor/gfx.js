@@ -123,8 +123,8 @@ class Batch {
     return g;
   }
   // igual que mesh(), pero troceado en cuadros para que solo se dibuje lo que se ve
-  chunks(material, cast, order) {
-    const parts = {}, p = this.p, G = new THREE.Group(), S = 96;
+  chunks(material, cast, order, lado) {
+    const parts = {}, p = this.p, G = new THREE.Group(), S = lado || 96;
     for (let i = 0; i < p.length; i += 9) {
       const k = Math.floor((p[i] + p[i + 3] + p[i + 6]) / 3 / S) + ',' + Math.floor((p[i + 2] + p[i + 5] + p[i + 8]) / 3 / S), b = parts[k] || (parts[k] = new Batch()), v = i / 3;
       for (let j = i; j < i + 9; j++) { b.p.push(p[j]); b.n.push(this.n[j]); b.c.push(this.c[j]); }

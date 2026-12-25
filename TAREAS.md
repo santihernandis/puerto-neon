@@ -6,7 +6,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 
 1. **El Retiro**: versión reducida con todo, y que sea una preciosidad. Modelos y texturas propios. Buen equilibrio entre realismo y fluidez. Una parte por ronda:
    - [x] Estanque: agua hundida con reflejos, columnata de las gatas, escalinata, embarcadero, barcas con gente remando
-   - [ ] Árboles, paseos y praderas: especies distintas, hojas de verdad, setos, flores
+   - [x] Árboles, paseos y praderas: seis especies con hojas, alamedas, setos, rosaleda, parterre y hierba
    - [ ] Palacio de Cristal, con su laguna, cipreses en el agua, cisnes y surtidor
    - [ ] Animales: patos, ardillas, gorriones, palomas, pavos reales, perros paseando
    - [ ] Verjas, puertas, fuentes, bancos, farolas del parque y quioscos
