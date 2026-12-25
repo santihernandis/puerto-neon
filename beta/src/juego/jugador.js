@@ -21,6 +21,7 @@ import { PED_COLORS, makeNPC } from '../personajes/peatones.js';
 import { clearWanted, makeCop } from './policia.js';
 import { attack, holdWeapon } from './combate.js';
 import { failMission } from './encargos.js';
+import { rumboPalanca } from './camara_sigue.js';
 import { dropRag, rags, startRag } from '../personajes/ragdoll.js';
 import { handsUp, robbable, startRob } from './robos.js';
 import { chute, skydive } from './militar.js';
@@ -136,7 +137,7 @@ function updatePlayer(dt) {
   P.still = m < .12 ? (P.still || 0) + dt : 0; if (P.still > .6 && !input.b) P.run = false; const sprint = P.run;
   const cuesta = !P.inside && !swim && P.y === 0 && P.speed > .5 ? clamp(1 - pendiente(P.x, P.z, Math.sin(P.a), Math.cos(P.a)) * .9, .7, 1.12) : 1, sp = cuesta * (m < .12 ? 0 : swim ? (sprint ? 5 : 3.5) : sprint ? 10.5 : 5.6 * Math.max(.45, m));
   // el cuerpo pesa: tarda un instante en arrancar, en frenar y en darse la vuelta (mucho menos en el aire)
-  { let tx = 0, tz = 0; if (sp) { const vx = Math.sin(camYaw) * -jy - Math.cos(camYaw) * jx, vz = Math.cos(camYaw) * -jy + Math.sin(camYaw) * jx, want = Math.atan2(vx, vz), g = angDiff(want, P.a), w = clamp(g * 13, -12, 12) * dt; P.a += Math.abs(w) > Math.abs(g) ? g : w; tx = Math.sin(want) * sp; tz = Math.cos(want) * sp; }
+  { let tx = 0, tz = 0; if (sp) { const ry = rumboPalanca(), vx = Math.sin(ry) * -jy - Math.cos(ry) * jx, vz = Math.cos(ry) * -jy + Math.sin(ry) * jx, want = Math.atan2(vx, vz), g = angDiff(want, P.a), w = clamp(g * 13, -12, 12) * dt; P.a += Math.abs(w) > Math.abs(g) ? g : w; tx = Math.sin(want) * sp; tz = Math.cos(want) * sp; }
     P.vx = P.vx || 0; P.vz = P.vz || 0; const ex = tx - P.vx, ez = tz - P.vz, e = Math.hypot(ex, ez), q = Math.min(1, (P.y > 0 ? 12 : swim ? 14 : sp ? 42 : 34) * dt / (e || 1)); P.vx += ex * q; P.vz += ez * q; P.x += P.vx * dt; P.z += P.vz * dt; }
   const va = Math.hypot(P.vx, P.vz), tras = tambaleo(P, dt); P.speed = va < .05 ? 0 : va;
   if (cEdge && P.y === 0 && !swim) P.vy = moon ? 9 : 7.5;

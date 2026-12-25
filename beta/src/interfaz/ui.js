@@ -22,6 +22,7 @@ import { guns } from '../juego/combate.js';
 import { enterCar, nearestCar } from '../juego/jugador.js';
 import { context } from '../juego/acciones.js';
 import { MISSIONS, START, failMission, startMission, target } from '../juego/encargos.js';
+import { SIGUE, cambiaSigue } from '../juego/camara_sigue.js';
 import { initGame, startGame, update } from '../juego/bucle.js';
 import { robbable } from '../juego/robos.js';
 import { canFire } from '../juego/militar.js';
@@ -67,9 +68,10 @@ function openMenu() {
     { t: NET.on ? '🌐 Online: sala ' + NET.code : '🌐 Jugar online', f: () => openOnline() },
     { t: '🗺️ Mapa y GPS', f: () => { $('panel').classList.remove('on'); openMap(); } },
     { t: '🃏 Trucos', f: openCheats },
-    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar. CORRER: mantén pulsado, o da un toque para dejarlo puesto.\nCon la gente: acércate y elige HABLAR, PROVOCAR o ATRACAR; cada cual reacciona según su carácter.\nTeclado: Enter sube y baja de los vehículos, Mayús corre, 1-2-3 hablan, provocan y atracan, R cambia de emisora. PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Hay uno en las Cuatro Torres y otro en el aeródromo.\nHABLAR: acércate a cualquiera. Los vecinos con ! tienen su propia historia. El metro (puntos azules) te lleva por la ciudad.\nVera te acompaña desde la segunda misión: 👥 cambia de personaje.\nAviones: ACELERA y, con velocidad, joystick arriba para despegar; izquierda y derecha para virar. En el aire, el botón rosa salta en paracaídas.\nTanque, caza y helicóptero militar: botón FUEGO. Desde un coche también puedes disparar.\nBase militar al este, aeródromo con rampas al oeste, isla al sur. Compra negocios (discos verdes) para ganar dinero.\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nAtracos: entra en cualquier negocio con un arma en la mano, acércate al mostrador y pulsa ATRACAR. Quédate cerca hasta vaciar la caja.\nPolicía: si te paras, bajan del coche e intentan sacarte del tuyo. ¡Acelera!\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 gatos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J (gas o disparar), K (freno), espacio, L y E.', [back()]) },
+    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar. La cámara se coloca sola detrás de ti; si la mueves con el dedo, manda el dedo. CORRER: mantén pulsado, o da un toque para dejarlo puesto.\nCon la gente: acércate y elige HABLAR, PROVOCAR o ATRACAR; cada cual reacciona según su carácter.\nTeclado: Enter sube y baja de los vehículos, Mayús corre, 1-2-3 hablan, provocan y atracan, R cambia de emisora. PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Hay uno en las Cuatro Torres y otro en el aeródromo.\nHABLAR: acércate a cualquiera. Los vecinos con ! tienen su propia historia. El metro (puntos azules) te lleva por la ciudad.\nVera te acompaña desde la segunda misión: 👥 cambia de personaje.\nAviones: ACELERA y, con velocidad, joystick arriba para despegar; izquierda y derecha para virar. En el aire, el botón rosa salta en paracaídas.\nTanque, caza y helicóptero militar: botón FUEGO. Desde un coche también puedes disparar.\nBase militar al este, aeródromo con rampas al oeste, isla al sur. Compra negocios (discos verdes) para ganar dinero.\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nAtracos: entra en cualquier negocio con un arma en la mano, acércate al mostrador y pulsa ATRACAR. Quédate cerca hasta vaciar la caja.\nPolicía: si te paras, bajan del coche e intentan sacarte del tuyo. ¡Acelera!\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 gatos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J (gas o disparar), K (freno), espacio, L y E.', [back()]) },
     { t: '📻 Emisora: ' + Radio.name, f: () => { Snd.nextStation(); openMenu(); } }, { t: Radio.voices ? '🎙️ Locutores con voz: sí' : '🎙️ Locutores con voz: no', f: () => { Radio.toggleVoices(); openMenu(); } },
     { t: `🔦 Deslumbramiento: ${LZ.suave ? 'suave' : 'realista'}`, f: () => { LZ.suave = !LZ.suave; try { localStorage.setItem('neonCiega', LZ.suave ? '0' : '1'); } catch (e) { /* sin almacenamiento */ } openMenu(); } },
+    { t: `🎥 Cámara al caminar: ${SIGUE.libre ? 'libre' : 'te sigue sola'}`, f: () => { cambiaSigue(); openMenu(); } },
     { t: `🖥️ Gráficos: ${autoQ ? 'auto, ' : ''}${gfx.quality === 'minima' ? 'mínima (modo tostadora)' : gfx.quality}`, f: () => { autoQ = false; const q = Object.keys(QUALITY); changeQuality(q[(q.indexOf(gfx.quality) + 1) % 4], true); openMenu(); } },
     { t: Snd.enabled ? '🔊 Sonido: sí' : '🔇 Sonido: no', f: () => { Snd.toggle(); openMenu(); } },
     { t: '✖ Abandonar misión o trabajo', off: !mission && !taxi, f: () => { failMission('Abandonada'); cambia.taxi(null); closePanel(); } },
@@ -172,7 +174,7 @@ function moveStick(e) {
 }
 function endStick() { stickId = null; input.x = input.y = 0; $('knob').style.transform = ''; }
 escucha('soltar', function releaseAll() {
-  endStick(); camId = null; input.a = input.b = input.c = input.d = input.e = false;
+  endStick(); camId = null; input.camToca = false; input.a = input.b = input.c = input.d = input.e = false;
   for (const k in keys) keys[k] = false;
   document.querySelectorAll('.pad').forEach(b => b.classList.remove('on'));
 });
@@ -180,9 +182,9 @@ $('stickZone').addEventListener('pointerdown', e => { stickId = e.pointerId; e.c
 $('stickZone').addEventListener('pointermove', e => { if (e.pointerId === stickId) moveStick(e); });
 for (const ev of ['pointerup', 'pointercancel']) $('stickZone').addEventListener(ev, e => { if (e.pointerId === stickId) endStick(); });
 const cv = $('game');
-cv.addEventListener('pointerdown', e => { if (camId === null) { camId = e.pointerId; lastX = e.clientX; lastY = e.clientY; cv.setPointerCapture(e.pointerId); } });
+cv.addEventListener('pointerdown', e => { if (camId === null) { camId = e.pointerId; input.camToca = true; lastX = e.clientX; lastY = e.clientY; cv.setPointerCapture(e.pointerId); } });
 cv.addEventListener('pointermove', e => { if (e.pointerId !== camId) return; input.camDrag += e.clientX - lastX; input.pitchDrag += e.clientY - lastY; lastX = e.clientX; lastY = e.clientY; });
-for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => { if (e.pointerId === camId) camId = null; });
+for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => { if (e.pointerId === camId) { camId = null; input.camToca = false; } });
 for (const [id, k] of [['bA', 'a'], ['bB', 'b'], ['bC', 'c'], ['bD', 'd'], ['bE', 'e']]) {
   const b = $(id);
   b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); input[k] = true; b.classList.add('on'); });
