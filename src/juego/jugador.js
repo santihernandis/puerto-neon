@@ -81,7 +81,9 @@ function enterCar(c) {
 escucha('bajar', function exitCar(force) {
   const c = P.car; if (!c) return;
   const high = isAir(c) && c.y > 6, alt = c.y; if (!force && isAir(c) && c.y > 1 && !high) { toast('Baja al suelo o sube más para saltar'); return; }
-  if (!force && !high && Math.abs(c.v) > 16) { toast('Frena antes de salir'); return; }
+  const salta = !force && !high && !isAir(c) && !c.t.big && c.type !== 'lancha' && Math.abs(c.v) > 5 ? c.v : 0;      // en marcha: se tira
+  if (!force && !high && !salta && Math.abs(c.v) > 16) { toast('Frena antes de salir'); return; }
+  if (salta) c.suelto = 1;
   c.driver = null; if (c.type === 'moto') c.mesh.rotation.z = c.ml = 0; P.car = null; Snd.music(false); Snd.engine(-1);
   let ok = 0;
   for (const off of [2.4, -2.4, 3.6, -3.6]) {
@@ -93,7 +95,7 @@ escucha('bajar', function exitCar(force) {
   if (c.type === 'lancha' && Math.abs(c.x + 82) < 16 && c.z < 452) { P.x = -82; P.z = clamp(c.z, 406, 436); }
   P.y = high ? alt : 0; P.vy = 0; P.air = high; P.a = c.a; if (high && !force) toast('¡Salto! El paracaídas se abre solo');
   if (taxi) { cambia.taxi(null); toast('Turno de taxi terminado'); }
-  if (ok && !force && !high) avisa('ha bajado', c, ok);
+  if (salta) avisa('ha saltado', c, ok || 2.4, salta); else if (ok && !force && !high) avisa('ha bajado', c, ok);
 });
 
 // cuestas y cortados: lo muy empinado no se sube andando, y al pasarse del borde se cae

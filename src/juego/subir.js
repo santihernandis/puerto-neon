@@ -11,6 +11,7 @@ import { dentroCoche, medidas } from '../vehiculos/cajas.js';
 import { abre, cierra, conPuertas, delCoche, vano } from '../vehiculos/puertas.js';
 import { asusta } from '../vehiculos/conductores.js';
 import { collide } from '../motor/colisiones.js';
+import { particle } from '../motor/efectos.js';
 import { remata } from '../personajes/cuerpo.js';
 import { PED_COLORS, makeNPC } from '../personajes/peatones.js';
 import { makeCop } from './policia.js';
@@ -110,6 +111,26 @@ escucha('vida', () => { if (ASALTO.on && P.ocio !== pasoSubir) acabaSubir(false)
 escucha('ha bajado', (c, l) => {      // la posición ya es la definitiva: esto solo es el gesto
   if (P.ocio || !P.mesh || c.caja || c.t.air || c.t.big || c.type === 'lancha' || Math.abs(c.v) > 7) return; const lado = Math.sign(l), fin = { x: P.x, z: P.z }, D = c.type === 'moto' ? .4 : .62; abre(c, lado); let t = 0;
   P.ocio = dt => { t += dt; if (P.dead || P.stun > 0 || dist(P, fin) > 1.5) { P.manosLibres = false; return false; } const L = asiento(c), k = suaviza((t - .18) / (D - .18)); enAsiento(P.mesh, c, [L[0] * (c.type === 'moto' ? 0 : lado), L[1], L[2]], dt, lado, k); const m = P.mesh, u = m.userData; m.position.x = mez(m.position.x, fin.x, k); m.position.z = mez(m.position.z, fin.z, k); m.position.y = mez(m.position.y, groundH(fin.x, fin.z), k); m.rotation.x *= 1 - k; m.rotation.z *= 1 - k; for (const q of ['legL', 'legR', 'kneeL', 'kneeR', 'armL', 'armR']) u[q].rotation.x *= 1 - k; P.speed = 0; P.a = m.rotation.y; if (P.gun) P.gun.visible = k > .9; if (t < D) return true; if (Math.abs(c.v) < 2) cierra(c, lado); return false; };
+});
+// tirarse en marcha: sales con la velocidad del coche, ruedas por el asfalto y cuesta levantarse
+escucha('ha saltado', (c, l, vel) => {
+  if (!P.mesh || P.dead) return; const lado = Math.sign(l) || 1, f = Math.sign(vel); let vx = Math.sin(c.a) * vel * .8 + Math.cos(c.a) * lado * 2.6, vz = Math.cos(c.a) * vel * .8 - Math.sin(c.a) * lado * 2.6, t = 0, giro = 0, arriba = 0, roce = 0;
+  const rumbo = c.a + (f < 0 ? Math.PI : 0); abre(c, Math.sign(l) || 1); P.run = false; P.vx = P.vz = 0; Snd.punch(); hurt(Math.round(Math.min(60, 2 + Math.abs(vel) * 1.1)), { x: vx, y: 2, z: vz, kind: 'blast' }); if (P.dead) return; toast('¡Te has tirado en marcha!');
+  P.ocio = dt => {
+    t += dt; if (P.dead) return false; const m = P.mesh, u = m.userData; if (P.gun) P.gun.visible = false; m.visible = true; const v = Math.hypot(vx, vz);
+    if (!arriba) {
+      // vuelo corto y luego roce con el suelo, que frena mucho
+      const frena = Math.max(0, v - (t < .28 ? 2 : 11) * dt); vx *= frena / (v || 1); vz *= frena / (v || 1); P.x += vx * dt; P.z += vz * dt; const antes = { x: P.x, z: P.z }; collide(P, .45, P.y); if (Math.hypot(P.x - antes.x, P.z - antes.z) > .05) { if (v > 7) { hurt(Math.round(v)); Snd.crash(.25); } vx *= .2; vz *= .2; }
+      giro += frena * dt * 1.7; const vuelo = Math.max(0, 1 - t / .28), a = rumbo + Math.PI / 2 * lado, y = groundH(P.x, P.z) + .2 + .55 * vuelo;
+      m.position.set(P.x + Math.sin(a) * .85, y, P.z + Math.cos(a) * .85); m.rotation.set(-Math.PI / 2 * (1 - vuelo * .7), a, 0, 'YXZ'); m.rotateY(-giro * lado); animatePerson(m, T, 0, false);
+      const s = Math.sin(t * 17) * Math.min(1, frena / 8); u.armL.rotation.x = -1.6 + s; u.armR.rotation.x = -.6 - s; u.elbL.rotation.x = u.elbR.rotation.x = -.9; u.legL.rotation.x = -.6 + s * .5; u.legR.rotation.x = .2 - s * .5; u.kneeL.rotation.x = 1.1; u.kneeR.rotation.x = .7; u.torso.rotation.x = .3;
+      if ((roce -= dt) <= 0 && frena > 3 && t > .25) { roce = .07; particle(P.x, groundH(P.x, P.z) + .15, P.z, '#8f8a80', rand(.12, .24), rand(-1, 1), rand(.4, 1.4), rand(-1, 1), .5, 0); }
+      if (t > .5 && frena < .4) { arriba = t; P.a = rumbo; } P.speed = 0; return true;
+    }
+    const q = 1 - suaviza((t - arriba) / 1.25), d = Math.sin(Math.min(1, q * 1.3) * Math.PI); m.position.set(P.x, groundH(P.x, P.z) + .16 * q, P.z); m.rotation.set(-Math.PI / 2 * q, P.a, 0, 'YXZ'); animatePerson(m, T, 0, false);
+    u.legL.rotation.x = -1.1 * d; u.kneeL.rotation.x = 1.7 * d; u.legR.rotation.x = -.5 * d; u.kneeR.rotation.x = 1.1 * d; u.armR.rotation.x = .9 * d; u.armL.rotation.x = -.7 * d; u.elbL.rotation.x = -1.1 * d; u.torso.rotation.x = .35 * d; P.speed = 0;
+    if (q > .001) return true; if (P.gun) P.gun.visible = true; m.rotation.set(0, P.a, 0); return false;
+  };
 });
 // alguien tira de ti desde fuera
 escucha('te sacan', p => {
