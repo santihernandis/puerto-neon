@@ -18,7 +18,7 @@ function farolasPlaza() {
     if (isWater(x, z) || near(x, z).some(s => x > s.x0 - 1.2 && x < s.x1 + 1.2 && z > s.z0 - 1.2 && z < s.z1 + 1.2) || lampSpots.some(l => Math.hypot(l[0] - x, l[1] - z) < 13)) return; const e = nearestEdge(x, z); if (!e.e.ped && e.d < e.e.hw + .6) return;
     const C = '#27312d', y0 = lampSpots.length; B.cyl(x, .12, z, .26, .3, .24, C, 8); B.cyl(x, .5, z, .13, .2, .6, C, 8); B.cyl(x, 2.5, z, .055, .085, 3.9, C, 7); B.cyl(x, 4.39, z, .13, .07, .1, C, 6); B.cyl(x, 4.84, z, .04, .24, .14, C, 6); lampSpots.push([x, z]);
   };
-  for (const [x, z, w, d] of PLAZAS) for (let i = -w + 2; i <= w - 1; i += 15) for (let j = -d + 1; j <= d; j += Math.max(8, Math.min(15, d * 2 - 2))) poste(x + i, z + j);
+  for (const [x, z, w, d] of PLAZAS) if (x !== 344) for (let i = -w + 2; i <= w - 1; i += 15) for (let j = -d + 1; j <= d; j += Math.max(8, Math.min(15, d * 2 - 2))) poste(x + i, z + j);
   for (const e of EDGES) if (e.ped) for (let t = 8, k = 0; t < e.len - 5; t += 19, k++) { const p = edgePt(e, t, (k % 2 ? 1 : -1) * (e.hw - .6)); poste(p.x, p.z); }
   if (B.p.length) scene.add(B.chunks ? B.chunks(M(partsMat), false) : B.mesh(M(partsMat), false, false));
 }
