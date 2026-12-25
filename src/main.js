@@ -58,6 +58,7 @@ import './mundo/aire.js';
 import './mundo/sombras.js';
 import './mundo/mapa2.js';
 import './vehiculos/modelos_militares.js';
+import './vehiculos/modelos_helicopteros.js';
 import './motor/radio.js';
 import './motor/audio.js';
 import './motor/paneles.js';
