@@ -44,6 +44,6 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 
 ## Edificios de Madrid (pedido el 25 de diciembre)
 - [x] La Latina con planta y alturas de OpenStreetMap (72 edificios; plantas reales en 44, estimadas en 28)
-- [ ] Afinar cada fachada con las fotos del Catastro, si se permite el acceso
+- [ ] Afinar cada fachada con fotos de referencia: el Catastro deniega el acceso al servidor de trabajo (403), hacen falta fotos aportadas por el usuario
 - [ ] Comercios que se abren, con interiores generados
 - [ ] Más barrios
