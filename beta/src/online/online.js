@@ -1,7 +1,6 @@
 /* Modo online entre navegadores (WebRTC con PeerJS). Quien crea la sala hace de anfitrión y reenvía los mensajes.
    Cada jugador simula su propio tráfico y su propia policía; se comparten jugadores, vehículos, disparos, hora y marcador. */
 'use strict';
-const NET = { on: false, host: false, pub: false, peer: null, conns: new Map(), hostConn: null, players: new Map(), id: '', name: '', code: '', t: 0, kills: 0, deaths: 0, hitBy: null, hitT: 0 };
 const MAX_PLAYERS = 8, ROOM = (window.BETA ? 'beta-' : '') + 'puerto-neon-v2-', PHRASES = ['¡Hola!', '¡Vamos a la base!', '¡Necesito ayuda!', '¡Sígueme!', '¿Carrera?', '¡Buena!', 'Ja, ja, ja', '¡Revancha!'];
 const TINTS = ['#ff4fa3', '#3ee6e0', '#ffd166', '#8dff9a', '#c77dff', '#ff8c42', '#4d8dff', '#ff5964'];
 const netPlayers = () => NET.on ? [...NET.players.values()].filter(r => r.mesh && !r.dead) : [];
@@ -63,7 +62,7 @@ function netStop() {
   const p = NET.peer; for (const id of [...NET.players.keys()]) dropPlayer(id, true);
   NET.on = false; NET.peer = null; NET.conns.clear(); $('chatBtn').style.display = 'none'; NET.hostConn = null; if (p) p.destroy();
 }
-function netSend(m) { if (!NET.on) return; if (NET.host) { m.id = NET.id; for (const c of NET.conns.values()) if (c.open) c.send(m); } else if (NET.hostConn && NET.hostConn.open) NET.hostConn.send(m); }
+escucha('red', function netSend(m) { if (!NET.on) return; if (NET.host) { m.id = NET.id; for (const c of NET.conns.values()) if (c.open) c.send(m); } else if (NET.hostConn && NET.hostConn.open) NET.hostConn.send(m); });
 function netTo(id, m) { if (NET.host) { m.id = m.id || NET.id; const c = NET.conns.get(id); if (c && c.open) c.send(m); } else netSend(m); }
 
 /* ---------- mensajes ---------- */
@@ -90,14 +89,10 @@ function netHandle(m) {
   else if (m.k === 'dead') { const by = text(m.by, 80), who = by === NET.id ? NET.name : (NET.players.get(by) || {}).name; if (by === NET.id) { NET.kills++; Snd.coin(); } feed(who ? `${who} ha tumbado a ${r.name}` : `${r.name} ha caído`); }
   else if (m.k === 'chat') { if (performance.now() - (r.chatT || 0) < 700) return; r.chatT = performance.now(); const t = NET.pub ? PHRASES[num(m.q, 0, PHRASES.length - 1) | 0] : text(m.t, 80); if (t) feed(r.name + ': ' + t, r.tint); }
 }
-function netHit(r, dmg, imp) { imp = imp || { x: 0, y: 0, z: 0, kind: 'shot' }; netTo(r.id, { k: 'hit', to: r.id, v: Math.min(120, dmg), x: +imp.x.toFixed(1), y: +imp.y.toFixed(1), z: +imp.z.toFixed(1), i: imp.kind }); r.hitT = .4; }
-function netDied() { const by = NET.hitBy && T - NET.hitT < 8 ? NET.hitBy : null; NET.deaths++; netSend({ k: 'dead', by }); const k = by && NET.players.get(by); feed(k ? `${k.name} te ha tumbado` : 'Has caído'); NET.hitBy = null; }
+escucha('golpe', function netHit(r, dmg, imp) { imp = imp || { x: 0, y: 0, z: 0, kind: 'shot' }; netTo(r.id, { k: 'hit', to: r.id, v: Math.min(120, dmg), x: +imp.x.toFixed(1), y: +imp.y.toFixed(1), z: +imp.z.toFixed(1), i: imp.kind }); r.hitT = .4; });
+escucha('caído', function netDied() { const by = NET.hitBy && T - NET.hitT < 8 ? NET.hitBy : null; NET.deaths++; netSend({ k: 'dead', by }); const k = by && NET.players.get(by); feed(k ? `${k.name} te ha tumbado` : 'Has caído'); NET.hitBy = null; });
 
 /* ---------- fotograma ---------- */
-function nameTag(name, tint) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d'); g.font = '700 30px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = '#000c'; g.strokeText(name, 128, 24); g.fillStyle = tint; g.fillText(name, 128, 24);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true, fog: false })); s.scale.set(3, .56, 1); s.renderOrder = 9; scene.add(s); return s;
-}
 function netFrame(dt) {       // también corre con el menú abierto
   if (!NET.on || !started) return;
   NET.t += dt;
@@ -153,3 +148,5 @@ function openChat() {
   if (!NET.pub) items.unshift({ input: 'pChat', ph: 'Escribe un mensaje', v: '', max: 80 }, { t: 'Enviar', main: true, f: () => { const t = text($('pChat').value.trim(), 80); if (t) say({ t }); } });
   openPanel('Mensajes', NET.pub ? 'En las salas públicas solo hay frases rápidas.' : '', [...items, back('Cerrar')]);
 }
+
+aporta('remotos', netPlayers);

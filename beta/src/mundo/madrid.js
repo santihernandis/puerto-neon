@@ -73,10 +73,6 @@ function obbHit(a, b, pad) {
   return true;
 }
 function addOBB(o, h) { const ex = Math.abs(o.hw * o.c) + Math.abs(o.hd * o.s), ez = Math.abs(o.hw * o.s) + Math.abs(o.hd * o.c); solids.push({ x0: o.cx - ex, x1: o.cx + ex, z0: o.cz - ez, z1: o.cz + ez, h, r: Math.abs(o.s) < .001 && o.c > 0 ? null : o, big: Math.min(o.hw, o.hd) > 1 }); }
-function inSolid(s, x, z, pad) {
-  pad = pad || 0; if (x < s.x0 - pad || x > s.x1 + pad || z < s.z0 - pad || z > s.z1 + pad) return false;
-  if (!s.r) return true; const r = s.r, dx = x - r.cx, dz = z - r.cz; return Math.abs(dx * r.c + dz * r.s) < r.hw + pad && Math.abs(-dx * r.s + dz * r.c) < r.hd + pad;
-}
 
 /* ---------- monumentos y reservas de suelo ---------- */
 // id, x, z, media anchura, media profundidad, ángulo del lado que mira a la calle (0 = sur, π = norte)

@@ -19,7 +19,6 @@ function buildClerks() {
 }
 const roomClerk = () => clerks.find(c => c.room === P.inside);
 const nearClerk = () => P.car ? null : clerks.find(c => c.room === P.inside && dist(c, P) < 6);
-const armed = () => S.weapon !== 'punos';
 function robbable() { const c = nearClerk(); return c && !rob && !P.dead && !(mission && mission.d.bank) && LOOT[c.id] && T > c.robbed && armed() ? c : null; }
 
 function startRob(c) {

@@ -27,7 +27,7 @@ function wreck(c) { c.hp = 0; c.burn = .02; }
 const canFire = c => c && (c.t.gun || (!isAir(c) && c.type !== 'lancha' && S.weapon !== 'punos' && S.weapon !== 'bate' && S.weapon !== 'cohete' && S.weapon !== 'granada'));
 function lockOn(x, y, z, a, range, cone, skip) {
   let best = null, sc = 1e9;
-  for (const o of cars.concat(cops, peds.filter(p => p.thug), guards.filter(g => g.mesh), netPlayers())) {
+  for (const o of cars.concat(cops, peds.filter(p => p.thug), guards.filter(g => g.mesh), reune('remotos'))) {
     if (o === skip || o.dead || o.down) continue; const d = Math.hypot(o.x - x, o.z - z); if (d > range || d < 4) continue;
     const off = Math.abs(angDiff(Math.atan2(o.x - x, o.z - z), a)); if (off > cone) continue; const s = d * .4 + off * 120 - (o.chase || o.cop || o.remote || o.thug ? 40 : 0); if (s < sc) { sc = s; best = o; }
   }

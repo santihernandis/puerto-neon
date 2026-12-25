@@ -1,15 +1,17 @@
 /* El jugador: ropa, heridas, muerte, subir y bajar de vehículos, andar. */
 'use strict';
+const VERA_LOOK = { id: 'vera' };
+function heroMesh(h) { const o = OUTFITS[S.outfit]; return h ? makePerson('#3f5a43', '#2b2b33', '#d9c08a', VERA_LOOK) : makePerson(o.shirt, o.pants, '#2b1b12'); }
 function dressPlayer() {
   if (P.mesh) scene.remove(P.mesh);
   P.mesh = heroMesh(S.hero); scene.add(P.mesh);
 }
-function hurt(n, imp) {
+escucha('herida', function hurt(n, imp) {
   if (P.dead || P.invul > 0) return;
   if (S.armor > 0) { const a = Math.min(S.armor, n * .8); S.armor -= a; n -= a; }
   S.hp -= n; P.lastHurt = T; flashRed();
   if (S.hp <= 0) die('HAS CAÍDO', 'hospital', Math.min(S.money, 100), imp);
-}
+});
 function die(title, where, cost, imp) {
   if (P.dead) return;
   const arrest = where === 'poli';
@@ -48,7 +50,7 @@ function enterCar(c) {
   cambia.camIdle(9);
   toast(c.t.name);
 }
-function exitCar(force) {
+escucha('bajar', function exitCar(force) {
   const c = P.car; if (!c) return;
   const high = isAir(c) && c.y > 6, alt = c.y; if (!force && isAir(c) && c.y > 1 && !high) { toast('Baja al suelo o sube más para saltar'); return; }
   if (!force && !high && Math.abs(c.v) > 16) { toast('Frena antes de salir'); return; }
@@ -63,7 +65,7 @@ function exitCar(force) {
   if (c.type === 'lancha' && Math.abs(c.x - 60) < 16 && c.z < 336) { P.x = 60; P.z = clamp(c.z, 290, 320); }
   P.y = high ? alt : 0; P.vy = 0; P.air = high; P.a = c.a; if (high && !force) toast('¡Salto! El paracaídas se abre solo');
   if (taxi) { cambia.taxi(null); toast('Turno de taxi terminado'); }
-}
+});
 
 let pressed = { c: false, d: false, a: false };
 function updatePlayer(dt) {

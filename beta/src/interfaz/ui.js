@@ -5,27 +5,13 @@ escucha('toast', (msg, secs) => { $('toast').textContent = msg; toastT = secs ||
 escucha('daño', () => { redT = .25; });
 
 /* ---------- paneles ---------- */
-function openPanel(title, text, buttons) {
-  cambia.paused(true); releaseAll(); Snd.engine(-1); Snd.siren(0);
-  const p = $('panel'); p.textContent = '';
-  const add = (tag, t, cls) => { const e = document.createElement(tag); e.textContent = t; if (cls) e.className = cls; p.appendChild(e); return e; };
-  add('h2', title); if (text) add('p', text).style.whiteSpace = 'pre-line';
-  for (const b of buttons) {
-    if (b.input) { const n = add('input', '', 'txt'); n.id = b.input; n.placeholder = b.ph; n.setAttribute('aria-label', b.ph); n.value = b.v; n.maxLength = b.max; n.autocomplete = 'off'; continue; }
-    const e = add('button', b.t, 'btn' + (b.main ? ' main' : ''));
-    e.disabled = !!b.off; e.onclick = b.f; if (b.icon && weaponIcon(b.icon)) { const i = document.createElement('img'); i.className = 'gunIcon'; i.alt = ''; i.src = weaponIcon(b.icon); e.prepend(i); }
-  }
-  p.classList.add('on');
-}
-function closePanel() { $('panel').classList.remove('on'); cambia.paused(false); save(); }
-const back = (t) => ({ t: t || 'Volver al juego', f: closePanel, main: true });
 
-function offerMission() {
+escucha('oferta', function offerMission() {
   const d = MISSIONS[S.mission % MISSIONS.length];
   openPanel(d.name, `${d.brief}\n\nRecompensa: ${d.pay} €`, [{ t: 'Aceptar', main: true, f: () => { closePanel(); startMission(); } }, { t: 'Ahora no', f: closePanel }]);
-}
+});
 
-function openShop(pl, note) {
+escucha('tienda', function openShop(pl, note) {
   const again = msg => () => openShop(pl, msg);
   const buy = (price, fn, msg) => () => { if (S.money < price) return openShop(pl, 'No te llega el dinero.'); S.money -= price; fn(); Snd.coin(); save(); openShop(pl, msg); };
   const item = (label, price, fn, msg, off) => ({ t: price ? `${label} · ${price} €` : label, off: off || S.money < price, f: buy(price, fn, msg || 'Hecho.') });
@@ -34,7 +20,7 @@ function openShop(pl, note) {
     case 'armas':
       for (const k of ['bate', 'pistola', 'escopeta', 'metra', 'fusil', 'franco', 'granada', 'cohete']) {
         const w = WEAPONS[k];
-        items.push({ icon: k, ...item(k === 'bate' ? w.name : `${w.name} (+${w.ammo} ${k === 'cohete' ? 'cohetes' : k === 'granada' ? 'unidades' : 'balas'})`, S.ammo[k] === undefined || k === 'bate' ? w.price : Math.round(w.price * .3), () => giveWeapon(k), `${w.name} lista. Cambia de arma con el botón ARMA.`, k === 'bate' && S.ammo.bate > 0) });
+        items.push({ icon: weaponIcon(k), ...item(k === 'bate' ? w.name : `${w.name} (+${w.ammo} ${k === 'cohete' ? 'cohetes' : k === 'granada' ? 'unidades' : 'balas'})`, S.ammo[k] === undefined || k === 'bate' ? w.price : Math.round(w.price * .3), () => giveWeapon(k), `${w.name} lista. Cambia de arma con el botón ARMA.`, k === 'bate' && S.ammo.bate > 0) });
       }
       items.push(item('Chaleco antibalas', 400, () => S.armor = 100, 'Chaleco puesto.', S.armor >= 100));
       break;
@@ -123,7 +109,7 @@ function openShop(pl, note) {
   const cl = LOOT[pl.id] && !P.car && nearClerk();
   if (cl) items.push({ t: armed() ? '🔫 ¡Esto es un atraco!' : '🔫 Atracar (necesitas un arma en la mano)', off: !armed() || T < cl.robbed, f: () => { closePanel(); startRob(cl); } });
   openPanel(pl.name, (note ? note + '\n\n' : '') + text + `\nDinero: ${S.money} €`, [...items, back('Cerrar')]);
-}
+});
 
 function openCast() {
   const ar = n => ['por empezar', 'capítulo 1 de 3', 'capítulo 2 de 3', 'completa'][n];
@@ -254,11 +240,11 @@ function moveStick(e) {
   input.x = x; input.y = y; $('knob').style.transform = `translate(${x * 42}px,${y * 42}px)`;
 }
 function endStick() { stickId = null; input.x = input.y = 0; $('knob').style.transform = ''; }
-function releaseAll() {
+escucha('soltar', function releaseAll() {
   endStick(); camId = null; input.a = input.b = input.c = input.d = input.e = false;
   for (const k in keys) keys[k] = false;
   document.querySelectorAll('.pad').forEach(b => b.classList.remove('on'));
-}
+});
 $('stickZone').addEventListener('pointerdown', e => { stickId = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); moveStick(e); });
 $('stickZone').addEventListener('pointermove', e => { if (e.pointerId === stickId) moveStick(e); });
 for (const ev of ['pointerup', 'pointercancel']) $('stickZone').addEventListener(ev, e => { if (e.pointerId === stickId) endStick(); });
@@ -307,14 +293,13 @@ $('radio').addEventListener('pointerdown', e => { e.preventDefault(); e.stopProp
 /* ---------- HUD ---------- */
 let hudT = 0, last = {};
 function set(id, prop, v) { const k = id + prop; if (last[k] !== v) { last[k] = v; $(id)[prop] = v; } }
-const melee_ = k => WEAPONS[k].melee;
 function padLabel(id, icon, text) { set(id, 'innerHTML', `<b>${icon}</b>${text}`); }
 function updateHud(dt) {
   const gone = !!P.dead && !P.arrest; if (last.gone !== gone) { last.gone = gone; cv.classList.toggle('gone', gone); }
   toastT -= dt; if (toastT <= 0) set('toast', 'textContent', ''); else set('toast', 'textContent', $('toast').textContent);
   redT -= dt; const red = redT > 0; if (last.red !== red) { last.red = red; $('hud').style.boxShadow = red ? 'inset 0 0 70px 20px #e6394699' : 'none'; }
   ctx = context();
-  Radio.frame(dt, !!scene_ || paused); const rs = Radio.on && !scene_ ? '' : 'none'; if ($('radio').style.display !== rs) $('radio').style.display = rs; if (!rs) { const so = Radio.playing, el = $('radio').children; if (last.rn !== Radio.name) el[0].textContent = '📻 ' + (last.rn = Radio.name); const tx = Radio.line || (so ? `${so[0]} · ${so[1]}` : 'Toca para encenderla'); if (last.rt !== tx) el[1].textContent = last.rt = tx; }
+  Radio.frame(dt, !!scene_ || paused, !!scene_); const rs = Radio.on && !scene_ ? '' : 'none'; if ($('radio').style.display !== rs) $('radio').style.display = rs; if (!rs) { const so = Radio.playing, el = $('radio').children; if (last.rn !== Radio.name) el[0].textContent = '📻 ' + (last.rn = Radio.name); const tx = Radio.line || (so ? `${so[0]} · ${so[1]}` : 'Toca para encenderla'); if (last.rt !== tx) el[1].textContent = last.rt = tx; }
   set('bUse', 'textContent', ctx ? ctx.label : '');
   const ped = ctx && ctx.ped; if (last.acts !== !!ped) { last.acts = !!ped; $('acts').style.display = ped ? 'flex' : 'none'; } const use = ctx && !ped ? '' : 'none'; if ($('bUse').style.display !== use) $('bUse').style.display = use;
   hudT -= dt; if (hudT > 0) return; hudT = Q().hud;
@@ -346,13 +331,13 @@ function updateHud(dt) {
 }
 
 /* ---------- arranque ---------- */
-function resize() {
+escucha('pantalla', function resize() {
   if (!renderer) return;
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   camera.fov = camera.aspect < 1 ? 74 : 62;
   camera.updateProjectionMatrix();
-}
+});
 // calidad: la elegida por el jugador o, si no hay, baja sola cuando el móvil va justo
 let hudGun = null, autoQ = true, slowT = 0, frames = 0;
 function changeQuality(q, keep) {
@@ -415,4 +400,4 @@ function boot(data) {
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
-function ponDrawT(v) { return drawT = v; }
+escucha('redibuja', () => { drawT = 9; });

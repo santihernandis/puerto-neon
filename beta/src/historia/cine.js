@@ -60,7 +60,7 @@ function cineStart(lines) {
   document.body.classList.add('cine');
 }
 function cineEnd() {
-  const C = CINE; if (!C.on) return; C.on = false; for (const m of C.hid) m.visible = true; for (const id in C.actors) C.actors[id].body.visible = false; document.body.classList.remove('cine'); ponDrawT(9); resize();
+  const C = CINE; if (!C.on) return; C.on = false; for (const m of C.hid) m.visible = true; for (const id in C.actors) C.actors[id].body.visible = false; document.body.classList.remove('cine'); avisa('redibuja'); resize();
 }
 function cinePlace(id) { if (!LOOKS[id]) id = 'nico'; let i = CINE.cast.indexOf(id); if (i < 0) { i = CINE.cast.push(id) - 1; const a = cineActor(id), [p, q] = SLOTS[i % 5], C = CINE, dx = Math.sin(C.d), dz = Math.cos(C.d); a.slot = i; if (!a.sh) { a.sh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), blobMat); a.sh.rotation.x = -Math.PI / 2; a.sh.position.y = .01; a.body.add(a.sh); } a.sh.visible = !C.air; a.x = C.x + dz * p + dx * q; a.z = C.z - dx * p + dz * q; a.face = i === 0 ? C.d + 1.05 : i === 1 ? C.d - 1.05 : C.d; a.body.position.set(a.x - C.x, 0, a.z - C.z); a.body.rotation.y = a.face; a.hx = 0; a.hy = 0; a.want = {}; } return CINE.actors[id]; }
 function cineLine(l) {

@@ -28,8 +28,16 @@ let wanted = 0, heat = 0, hidden = 0, T = 0, paused = true, started = false;
 let camYaw = Math.PI, camPitch = .4, camIdle = 9;
 let mission = null, waypoint = null, taxi = null;
 
+// pruebas y partida en línea
+const melee_ = k => WEAPONS[k].melee;
+const armed = () => S.weapon !== 'punos';
+const TEST = { on: false, back: null, tab: 'historia', que: '', otra: null };
+const NET = { on: false, host: false, pub: false, peer: null, conns: new Map(), hostConn: null, players: new Map(), id: '', name: '', code: '', t: 0, kills: 0, deaths: 0, hitBy: null, hitT: 0 };
+let moon = false;
+
 // Los demás archivos leen estas variables, pero solo se cambian desde aquí: cambia.paused(true)
 const cambia = {
+  moon(v) { return moon = v; },
   S(v) { return S = v; },
   hidden(v) { return hidden = v; },
   heat(v) { return heat = v; },
