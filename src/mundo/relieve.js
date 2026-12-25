@@ -8,7 +8,7 @@ import { corta } from './calzada.js';
 import { city } from './world.js';
 import { BRIDGES, LANDS, NODES, explanadas, inRect, isWater, landDist } from './madrid.js';
 import { near, solids } from '../motor/colisiones.js';
-const PASO = 12, RX = -696, RZ = -360, RN = 128, RM = 56, R_ = { g: null, fijo: null };
+const PASO = 18, RX = -1056, RZ = -570, RN = 111, RM = 57, R_ = { g: null, fijo: null };
 const nodo = (i, j) => R_.g[clamp(j, 0, RM - 1) * RN + clamp(i, 0, RN - 1)];
 // rejilla de triángulos: la misma forma que tiene el suelo dibujado, para que nada flote ni se hunda
 function rejilla(x, z) {
@@ -45,7 +45,7 @@ function bordeDe(x, z, o) {
 }
 const anchoRoca = h => h < 1.6 ? .6 : clamp(h * .28, 1.4, 6), anchoPlaya = (x, z) => 10 + Math.sin(x * .061 + z * .034) * 1.6 + Math.sin(z * .083 - x * .027) * 1.4;
 // escaleras talladas en la roca: lado de la ciudad, dónde arrancan y hacia dónde bajan
-const BAJADAS = [{ n: 'norte', eje: 'x', x: -40, z: -345, s: 1, nx: 0, nz: -1 }, { n: 'este', eje: 'z', x: 459.5, z: -150, s: 1, nx: 1, nz: 0 }, { n: 'sureste', eje: 'z', x: 459.5, z: 172, s: -1, nx: 1, nz: 0 }, { n: 'oeste', eje: 'z', x: -344.5, z: -40, s: -1, nx: -1, nz: 0 }];
+const BAJADAS = [{ n: 'norte', eje: 'x', x: -232, z: -547, s: 1, nx: 0, nz: -1 }, { n: 'este', eje: 'z', x: 517.25, z: -254.5, s: 1, nx: 1, nz: 0 }, { n: 'sureste', eje: 'z', x: 517.25, z: 228.5, s: -1, nx: 1, nz: 0 }, { n: 'oeste', eje: 'z', x: -688.75, z: -89.5, s: -1, nx: -1, nz: 0 }];
 const CAIDA = .55;
 function escalera(o) { for (const b of BAJADAS) { if (o.l !== LANDS[0] || b.nx * o.nx + b.nz * o.nz < .99) continue; const t = ((b.eje === 'x' ? o.x - b.x : o.z - b.z)) * b.s; if (t > -4 && t < b.L + 5) return { b, t }; } return null; }
 const orT = {};

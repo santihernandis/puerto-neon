@@ -1,4 +1,5 @@
 /* Plaza de la Cibeles: palacio de piedra clara con torres de pizarra y fuente de la señora de las leonas. Diseño propio: no reproduce los edificios ni las esculturas reales. */
+import { enX, enZ } from '../nucleo/plano.js';
 import { escucha } from '../nucleo/eventos.js';
 import { Batch, M, canvasTex, gfx, groundTex, lampMats, lin, lowSeg, std, waterNormal } from '../motor/gfx.js';
 import { city } from './world.js';
@@ -111,6 +112,6 @@ function construyeCibeles() {
   pon(B.te, std({ vertexColors: true, roughness: .5, metalness: .15, side: THREE.DoubleSide }, .9), true); pon(B.or, std({ vertexColors: true, roughness: .35, metalness: .6 }, 1.3), false);
   pon(B.es, noche(std({ vertexColors: true, roughness: .6, side: THREE.DoubleSide, emissive: lin('#b57a40'), emissiveIntensity: 0 }, .8), .26), true); pon(B.ag, std({ color: lin('#17424a'), roughness: .16, metalness: 0, normalMap: gfx.flat ? null : waterNormal, transparent: true, opacity: .8 }, .55), false, 2); CIBELES.menudo = pon(B.fl, new THREE.MeshLambertMaterial({ vertexColors: true }), false).children;
 }
-escucha('luces', cam => { if (!CIBELES.gotas) return; const d = Math.hypot(cam.position.x - FUENTE_C.x, cam.position.z - FUENTE_C.z); CIBELES.gotas.visible = d < (gfx.low ? 60 : 130); for (const m of CIBELES.menudo) m.visible = d < (gfx.low ? 50 : 70); for (const m of CIBELES.balaustres) m.visible = d < 90; });
+escucha('luces', cam => { if (!CIBELES.gotas) return; const d = Math.hypot(cam.position.x - enX(FUENTE_C.x), cam.position.z - enZ(FUENTE_C.z)); CIBELES.gotas.visible = d < (gfx.low ? 60 : 130); for (const m of CIBELES.menudo) m.visible = d < (gfx.low ? 50 : 70); for (const m of CIBELES.balaustres) m.visible = d < 90; });
 
 export { CELDAS, construyeCibeles, laminaVanos };

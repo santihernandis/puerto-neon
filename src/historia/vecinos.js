@@ -71,7 +71,7 @@ function openMetro(st) {
 }
 
 /* ---------- Las Ventas ---------- */
-const ARENA = { x: 306, z: -246 };
+const ARENA = { x: 287, z: -398.5 };
 const nearArena = () => !P.car && !P.inside && !mission && dist(P, ARENA) < 6;
 function openArena() {
   openPanel('Combate en Las Ventas', `Cinco rondas contra luchadores cada vez más numerosos. Aquí ya no hay toros: solo gente con muchas ganas.\nPremio: 2500 €${S.arena ? `\nVictorias: ${S.arena}` : ''}`, [{ t: 'Saltar al ruedo', main: true, f: () => { closePanel(); launch(favor('Combate en Las Ventas', 2500, { quietMate: true, start(m) { m.w = 0; m.target = null; m.thugs = []; m.all = []; }, text: m => `Ronda ${m.w}/5 · rivales ${m.thugs.filter(k => !k.down).length}`,

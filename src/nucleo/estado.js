@@ -3,7 +3,7 @@ import { WEAPONS } from '../contenido/armas.js';
 const input = { x: 0, y: 0, a: false, b: false, c: false, d: false, e: false, camDrag: 0, pitchDrag: 0, camToca: false };
 
 const ARCOS = {};      // capítulos de cada vecino; los apunta vecino() al cargar su ficha
-const fresh = () => ({ money: 150, hp: 100, armor: 0, weapon: 'pistola', ammo: { pistola: 48, bate: 1 }, outfit: 0, outfits: [0], mission: 0, packages: [], garage: [], deals: [], x: 0, z: 0, time: 10, raceBest: 0, jobs: 0, v: 2, vera: false, veraGone: false, hero: 0, heist: null, rep: 0, favors: 0, trust: 0, arcs: { ...ARCOS } });
+const fresh = () => ({ money: 150, hp: 100, armor: 0, weapon: 'pistola', ammo: { pistola: 48, bate: 1 }, outfit: 0, outfits: [0], mission: 0, packages: [], garage: [], deals: [], x: 0, z: 0, time: 10, raceBest: 0, jobs: 0, v: 2, mapa: 2, vera: false, veraGone: false, hero: 0, heist: null, rep: 0, favors: 0, trust: 0, arcs: { ...ARCOS } });
 let S = fresh();
 
 const P = { x: 0, z: 0, y: 0, a: 0, vy: 0, car: null, inside: null, cool: 0, mesh: null, speed: 0, dead: 0, invul: 0 };

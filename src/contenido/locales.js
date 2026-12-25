@@ -16,6 +16,6 @@ const LOOT = {
   churros: [150, 350, 4, 24, .05], mercado: [500, 950, 5.5, 32, .25], prado: [2600, 5200, 10, 70, .4], atocha: [600, 1200, 6, 40, .3], tablao: [450, 900, 5, 30, .3],
 };
 // destinos desde Atocha: [nombre, precio, x, z, orientación]
-const TRAINS = [['Aeródromo de la Casa de Campo', 6, -420, 118, -1.57], ['Puerta de la Base Fuerte Manzanares', 8, 508, 57, 1.57], ['Embarcadero', 4, 60, 284, 0]];
+const TRAINS = [['Aeródromo de la Casa de Campo', 6, -764, 153.5, -1.57], ['Puerta de la Base Fuerte Manzanares', 8, 565.7, 57.5, 1.57], ['Embarcadero', 4, -82, 400, 0]];
 
 export { LOOT, SHOPS, TRAINS };

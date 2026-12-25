@@ -63,4 +63,4 @@ Object.assign(CAR_TYPES, COCHES);
 const TRAFICO = [['sedan', 5], ['taxi', 6], ['furgo', 3], ['deportivo', 1.2], ['moto', 5]].concat(Object.keys(COCHES).map(k => [k, COCHES[k].trafico]));
 const cocheDeCalle = (azar = Math.random()) => { let n = azar * TRAFICO.reduce((a, t) => a + t[1], 0); for (const [k, p] of TRAFICO) if ((n -= p) < 0) return k; return 'sedan'; };
 
-export { COCHES, cocheDeCalle };
+export { COCHES, TRAFICO, cocheDeCalle };

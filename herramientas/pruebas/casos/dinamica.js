@@ -2,7 +2,7 @@
 (async () => {
   const { b, p, errs } = await require('../navegador').abrir('minima', { width: 480, height: 270 });
   const r = await p.evaluate(`(()=>{const R=[];paused=true;autoQ=false;begin(true);skipTalk();const ok=(n,v,d)=>R.push((v?'OK ':'MAL ')+n+' '+(d===undefined?'':d));
-    const X=-560,Z=100;solids.splice(0);BACHES.length=0;for(const q of peds.splice(0))scene.remove(q.mesh);
+    const X=-904,Z=135;solids.splice(0);BACHES.length=0;for(const q of peds.splice(0))scene.remove(q.mesh);
     const nuevo=(t,v)=>{for(const c of [...cars])removeCar(c);const c=spawnCar(t,X,Z,0);P.car=null;P.x=X;P.z=Z;P.dead=0;S.hp=100;enterCar(c);c.v=v;return c};
     const paso=c=>{S.hp=100;S.wanted=0;c.x=X;c.z=Z;driveCar(c,1/60);moveCar(c,1/60);cambia.T(T+1/60)};
     const gira=(t,v,seg,freno,total)=>{const c=nuevo(t,v);let mr=0,md=0;input.y=-1;input.c=!!freno;for(let i=0;i<(total||240);i++){input.x=i/60<seg?1:0;paso(c);if(P.car!==c)break;mr=Math.max(mr,Math.abs(c.r||0));md=Math.max(md,Math.abs(c.vs||0))}input.x=input.y=0;input.c=false;return {c,mr,md}};

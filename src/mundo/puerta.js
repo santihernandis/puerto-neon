@@ -1,4 +1,5 @@
 /* Puerta de Alcalá: puerta monumental de tres arcos en su glorieta. Diseño propio: relieves, emblema y remates inventados. */
+import { enX, enZ } from '../nucleo/plano.js';
 import { escucha } from '../nucleo/eventos.js';
 import { Batch, M, gfx, groundTex, lampMats, lin, std } from '../motor/gfx.js';
 import { city } from './world.js';
@@ -51,6 +52,6 @@ function construyePuerta() {
   pon(B.mu, luz(new THREE.MeshLambertMaterial(Object.assign({ map: sillar, vertexColors: true }, c)), .13), true); pon(B.pi, luz(new THREE.MeshLambertMaterial(Object.assign({ map: groundTex('#f4f0e8', .08, .16), vertexColors: true, side: THREE.DoubleSide }, c)), .15), true);
   pon(B.br, std({ vertexColors: true, roughness: .55, metalness: .1 }, .8), true); PUERTA.menudo = pon(B.fl, new THREE.MeshLambertMaterial({ vertexColors: true }), false).children;
 }
-escucha('luces', cam => { const d = Math.hypot(cam.position.x - PUERTA.x, cam.position.z - PUERTA.z); for (const m of PUERTA.menudo) m.visible = d < (gfx.low ? 50 : 70); });
+escucha('luces', cam => { const d = Math.hypot(cam.position.x - enX(PUERTA.x), cam.position.z - enZ(PUERTA.z)); for (const m of PUERTA.menudo) m.visible = d < (gfx.low ? 50 : 70); });
 
 export { construyePuerta };

@@ -4,7 +4,7 @@ import { crime, escucha, exitCar, getOut, hurt, toast } from '../nucleo/eventos.
 import { DICHOS } from '../contenido/habitantes.js';
 import { P, S, T, cambia, cars, cops, heat, hidden, mission, peds, wanted } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
-import { NODES, WORLD, findRoute, inCity, isWater } from '../mundo/madrid.js';
+import { EDGES, WORLD, findRoute, inCity, isWater } from '../mundo/madrid.js';
 import { inBase } from '../mundo/mapa2.js';
 import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
@@ -12,7 +12,7 @@ import { vira } from '../vehiculos/dinamica.js';
 import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
 import { tracer } from '../motor/efectos.js';
 import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
-import { drivable, laneAt } from '../vehiculos/trafico.js';
+import { laneAt } from '../vehiculos/trafico.js';
 import { damageCar } from '../vehiculos/danos.js';
 import { makeNPC, placeNPC, shotImp, walkTo } from '../personajes/peatones.js';
 import { busted } from './jugador.js';
@@ -74,14 +74,15 @@ function updatePolice(dt) {
       if (p.x > WORLD.x0 && p.x < WORLD.x1 && p.z > WORLD.z0 && !isWater(p.x, p.z) && !collide(Object.assign({}, p), 3, 0)) { const c = spawnCar('poli', p.x, p.z, Math.atan2(W.x - p.x, W.z - p.z)); c.driver = 'cop'; c.chase = { back: 0 }; }
     }
   } else if (active.length < Math.min(wanted, 4) && !home && Math.random() < dt * .7) {
-    const n = pick(Object.values(NODES).filter(k => drivable(k).length && dist(k, W) < 150)) || NODES.SOL, p = laneAt(drivable(n)[0], drivable(n)[0].a === n ? 1 : -1, (n.rb || 6) + 2);
-    if (dist(p, W) > 45 && !cars.some(c => dist(c, p) < 6)) { const c = spawnCar(wanted > 4 && Math.random() < .5 ? 'jeep' : 'poli', p.x, p.z, Math.atan2(W.x - p.x, W.z - p.z), wanted > 4 ? '#5f6b45' : undefined); c.driver = 'cop'; c.chase = { back: 0 }; }
+    // salen de cualquier calle con tráfico que quede a un par de manzanas
+    let p = null; for (let k = 0; k < 12 && !p; k++) { const e = pick(EDGES), o = Math.random(); if (e.ped || e.len < 40) continue; const q = laneAt(e, 1, e.a.cl + 2 + o * (e.len - e.a.cl - e.b.cl - 4)), d = dist(q, W); if (d > 55 && d < 170) p = q; }
+    if (p && !cars.some(c => dist(c, p) < 6)) { const c = spawnCar(wanted > 4 && Math.random() < .5 ? 'jeep' : 'poli', p.x, p.z, Math.atan2(W.x - p.x, W.z - p.z), wanted > 4 ? '#5f6b45' : undefined); c.driver = 'cop'; c.chase = { back: 0 }; }
   }
   let nearest = 999, seen = !!rob;
   for (const c of [...cars]) {
     if (!c.chase || c.dead || c === pc) continue;
     const d = dist(c, W); nearest = Math.min(nearest, d);
-    if (d > 200) { removeCar(c); continue; }
+    if (d > 240) { removeCar(c); continue; }
     const blind = blockedLine(c, W);
     if (d < 55 && !home && !blind) seen = true;
     if (c.driver !== 'cop' || c.ko) { if (c.ko) c.v -= c.v * 2 * dt; continue; }

@@ -32,4 +32,4 @@ function construyeConservatorio({ frame, door, tree, bench, flatQuad, walk, faro
 }
 escucha('luces', cam => { const p = cam.position; for (const m of MEN_C) { const s = m.geometry.boundingSphere; m.visible = Math.hypot(p.x - s.center.x, p.z - s.center.z) < (gfx.low ? 45 : 90) + s.radius; } });
 
-export { construyeConservatorio, enConserva };
+export { construyeConservatorio };
