@@ -116,7 +116,12 @@ function matsObra() {
   if (MATS_O) return MATS_O; const luz = (m, k) => { lampMats.push([m, k, 1]); return m; }, lam = o => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o)), calida = { emissive: lin('#a86c34'), emissiveIntensity: 0 };
   return MATS_O = { pi: luz(lam(Object.assign({ map: groundTex('#f4f0e8', .08, .16), side: THREE.DoubleSide }, calida)), .13), va: luz(lam({ map: laminaVanos(), emissiveMap: laminaVanos(true), emissive: lin('#ffe6c4'), emissiveIntensity: 0 }), .8), vo: lam({ map: laminaVanos() }), te: lam({ side: THREE.DoubleSide }), or: M(std({ vertexColors: true, roughness: .4, metalness: .45, side: THREE.DoubleSide }, 1.1)), es: luz(lam({ emissive: lin('#ffd48a'), emissiveIntensity: 0 }), .75), br: M(std({ vertexColors: true, roughness: .5, metalness: .25, side: THREE.DoubleSide }, .9)), me: lam(), ve: lam() };
 }
-const ponObra = B => { const m = matsObra(), r = {}; for (const k in m) if (B[k].p.length) city.add(r[k] = B[k].chunks(m[k], !['es', 'or', 'me'].includes(k), 0)); return r; };
+/* copia de un material de dos caras que solo pinta la de fuera; la luz nocturna sigue a la del original */
+const unaCara = m => { if (!m.userData.una) { const u = m.clone(); u.userData = {}; u.side = u.shadowSide = THREE.FrontSide; Object.defineProperty(u, 'emissiveIntensity', { get: () => m.emissiveIntensity, set() {} }); m.userData.una = u; } return m.userData.una; };
+const ponObra = B => {
+  const m = matsObra(), r = {}; for (const k in m) { if (!B[k].p.length) continue; const som = !['es', 'or', 'me'].includes(k), doble = m[k].isMeshLambertMaterial && m[k].side === THREE.DoubleSide && !m[k].userData.hi, [maciza, abierta] = doble ? B[k].separa() : [new Batch(), B[k]];
+    if (maciza.p.length) city.add(maciza.chunks(unaCara(m[k]), som, 0)); if (abierta.p.length) city.add(r[k] = abierta.chunks(m[k], som, 0)); } return r;
+};
 function construyeSol() { const S1 = lotes(), G = lotes(); casaReloj(S1); farolero(S1); gatoMadrono(S1); torreRadio(G); proa(G); rotonda(G); ponObra(S1); ponObra(G); }
 escucha('luces', (cam, t, dentro, h) => { for (const a of RELOJ.agujas) { const e = a.g.matrix.elements, cerca = Math.hypot(cam.position.x - e[12], cam.position.z - e[14]) < 110; a.g.visible = cerca; if (cerca) a.h.rotation.z = -(a.larga ? h % 1 : h / 12) * 6.28318; } });
 
