@@ -4,7 +4,7 @@ import { escucha, hurt, reune, toast } from '../nucleo/eventos.js';
 import { P, S, T, camYaw, cambia, cars, cops, heat, input, peds, wanted } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
 import { desnivel } from '../motor/relieve.js';
-import { Q, gfx, glow, lin, unitBox } from '../motor/gfx.js';
+import { Q, glow, lin, unitBox } from '../motor/gfx.js';
 import { groundH } from '../mundo/world.js';
 import { makePerson } from '../personajes/persona.js';
 import { isAir } from '../vehiculos/modelos.js';
@@ -17,7 +17,7 @@ import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
 import { damageCar } from '../vehiculos/danos.js';
 import { OUT, placeNPC, shotImp, walkTo } from '../personajes/peatones.js';
 import { attack, boom, rockets } from './combate.js';
-import { _a } from '../personajes/ragdoll.js';
+import { apagaFoco, apuntaFoco } from './foco_heli.js';
 import { weaponModel } from './armas.js';
 
 /* ---------- armas de a bordo ---------- */
@@ -98,21 +98,19 @@ function updateBase(dt) {
 }
 
 /* ---------- helicóptero policial ---------- */
-let copter = null; const beamGeo = new THREE.ConeGeometry(5, 1, 14, 1, true); beamGeo.translate(0, -.5, 0);
-const spot = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xcfe4ff, transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); spot.visible = false;
+let copter = null;
 function updateCopter(dt) {
   if (copter && (!cars.includes(copter) || copter.dead)) copter = null;
-  if (!copter) { spot.visible = false; if (wanted >= 3 && !P.inside && !P.dead && Math.random() < dt * .12) { const a = rand(0, 6.28); copter = spawnCar('heli', clamp(P.x + Math.sin(a) * 130, WORLD.x0, WORLD.x1), clamp(P.z + Math.cos(a) * 130, WORLD.z0, WORLD.z1), 0, '#1d2b53'); copter.y = 45; copter.driver = 'pilot'; copter.pilot = true; copter.orb = a; copter.cool = 2; } return; }
+  if (!copter) { apagaFoco(); if (wanted >= 3 && !P.inside && !P.dead && Math.random() < dt * .12) { const a = rand(0, 6.28); copter = spawnCar('heli', clamp(P.x + Math.sin(a) * 130, WORLD.x0, WORLD.x1), clamp(P.z + Math.cos(a) * 130, WORLD.z0, WORLD.z1), 0, '#1d2b53'); copter.y = 45; copter.driver = 'pilot'; copter.pilot = true; copter.orb = a; copter.cool = 2; } return; }
   const c = copter;
-  if (!wanted || c.burn) { if (!c.burn) { c.y += 8 * dt; if (c.y > 110) { removeCar(c); copter = null; } } else c.y = Math.max(0, c.y - 14 * dt); if (c.mesh) c.mesh.userData.rotor.rotation.y += dt * 30; spot.visible = false; return; }
+  if (!wanted || c.burn) { if (!c.burn) { c.y += 8 * dt; if (c.y > 110) { removeCar(c); copter = null; } } else c.y = Math.max(0, c.y - 14 * dt); if (c.mesh) c.mesh.userData.rotor.rotation.y += dt * 30; apagaFoco(); return; }
   const W = P.inside ? P.back : P; c.orb += dt * .35; const tx = W.x + Math.sin(c.orb) * 17, tz = W.z + Math.cos(c.orb) * 17, ty = (P.inside ? 0 : P.y) + 30, k = Math.min(1, dt * .9);
   const dx = tx - c.x, dz = tz - c.z, d = Math.hypot(dx, dz), v = Math.min(34, d * 1.2); c.x += dx / (d || 1) * v * dt; c.z += dz / (d || 1) * v * dt; c.y += (Math.max(24, ty) - c.y) * k; c.v = 0; c.a += clamp(angDiff(Math.atan2(W.x - c.x, W.z - c.z), c.a), -2 * dt, 2 * dt); c.mesh.rotation.x = v * .006; c.mesh.userData.rotor.rotation.y += dt * 30;
   const g = dist(c, W); if (g < 70 && !P.inside) cambia.hidden(0);
-  spot.visible = gfx.night > .2 && g < 80; if (spot.visible) { spot.position.set(c.x, c.y, c.z); _a.set(c.x - W.x, c.y, c.z - W.z); const L = _a.length(); spot.scale.set(1, L, 1); spot.quaternion.setFromUnitVectors(UP, _a.normalize()); }
+  apuntaFoco(c, W, dt);
   c.cool -= dt; if (c.cool <= 0 && g < 45 && !P.inside && !P.dead) { c.cool = rand(1.2, 2.4); Snd.shot(); tracer({ x: c.x, y: c.y + 1, z: c.z }, { x: P.x + rand(-1.5, 1.5), y: P.y + 1, z: P.z + rand(-1.5, 1.5) }); if (Math.random() < .35) P.car ? damageCar(P.car, 8) : hurt(7, shotImp(c, P, 2.5)); }
 }
-const UP = new THREE.Vector3(0, 1, 0);
 
 escucha('gatillo', (c, dt) => { if (canFire(c)) vehicleFire(c, dt); });
 
-export { canFire, chute, guards, lockOn, shell, skydive, spot, updateBase, updateCopter, updateRockets };
+export { canFire, chute, guards, lockOn, shell, skydive, updateBase, updateCopter, updateRockets };
