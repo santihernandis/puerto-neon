@@ -18,6 +18,9 @@
     ok('Se entra al patio por la verja abierta',anda(-234,29,-248,29)<1.3);ok('Palacio, catedral y estatuas paran',[[-258,-22],[-256,58],[-226,-42],[-226,-7],[-226,27],[-226,73],[-241,18]].every(q=>solids.some(s=>q[0]>s.x0&&q[0]<s.x1&&q[1]>s.z0&&q[1]<s.z1&&s.h>1)));
     // plaza porticada y mercado: los dos pasos y los soportales están libres, y los edificios y la estatua paran
     const e1=anda(-74,14,-74,38),e2=anda(-74,86,-74,62),e3=anda(-94,33.3,-54,33.3);ok('Se entra a la plaza por los dos pasos y se anda bajo los soportales',e1<1.3&&e2<1.3&&e3<1.3,[e1,e2,e3].map(v=>v.toFixed(1)).join(' '));
-    ok('La plaza, su estatua y el mercado paran',[[-74,50],[-54,27],[-94,72],[-104,50],[-44,50],[-131,48]].every(q=>solids.some(s=>q[0]>s.x0&&q[0]<s.x1&&q[1]>s.z0&&q[1]<s.z1&&s.h>1)));return R})()`.replace('camYaw=P.a=c', 'cambia.camYaw(c);P.a=c'));
+    ok('La plaza, su estatua y el mercado paran',[[-74,50],[-54,27],[-94,72],[-104,50],[-44,50],[-131,48]].every(q=>solids.some(s=>q[0]>s.x0&&q[0]<s.x1&&q[1]>s.z0&&q[1]<s.z1&&s.h>1)));
+    // museo y estación: puertas al alcance y edificios que paran
+    const pm=places.find(q=>q.id==='prado'),pa=places.find(q=>q.id==='atocha'),g1=anda(212,105,pm.x,pm.z),g2=anda(222,226,pa.x,pa.z);ok('Se llega andando a las puertas del museo y de la estación',g1<1.5&&g2<1.5,g1.toFixed(1)+' '+g2.toFixed(1));
+    ok('Museo, su estatua, nave y alas de la estación paran',[[240,80],[240,130],[222,114],[222,255],[195,255],[249,255]].every(q=>solids.some(s=>q[0]>s.x0&&q[0]<s.x1&&q[1]>s.z0&&q[1]<s.z1&&s.h>1)));return R})()`.replace('camYaw=P.a=c', 'cambia.camYaw(c);P.a=c'));
   console.log(r.join('\n')); console.log('ERR', JSON.stringify(errs)); await b.close(); process.exit(errs.length || r.some(l => l.startsWith('MAL')) ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

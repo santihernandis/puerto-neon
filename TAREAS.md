@@ -19,11 +19,11 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Sol y Gran Vía: edificio del reloj, estatua ecuestre y torres de la Gran Vía
    - [x] Palacio Real y catedral de la Almudena
    - [x] Plaza Mayor y mercado de San Miguel
-   - [ ] Museo del Prado y estación de Atocha
+   - [x] Museo del Prado y estación de Atocha
    - [ ] Templo de Debod, plaza de España y teatro
    - [ ] San Francisco, banco, plaza de toros y Cuatro Torres
    - [ ] Neptuno, Colón y Puerta de Toledo
-   - [ ] Repaso de fluidez de los monumentos (Cibeles cuesta aún un 18 % más en mínima; el mercado, entre un 13 y un 20 %; el palacio, un 24 % en alta; medir siempre comprobando que la cámara mira al monumento) en las cuatro calidades
+   - [ ] Repaso de fluidez de los monumentos (Cibeles cuesta aún un 18 % más en mínima; el mercado, entre un 13 y un 20 %; la estación, entre un 17 y un 21 %; el palacio, un 24 % en alta; medir siempre comprobando que la cámara mira al monumento) en las cuatro calidades
 
 ## Para decidir contigo
 

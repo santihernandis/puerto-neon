@@ -19,6 +19,12 @@ function obra(B, x, z, giro) {
 }
 const pina = (f, X, y, Z, k) => f.torno(X, y, Z, [[.3 * k, 0], [.3 * k, .4 * k], [.16 * k, .5 * k], [.3 * k, .85 * k], [.24 * k, 1.1 * k], [.02, 1.7 * k]], PS, 7);
 
+/* esfera con números y agujas que dan la hora del juego; m la coloca (mira hacia +z) */
+function esferaReloj(B, m) {
+  const disco = (g, col, b) => b.add(g, col, m), c = (r, h, q, col, b) => { const g = new THREE.CylinderGeometry(r, r, h, lowSeg(28)); g.rotateX(Math.PI / 2); g.translate(0, 0, q); disco(g, col, b); }; c(1.78, .2, 2.34, DOR, B.or); c(1.58, .1, 2.44, '#f6f0dc', B.es); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, g = new THREE.BoxGeometry(i % 3 ? .08 : .15, i % 3 ? .22 : .36, .04); g.translate(0, 1.27, 2.5); g.rotateZ(a); disco(g, '#24211d', B.or); }
+    for (const [l, an, q] of [[.8, .16, 2.55], [1.22, .1, 2.6]]) { const s = new THREE.BoxGeometry(an, l + .25, .04); s.translate(0, l / 2 - .1, q); const h = new THREE.Mesh(s, M(std({ color: lin('#1c1a17'), roughness: .6 }, .3))), g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(m); g.add(h); city.add(g); RELOJ.agujas.push({ h, larga: l > 1, g }); }
+}
+
 /* ---------- casa del reloj ---------- */
 function casaReloj(B) {
   const { f, caja, faja } = obra(B, RELOJ.x, RELOJ.z, Math.PI), o = en(B.or, RELOJ.x, RELOJ.z, Math.PI), t = en(B.te, RELOJ.x, RELOJ.z, Math.PI), baja = gfx.low, W = 17, D = 7.4, R = '#c98f78', R2 = '#b98069';
@@ -33,8 +39,7 @@ function casaReloj(B) {
   if (!baja) for (let i = 0; i <= 24; i++) o.hueso([-5.3 + i * .4417, 5.35, D + 1.42], [-5.3 + i * .4417, 6.3, D + 1.42], .022, .022, '#23272a', 4); o.hueso([-5.35, 6.32, D + 1.42], [5.35, 6.32, D + 1.42], .045, .045, '#23272a', 5);
   /* torre: cuerpo del reloj, templete de campana y chapitel */
   const Z = 5, y = RELOJ.y; f.box(0, 15.3, Z, 5.4, 1.6, 5, PS2).box(0, 18, Z, 4.6, 4.4, 4.6, PS).box(0, 20.3, Z, 5.2, .3, 5.2, PS2).box(0, 20.6, Z, 5.6, .24, 5.6, PS); for (const s of [-1, 1]) for (const v of [-1, 1]) { f.box(s * 2.2, 18, Z + v * 2.2, .7, 4.4, .7, PS2); pina(f, s * 2.4, 20.7, Z + v * 2.4, .9); }
-  const disco = (g, col, b, m) => { b.add(g, col, m); }, cara = (giro) => { const m = f.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, Z)).multiply(new THREE.Matrix4().makeRotationY(giro)), c = (r, h, q, col, b) => { const g = new THREE.CylinderGeometry(r, r, h, lowSeg(28)); g.rotateX(Math.PI / 2); g.translate(0, 0, q); disco(g, col, b, m); }; c(1.78, .2, 2.34, DOR, B.or); c(1.58, .1, 2.44, '#f6f0dc', B.es); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, g = new THREE.BoxGeometry(i % 3 ? .08 : .15, i % 3 ? .22 : .36, .04); g.translate(0, 1.27, 2.5); g.rotateZ(a); disco(g, '#24211d', B.or, m); }
-    for (const [l, an, q] of [[.8, .16, 2.55], [1.22, .1, 2.6]]) { const s = new THREE.BoxGeometry(an, l + .25, .04); s.translate(0, l / 2 - .1, q); const h = new THREE.Mesh(s, M(std({ color: lin('#1c1a17'), roughness: .6 }, .3))), g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(m); g.add(h); city.add(g); RELOJ.agujas.push({ h, larga: l > 1, g }); } };
+  const cara = giro => esferaReloj(B, f.m.clone().multiply(new THREE.Matrix4().makeTranslation(0, y, Z)).multiply(new THREE.Matrix4().makeRotationY(giro)));
   cara(0); if (!baja) { cara(Math.PI / 2); cara(-Math.PI / 2); }
   for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4; f.torno(Math.sin(a) * 1.55, 20.7, Z + Math.cos(a) * 1.55, [[.22, 0], [.17, .2], [.15, 2.2], [.24, 2.5]], PS, 7); } o.torno(0, 21.4, Z, [[.72, 0], [.6, .2], [.46, .8], [.3, 1.1], [0, 1.2]], '#8a6a34', 12); f.torno(0, 23.2, Z, [[2.05, 0], [2.15, .2], [2.15, .4], [1.8, .5]], PS, 16); t.torno(0, 23.6, Z, [[1.95, 0], [1.8, .5], [1.3, 1.2], [.6, 1.7], [.4, 2.2], [.42, 2.5], [.1, 3.4], [.03, 4.4]], PIZ, 16); o.bola(0, 27.6, Z, .24, .24, .24, DOR, 8).hueso([0, 27.6, Z], [0, 29.4, Z], .04, .02, DOR, 4).box(.35, 28.7, Z, .9, .34, .04, DOR);
 }
@@ -113,6 +118,6 @@ function matsObra() {
 }
 const ponObra = B => { const m = matsObra(), r = {}; for (const k in m) if (B[k].p.length) city.add(r[k] = B[k].chunks(m[k], !['es', 'or', 'me'].includes(k), 0)); return r; };
 function construyeSol() { const S1 = lotes(), G = lotes(); casaReloj(S1); farolero(S1); gatoMadrono(S1); torreRadio(G); proa(G); rotonda(G); ponObra(S1); ponObra(G); }
-escucha('luces', (cam, t, dentro, h) => { const cerca = Math.hypot(cam.position.x - RELOJ.x, cam.position.z - RELOJ.z) < 110; for (const a of RELOJ.agujas) { a.g.visible = cerca; if (cerca) a.h.rotation.z = -(a.larga ? h % 1 : h / 12) * 6.28318; } });
+escucha('luces', (cam, t, dentro, h) => { for (const a of RELOJ.agujas) { const e = a.g.matrix.elements, cerca = Math.hypot(cam.position.x - e[12], cam.position.z - e[14]) < 110; a.g.visible = cerca; if (cerca) a.h.rotation.z = -(a.larga ? h % 1 : h / 12) * 6.28318; } });
 
-export { construyeSol, lotes, obra, pina, ponObra };
+export { construyeSol, esferaReloj, lotes, obra, pina, ponObra };
