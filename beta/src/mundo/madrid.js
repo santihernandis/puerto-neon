@@ -9,6 +9,7 @@ import { addSign, addSolid, city, groundH, places, ponWindowMat, rng } from './w
 import { MUELLE, construyeEstanque, recorta } from './retiro.js';
 import { construyePalacio, enLaguna } from './palacio.js';
 import { amueblaRetiro, ocupado } from './jardin.js';
+import { construyeCibeles } from './cibeles.js';
 import { plantaRetiro } from './arboleda.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
 import { solids } from '../motor/colisiones.js';
@@ -287,6 +288,8 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   const statue = (F, u, v, h, col) => { F.box(u, h / 2, v, 2, h, 2, STONE); F.cyl(u, h + 1, v, .45, .3, 2, col, 8).ball(u, h + 2.3, v, .3, .36, .3, col, 8); };
   const horse = (F, u, v, h, col) => { F.box(u, h / 2, v, 4.4, h, 2.2, STONE).solid(u, v, 4.6, 2.4, h + 2).ball(u, h + 1.6, v, 1.5, .65, .6, col, 10); for (const [a, b] of [[-1, .3], [-1, -.3], [1, .3], [1.1, -.3]]) F.cyl(u + a, h + .6, v + b, .13, .16, 1.4, col, 6); const g = new THREE.CylinderGeometry(.25, .42, 1.3, 8); g.rotateZ(-.6); g.translate(u + 1.6, h + 2.4, v); F.add(props, g, col); F.ball(u + 2.1, h + 2.95, v, .55, .26, .24, col, 8).cyl(u - .1, h + 2.7, v, .34, .26, 1.2, col, 8).ball(u - .1, h + 3.6, v, .24, .3, .24, col, 8); };
   const fountain = (n, R, body) => { const F = frame(n.x, n.z, 0); F.cyl(0, .5, 0, R, R, 1, STONE, 26).cyl(0, 1.01, 0, R - .5, R - .5, .06, '#4a93a8', 26); addSolid(n.x - R * .8, n.x + R * .8, n.z - R * .8, n.z + R * .8, 2.4); body(F); };
+  // para monumentos con modelo propio en otro archivo: conserva choques, reservas y azar de la pieza, pero no lo que dibujaba
+  const sinDibujo = f => { const L = [...new Set([...Object.values(B), ...facades])].filter(b => b && b.p), n = L.map(b => [b.p.length, b.n.length, b.c.length, b.u.length]); f(); L.forEach((b, i) => { [b.p.length, b.n.length, b.c.length, b.u.length] = n[i]; }); };
   let F;
   /* Sol */
   F = fr('correos'); building(box('correos'), 12, { style: 1, tint: '#e9b9a0', place: true }); F.box(0, 14, 5, 5, 5, 4.4, '#e9d6bf').cyl(0, 14.6, 7.25, 1.5, 1.5, .1, '#fbfaf3', 20, 'z').box(0, 15.1, 7.33, .12, 1.1, .05, '#222').box(.4, 14.6, 7.33, .8, .12, .05, '#222').cyl(0, 18.2, 5, 1.6, 1.4, 3.4, '#6d6f76', 10).ball(0, 20.2, 5, 1.1, 1.1, 1.1, '#c79a3a', 12).cyl(0, 22, 5, .06, .03, 2.6, '#333', 5);
@@ -303,8 +306,7 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   /* Mercado */
   F = fr('mercado'); F.box(0, .3, 0, 21, .6, 19, GRAN).solid(0, 0, 21, 19, 9); for (let i = 0; i <= 8; i++) for (const v of [9.3, -9.3]) F.cyl(-10 + i * 2.5, 3.2, v, .16, .16, 5.4, '#23382f', 8); for (const u of [-10, 10]) for (let i = 0; i <= 6; i++) F.cyl(u, 3.2, -9.3 + i * 3.1, .16, .16, 5.4, '#23382f', 8); F.box(0, 3, 0, 19.6, 5, 18, '#6c8d8f').box(0, 6, 0, 21.4, .5, 19.4, '#23382f').gable(0, 6.2, 0, 21.6, 3.4, 19.6, '#9c5338'); door(F, 9.5, { id: 'mercado', name: 'Mercado de San Miguel', icon: 'm', color: '#7dd87d' });
   /* Cibeles: palacio, fuente y banco */
-  F = fr('cibeles'); { const W = '#f4efe4'; building(box('cibeles'), 14, { style: 3, tint: W, place: true, noShop: true, flat: true }); F.box(0, 20, 0, 12, 13, 12, W); for (const s of [-1, 1]) for (const v of [-1, 1]) { F.box(s * 5.4, 24, v * 5.4, 2.6, 21, 2.6, W); const g = new THREE.ConeGeometry(1.7, 6, 8); g.translate(s * 5.4, 37.5, v * 5.4); F.add(props, g, '#cfd3cf'); F.box(s * 15.6, 17, v * 12.6, 4, 7, 4, W); const g2 = new THREE.ConeGeometry(2.4, 5, 8); g2.translate(s * 15.6, 23, v * 12.6); F.add(props, g2, '#cfd3cf'); } F.columns(7, -9, 9, 1, 15.6, .5, 9, W); F.cyl(0, 22, 6.1, 1.6, 1.6, .2, '#fbfaf3', 18, 'z'); }
-  fountain(NODES.CIB, 6.4, f => { f.box(0, 1.6, 0, 3, 1.4, 5, GRAN).box(0, 2.8, 1, 1.9, 1.2, 1.8, STONE).cyl(0, 3.9, 1.2, .6, .4, 1.6, '#f0e8d8', 9).ball(0, 5, 1.2, .35, .42, .35, '#f0e8d8', 9); for (const s of [-1, 1]) { f.cyl(s * 1.25, 2.4, 1.2, .8, .8, .2, STONE, 14, 'x').ball(s * .8, 2.3, -1.9, .45, .55, 1.1, '#e6dcc6', 9).ball(s * .8, 2.9, -2.9, .5, .52, .5, '#d9cdb2', 9); } });
+  sinDibujo(() => { building(box('cibeles'), 14, { style: 3, tint: '#f4efe4', place: true, noShop: true, flat: true }); fountain(NODES.CIB, 6.4, () => 0); }); construyeCibeles();
   F = fr('bancoV'); building(box('bancoV'), 15, { style: 3, tint: '#e6dcc8', place: true, noShop: true, flat: true }); F.columns(8, -12, 12, 1, 17, .55, 10, STONE).box(0, 11.6, 16.8, 27, 1.2, 2.4, STONE).gable(0, 12.2, 16, 27, 3, 5, STONE).dome(0, 15.4, 0, 6, 5, '#5b6b66'); door(F, 16, { id: 'banco', name: 'Banco de la Villa', icon: 'B', color: '#8dff9a' }, true); F.sign('BANCO DE LA VILLA', '#8dff9a', 0, 11.6, 18.1, 12);
   /* Puerta de Alcalá, Neptuno, Colón, Puerta de Toledo */
   const arch = (n, W, H, holes, ang) => { const f = frame(n.x, n.z, ang), k = holes * 2 + 1, w = W / k; for (let i = 0; i < k; i += 2) { f.box(-W / 2 + w * (i + .5), H * .36, 0, w, H * .72, 3.4, STONE).solid(-W / 2 + w * (i + .5), 0, w, 3.4, H).cyl(-W / 2 + w * (i + .5), H * .36, 1.9, .3, .26, H * .7, '#f0e8d8', 8).cyl(-W / 2 + w * (i + .5), H * .36, -1.9, .3, .26, H * .7, '#f0e8d8', 8); } f.box(0, H * .8, 0, W, H * .18, 3.6, STONE).box(0, H * .9, 0, W + .8, .4, 4.2, '#efe6d2').box(0, H, 0, W * .32, H * .2, 3, STONE).gable(0, H * 1.1, 0, W * .32, 1, 3, STONE); for (const s of [-1, 1]) f.ball(s * W * .32, H * .98, 0, .6, .8, .5, STONE, 7); };
