@@ -12,8 +12,17 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Verja con once puertas, dos fuentes, bancos, farolas del parque, quioscos y templete
    - [x] Gente del parque y cosas que hacer: barca de alquiler, banda con música propia, corredores, merienda y bancos para sentarse
    - [x] Luz y sonido: rayos entre las copas, rachas de viento, hojas que caen, luciérnagas, pájaros, agua, brisa y grillos
-   - [ ] Repaso de fluidez en las cuatro calidades
-2. **Monumentos**: rehacer el modelado de todos con el mismo espíritu.
+   - [x] Repaso de fluidez en las cuatro calidades: cielo al final, piedra en trozos, reflejo sin lo que no se ve y sombras alternas a pie
+2. **Monumentos**: rehacer el modelado de todos con el mismo espíritu. Versiones propias y reducidas, sin copiar rótulos ni marcas. Una parte por ronda, empezando por los más visibles:
+   - [ ] Plaza de la Cibeles: la fuente y el palacio de correos
+   - [ ] Puerta de Alcalá, plaza y entorno
+   - [ ] Sol y Gran Vía: edificio del reloj, estatua ecuestre y torres de la Gran Vía
+   - [ ] Palacio Real y catedral de la Almudena
+   - [ ] Plaza Mayor y mercado de San Miguel
+   - [ ] Museo del Prado y estación de Atocha
+   - [ ] Templo de Debod, plaza de España y teatro
+   - [ ] San Francisco, banco, plaza de toros y Cuatro Torres
+   - [ ] Repaso de fluidez de los monumentos en las cuatro calidades
 
 ## Para decidir contigo
 

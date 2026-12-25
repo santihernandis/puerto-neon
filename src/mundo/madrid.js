@@ -267,7 +267,7 @@ function buildCity() {
   const flat = (map, o) => new THREE.MeshLambertMaterial(Object.assign({ map, vertexColors: true }, o));
   city.add(asphalt.chunks(std({ map: groundTex('#434345', .22, .4), vertexColors: true, roughness: .88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, .6)));
   city.add(walk.chunks(flat(groundTex('#b8b0a2', .1, .22, (g, w) => { g.fillStyle = 'rgba(40,36,30,.42)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 128, 0, 2.5, w); g.fillRect(0, i * 128, w, 2.5); } for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(${i % 2 ? '0,0,0' : '255,255,255'},.05)`; g.fillRect((i % 4) * 128, ((i * 7) % 16 >> 2) * 128, 128, 128); } }))));
-  city.add(grass.mesh(flat(groundTex('#5f7f3c', .35, .7)))); city.add(sand.mesh(flat(groundTex('#dcc59a', .13, .22))));
+  for (const m of [grass.mesh(flat(groundTex('#5f7f3c', .35, .7))), sand.mesh(flat(groundTex('#dcc59a', .13, .22)))]) { m.renderOrder = 5; city.add(m); }      // después de lo que tienen encima: menos píxeles pintados dos veces
   city.add(marks.chunks(flat(null, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   city.add(props.chunks(flat(null), true), wood.mesh(flat(null), true), leaves.chunks(flat(null, { side: THREE.DoubleSide }), true), shops.chunks(shopMat(), true));
   facades.forEach((b, i) => { const m = b.chunks(facadeMat(i, 11 + i * 7), true, 0); if (i === 0) ponWindowMat(m.material); city.add(m); });

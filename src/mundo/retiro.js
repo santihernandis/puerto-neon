@@ -56,6 +56,8 @@ const LAGO = { m: null, rt: null, cam: new THREE.PerspectiveCamera(), n: 0, v: n
 function sinReflejo(scene) {
   const l = [], b = new THREE.Box3(); scene.traverse(m => { if (!m.isMesh || m.matrixAutoUpdate || !m.visible || !m.geometry.attributes.position) return; b.setFromObject(m); const dx = Math.max(b.min.x - LAKE.x, 0, LAKE.x - b.max.x), dz = Math.max(b.min.z - LAKE.z, 0, LAKE.z - b.max.z); if (b.max.y < .5 || Math.hypot(dx, dz) > (m.userData.reflejo || 95)) l.push(m); }); return l;
 }
+// gente, coches y animales a más de 25 m de la orilla: tampoco salen en el agua
+function ajenos(scene) { const l = []; for (const m of scene.children) { const p = m.position; if (m.visible && m.matrixAutoUpdate && (m.isGroup || m.isMesh) && (p.x || p.z) && (Math.abs(p.x - LAKE.x) > LAKE.hw + 25 || Math.abs(p.z - LAKE.z) > LAKE.hd + 25)) l.push(m); } return l; }
 function reflejo(renderer, scene, camera) {
   if (LAGO.dentro) return; const lig = gfx.flat; if (!!lagoMat.defines.LIGERO !== lig) { lagoMat.defines = lig ? { LIGERO: 1 } : {}; lagoMat.needsUpdate = true; } if (lig) return;
   const media = gfx.quality !== 'alta', W = media ? 320 : 512; if (!LAGO.rt || LAGO.rt.width !== W) { if (LAGO.rt) LAGO.rt.dispose(); LAGO.rt = new THREE.WebGLRenderTarget(W, W >> 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); lagoU.refl.value = LAGO.rt.texture; LAGO.n = 0; }
@@ -70,8 +72,8 @@ function reflejo(renderer, scene, camera) {
   LAGO.plano.setComponents(0, 1, 0, -AGUA + .02).applyMatrix4(c.matrixWorldInverse); const pl = LAGO.p.set(LAGO.plano.normal.x, LAGO.plano.normal.y, LAGO.plano.normal.z, LAGO.plano.constant), P = c.projectionMatrix.elements, q = LAGO.q;
   q.set((Math.sign(pl.x) + P[8]) / P[0], (Math.sign(pl.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); pl.multiplyScalar(2 / pl.dot(q)); P[2] = pl.x; P[6] = pl.y; P[10] = pl.z + 1; P[14] = pl.w; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
   const antes = renderer.getRenderTarget(), som = renderer.shadowMap.autoUpdate, tono = renderer.toneMapping, x = c.updateMatrixWorld; c.updateMatrixWorld = () => {};
-  const fondo = scene.background, cielo = skyDome.visible, alfa = renderer.getClearAlpha(); scene.background = null; skyDome.visible = false; renderer.setClearAlpha(0); for (const m of LAGO.fuera) m.visible = false; LAGO.dentro = true; LAGO.m.visible = false; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(LAGO.rt); renderer.clear(); renderer.render(scene, c);
-  renderer.setRenderTarget(antes); renderer.toneMapping = tono; renderer.shadowMap.autoUpdate = som; LAGO.m.visible = true; LAGO.dentro = false; for (const m of LAGO.fuera) m.visible = true; c.updateMatrixWorld = x; scene.background = fondo; skyDome.visible = cielo; renderer.setClearAlpha(alfa);
+  const fondo = scene.background, cielo = skyDome.visible, alfa = renderer.getClearAlpha(); scene.background = null; skyDome.visible = false; renderer.setClearAlpha(0); const aj = ajenos(scene); for (const m of LAGO.fuera) m.visible = false; for (const m of aj) m.visible = false; LAGO.dentro = true; LAGO.m.visible = false; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(LAGO.rt); renderer.clear(); renderer.render(scene, c);
+  renderer.setRenderTarget(antes); renderer.toneMapping = tono; renderer.shadowMap.autoUpdate = som; LAGO.m.visible = true; LAGO.dentro = false; for (const m of LAGO.fuera) m.visible = true; for (const m of aj) m.visible = true; c.updateMatrixWorld = x; scene.background = fondo; skyDome.visible = cielo; renderer.setClearAlpha(alfa);
 }
 
 /* ---------- piezas ---------- */
@@ -154,11 +156,11 @@ function construyeEstanque(city, addSolid, piedraMapa) {
   /* embarcadero */
   const M0 = MUELLE, largo = M0.x1 - M0.x0; for (let x = M0.x0; x < M0.x1; x += baja ? .7 : .35) ma.box(x + .16, .06, (M0.z0 + M0.z1) / 2, baja ? .64 : .31, .1, M0.z1 - M0.z0, ['#8d6a4b', '#7d5d41', '#97755a', '#86664a'][((x * 7) | 0) % 4]); for (let x = M0.x0 + .3; x <= M0.x1; x += 3.3) for (const z of [M0.z1 - .2, M0.z1 - 3.4]) ma.cyl(x, -.3, z, .14, .14, z > M0.z1 - 1 ? 2 : 1, '#4f3d2c', 7);
   { const x = (M0.x0 + M0.x1) / 2, z = -40.9, V = '#2f5d4a'; ma.box(x, 1.5, z, 7, 2.8, 2.2, '#efe6d2').box(x, .35, z, 7.2, .5, 2.4, V).box(x, 1.9, z + 1.12, 5.4, 1.3, .06, '#23332d').box(x, 1.18, z + 1.3, 5.8, .1, .5, '#8d6a4b'); for (let i = 0; i < 12; i++) ma.box(x - 3.85 + i * .7, 3, z + .35, .7, .07, 3.9, i % 2 ? '#f4efe2' : V); ma.box(x, 3.2, z + .1, 8.6, .12, 4.4, V); for (const s of [-4, 4]) ma.cyl(x + s, 1.5, z + 2.1, .06, .06, 3, V, 6); addSolid(x - 3.6, x + 3.6, z - 1.2, z + 1.2, 3); for (let i = 0; i < 3; i++) ma.box(x - 2.1 + i * .16, 2.2, z + 1.2, .08, 1.9, .05, ['#c9a15f', '#b98f50', '#d0aa6a'][i]); }
-  const mapa = piedraMapa, lado = THREE.DoubleSide, pon = (b, o, e) => { const m = b.mesh(M(std(Object.assign({ vertexColors: true, side: lado }, o), e)), true); m.matrixAutoUpdate = false; city.add(m); return m; };
-  const pm = new THREE.MeshLambertMaterial({ map: mapa, vertexColors: true, side: lado, emissive: lin('#a8703a'), emissiveIntensity: 0 }), pd = p.mesh(pm, true); pd.matrixAutoUpdate = false; city.add(pd); lampMats.push([pm, .16, 1]);      // luz cálida de noche
- pon(br, { roughness: .42, metalness: .55 }, 1.2); pon(hi, { roughness: .5, metalness: .4 }, .8).castShadow = false; pon(ma, { roughness: .8 }, .7);
+  const mapa = piedraMapa, lado = THREE.DoubleSide, pon = (b, o, e) => { const m = b.chunks(M(std(Object.assign({ vertexColors: true, side: lado }, o), e)), true, 0, 24); city.add(m); return m; };      // en trozos: lo que queda a la espalda no se dibuja
+  const pm = new THREE.MeshLambertMaterial({ map: mapa, vertexColors: true, side: lado, emissive: lin('#a8703a'), emissiveIntensity: 0 }), pd = p.chunks(pm, true, 0, 24); city.add(pd); lampMats.push([pm, .16, 1]);      // luz cálida de noche
+ pon(br, { roughness: .42, metalness: .55 }, 1.2); for (const m of pon(hi, { roughness: .5, metalness: .4 }, .8).children) m.castShadow = false; pon(ma, { roughness: .8 }, .7);
   /* agua */
   lagoU.caja.value.set(X, Z, W, D); const g = new THREE.PlaneGeometry(W * 2, D * 2); g.rotateX(-Math.PI / 2); const m = LAGO.m = new THREE.Mesh(g, lagoMat); m.position.set(X, AGUA, Z); m.onBeforeRender = reflejo; lagoMat.defines = gfx.flat ? { LIGERO: 1 } : {}; city.add(m);
 }
 
-export { AGUA, MUELLE, construyeEstanque, enColumnata, lagoU, recorta };
+export { AGUA, LAGO, MUELLE, construyeEstanque, enColumnata, lagoU, recorta };
