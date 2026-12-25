@@ -71,3 +71,4 @@ function talk(pl) {
   if (c && (c.scared || T < c.robbed)) return toast('«¡Fuera de aquí o llamo a la policía!»');
   openShop(pl);
 }
+function ponRob(v) { return rob = v; }

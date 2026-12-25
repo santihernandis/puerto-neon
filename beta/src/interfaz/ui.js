@@ -1,12 +1,12 @@
 /* Controles táctiles, HUD, mapa, menús y tiendas */
 'use strict';
 let toastT = 0, redT = 0;
-function toast(msg, secs) { $('toast').textContent = msg; toastT = secs || 2; }
-function flashRed() { redT = .25; }
+escucha('toast', (msg, secs) => { $('toast').textContent = msg; toastT = secs || 2; });
+escucha('daño', () => { redT = .25; });
 
 /* ---------- paneles ---------- */
 function openPanel(title, text, buttons) {
-  paused = true; releaseAll(); Snd.engine(-1); Snd.siren(0);
+  cambia.paused(true); releaseAll(); Snd.engine(-1); Snd.siren(0);
   const p = $('panel'); p.textContent = '';
   const add = (tag, t, cls) => { const e = document.createElement(tag); e.textContent = t; if (cls) e.className = cls; p.appendChild(e); return e; };
   add('h2', title); if (text) add('p', text).style.whiteSpace = 'pre-line';
@@ -17,7 +17,7 @@ function openPanel(title, text, buttons) {
   }
   p.classList.add('on');
 }
-function closePanel() { $('panel').classList.remove('on'); paused = false; save(); }
+function closePanel() { $('panel').classList.remove('on'); cambia.paused(false); save(); }
 const back = (t) => ({ t: t || 'Volver al juego', f: closePanel, main: true });
 
 function offerMission() {
@@ -155,8 +155,8 @@ function openMenu() {
     { t: `🔦 Deslumbramiento: ${LZ.suave ? 'suave' : 'realista'}`, f: () => { LZ.suave = !LZ.suave; try { localStorage.setItem('neonCiega', LZ.suave ? '0' : '1'); } catch (e) { /* sin almacenamiento */ } openMenu(); } },
     { t: `🖥️ Gráficos: ${autoQ ? 'auto, ' : ''}${gfx.quality === 'minima' ? 'mínima (modo tostadora)' : gfx.quality}`, f: () => { autoQ = false; const q = Object.keys(QUALITY); changeQuality(q[(q.indexOf(gfx.quality) + 1) % 4], true); openMenu(); } },
     { t: Snd.enabled ? '🔊 Sonido: sí' : '🔇 Sonido: no', f: () => { Snd.toggle(); openMenu(); } },
-    { t: '✖ Abandonar misión o trabajo', off: !mission && !taxi, f: () => { failMission('Abandonada'); taxi = null; closePanel(); } },
-    { t: '🗑️ Borrar partida', f: () => openPanel('¿Borrar la partida?', 'Perderás dinero, armas, ropa, vehículos y progreso.', [{ t: 'Sí, borrar', f: () => { started = false; try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } }, back('No, volver')]) },
+    { t: '✖ Abandonar misión o trabajo', off: !mission && !taxi, f: () => { failMission('Abandonada'); cambia.taxi(null); closePanel(); } },
+    { t: '🗑️ Borrar partida', f: () => openPanel('¿Borrar la partida?', 'Perderás dinero, armas, ropa, vehículos y progreso.', [{ t: 'Sí, borrar', f: () => { cambia.started(false); try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } }, back('No, volver')]) },
   ]);
 }
 
@@ -234,15 +234,15 @@ function drawFullMap() {
   for (const m of markers()) dot(g, X(m.x), Y(m.z), mapAll ? 13 : 17, m);
   dot(g, X(here.x), Y(here.z), 21, { i: 'TÚ', c: '#fff' }); $('mapZoom').textContent = mapAll ? '🔍 Ver el centro' : '🗺️ Ver toda la isla';
 }
-function openMap() { paused = true; releaseAll(); Snd.engine(-1); Snd.siren(0); $('mapScreen').classList.add('on'); const h = P.inside ? P.back : P; mapAll = !inCity(h.x, h.z); drawFullMap(); }
+function openMap() { cambia.paused(true); releaseAll(); Snd.engine(-1); Snd.siren(0); $('mapScreen').classList.add('on'); const h = P.inside ? P.back : P; mapAll = !inCity(h.x, h.z); drawFullMap(); }
 $('mapZoom').onclick = () => { mapAll = !mapAll; drawFullMap(); };
 $('mapCv').addEventListener('pointerdown', e => {
   const r = e.currentTarget.getBoundingClientRect(), v = mapView();
-  waypoint = { x: (e.clientX - r.left) / r.width * v.w + v.x0, z: (e.clientY - r.top) / r.height * v.w * .75 + v.z0 };
+  cambia.waypoint({ x: (e.clientX - r.left) / r.width * v.w + v.x0, z: (e.clientY - r.top) / r.height * v.w * .75 + v.z0 });
   drawFullMap();
   if (mission || taxi) toast('El GPS sigue la misión activa');
 });
-$('mapClose').onclick = () => { $('mapScreen').classList.remove('on'); paused = false; };
+$('mapClose').onclick = () => { $('mapScreen').classList.remove('on'); cambia.paused(false); };
 
 /* ---------- controles ---------- */
 const keys = {};
@@ -391,7 +391,7 @@ function loop(now) {
 function begin(resume) {
   Snd.init();
   $('title').classList.remove('on'); $('hud').style.display = 'block';
-  startGame(); paused = false;
+  startGame(); cambia.paused(false);
   if (!resume) {
     toast(S.moved ? 'El mapa ahora es Madrid\nConservas dinero, armas, ropa y vehículos' : 'Bienvenido a la isla de Madrid\nEl círculo morado tiene trabajo', 5); S.moved = false;
     const el = document.documentElement;
@@ -415,3 +415,4 @@ function boot(data) {
   requestAnimationFrame(loop);
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+function ponDrawT(v) { return drawT = v; }

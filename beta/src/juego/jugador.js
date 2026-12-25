@@ -17,7 +17,7 @@ function die(title, where, cost, imp) {
   P.arrest = arrest; P.dead = arrest ? 3 : 2.3; P.stun = 0; S.hp = 0; Snd.fail(); toast(`${title}\n-${cost} €`, 4);
   if (!arrest) { P.mesh.visible = true; P.rag = startRag(P.mesh, imp || { x: rand(-1.5, 1.5), y: .4, z: rand(-1.5, 1.5), kind: 'shot' }, { player: true, room: P.inside, vx: Math.sin(P.a) * P.speed * .7, vz: Math.cos(P.a) * P.speed * .7 }); }
   if (mission) failMission('');
-  taxi = null;
+  cambia.taxi(null);
   P.after = { where, cost }; chute.visible = false; P.chute = P.air = false; if (NET.on && !arrest) netDied();
 }
 function busted() { if (P.dead) return; die('DETENIDO', 'poli', Math.min(S.money, 150)); S.ammo = {}; S.weapon = 'punos'; }
@@ -28,7 +28,7 @@ function respawn() {
   if (P.rag) { dropRag(rags.indexOf(P.rag)); P.rag = null; }
   P.arrest = false; dressPlayer(); Snd.music(false);
   const pl = places.find(p => p.id === where);
-  P.x = pl.x + pl.nx * 2; P.z = pl.z + pl.nz * 2; P.y = 0; P.a = Math.atan2(pl.nx, pl.nz); camYaw = P.a; camPitch = .4;
+  P.x = pl.x + pl.nx * 2; P.z = pl.z + pl.nz * 2; P.y = 0; P.a = Math.atan2(pl.nx, pl.nz); cambia.camYaw(P.a); cambia.camPitch(.4);
   S.money = Math.max(0, S.money - cost); S.hp = 100; P.invul = 3; clearWanted(); save();
 }
 
@@ -45,7 +45,7 @@ function enterCar(c) {
     Snd.punch();
   } else if (c.type === 'poli' && !c.used) maybeCrime(16, .5);
   c.used = true; c.driver = 'player'; c.ai = null; c.chase = null; P.car = c; Snd.music(true); if (c.t.big) Radio.event('tanque');
-  camIdle = 9;
+  cambia.camIdle(9);
   toast(c.t.name);
 }
 function exitCar(force) {
@@ -62,7 +62,7 @@ function exitCar(force) {
   if (!ok) { P.x = c.x; P.z = c.z; }
   if (c.type === 'lancha' && Math.abs(c.x - 60) < 16 && c.z < 336) { P.x = 60; P.z = clamp(c.z, 290, 320); }
   P.y = high ? alt : 0; P.vy = 0; P.air = high; P.a = c.a; if (high && !force) toast('¡Salto! El paracaídas se abre solo');
-  if (taxi) { taxi = null; toast('Turno de taxi terminado'); }
+  if (taxi) { cambia.taxi(null); toast('Turno de taxi terminado'); }
 }
 
 let pressed = { c: false, d: false, a: false };
@@ -71,7 +71,7 @@ function updatePlayer(dt) {
   const cEdge = input.c && !pressed.c, dEdge = input.d && !pressed.d, aEdge = input.a && !pressed.a;
   pressed = { c: input.c, d: input.d, a: input.a };
   if (P.dead) { P.dead -= dt; P.speed = 0;
-    if (P.rag) { P.x = (P.rag.p.hL.x + P.rag.p.sR.x) / 2; P.z = (P.rag.p.hL.z + P.rag.p.sR.z) / 2; P.y = Math.max(-.6, P.rag.p.hL.y - .5); camYaw += dt * .35; camPitch += (.62 - camPitch) * dt * 1.5; }
+    if (P.rag) { P.x = (P.rag.p.hL.x + P.rag.p.sR.x) / 2; P.z = (P.rag.p.hL.z + P.rag.p.sR.z) / 2; P.y = Math.max(-.6, P.rag.p.hL.y - .5); cambia.camYaw(camYaw + (dt * .35)); cambia.camPitch(camPitch + ((.62 - camPitch) * dt * 1.5)); }
     else if (P.arrest) {   // de rodillas y manos a la nuca
       P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) - .45 * Math.min(1, (3 - P.dead) * 2), P.z); P.mesh.rotation.set(0, P.a, 0, 'YXZ'); holdWeapon(); animatePerson(P.mesh, 0, 0, false); handsUp(P.mesh, 0);
       const k = Math.min(1, (3 - P.dead) * 2), u = P.mesh.userData; u.kneeL.rotation.x = u.kneeR.rotation.x = k * 1.5; u.elbL.rotation.x = u.elbR.rotation.x = -1.7 * k;

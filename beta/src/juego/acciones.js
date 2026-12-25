@@ -34,10 +34,10 @@ function enter(pl) {
   if (wanted > 2 && pl.id !== 'casa') { toast('¡La puerta está cerrada con tanta policía!'); return; }
   const r = interiors[pl.id]; r.place = pl; P.back = { x: pl.x + pl.nx, z: pl.z + pl.nz, a: Math.atan2(pl.nx, pl.nz) };
   save(); P.inside = r; P.x = r.ox; P.z = r.oz + r.D / 2 - 1.6; P.a = Math.PI; P.y = 0;
-  camYaw = Math.PI; Snd.music(pl.id === 'disco' || pl.id === 'burger' || pl.id === 'ropa' || pl.id === 'tablao');
+  cambia.camYaw(Math.PI); Snd.music(pl.id === 'disco' || pl.id === 'burger' || pl.id === 'ropa' || pl.id === 'tablao');
   toast(pl.name);
 }
 function leave() {
   for (const k of cops) if (k.room) { k.room = null; k.wait = rand(.8, 2); k.x = P.back.x + rand(-1, 1); k.z = P.back.z; }
-  P.inside = null; P.x = P.back.x; P.z = P.back.z; P.a = camYaw = P.back.a; Snd.music(false);
+  P.inside = null; P.x = P.back.x; P.z = P.back.z; P.a = cambia.camYaw(P.back.a); Snd.music(false);
 }

@@ -80,3 +80,4 @@ function knock(p, dmg, byPlayer, imp) {
   } else if (byPlayer && !p.cop && !p.thug) { genio(p); if (melee_(S.weapon) && !P.car && !p.clerk && Math.random() < .3 - GENIO[p.gen].f * .5) pelear(p); else { p.act = null; p.flee = 6; if (!p.clerk) dice(p, 'huye', 'miedo'); } p.scared = true; crime(4); }
 }
 function panic(x, z, r) { for (const p of peds) if (!p.thug && Math.hypot(p.x - x, p.z - z) < r) { if (!p.keep && Math.random() < .22) act(p, 'cubre', rand(3, 6), { luego: () => huir(p) }); else { p.act = null; p.flee = rand(4, 8); } } }
+function ponOUT(v) { return OUT = v; }
