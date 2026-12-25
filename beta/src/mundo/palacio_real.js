@@ -6,7 +6,7 @@ import { en } from './jardin.js';
 import { lotes, obra, pina, ponObra } from './sol.js';
 const PALACIO_R = { x: -258, z: -22 }, CATEDRAL = { x: -256, z: 58 }, HACIA_E = Math.PI / 2, REAL = { menudo: [] };
 /* casas que tapaban el palacio y la catedral: se reservan (para no cambiar el resto de la ciudad) pero no se levantan */
-const despejado = o => o.cx > -231 && o.cx < -214 && o.cz > -53 && o.cz < 82 || o.cx > -253 && o.cx < -234 && o.cz > 14 && o.cz < 34 || o.cx > 236 && o.cx < 245 && o.cz > 226 && o.cz < 236 || o.cx > -162 && o.cx < -157 && o.cz > -170 && o.cz < -164;      // las dos últimas tapaban la estación y la plaza de la cometa
+const despejado = o => o.cx > -231 && o.cx < -214 && o.cz > -53 && o.cz < 82 || o.cx > -253 && o.cx < -234 && o.cz > 14 && o.cz < 34 || o.cx > 236 && o.cx < 245 && o.cz > 226 && o.cz < 236 || o.cx > -162 && o.cx < -157 && o.cz > -170 && o.cz < -164 || o.cx > -220 && o.cx < -190 && o.cz > 175 && o.cz < 180;      // estación, plaza de la cometa y basílica: casas que las tapaban
 const LP = '#d9cfb9', LP2 = '#c3b79d', LP3 = '#a3977f', GN = '#8f8a80', PZ = '#526070', PZ2 = '#475363', DO = '#cfa040', BRC = '#565443';
 
 /* figura con túnica y una herramienta de oficio */
