@@ -1,6 +1,6 @@
 /* Vegetación del Retiro: seis especies con hojas dibujadas, setos, rosaleda, parterre y hierba. Todo generado, sin fotos.
    Cada copa es un núcleo oscuro y opaco cubierto de ramilletes planos cuya normal mira hacia fuera: así la luz la trata como un volumen redondo. */
-import { Batch, Q, canvasTex, clamp01, gfx, groundTex, lin, seeded, skyU } from '../motor/gfx.js';
+import { Batch, Q, canvasTex, clamp01, gfx, groundTex, lampMats, lin, seeded, skyU } from '../motor/gfx.js';
 import { LAKE } from './madrid.js';
 import { enColumnata } from './retiro.js';
 import { CIPRESES, JARDINERAS, enLaguna, enPalacio } from './palacio.js';
@@ -24,11 +24,19 @@ function laminaHojas() {
 }
 // follaje tupido y opaco para setos y corazones de copa; se repite sin costura
 const laminaFollaje = () => canvasTex(256, 256, (g, w) => { const r = seeded(31); g.fillStyle = '#4a4a4a'; g.fillRect(0, 0, w, w); for (let i = 0; i < 620; i++) { const x = r() * w, y = r() * w, a = r() * 6.28, l = 11 + r() * 9, v = Math.round(90 + i / 620 * 90 + r() * 75); g.fillStyle = `rgb(${v},${v},${v})`; for (const X of [x, x < 20 ? x + w : x - w]) for (const Y of [y, y < 20 ? y + w : y - w]) { g.save(); g.translate(X, Y); g.rotate(a); g.beginPath(); g.ellipse(0, 0, l / 2, l / 4.4, 0, 0, 7); g.fill(); g.restore(); } } }, true);
+// lo que queda pegado a la cámara se deshace en puntitos para no tapar la vista
+const CLAREO = f => f.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  { float cerca = 1. / gl_FragCoord.w; if (cerca < 5. && fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(.0671, .00584)))) > (cerca - 2.6) / 2.4) discard; }`);
+// de noche, un resto de luz de luna en el verde: sin él, setos y copas quedaban negros
+const conLuna = m => { m.emissive = lin('#5f8a78'); m.emissiveMap = m.map; m.emissiveIntensity = 0; lampMats.push([m, .2, 1]); return m; };
+function materialFollaje() {
+  const m = new THREE.MeshLambertMaterial({ map: laminaFollaje(), vertexColors: true }); m.onBeforeCompile = function (s) { THREE.Material.prototype.onBeforeCompile.call(this, s); s.fragmentShader = CLAREO(s.fragmentShader); }; return conLuna(m);
+}
 // hoja: la misma luz por las dos caras y un poco de viento
 function materialHojas(map) {
   const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide });
   m.onBeforeCompile = function (s) {
-    THREE.Material.prototype.onBeforeCompile.call(this, s); s.uniforms.viento = skyU.t; s.uniforms.racha = AIRE.racha; s.fragmentShader = s.fragmentShader.replace(/gl_FrontFacing/g, 'true');
+    THREE.Material.prototype.onBeforeCompile.call(this, s); s.uniforms.viento = skyU.t; s.uniforms.racha = AIRE.racha; s.fragmentShader = CLAREO(s.fragmentShader.replace(/gl_FrontFacing/g, 'true'));
     s.vertexShader = 'uniform float viento, racha;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       { float f = smoothstep(.1, 7., position.y) * racha, o = position.x * .21 + position.z * .17; transformed.x += (sin(viento * 1.1 + o) * .13 + sin(viento * 3.7 + position.y * 2.3 + o * 5.) * .035) * f; transformed.z += (cos(viento * .9 + o * 1.3) * .1 + sin(viento * 4.3 + position.x * 2.1) * .035) * f; }`);
   };
@@ -150,7 +158,7 @@ function plantaRetiro(city, addSolid, suelo, bancos) {      // bancos: sitios oc
   for (const [z0, z1] of [[8, 58], [184, 198]]) for (let z = z0; z < z1; z += 10) for (const x of [340.3, 347.7]) if (!bancos.some(b => Math.abs(b[0] - x) < b[3] && b[1] > z + 1 && b[1] < z + 7 && b[3] > 1.6)) seto(x, z + 4, .55, 7.6, .42);
   /* pradera: hierba alta y margaritas, solo si el móvil puede */
   if (!baja) for (let i = 0; i < 1500; i++) { const x = azar(300.5, 387.5), z = azar(-83, 201), cerca = !enPaseo(x, z, .25) && !bancos.some(b => b[3] > 1.6 && Math.hypot(b[0] - x, b[1] - z) < b[3]) && !reservado(x, z, -.6); if (!cerca) continue; const b = V.r(); if (b < .72) mata(x, .02, z, azar(.6, 1.1), azar(.18, .4), HIERBA, ['#7a9c45', '#6a8f3c', '#8aa650'][i % 3]); else ramillete(x, .16, z, azar(.35, .7), [0, 1, 0], FLOR, ['#fbf8ee', '#f3d34a', '#fbf8ee', '#b79be0'][i % 4], 1, true); }
-  const mh = materialHojas(laminaHojas()), sombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mh.map, alphaTest: .42, side: THREE.DoubleSide }), hojas = V.ho.chunks(mh, false, 3, 44), macizo = V.ma.chunks(new THREE.MeshLambertMaterial({ map: groundTex('#ffffff', .3, .35), vertexColors: true, side: THREE.DoubleSide }), true, 0, 44), follaje = V.fo.chunks(new THREE.MeshLambertMaterial({ map: laminaFollaje(), vertexColors: true }), true, 0, 44);
+  const mh = conLuna(materialHojas(laminaHojas())), sombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mh.map, alphaTest: .42, side: THREE.DoubleSide }), hojas = V.ho.chunks(mh, false, 3, 44), macizo = V.ma.chunks(new THREE.MeshLambertMaterial({ map: groundTex('#ffffff', .3, .35), vertexColors: true, side: THREE.DoubleSide }), true, 0, 44), follaje = V.fo.chunks(materialFollaje(), true, 0, 44);
   if (Q().sh > 1024) {      // solo proyecta sombra uno de cada tres ramilletes: el corazón de la copa ya da casi toda
     const b = new Batch(), o = V.ho; for (let i = 0; i < o.p.length; i += 54) { b.p.push(...o.p.slice(i, i + 18)); b.n.push(...o.n.slice(i, i + 18)); b.c.push(...o.c.slice(i, i + 18)); const u = i / 3 * 2; b.u.push(...o.u.slice(u, u + 12)); }
     const s = b.chunks(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), true, 0, 44); for (const m of s.children) { m.customDepthMaterial = sombra; m.receiveShadow = false; m.userData.reflejo = 1; } city.add(s);
