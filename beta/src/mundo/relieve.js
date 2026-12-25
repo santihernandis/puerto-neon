@@ -4,6 +4,7 @@ import { avisa } from '../nucleo/eventos.js';
 import { COTAS, COTAS_SUELTAS, COTA_MAR, ESCALA_ALTURA, LLANOS } from '../contenido/relieve.js';
 import { scene } from '../motor/escena.js';
 import { REL, alturaDe, ponAltura } from '../motor/relieve.js';
+import { corta } from './calzada.js';
 import { city } from './world.js';
 import { BRIDGES, LANDS, NODES, explanadas, inRect, isWater, landDist } from './madrid.js';
 import { near, solids } from '../motor/colisiones.js';
@@ -68,9 +69,6 @@ function casaDe(x, z) {
   if (ultimo && d(ultimo) < 0) return ultimo; let m = null, c = 1; for (const s of near(x, z)) if (s.casa !== undefined) { const e = d(s); if (e < c) { c = e; m = s; } } return ultimo = m;
 }
 const BAJO = 4.3, SUBE = (y, h, s) => !s || y <= 0 ? h : y >= BAJO ? s.casa : h + (s.casa - h) * y / BAJO;
-function corta(pol, f) {      // parte un polígono por la línea f = 0
-  const A = [], B = []; for (let i = 0; i < pol.length; i++) { const p = pol[i], q = pol[(i + 1) % pol.length], a = f(p), b = f(q); if (a <= 1e-6) A.push(p); if (a >= -1e-6) B.push(p); if (a * b < 0 && Math.abs(a) > 1e-6 && Math.abs(b) > 1e-6) { const t = a / (a - b), m = p.map((v, k) => v + (q[k] - v) * t); A.push(m); B.push(m); } } return [A, B];
-}
 function trocea(tri) {
   let l = [tri]; const pasa = (f, paso) => { const r = []; for (const p of l) { let a = 1e9, b = -1e9; for (const v of p) { const t = f(v) / paso; a = Math.min(a, t); b = Math.max(b, t); } let resto = p; for (let k = Math.floor(a + 1e-5) + 1; k < b - 1e-5; k++) { const [x, y] = corta(resto, v => f(v) - k * paso); if (x.length > 2) r.push(x); resto = y; } if (resto.length > 2) r.push(resto); } l = r; };
   pasa(v => v[0] - RX, PASO); pasa(v => v[2] - RZ, PASO); pasa(v => (v[0] - RX) - (v[2] - RZ), PASO); return l;
@@ -86,9 +84,10 @@ function moldea(g) {
   for (let t = 0; t < p.length; t += 9) {
     const xm = Math.min(p[t], p[t + 3], p[t + 6]), xM = Math.max(p[t], p[t + 3], p[t + 6]), zm = Math.min(p[t + 2], p[t + 5], p[t + 8]), zM = Math.max(p[t + 2], p[t + 5], p[t + 8]), yM = Math.max(p[t + 1], p[t + 4], p[t + 7]), lado = Math.max(xM - xm, zM - zm);
     for (let k = 0; k < 3; k++) h[k] = alturaDe(p[t + k * 3], p[t + k * 3 + 2]);
-    if (lado > 2.2 && yM < 1.4) { let mal = lado > 16 && !raso(xm, xM, zm, zM);
-      if (!mal) for (const [a, c] of [[0, 1], [1, 2], [2, 0]]) if (Math.abs(alturaDe((p[t + a * 3] + p[t + c * 3]) / 2, (p[t + a * 3 + 2] + p[t + c * 3 + 2]) / 2) - (h[a] + h[c]) / 2) > .004) mal = true;
-      if (!mal && Math.abs(alturaDe((p[t] + p[t + 3] + p[t + 6]) / 3, (p[t + 2] + p[t + 5] + p[t + 8]) / 3) - (h[0] + h[1] + h[2]) / 3) > .004) mal = true;
+    const suelo = yM < .2, tol = suelo ? 3e-4 : .004;      // el suelo se parte siempre por los mismos sitios: si no, quedan rendijas
+    if (lado > (suelo ? .4 : 2.2) && yM < 1.4) { let mal = lado > 16 && !raso(xm, xM, zm, zM);
+      if (!mal) for (const [a, c] of [[0, 1], [1, 2], [2, 0]]) if (Math.abs(alturaDe((p[t + a * 3] + p[t + c * 3]) / 2, (p[t + a * 3 + 2] + p[t + c * 3 + 2]) / 2) - (h[a] + h[c]) / 2) > tol) mal = true;
+      if (!mal && Math.abs(alturaDe((p[t] + p[t + 3] + p[t + 6]) / 3, (p[t + 2] + p[t + 5] + p[t + 8]) / 3) - (h[0] + h[1] + h[2]) / 3) > tol) mal = true;
       if (mal) { const tri = [0, 1, 2].map(k => at.flatMap((a, j) => j === iP ? [] : Array.from(a.array.slice((t / 3 + k) * a.itemSize, (t / 3 + k + 1) * a.itemSize)))).map((r, k) => [p[t + k * 3], p[t + k * 3 + 1], p[t + k * 3 + 2], ...r]); for (const q of trocea(tri)) for (let k = 1; k < q.length - 1; k++) nuevos.push(q[0], q[k], q[k + 1]); quita.push(t / 9); continue; } }
     const s = yM > 1 ? casaDe((p[t] + p[t + 3] + p[t + 6]) / 3, (p[t + 2] + p[t + 5] + p[t + 8]) / 3) : null, pared = s && Math.abs(no[t + 1]) < .5;
     for (let k = 0; k < 3; k++) { const y = p[t + k * 3 + 1], d = SUBE(y, h[k], s); if (d) igual = false; p[t + k * 3 + 1] = y + d - (pared && y <= .02 ? .3 : 0); }
@@ -111,7 +110,7 @@ function recorre(o, hechos) {
   if (o.geometry && !hechos.has(o.geometry)) { hechos.add(o.geometry); moldea(o.geometry); } for (const c of o.children) recorre(c, hechos);
 }
 function preparaRelieve() {
-  calculaRejilla(); if (window.LLANO) R_.g.fill(0); ponAltura(costa);
+  REL.listo = false; calculaRejilla(); if (window.LLANO) R_.g.fill(0); ponAltura(costa);
   for (const b of BAJADAS) { b.h = rejilla(b.x, b.z); b.L = Math.max(0, (b.h - PLAYA) / CAIDA); }
 }
 function aplicaRelieve() {
@@ -120,7 +119,7 @@ function aplicaRelieve() {
   for (const o of scene.children) if (!window.LLANO && o !== city && !o.isLight && !o.userData.fijo && !o.position.x && !o.position.z && o.matrixAutoUpdate && (o.isPoints || (o.geometry && !o.userData.torso))) { if (o.isInstancedMesh) { o.userData.fijo = true; continue; } o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; if (Math.max(Math.abs(b.min.x), Math.abs(b.max.x), Math.abs(b.min.z), Math.abs(b.max.z)) > 12) { recorre(o, hechos); o.userData.fijo = true; } }
   // mapa de alturas para que la luz de las farolas sepa a qué altura del suelo está cada punto
   const d = new Uint8Array(RN * RM * 4); for (let j = 0; j < RM; j++) for (let i = 0; i < RN; i++) d[(j * RN + i) * 4] = Math.round(clamp(alturaDe(RX + i * PASO, RZ + j * PASO) / REL.MAX, 0, 1) * 255);
-  const t = REL.mapa.value = new THREE.DataTexture(d, RN, RM, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; REL.caja.value.set(RX - PASO / 2, RZ - PASO / 2, 1 / (RN * PASO), 1 / (RM * PASO)); avisa('relieve');
+  const t = REL.mapa.value = new THREE.DataTexture(d, RN, RM, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; REL.caja.value.set(RX - PASO / 2, RZ - PASO / 2, 1 / (RN * PASO), 1 / (RM * PASO)); REL.listo = true; avisa('relieve');
 }
 
 export { BAJADAS, CAIDA, CARRIL, PLAYA, anchoPlaya, anchoRoca, aplicaRelieve, enMar, preparaRelieve, rejilla };

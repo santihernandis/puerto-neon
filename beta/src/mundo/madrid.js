@@ -3,7 +3,9 @@ import { clamp } from '../nucleo/utiles.js';
 import { SHOPS } from '../contenido/locales.js';
 import { Batch, clamp01, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
 import { portales } from '../motor/luces.js';
-import { farola, pintaBaches } from './alumbrado.js';
+import { farola } from './alumbrado.js';
+import { construyeCalzada, enVia, trazaVias } from './calzada.js';
+import { envejece, pintaBaches } from './firme.js';
 import { LOCALES, MEZCLA, TONES, facadeMat, shopMat, zonaDe } from './fachadas.js';
 import { addSign, addSolid, city, groundH, places, ponWindowMat, rng } from './world.js';
 import { MUELLE, construyeEstanque, recorta } from './retiro.js';
@@ -118,7 +120,7 @@ const METRO = [['Sol', 22, -13], ['Gran Vía', 'LUI GAL', .3, -1], ['Plaza de Es
 /* ---------- construcción ---------- */
 function buildCity() {
   const r = rng(12345), q = rng(555);
-  const B = {}; for (const k of ['asphalt', 'walk', 'grass', 'sand', 'marks', 'props', 'leaves', 'shade', 'shops', 'wood']) B[k] = new Batch();
+  const B = {}; for (const k of ['asphalt', 'walk', 'grass', 'sand', 'marks', 'props', 'leaves', 'shade', 'shops', 'wood', 'calco']) B[k] = new Batch(); trazaVias(); Object.assign(B.calco, { asf: new Batch(), agua: new Batch() });
   const { asphalt, walk, grass, sand, marks, props, leaves, shade, shops, wood } = B, facades = TONES.map(() => new Batch());
   const signDefs = [];
   const flatQuad = (b, p, y, s, col) => { const a = (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]) - (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]); if (a < 0) p = [p[0], p[3], p[2], p[1]]; const v = p.map(t => [t[0], y, t[1]]); b.quad(v[0], v[1], v[2], v[3], p.map(t => [t[0] / s, t[1] / s]), col || '#ffffff'); };
@@ -153,22 +155,20 @@ function buildCity() {
   EDGES.forEach((e, i) => {
     const y = .02 + (i % 7) * .0016, A = e.a.rb ? e.a.rb - 1 : -e.hw * .5, Z = e.len - (e.b.rb ? e.b.rb - 1 : -e.hw * .5);
     if (e.quiet) { const s = e.a === NODES.SFR ? [8, 129] : [8, 50]; strip(asphalt, e, s[0], s[1], -6, 6, y, 14); return; }
-    if (e.ped) { strip(walk, e, 0, e.len, -e.hw, e.hw, y, 3, '#d9c3ad'); for (const s of [-1, 1]) strip(marks, e, 6, e.len - 6, s * e.hw - .12, s * e.hw + .12, .045, 1, '#8f877a'); return; }
+    if (e.ped) return;      // las peatonales y las aceras las pone construyeCalzada
     strip(asphalt, e, A, Z, -e.hw, e.hw, y, 14);
     const a = (e.a.rb || 8) + 3, z = e.len - (e.b.rb || 8) - 3;
-    for (let t = a + 2; t < z - 2; t += 6) strip(marks, e, t, t + 3, -.1, .1, .045, 1, '#e8e6df');
-    for (const s of [-1, 1]) { strip(marks, e, a, z, s * (e.hw + .02), s * (e.hw + .34), .05, 1, '#cfcabf'); if (e.hw > 5) strip(marks, e, a, z, s * (e.hw - .7), s * (e.hw - .56), .045, 1, '#d9d7d0'); }
-    for (const t of [a - 3.4, z + .4]) if (t > 4 && t < e.len - 6) for (let k = -e.hw + .8; k < e.hw - .5; k += 1.4) strip(marks, e, t, t + 3, k, k + .7, .048, 1, '#e4e2db');
-    if (!gfx.low) for (const s of [-1, 1]) for (let t = a; t < Math.min(z, a + 9); t += 1.8) { const p = edgePt(e, t, s * (e.hw + .7)); props.cyl(p.x, .4, p.z, .09, .09, .8, '#3a3d40', 6); }
+    envejece(B, e, i);
+    if (!gfx.low) for (const s of [-1, 1]) for (let t = a; t < Math.min(z, a + 9); t += 1.8) { const p = edgePt(e, t, s * (e.hw + .7)); if (!enVia(p.x, p.z, .3)) props.cyl(p.x, .4, p.z, .09, .09, .8, '#3a3d40', 6); }
     for (let t = a + 4, k = 0; t < z; t += e.trees ? 24 : 30, k++) {      // farolas fernandinas
-      const s = k % 2 ? 1 : -1, p = edgePt(e, t, s * (e.hw + .8)), h = edgePt(e, t, s * (e.hw - .4)); farola(props, p.x, p.z, h.x, h.z);
+      const s = k % 2 ? 1 : -1, p = edgePt(e, t, s * (e.hw + .8)), h = edgePt(e, t, s * (e.hw - .4)); if (!enVia(p.x, p.z, .3)) farola(props, p.x, p.z, h.x, h.z);
     }
-    pintaBaches(marks, walk, e, a, z);
+    pintaBaches(B, e, a, z);
     if (e.trees) for (let t = a + 9; t < z; t += gfx.low ? 26 : 13) for (const s of [-1, 1]) { const p = edgePt(e, t, s * (e.hw + 2.3)); tree(p.x, p.z, false); }
   });
   for (const n of Object.values(NODES)) {
     const w = Math.max(...n.adj.filter(e => !e.ped).map(e => e.hw), 0); if (!n.rb) { if (w && n.id !== 'WBR' && n.id !== 'EBR') disc(asphalt, n.x, n.z, .05, w * 1.12, .034, 14, '#ffffff', 16); continue; }
-    disc(asphalt, n.x, n.z, n.rb * .4, n.rb, .036, 14, '#ffffff', 30); disc(marks, n.x, n.z, n.rb * .4 - .1, n.rb * .4 + .25, .06, 1, '#cfcabf', 30); disc(marks, n.x, n.z, n.rb, n.rb + .3, .05, 1, '#cfcabf', 30); disc(grass, n.x, n.z, .05, n.rb * .4, .04, 12, '#ffffff', 20);
+    disc(asphalt, n.x, n.z, n.rb * .4, n.rb, .036, 14, '#ffffff', 30); disc(grass, n.x, n.z, .05, n.rb * .4, .04, 12, '#ffffff', 20);
   }
 
   /* árboles */
@@ -275,8 +275,7 @@ function buildCity() {
   buildOutskirts({ asphalt, grass, sand, marks, props, leaves, wood, walk }, { tree, addSign, addSolid });
 
   const flat = (map, o) => new THREE.MeshLambertMaterial(Object.assign({ map, vertexColors: true }, o));
-  city.add(asphalt.chunks(std({ map: groundTex('#434345', .22, .4), vertexColors: true, roughness: .88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, .6)));
-  city.add(walk.chunks(flat(groundTex('#b8b0a2', .1, .22, (g, w) => { g.fillStyle = 'rgba(40,36,30,.42)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 128, 0, 2.5, w); g.fillRect(0, i * 128, w, 2.5); } for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(${i % 2 ? '0,0,0' : '255,255,255'},.05)`; g.fillRect((i % 4) * 128, ((i * 7) % 16 >> 2) * 128, 128, 128); } }))));
+  construyeCalzada(B);
   for (const [b, m] of [[grass, flat(groundTex('#5f7f3c', .35, .7))], [sand, flat(groundTex('#dcc59a', .13, .22))]]) city.add(b.chunks(m, false, 5));      // después de lo que tienen encima: menos píxeles pintados dos veces
   city.add(marks.chunks(flat(null, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   city.add(props.chunks(flat(null), true), wood.mesh(flat(null), true), leaves.chunks(flat(null, { side: THREE.DoubleSide }), true), shops.chunks(shopMat(), true));

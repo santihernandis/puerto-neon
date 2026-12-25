@@ -1,6 +1,6 @@
-/* Farolas, baches y badenes de las calles. */
+/* Farolas de las calles. */
 import { scene } from '../motor/escena.js';
-import { Batch, M, partsMat, seeded } from '../motor/gfx.js';
+import { Batch, M, partsMat } from '../motor/gfx.js';
 import { lampSpots } from '../motor/luces.js';
 import { EDGES, edgePt, isWater, nearestEdge } from './madrid.js';
 import { near } from '../motor/colisiones.js';
@@ -23,12 +23,4 @@ function farolasPlaza() {
   if (B.p.length) scene.add(B.chunks ? B.chunks(M(partsMat), false) : B.mesh(M(partsMat), false, false));
 }
 
-const BACHES = [];       // {x, z, dx, dz, hw, lado, h}: franja que cruza la calle (o solo un carril)
-function pintaBaches(marks, walk, e, a, z) {
-  if (z - a < 34) return; const pon = (t, lado, hw, h) => { const p = edgePt(e, t, 0); BACHES.push({ x: p.x, z: p.z, dx: e.dx, dz: e.dz, lado, hw, h }); return p; };
-  // badén pintado a media calle y socavones en los carriles
-  const m = (a + z) / 2 + 3; pon(m, 0, e.hw, 1); for (let k = -e.hw + .15, i = 0; k < e.hw - .3; k += .8, i++) for (const [t0, t1, y] of [[-.55, -.2, .075], [-.2, .2, .1], [.2, .55, .075]]) { const q = [[t0, k], [t0, k + .8], [t1, k + .8], [t1, k]].map(([t, s]) => { const p = edgePt(e, m + t, Math.min(s, e.hw - .15)); return [p.x, Math.abs(t) > .3 ? .052 : y, p.z]; }); marks.quad(q[0], q[1], q[2], q[3], [[0, 0], [1, 0], [1, 1], [0, 1]], i % 2 ? '#e3b52e' : '#2a2a2c'); }
-  for (const [f, s] of [[.24, 1], [.78, -1]]) { const t = a + (z - a) * f, l = s * e.hw * .48, r = seeded(Math.round(t * 7 + e.len)); if (z - a < 60 && s < 0) continue; pon(t, -l, 1.5, .85); const c = edgePt(e, t, l), n = 15, P2 = k => { const g = k / n * 6.283, R = .4 + ((k % n) * 37 % 10) * .018; return [c.x + Math.cos(g) * R * 1.2, .05, c.z + Math.sin(g) * R]; }; for (let k = 0; k < n; k++) for (const [q, col, y] of [[2.1, '#3b3a3a', .044], [1.28, '#6d6a66', .047], [1, '#232325', .052]]) { const A = P2(k), B = P2(k + 1), g = v => [c.x + (v[0] - c.x) * q, y, c.z + (v[2] - c.z) * q]; const ga = g(A), gb = g(B); marks.quad([c.x, y, c.z], gb, [(ga[0] + gb[0]) / 2, y, (ga[2] + gb[2]) / 2], ga, [[0, 0], [1, 0], [1, 1], [0, 1]], col); } }
-}
-
-export { BACHES, PLAZAS, farola, farolasPlaza, pintaBaches };
+export { PLAZAS, farola, farolasPlaza };
