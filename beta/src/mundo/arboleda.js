@@ -5,6 +5,7 @@ import { LAKE } from './madrid.js';
 import { enColumnata } from './retiro.js';
 import { CIPRESES, JARDINERAS, enLaguna, enPalacio } from './palacio.js';
 import { accesos } from './jardin.js';
+import { AIRE } from './aire.js';
 const ANCHA = 0, AGUJA = 1, FLOR = 2, HIERBA = 3;      // casillas de la lámina de hojas
 
 /* ---------- lámina de hojas ---------- */
@@ -27,9 +28,9 @@ const laminaFollaje = () => canvasTex(256, 256, (g, w) => { const r = seeded(31)
 function materialHojas(map) {
   const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide });
   m.onBeforeCompile = function (s) {
-    THREE.Material.prototype.onBeforeCompile.call(this, s); s.uniforms.viento = skyU.t; s.fragmentShader = s.fragmentShader.replace(/gl_FrontFacing/g, 'true');
-    s.vertexShader = 'uniform float viento;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      { float f = smoothstep(.1, 7., position.y), o = position.x * .21 + position.z * .17; transformed.x += (sin(viento * 1.1 + o) * .13 + sin(viento * 3.7 + position.y * 2.3 + o * 5.) * .035) * f; transformed.z += (cos(viento * .9 + o * 1.3) * .1 + sin(viento * 4.3 + position.x * 2.1) * .035) * f; }`);
+    THREE.Material.prototype.onBeforeCompile.call(this, s); s.uniforms.viento = skyU.t; s.uniforms.racha = AIRE.racha; s.fragmentShader = s.fragmentShader.replace(/gl_FrontFacing/g, 'true');
+    s.vertexShader = 'uniform float viento, racha;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      { float f = smoothstep(.1, 7., position.y) * racha, o = position.x * .21 + position.z * .17; transformed.x += (sin(viento * 1.1 + o) * .13 + sin(viento * 3.7 + position.y * 2.3 + o * 5.) * .035) * f; transformed.z += (cos(viento * .9 + o * 1.3) * .1 + sin(viento * 4.3 + position.x * 2.1) * .035) * f; }`);
   };
   return m;
 }
