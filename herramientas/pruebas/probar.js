@@ -1,8 +1,8 @@
 /* Todas las pruebas: npm run probar [-- nombre nombre…]   JUEGO=<carpeta> prueba otra versión.
    Cada caso debe terminar sin errores de JavaScript, contener todo lo de «pide» y nada de «veta».
-   Se ejecutan de tres en tres; el resultado queda en salida/resultado.json, listo para --pruebas= de la revisión. */
+   Cuántas van a la vez depende de los núcleos y la memoria (A_LA_VEZ=n lo fuerza); el resultado queda en salida/resultado.json, listo para --pruebas= de la revisión. */
 'use strict';
-const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), { SALIDA } = require('./navegador');
+const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), { SALIDA } = require('./navegador');
 const n = (re, t) => (t.match(re) || []).length;
 const CASOS = [
   { id: 'huella', t: 'Fuera del Retiro y de los monumentos nuevos, igual que la referencia', a: ['huella'], veta: [/^FALLA/m] },
@@ -28,19 +28,25 @@ const CASOS = [
   { id: 'vehiculos', t: 'Coche, huida, puentes, caza, lancha, tanque y partida antigua', a: ['vehiculos'], pide: [/sacado\/detenido 1/, /caza altura [1-9]\d/, /lancha .*agua true/, /cañon true|cañon false/, /rampa salto [2-9]/, /reaparece en .* hp 100/, /"m":7777,"w":"metra","mi":0/] },
   { id: 'controles', t: 'Teclado, botones, radio y trato con la gente', a: ['calle', 'ctrl'], pide: [t => n(/^OK /gm, t) >= 8], veta: [/^MAL/m] },
   { id: 'habitantes', t: 'Habitantes: motivos, caminos, reacción según la gravedad, rasgos y memoria', a: ['habitantes'], pide: [t => n(/^OK /gm, t) === 14], veta: [/^MAL/m] },
-  { id: 'gente', t: 'Reacciones según el carácter', a: ['calle', 'gente'], pide: [/^OK /m], veta: [/^MAL/m] },
+  { id: 'gente_provocar', t: 'Reacciones según el carácter: al provocar', a: ['calle', 'gente', 'provocar'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },
+  { id: 'gente_trato', t: 'Reacciones según el carácter: al hablar y al atracar', a: ['calle', 'gente', 'hablar,atracar'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },
   { id: 'escala', t: 'La ciudad a escala: estatura, torres, aceras, carriles, sentidos únicos, aparcamiento y gentío', a: ['escala'], pide: [t => n(/^OK /gm, t) === 14], veta: [/^FALLA/m] },
   { id: 'coches', t: '20 coches nuevos: modelo, conducción, golpes, tráfico y venta', a: ['coches'], pide: [t => n(/^OK /gm, t) === 13], veta: [/^FALLA/m] },
   { id: 'choques', t: 'Abolladuras, taller y tanque', a: ['calle', 'coche'], pide: [t => n(/^OK /gm, t) === 4], veta: [/^MAL/m] },
-  { id: 'policia', t: 'Persecuciones sin patrullas que exploten', a: ['calle', 'poli'], pide: [t => n(/^OK /gm, t) === 2], veta: [/^MAL/m] },
+  { id: 'policia_coche', t: 'Persecución en coche sin patrullas que exploten', a: ['calle', 'poli', 'coche'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },
+  { id: 'policia_tanque', t: 'Persecución en tanque sin patrullas que exploten', a: ['calle', 'poli', 'tanque'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },
   { id: 'vidas_nico', t: 'Situaciones de Nico', a: ['vidas', 0], pide: [t => n(/→/g, t) >= 10], veta: [/→.*(undefined|NaN)/] },
   { id: 'vidas_vera', t: 'Situaciones de Vera', a: ['vidas', 1], pide: [t => n(/→/g, t) >= 10], veta: [/→.*NaN/] },
   { id: 'navegador', t: 'Navegador de misiones, cambio de personaje y guardado', a: ['navegador'], pide: [t => n(/^OK /gm, t) >= 15], veta: [/^FALLA/m] },
   { id: 'metro', t: 'Recorrido completo del metro', a: ['metro'], pide: [/fuera true/, /arrollado true/, /revive true/, /torno sin pagar ATASCADO/, t => n(/ATASCADO/g, t) === 1], veta: [/EXC|NaN/] },
   { id: 'online', t: 'Online en local con tres jugadores', a: ['online'], pide: [/muerta C true/, /C rehace sala true,true/, /img 0/], veta: [/fallo/] },
 ];
-const elegidos = process.argv.slice(2), lista = CASOS.filter(c => !elegidos.length || elegidos.includes(c.id)), res = {};
+const elegidos = process.argv.slice(2), lista = CASOS.filter(c => !elegidos.length || elegidos.some(e => c.id === e || c.id.startsWith(e + '_'))), res = {};
 if (!lista.length) { console.log('Casos: ' + CASOS.map(c => c.id).join(', ')); process.exit(1); }
+// Cada prueba es un navegador que dibuja con el procesador: gasta unos 2,5 núcleos y 2 GB, y se le deja al resto del equipo la mitad de la memoria.
+// Medido con 10 núcleos y 16 GB: 3 a la vez, 235 s; 4, 227 s; 5, 253 s; 7, 253 s y seis fallos por saturación.
+const NUCLEOS = os.availableParallelism(), GB = os.totalmem() / 2 ** 30;
+const A_LA_VEZ = Number(process.env.A_LA_VEZ) || Math.max(1, Math.min(Math.floor(NUCLEOS / 2.5), Math.floor(GB / 4)));
 const corre = c => new Promise(ok => {
   const t0 = Date.now(), h = spawn(process.execPath, [path.join(__dirname, 'casos', c.a[0] + '.js'), ...c.a.slice(1).map(String)], { env: process.env }); let t = ''; h.stdout.on('data', d => { t += d; }); h.stderr.on('data', d => { t += d; });
   const plazo = setTimeout(() => { t += '\nSIN TIEMPO'; h.kill(); }, 170000);
@@ -48,5 +54,5 @@ const corre = c => new Promise(ok => {
     for (const p of c.pide || []) if (!(typeof p === 'function' ? p(t) : p.test(t))) mal.push('falta ' + p); for (const v of c.veta || []) if (v.test(t)) mal.push('aparece ' + (t.match(new RegExp('.*(' + v.source + ').*', v.flags.replace('g', ''))) || [v])[0].slice(0, 160));
     fs.writeFileSync(path.join(SALIDA, c.id + '.txt'), t); res[c.id] = [c.t, !mal.length, mal.join('; ')]; console.log((mal.length ? 'FALLA ' : 'PASA  ') + c.id.padEnd(12) + ((Date.now() - t0) / 1000).toFixed(0).padStart(4) + ' s  ' + c.t + (mal.length ? '\n      ' + mal.join('\n      ') : '')); ok(); });
 });
-(async () => { let i = 0; await Promise.all([0, 1, 2].map(async () => { while (i < lista.length) await corre(lista[i++]); }));
-  const r = lista.map(c => res[c.id]); fs.writeFileSync(path.join(SALIDA, 'resultado.json'), JSON.stringify(r)); const mal = r.filter(x => !x[1]).length; console.log(mal ? mal + ' de ' + r.length + ' fallan' : 'Todo pasa (' + r.length + ')'); process.exit(mal ? 1 : 0); })();
+(async () => { let i = 0; console.log(`${lista.length} pruebas, ${A_LA_VEZ} a la vez (${NUCLEOS} núcleos, ${GB.toFixed(0)} GB)`); const t0 = Date.now(); await Promise.all(Array.from({ length: A_LA_VEZ }, async () => { while (i < lista.length) await corre(lista[i++]); }));
+  const r = lista.map(c => res[c.id]); fs.writeFileSync(path.join(SALIDA, 'resultado.json'), JSON.stringify(r)); const mal = r.filter(x => !x[1]).length; console.log((mal ? mal + ' de ' + r.length + ' fallan' : 'Todo pasa (' + r.length + ')') + ' en ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s'); process.exit(mal ? 1 : 0); })();
