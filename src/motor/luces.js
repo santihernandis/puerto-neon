@@ -1,20 +1,31 @@
 /* Luz nocturna de verdad: dos mapas vistos desde arriba, alrededor de la cámara, donde se pinta la luz de cada foco.
    Todos los materiales los leen, así que una farola o un faro alumbran suelo, fachadas, personas y coches por igual,
    y cuesta lo mismo con una luz que con cien.
-   Mapa A: r = farolas, g = rojo (frenos), b = azul (sirenas), a = luz blanca suelta (fuego, foco del helicóptero).
+   Mapa A: r = farolas, g = rojo (frenos), b = azul (sirenas), a = luz blanca suelta (fuego, portales).
    Mapa B: faros; cada canal es la luz que viaja hacia +x, -x, +z o -z, para saber qué cara de las cosas la recibe. */
 import { P } from '../nucleo/estado.js';
 import { scene } from './escena.js';
 import { REL } from './relieve.js';
 import { Batch, gfx } from './gfx.js';
 import { LS_CAB, LS_LUZ, ponUniformesSala } from './luz_sala.js';
-const LZ = { a: { value: null }, b: { value: null }, w: { value: new THREE.Vector4(0, 0, 1, 0) }, on: false, lado: 160, px: 384, breves: [], suave: false, ciego: 0, ojo: 0 };
+const LZ = { a: { value: null }, b: { value: null }, w: { value: new THREE.Vector4(0, 0, 1, 0) }, on: false, lado: 160, px: 384, breves: [], suave: false, ciego: 0, ojo: 0,
+  // foco del helicóptero: p = sitio y fuerza, d = dirección y coseno del borde, l = hasta dónde llega; a, b, r = cápsula que hace sombra
+  foco: { p: { value: new THREE.Vector4() }, d: { value: new THREE.Vector4(0, -1, 0, .99) }, l: { value: 0 }, a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, r: { value: 0 } } };
 const LUZ_MAX = 24, RAYOS = 9, ANCHO = .62;      // coches con faros, rayos por coche, semiapertura en radianes
+
+/* ---------- foco del helicóptero, en todos los materiales ---------- */
+const FO_CAB = 'uniform vec4 foP, foD; uniform vec3 foA, foB; uniform float foL, foR;\n';
+// disco con el centro algo más claro y el borde blando; cae con la distancia y según cómo mire cada cara
+const FO_LUZ = (n, sombra) => `if (foP.w > .01) { vec3 fv = vLzP - foP.xyz; float fl = length(fv); fv /= fl; float fc = (1. - dot(fv, foD.xyz)) / (1. - foD.w);
+      if (fc < 1.25 && fl < foL) { float fi = (1. - smoothstep(.72, 1.25, fc)) * (.72 + .28 * exp(-fc * 5.)) * max(dot(${n}, -fv), 0.) * min(1.6, 1100. / (fl * fl)) * foP.w * (1. - smoothstep(foL - 1.5, foL, fl));
+      ${sombra ? `if (foR > 0.) { vec3 ab = foB - foA, w0 = vLzP - foA; float b = dot(-fv, ab), c = dot(ab, ab), d = dot(-fv, w0), e = dot(ab, w0), q = c - b * b, tc = clamp(q < 1e-3 ? 0. : (e - b * d) / q, 0., 1.), sc = max(0., dot(foA + ab * tc - vLzP, -fv)); float lejos = length(vLzP - fv * sc - foA - ab * tc);
+        if (sc > foR * 1.5) fi *= mix(.1, 1., smoothstep(foR * .8, foR * 1.12 + sc * .03, lejos)); }` : ''}
+      reflectedLight.indirectDiffuse += vec3(.86, .94, 1.) * 3.1 * fi * diffuseColor.rgb; } }`;
 
 /* ---------- lectura del mapa en todos los materiales ---------- */
 THREE.Material.prototype.onBeforeCompile = function (s) {
   const mat = this; if (!(mat.isMeshStandardMaterial || mat.isMeshLambertMaterial || mat.userData.mate) || !s.fragmentShader.includes('#include <aomap_fragment>')) return;
-  s.uniforms.lzA = LZ.a; s.uniforms.lzB = LZ.b; s.uniforms.lzW = LZ.w; s.uniforms.lzH = REL.mapa; s.uniforms.lzC = REL.caja; ponUniformesSala(s);
+  s.uniforms.lzA = LZ.a; s.uniforms.lzB = LZ.b; s.uniforms.lzW = LZ.w; s.uniforms.lzH = REL.mapa; s.uniforms.lzC = REL.caja; const F = LZ.foco; s.uniforms.foP = F.p; s.uniforms.foD = F.d; s.uniforms.foL = F.l; s.uniforms.foA = F.a; s.uniforms.foB = F.b; s.uniforms.foR = F.r; ponUniformesSala(s);
   s.vertexShader = 'varying vec3 vLzP, vLzN;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
     { vec4 lp = vec4(transformed, 1.); vec3 ln = objectNormal;
     #ifdef USE_INSTANCING
@@ -22,8 +33,9 @@ THREE.Material.prototype.onBeforeCompile = function (s) {
     #endif
     vLzP = (modelMatrix * lp).xyz; vLzN = mat3(modelMatrix) * ln; }`);
   if (mat.isMeshLambertMaterial && gfx.flat) { s.fragmentShader = LZ_LIGERO(s.fragmentShader); return; }
-  s.fragmentShader = 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB, lzH; uniform vec4 lzW, lzC;\n' + LS_CAB + s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+  s.fragmentShader = 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB, lzH; uniform vec4 lzW, lzC;\n' + FO_CAB + LS_CAB + s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
     ${LS_LUZ}
+    ${FO_LUZ('normalize(vLzN + vec3(0., 1e-4, 0.))', true)}
     if (lzW.w > .01) {
       vec2 q = (vLzP.xz - lzW.xy) * lzW.z, e = min(q, 1. - q); float borde = clamp(min(e.x, e.y) * 14., 0., 1.) * lzW.w;
       if (borde > 0.) {
@@ -51,8 +63,9 @@ THREE.Material.prototype.onBeforeCompile = function (s) {
 };
 
 // calidades baja y mínima: sin brillos y con la normal sin normalizar; de día no lee nada
-const LZ_LIGERO = f => 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB, lzH; uniform vec4 lzW, lzC;\n' + LS_CAB + f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+const LZ_LIGERO = f => 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB, lzH; uniform vec4 lzW, lzC;\n' + FO_CAB + LS_CAB + f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
     ${LS_LUZ}
+    ${FO_LUZ('vLzN', false)}
     if (lzW.w > .01) { vec2 q = (vLzP.xz - lzW.xy) * lzW.z, e = abs(q - .5); if (max(e.x, e.y) < .5) {
       float borde = min((.5 - max(e.x, e.y)) * 14., 1.) * lzW.w, y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(vLzN.y, 0.); vec4 a = texture2D(lzA, q), b = texture2D(lzB, q);
       vec3 luz = vec3(2.3, 1.56, .87) * a.r * (y < 4.7 ? 1.2 : max(0., 1.2 - (y - 4.7) * .3)) * (.5 + .5 * sobre); float bajo = max(0., 1. - max(y - .95, 0.) * .7);

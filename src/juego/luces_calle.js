@@ -8,7 +8,7 @@ import { ANCHO, LUZ_MAX, LZ, RAYOS, destello, lampSpots, lzFin, lzMalla, lzMat, 
 import { farolasPlaza } from '../mundo/alumbrado.js';
 import { lightMat } from '../vehiculos/modelos.js';
 import { blockedLine, inSolid, near } from '../motor/colisiones.js';
-import { spot } from './militar.js';
+import { FH } from './foco_heli.js';
 function montaLuces() {
   const r = gfx.renderer, half = r.capabilities.isWebGL2 && (r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float'));
   LZ.tipo = half ? THREE.HalfFloatType : THREE.UnsignedByteType; LZ.sa = new THREE.Scene(); LZ.sb = new THREE.Scene(); LZ.cam = new THREE.Camera();
@@ -70,7 +70,9 @@ function updateLuces(cam, t, inside) {
     if (poli) { const f = Math.floor(T * 5) % 2; destello(c.x, al0 + c.mesh.position.y + 1.9, c.z, f ? [1, .08, .1] : [.12, .25, 1], .06 + 1.2 / (d + 6), c.vis * .9); }
   }
   for (let j = LZ.breves.length - 1; j >= 0; j--) { const b = LZ.breves[j]; if ((b.t -= dt) <= 0) { LZ.breves.splice(j, 1); continue; } const u = b.t / b.T; mancha(S_, b.x, b.z, b.r, [0, 0, 0, b.k * u * u]); }
-  if (started && spot.visible) { const X = P.inside ? P.back : P; mancha(S_, X.x, X.z, 11, [0, 0, 0, 1.2]); }
+  // la lámpara del helicóptero: un punto de lado; de frente, si el haz te da en los ojos, deslumbra
+  if (started && FH.on) { const o = FH.o, dx = cam.position.x - o.x, dy = cam.position.y - o.y, dz = cam.position.z - o.z, d = Math.hypot(dx, dy, dz), a = Math.acos(clamp((dx * FH.d.x + dy * FH.d.y + dz * FH.d.z) / d, -1, 1)), I = Math.exp(-Math.pow(a / .16, 2)) * (d < FH.L + 12 ? 1 : 0);
+    destello(o.x, o.y, o.z, [.86, .94, 1], clamp(.03 + 1.1 / (d + 8) + I * .3, .02, .42), FH.k * (.3 + .7 * I)); if (I > .1) { lzV.copy(o).project(cam); const b = I * .4 * FH.k; if (lzV.z < 1 && Math.abs(lzV.x) < 1.1 && Math.abs(lzV.y) < 1.1 && b > ciego) { ciego = b; LZ.px_ = (lzV.x + 1) * 50; LZ.py_ = (1 - lzV.y) * 50; } } }
   lzFin(S_); lzFin(C); for (const a of ['position', 'c', 't']) D.g.attributes[a].needsUpdate = true; D.g.setDrawRange(0, D.n);
   const alto = r.getRenderTarget() ? r.getRenderTarget().height : r.domElement.height; LZ.halo.uniforms.n.value = n; LZ.halo.uniforms.h.value = alto / 2; D.mat.uniforms.h.value = alto;
   const antes = r.getRenderTarget(), auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.getClearColor(lzCl); const ca = r.getClearAlpha(); r.setClearColor(0, 0); r.autoClear = true; r.shadowMap.autoUpdate = false;

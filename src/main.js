@@ -96,6 +96,7 @@ import './juego/ambiente.js';
 import './juego/bucle.js';
 import './personajes/ragdoll.js';
 import './juego/robos.js';
+import './juego/foco_heli.js';
 import './juego/militar.js';
 import './juego/negocios.js';
 import './juego/armas.js';

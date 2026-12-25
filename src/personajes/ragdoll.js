@@ -101,4 +101,4 @@ function updateRags(dt) {
   }
 }
 
-export { _a, dropRag, rags, startRag, updateRags };
+export { dropRag, rags, startRag, updateRags };
