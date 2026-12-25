@@ -26,7 +26,7 @@ function startRag(mesh, imp, opt) {
   p.sL = w(u.armL, 0, 0, 0); p.sR = w(u.armR, 0, 0, 0); p.hL = w(u.legL, 0, 0, 0); p.hR = w(u.legR, 0, 0, 0); p.hd = w(mesh, 0, 1.9, 0);
   p.eL = w(u.elbL, 0, 0, 0); p.eR = w(u.elbR, 0, 0, 0); p.wL = w(u.elbL, 0, -.32, 0); p.wR = w(u.elbR, 0, -.32, 0);
   p.kL = w(u.kneeL, 0, 0, 0); p.kR = w(u.kneeR, 0, 0, 0); p.fL = w(u.kneeL, 0, -.46, 0); p.fR = w(u.kneeR, 0, -.46, 0);
-  const r = { mesh, p, q: {}, t: 0, acc: 0, rest: false, kind: k, scale: mesh.scale.x, player: o.player, room: o.room, life: 45 };
+  const r = { mesh, p, q: {}, t: 0, acc: 0, rest: false, kind: k, scale: mesh.scale.x, player: o.player, room: o.room, life: 45, vivo: o.vivo };
   const spin = rand(-1, 1), H = 1 / 60, vx = o.vx || 0, vz = o.vz || 0;
   for (const n in p) {
     const f = k === 'car' ? 1.15 - PART[n] * .55 : k === 'blast' ? .8 + Math.random() * .4 : PART[n], up = k === 'car' ? .7 + PART[n] * .3 : k === 'blast' ? 1 : PART[n];
@@ -94,7 +94,7 @@ function updateRags(dt) {
       if (n && ((r.t > 2.2 && m < .004) || r.t > 9)) r.rest = true;
       poseRag(r);
     }
-    if (r.kind !== 'blast' && r.t > 1.1 && !r.pool && !isWater(r.p.hL.x, r.p.hL.z)) {
+    if (!r.vivo && r.kind !== 'blast' && r.t > 1.1 && !r.pool && !isWater(r.p.hL.x, r.p.hL.z)) {
       const c = r.kind === 'car' ? r.p.hd : r.p.sL; r.pool = new THREE.Mesh(blobGeo, bloodMat); r.pool.position.set(c.x, floorAt(c.x, c.z, r.room) + .03, c.z); r.pool.rotation.y = rand(0, 6); r.pool.renderOrder = 1; r.pool.scale.setScalar(.01); scene.add(r.pool);
     }
     if (r.pool && r.t < 11) { const s = 1.5 * (1 - Math.exp(-(r.t - 1.1) * .4)) + .01; r.pool.scale.set(s, 1, s * .85); }

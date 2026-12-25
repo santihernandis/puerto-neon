@@ -8,6 +8,7 @@ import { EDGES, WORLD, findRoute, inCity, isWater } from '../mundo/madrid.js';
 import { inBase } from '../mundo/mapa2.js';
 import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
+import { abre, cierra } from '../vehiculos/puertas.js';
 import { vira } from '../vehiculos/dinamica.js';
 import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
 import { tracer } from '../motor/efectos.js';
@@ -16,6 +17,7 @@ import { laneAt } from '../vehiculos/trafico.js';
 import { damageCar } from '../vehiculos/danos.js';
 import { makeNPC, placeNPC, shotImp, walkTo } from '../personajes/peatones.js';
 import { busted } from './jugador.js';
+import { caida } from '../personajes/caida.js';
 import { rob } from './robos.js';
 import { muzzle, weaponModel } from './armas.js';
 import { bubble } from '../personajes/gestos.js';
@@ -47,12 +49,13 @@ function makeCop(x, z, car) {
 escucha('agente', function getOut(c) {
   c.chase.out = true; c.driver = null; c.v = 0;
   for (const s of wanted > 1 ? [1, -1] : [1]) {
+    abre(c, s);
     const k = makeCop(c.x + Math.cos(c.a) * 2 * s, c.z - Math.sin(c.a) * 2 * s, c); collide(k, .5, 0); k.cool = rand(.8, 1.6);
   }
 });
 // un agente abre la puerta y saca al jugador del vehículo
 function dragOut(k) {
-  const c = P.car; c.v = 0; exitCar(true);
+  const c = P.car; c.v = 0; abre(c, (k.x - c.x) * Math.cos(c.a) - (k.z - c.z) * Math.sin(c.a) > 0 ? 1 : -1); exitCar(true);
   const d = dist(k, c) || 1; P.x = c.x + (k.x - c.x) / d * 2.5; P.z = c.z + (k.z - c.z) / d * 2.5; collide(P, .55, 0);
   P.a = Math.atan2(c.x - P.x, c.z - P.z); P.stun = 1.1; Snd.punch(); hurt(4);
   k.x += (k.x - c.x) / d * 1.1; k.z += (k.z - c.z) / d * 1.1;
@@ -113,7 +116,7 @@ function updatePolice(dt) {
     }
   }
   for (const k of [...cops]) {
-    if (!cops.includes(k)) continue;
+    if (!cops.includes(k) || caida(k, dt)) continue;
     if (k.wait > 0) { k.wait -= dt; k.mesh.visible = k.wait <= 0; continue; }
     const same = (k.room || null) === (P.inside || null), aimAt = same ? P : W, d = dist(k, aimAt); nearest = Math.min(nearest, k.room ? 3 : d);
     if (d > (k.soldier ? 130 : 90)) { if (k.soldier) { cops.splice(cops.indexOf(k), 1); continue; } scene.remove(k.mesh); cops.splice(cops.indexOf(k), 1); continue; }
@@ -124,7 +127,7 @@ function updatePolice(dt) {
     const face = o => { k.a = Math.atan2(o.x - k.x, o.z - k.z); };
     if (back && k.car && cars.includes(k.car) && !k.car.dead && k.car !== pc && k.car.chase && dist(k, k.car) < 45) {   // huyes: vuelven a su coche
       k.aim = false; walkTo(k, k.car.x, k.car.z, 7, dt);
-      if (dist(k, k.car) < 2.7) { k.car.driver = 'cop'; k.car.chase.out = false; k.car.chase.stuck = 0; scene.remove(k.mesh); cops.splice(cops.indexOf(k), 1); continue; }
+      if (dist(k, k.car) < 2.7) { k.car.driver = 'cop'; cierra(k.car, 1); cierra(k.car, -1); k.car.chase.out = false; k.car.chase.stuck = 0; scene.remove(k.mesh); cops.splice(cops.indexOf(k), 1); continue; }
     } else if (grab) {
       if (d > 2.7) { walkTo(k, P.x, P.z, 6.2, dt); k.pull = Math.max(0, k.pull - dt); }
       else {

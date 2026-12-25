@@ -1,0 +1,26 @@
+/* Conducción: tráfico que se ve de lejos y reacciona, entrar por la puerta, luces en su faro, batería y motos con peso.
+   El mismo código corre en la versión anterior y en la nueva: donde la nueva tiene un paso más, la anterior hace lo de siempre. */
+const BASE = `CAP.limpia(); if (P.car) exitCar(true); if (P.inside) leave(); clearWanted(); S.wanted = 0; S.hp = 100; P.dead = P.stun = 0; P.mesh.visible = true; input.x = input.y = 0; input.a = false; const D = 1 / 30, E = ROADS.find(q => q.tipo === 'avenida' && q.len > 90), an = Math.atan2(E.dx, E.dz), Q0 = laneAt(E, 1, 40, 0); let C = null;
+  const pasa = (n, f) => { for (let i = 0; i < n; i++) { S.hp = 100; update(D); if (f && f()) return; } }, lado = (l, y, f, ty, fov) => { const s = Math.sin(C.a), k = Math.cos(C.a); CAP.pinta(C.x + k * l + s * f, y, C.z - s * l + k * f, C.x, ty, C.z, fov); };
+  const robo = (t, h) => { S.time = h; C = spawnCar(t, Q0.x, Q0.z, an, '#1f3f6e'); C.driver = 'npc'; if (t === 'moto') addRider(C); C.ai = { e: E, dir: 1, k: 0, q: [], stuck: 0, gen: 'chulo' }; C.v = 0; P.x = Q0.x + Math.cos(an) * 2.4; P.z = Q0.z - Math.sin(an) * 2.4; if (window.subeA) subeA(C); else enterCar(C); };
+  const conduce_ = (t, col, h) => { S.time = h; C = spawnCar(t, Q0.x, Q0.z, an, col); P.x = Q0.x; P.z = Q0.z; enterCar(C); cambia.camYaw(an); }; `;
+const e = (titulo, mira, calidad, codigo, foco) => ({ titulo, mira, calidad, compresion: .5, foco: foco || [50, 50], codigo: BASE + codigo });
+module.exports = {
+  titulo: 'Conducción: tráfico, puertas y luces',
+  resumen: ['El tráfico se ve venir desde el fondo de la calle, hay unas tres veces más y respeta distancias, cruces y coches aparcados.', 'Si golpeas a alguien, para y te grita; rara vez va a por ti; si insistes, huye.', 'Subir a un coche pasa por la puerta: se abre, hay forcejeo, el conductor cae al suelo y tú te sientas. La puerta sigue abierta mientras aceleras y puede arrancarse.', 'Las luces salen del faro de cada modelo y siguen su balanceo. Las traseras forman parte del piloto.', 'Las motos se tumban poco a poco y giran según lo tumbadas que van. Hay cambio de marchas y calles con aparcamiento en batería.'],
+  escenas: [
+    e('Sacar al conductor', 'Antes ya estabas dentro. Ahora tiras de él.', 'alta', `robo('sedan', 12); if (window.ASALTO) pasa(200, () => ASALTO.f === 'forcejeo' && ASALTO.t > .8); else pasa(20); lado(3.4, 1.7, -2.6, .9, 50);`),
+    e('Al suelo', 'Cae, se queda un momento y se levanta.', 'alta', `robo('sedan', 12); if (window.ASALTO) pasa(200, () => ASALTO.f === 'mete'); else pasa(60); lado(4.6, 1.8, -1.6, .7, 50);`),
+    e('La puerta abierta', 'Se ve el interior. Si aceleras sin cerrarla, va suelta.', 'media', `robo('sedan', 12); if (window.ASALTO) pasa(200, () => P.car); input.a = true; pasa(8); input.a = false; lado(4.2, 1.5, -2.6, .8, 48);`),
+    e('Pilotos traseros de noche, frenando', 'Antes eran puntos rojos flotando. Ahora brilla la propia lente.', 'alta', `conduce_('sedan', '#8d9296', 23); pasa(20); C.v = 14; input.y = 1; pasa(3); input.y = 0; lado(.9, 1.1, -4.4, .75, 50);`),
+    e('Faros en plena curva', 'La luz sigue el balanceo del coche.', 'media', `conduce_('sedan', '#8d9296', 23); pasa(20); C.v = 20; input.x = 1; input.y = -1; pasa(9); input.x = input.y = 0; lado(-2.5, 1.5, 7, .8, 50);`),
+    e('Moto al empezar a girar', 'Un tercio de segundo después de mover el mando: antes ya estaba tumbada del todo.', 'media', `conduce_('moto', '#1f3f6e', 12); pasa(15); C.v = 15; input.x = .8; input.y = -1; pasa(8); input.x = input.y = 0; lado(-.4, 1.3, -5, .9, 45);`),
+    e('Aparcamiento en batería', 'En Goya, Princesa, Gran Vía de San Francisco y Reina Cristina.', 'media', `S.time = 12; const q0 = ROADS.find(q => q.name === 'Calle de Goya' || q.n === 'Calle de Goya') || ROADS.filter(q => q.bateria)[0] || E, m = edgePt(q0, q0.len / 2, 0); P.x = m.x; P.z = m.z; for (let i = 0; i < 4; i++) avisa('vida', .6); CAP.pinta(m.x - q0.dx * 24, 13, m.z - q0.dz * 24, m.x, 0, m.z, 55);`),
+    e('Tráfico a lo lejos', 'Mira el fondo de la calle.', 'media', `S.time = 12; const p0 = ROADS.filter(q => q.tipo === 'paseo').sort((a, b) => b.len - a.len)[0], m = laneAt(p0, 1, 30, 0), g = Math.atan2(p0.dx, p0.dz); P.x = m.x; P.z = m.z; C = spawnCar('sedan', m.x, m.z, g, '#a81e28'); enterCar(C); cambia.camYaw(g); for (let i = 0; i < Q().cars; i++) spawnTraffic(false); pasa(120); CAP.pinta(m.x - p0.dx * 6, 9, m.z - p0.dz * 6, m.x + p0.dx * 40, 1, m.z + p0.dz * 40, 50);`),
+  ],
+  datos: [],
+  manual: [
+    ['Acércate a un coche en marcha y pulsa el botón o Enter', 'Vas a la puerta, la abres, forcejeáis, cae al suelo y te sientas. Si te mueves antes de abrir, se cancela.'], ['Acelera nada más sentarte', 'La puerta se queda abierta. Rózala contra algo y se arranca; suelta el gas y se cierra.'],
+    ['Dale un golpe suave a un coche', 'Suele parar y gritarte unos segundos. Alguna vez, pocas, va a por ti.'], ['Dale tres veces seguidas', 'Se asusta y huye a toda velocidad.'], ['Conduce por el Paseo del Prado', 'Los coches se ven venir desde lejos y no aparecen de golpe.'], ['Coge una moto y gira', 'Tarda en tumbarse y en levantarse. Dime si te parece lenta de más.'], ['Acelera en recto', 'Junto a la velocidad sale la marcha, y el motor sube y baja de tono.'],
+  ],
+};

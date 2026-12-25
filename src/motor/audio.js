@@ -66,10 +66,10 @@ const Snd = (() => {
     win() { if (ac) [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .3, ac.currentTime + i * .13)); },
     fail() { if (ac) [392, 330, 262].forEach((f, i) => tone(f, .35, 'sawtooth', .18, ac.currentTime + i * .2)); },
     horn() { tone(392, .4, 'square', .2); tone(494, .4, 'square', .2); },
-    engine(speed, kind) {
+    engine(speed, kind, rpm) {
       if (!ac) return;
       const t = ac.currentTime, active = on && speed >= 0;
-      engine.frequency.setTargetAtTime(kind === 'heli' ? 48 + speed : 40 + speed * 4.2, t, .08);
+      engine.frequency.setTargetAtTime(kind === 'heli' ? 48 + speed : rpm ? (kind === 'moto' ? 62 : 38) + rpm * (kind === 'moto' ? 190 : 118) + speed * .6 : 40 + speed * 4.2, t, .08);
       engineGain.gain.setTargetAtTime(active ? .07 : 0, t, .1);
     },
     siren(level) {

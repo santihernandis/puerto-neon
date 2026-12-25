@@ -18,8 +18,8 @@ function montaLuces() {
   LZ.sueltas = lzMalla(6 * 90, redonda); LZ.sa.add(LZ.sueltas.mesh);
   // faro: vm = foco (x, z) y rumbo; vk = lado de los dos faros, alcance, fuerza
   LZ.conos = lzMalla(LUZ_MAX * (RAYOS - 1) * 3, lzMat(`void main() {
-    vec2 u = vp - vm.xy, f = vm.zw; float s = dot(u, f), l = u.x * f.y - u.y * f.x, I = 0.; if (s < .05) discard;
-    for (int i = 0; i < 2; i++) { float o = (i == 0 ? vk.x : vk.y), a = (l - o) / (.5 + s * .3), t = s / vk.z; I += exp(-a * a) * smoothstep(0., 3.2, s) / (1. + t * t * 1.6) * max(0., 1. - t * t / 9.); }
+    float la = length(vm.zw); vec2 u = vp - vm.xy, f = vm.zw / la; float s = dot(u, f), l = u.x * f.y - u.y * f.x, I = 0.; if (s < .05) discard;
+    for (int i = 0; i < 2; i++) { float o = (i == 0 ? vk.x : vk.y), a = (l - o) / (.5 + s * .3), t = s / (vk.z * (1. + (la - 1.) * sign(o))); I += exp(-a * a) * smoothstep(0., 3.2, s) / (1. + t * t * 1.6) * max(0., 1. - t * t / 9.); }
     vec2 d = normalize(u) * I * vk.w * (1. - smoothstep(26., 45., length(u))); gl_FragColor = vec4(max(d.x, 0.), max(-d.x, 0.), max(d.y, 0.), max(-d.y, 0.)); }`)); LZ.sb.add(LZ.conos.mesh);
   montaFarolillos(L); montaDestellos();
   const ui = document.createElement('div'); ui.id = 'ciega'; ui.innerHTML = '<i></i><b></b>'; document.body.insertBefore(ui, $('hud')); LZ.velo = ui.firstChild; LZ.huella = ui.lastChild;
@@ -28,8 +28,11 @@ function montaLuces() {
 
 /* ---------- cada fotograma ---------- */
 const lzV = new THREE.Vector3(), lzM = new THREE.Vector3(); let lzT = 0, lzK = 0;
-const conFaros = c => (c.driver || c.ai || c === P.car) && !c.dead && !c.flat && !c.t.air && c.type !== 'lancha' && (c.mesh.visible || c.tapado);
-const alturaFaro = c => c.type === 'moto' ? .95 : c.t.m ? c.t.m.yn - .1 : c.t.big ? 1.2 : .9;
+const conFaros = c => (c.driver || c.ai || c === P.car) && !c.dead && !c.flat && !c.t.air && c.type !== 'lancha' && (c.mesh.visible || c.tapado || c.lejano);
+/* las lámparas van atornilladas al coche: se mueven con él al cabecear, balancear, tumbarse o subir una cuesta */
+const luM = new THREE.Matrix4(), luE = new THREE.Euler(0, 0, 0, 'YXZ'), luQ = new THREE.Quaternion(), luP = new THREE.Vector3(), luU = new THREE.Vector3(1, 1, 1), luF = new THREE.Vector3();
+function postura(c) { const m = c.mesh, s = Math.sin(c.a), q = Math.cos(c.a), llano = m.position.y > 1 ? 0 : 1; luE.set(m.rotation.x - llano * Math.atan(pendiente(c.x, c.z, s, q, 1.5)), c.a, m.rotation.z + llano * Math.atan(pendiente(c.x, c.z, q, -s, 1)), 'YXZ'); return luM.compose(luP.set(m.position.x, alturaDe(c.x, c.z) + m.position.y, m.position.z), luQ.setFromEuler(luE), luU); }
+const lampara = (l, i) => (LAM[i] || (LAM[i] = new THREE.Vector3())).set(l[0], l[1], l[2]).applyMatrix4(luM), LAM = [], FD = [[-.66, .7, 2.2], [.66, .7, 2.2]], FT = [[-.66, .8, -2.2], [.66, .8, -2.2]];
 function rayosDe(c, fx, fz) {      // hasta dónde llega cada rayo antes de dar con una pared u otro coche
   const R = c.rayos || (c.rayos = new Float32Array(RAYOS).fill(30)), max = 46;
   for (let i = 0; i < RAYOS; i++) { const a = c.a + (i / (RAYOS - 1) - .5) * 2 * ANCHO, X = Math.sin(a), Z = Math.cos(a); let d = 1.5; for (; d < max; d += d < 14 ? 1.2 : 2.2) { const x = fx + X * d, z = fz + Z * d; if (near(x, z).some(s => s.h > 1.2 && inSolid(s, x, z))) break; if (cars.some(o => o !== c && o.y < 2 && Math.abs(o.x - x) < 2.4 && Math.abs(o.z - z) < 2.4 && dist(o, { x, z }) < 1.3 && Math.abs(o.x - fx) + Math.abs(o.z - fz) > 2.6)) { d += 1.4; break; } } R[i] = Math.min(max, d + .9); }
@@ -47,15 +50,15 @@ function updateLuces(cam, t, inside) {
   for (const c of lista) {
     i++; const poli = c.type === 'poli' && wanted && c.driver && !c.dead; if (c.burn) mancha(S_, c.x, c.z, 13, [0, 0, 0, .7 + Math.random() * .4]);
     const on = conFaros(c); if (!on && !poli) continue;
-    const s = Math.sin(c.a), q = Math.cos(c.a), moto = c.type === 'moto', z0 = moto ? 1.02 : c.t.m ? c.t.m.L : 2.3, fx = c.x + s * z0, fz = c.z + q * z0, al0 = alturaDe(c.x, c.z), y = al0 + c.mesh.position.y + alturaFaro(c) + (c.sp || 0) * z0, pit = (c.sp || 0) - Math.min(0, c.tilt || 0) + Math.atan(pendiente(c.x, c.z, s, q, 1.5)), cerca = dentro(c.x, c.z, 30);
-    if (on && cerca && C.n / ((RAYOS - 1) * 3) < LUZ_MAX - 1) {
+    const s = Math.sin(c.a), q = Math.cos(c.a), moto = c.type === 'moto', z0 = moto ? 1.02 : c.t.m ? c.t.m.L : 2.3, al0 = alturaDe(c.x, c.z), fo = c.mesh.userData.focos, del = fo && fo.del.length ? fo.del : FD; postura(c); const A_ = lampara(del[0], 0), B_ = lampara(del[del.length - 1], 1), fx = (A_.x + B_.x) / 2, fz = (A_.z + B_.z) / 2, y = (A_.y + B_.y) / 2, ancho = moto ? 0 : Math.abs(del[0][0]), pit = Math.asin(clamp(luF.set(0, 0, 1).applyQuaternion(luQ).y, -1, 1)), rol = (A_.y - B_.y) * Math.sign(del[0][0] - del[del.length - 1][0] || 1), cerca = dentro(c.x, c.z, 30);
+    const pitS = pit - Math.atan(pendiente(c.x, c.z, s, q, 1.5)); if (on && cerca && C.n / ((RAYOS - 1) * 3) < LUZ_MAX - 1) {
       if (!c.rayos || (lzK + i) % 5 === 0) rayosDe(c, fx, fz);
       // con el morro arriba el haz llega más lejos y se aclara; al frenar se acorta
-      const al = clamp(13 * (1 + (c.sp || 0) * 14), 5, 34), fu = (c.tuerto ? .55 : 1) * clamp(1.15 - (c.sp || 0) * 4, .55, 1.4) * (moto ? 1.1 : .85), k = moto ? [0, 0, al, fu * .5] : [c.tuerto ? .66 : -.66, .66, al, fu * (c.tuerto ? .5 : 1)], m = [fx, fz, s, q], R = c.rayos;
+      const al = clamp(13 * (1 + pitS * 14), 5, 34), fu = (c.tuerto ? .55 : 1) * clamp(1.15 - pitS * 4, .55, 1.4) * (moto ? 1.1 : .85), ladeo = clamp(1 + (moto ? 0 : rol * 1.6), .75, 1.25), k = moto ? [0, 0, al, fu * .5] : [c.tuerto ? ancho : -ancho, ancho, al, fu * (c.tuerto ? .5 : 1)], m = [fx, fz, s * ladeo, q * ladeo], R = c.rayos;
       const punta = (j, d) => { const a = c.a + (j / (RAYOS - 1) - .5) * 2 * ANCHO; return [fx + Math.sin(a) * d, fz + Math.cos(a) * d]; }; const ox = fx - s * 1.1, oz = fz - q * 1.1;
       for (let j = 0; j < RAYOS - 1; j++) { const a = punta(j, R[j]), b = punta(j + 1, R[j + 1]); lzVer(C, ox, oz, k, m); lzVer(C, a[0], a[1], k, m); lzVer(C, b[0], b[1], k, m); }
     }
-    const freno = on && (c.ac < -3 || Math.abs(c.v) < .3); if (on && cerca) mancha(S_, c.x - s * (z0 + .9), c.z - q * (z0 + .9), freno ? 5.5 : 3.4, [0, freno ? .75 : .22, 0, 0]);
+    const freno = on && (c.ac < -3 || Math.abs(c.v) < .3); const tr = fo && fo.tras.length ? fo.tras : FT; if (on && cerca) mancha(S_, c.x - s * (z0 + .9), c.z - q * (z0 + .9), freno ? 5.5 : 3.4, [0, freno ? .4 : .14, 0, 0]);
     if (poli && cerca) { const f = Math.floor(T * 5) % 2; mancha(S_, c.x, c.z, 15, f ? [0, .8, 0, 0] : [0, 0, .9, 0]); }
     // lo que ve la cámara
     lzM.set(fx, y, fz); const dx = cam.position.x - fx, dz = cam.position.z - fz, dy = cam.position.y - y, d = Math.hypot(dx, dz) || 1; if (d > 330) continue;
@@ -64,9 +67,9 @@ function updateLuces(cam, t, inside) {
     if (on && frente > .15) {
       // luz de cruce: por encima del corte casi nada; un bache sube el corte hasta tus ojos
       const el = Math.atan2(dy, d) - pit, dentroHaz = 1 - sstep(-.012, .03, el), hor = Math.exp(-Math.pow(th / .24, 2)), lejos = 1 / (1 + Math.pow(d / 95, 2)), I = dentroHaz * hor * c.vis;
-      const s0 = c.vis * (.24 + .3 * frente * frente + I * .9), tam = clamp((.05 + .035 * frente + I * .34) * (.35 + .65 / (1 + d / 50)) + .5 / d, .012, .62); for (const o of moto ? [0] : c.tuerto ? [.66] : [-.66, .66]) destello(fx + ex * o, y, fz + ez * o, [1, .93, .8], tam, Math.min(1, s0));
+      const s0 = c.vis * (.24 + .3 * frente * frente + I * .9), tam = clamp((.05 + .035 * frente + I * .34) * (.35 + .65 / (1 + d / 50)) + .5 / d, .012, .62); for (let j = 0; j < del.length; j++) if (!c.tuerto || del[j][0] > 0) destello(LAM[j].x, LAM[j].y, LAM[j].z, [1, .93, .8], tam, Math.min(1, s0));
       if (I > .1 && c !== P.car) { lzV.copy(lzM).project(cam); if (lzV.z < 1 && Math.abs(lzV.x) < 1.15 && Math.abs(lzV.y) < 1.15) { const b = clamp(I * (.25 + .75 * lejos) * (d < 7 ? d / 7 : 1) * 1.15, 0, 1); if (b > ciego) { ciego = b; LZ.px_ = (lzV.x + 1) * 50; LZ.py_ = (1 - lzV.y) * 50; } } }
-    } else if (on && frente < -.1) for (const o of moto ? [0] : [-.66, .66]) destello(c.x - s * (z0 + .1) + ex * o, y + .05, c.z - q * (z0 + .1) + ez * o, [1, .07, .04], clamp((freno ? .05 : .026) + (freno ? .55 : .3) / d, .008, .2), c.vis * (freno ? .8 : .34) * -frente);
+    } else if (on && frente < -.1 && d > 34) for (let j = 0; j < tr.length; j++) { const p = lampara(tr[j], 2); destello(p.x, p.y, p.z, [1, .07, .04], clamp((freno ? .02 : .012) + .2 / d, .006, .04), c.vis * (freno ? .7 : .34) * -frente * clamp((d - 34) / 30, 0, 1)); }      // de cerca brilla el propio piloto; de lejos, donde ya no se distingue, un punto
     if (poli) { const f = Math.floor(T * 5) % 2; destello(c.x, al0 + c.mesh.position.y + 1.9, c.z, f ? [1, .08, .1] : [.12, .25, 1], .06 + 1.2 / (d + 6), c.vis * .9); }
   }
   for (let j = LZ.breves.length - 1; j >= 0; j--) { const b = LZ.breves[j]; if ((b.t -= dt) <= 0) { LZ.breves.splice(j, 1); continue; } const u = b.t / b.T; mancha(S_, b.x, b.z, b.r, [0, 0, 0, b.k * u * u]); }

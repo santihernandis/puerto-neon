@@ -76,3 +76,10 @@ Todo sale de `src/contenido/banco.js`. Una sala nueva en `SALAS` (sus medidas y 
 Cada calle se declara con `street(nombre, tipo, nodos)` en `src/mundo/madrid.js`. El tipo sale de `TIPOS`: carriles por sentido, mediana, anchura del aparcamiento y de la acera, y si es de sentido único. De ahí salen la calzada, la pintura, las plazas, el tráfico y por dónde anda la gente. En una calle de sentido único se circula en el orden en que se escriben los nodos; comprueba con la prueba `escala` que ningún cruce quede sin salida.
 
 Los nodos y los monumentos se escriben en coordenadas del plano. `alMundo(x, z)` las lleva al mundo y `alPlano(x, z)` hace lo contrario. El Retiro, la base, el aeródromo y la isla no crecen: van en coordenadas del mundo.
+
+## Vehículos: subir, puertas y luces
+
+- `subeA(c)` hace la entrada completa; `enterCar(c)` es inmediata y es la que usan misiones y pruebas.
+- `abre(c, lado)` y `cierra(c, lado)` valen para cualquier coche con ficha `m`. La puerta se recorta de la carrocería, así que un modelo nuevo no necesita nada más que `puertas` en su ficha.
+- Los faros se localizan solos a partir de la pieza `luz` del modelo: lo rojo de atrás es piloto y lo claro de delante, faro.
+- `golpeado(c, velocidad)` decide la reacción de quien conduce; el carácter está en `TEMPLE`.

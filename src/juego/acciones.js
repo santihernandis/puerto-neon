@@ -6,7 +6,8 @@ import { places } from '../mundo/world.js';
 import { interiors } from './interiores.js';
 import { isAir } from '../vehiculos/modelos.js';
 import { Snd } from '../motor/audio.js';
-import { enterCar, nearestCar } from './jugador.js';
+import { nearestCar } from './jugador.js';
+import { ASALTO, subeA } from './subir.js';
 import { startTaxi } from './encargos.js';
 import { clerks, rob, talk } from './robos.js';
 import { nearDeal, offerDeal } from './negocios.js';
@@ -20,7 +21,7 @@ function context() {
     if (t && !man.down && T > man.robbed && Math.abs(P.car.v) < 8) return { label: 'Taller', run: () => openShop(t) };
     return { label: isAir(P.car) && P.car.y > 6 ? 'Saltar en paracaídas' : 'Salir', run: () => exitCar() };
   }
-  if (P.stun > 0) return null;
+  if (P.stun > 0 || ASALTO.on) return null;
   if (P.inside) {
     const r = P.inside; if (r.contexto) return r.contexto();
     if (P.z > r.oz + r.D / 2 - 2.2 && Math.abs(P.x - r.ox) < 2.5) return { label: 'Salir a la calle', run: leave };
@@ -36,7 +37,7 @@ function context() {
   const algo = primera('acción en la calle'); if (algo) return algo;
   const c = nearestCar(), p = nearPed();
   if (p && !(c && dist(c, P) < dist(p, P) + 1)) return { label: 'Hablar', ped: p, run: () => hablar(p) };
-  if (c) return { label: c.driver ? 'Robar ' + c.t.name : 'Subir: ' + c.t.name, run: () => enterCar(c) };
+  if (c) return { label: c.driver ? 'Robar ' + c.t.name : 'Subir: ' + c.t.name, run: () => subeA(c) };
   return null;
 }
 function enter(pl) {

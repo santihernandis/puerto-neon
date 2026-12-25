@@ -11,12 +11,14 @@ import { groundH } from '../mundo/world.js';
 import { animatePerson, makePerson } from './persona.js';
 import { EDGES, andaPor, edgePt, isWater } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
+import { tiraDe } from '../vehiculos/conductores.js';
 import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
 import { particle, tracer } from '../motor/efectos.js';
 import { escondido } from '../motor/oclusion.js';
 import { damageCar } from '../vehiculos/danos.js';
 import { remata, sacude, tambaleo } from './cuerpo.js';
 import { startRag } from './ragdoll.js';
+import { caida, sueltaCaida } from './caida.js';
 import { updateHead } from './rostro.js';
 import { GENIO, applyPose, dice, escapa, genio, pelear, sentidos, updateAct } from './gestos.js';
 import { corrillos, eligeOficio, enCalzada, esquiva, guia, nace, retoma, separa, tapado, vestir, vive } from './vida_calle.js';
@@ -60,7 +62,7 @@ function placeNPC(p, dt) {
 }
 function updatePeds(dt) {
   for (let i = peds.length - 1; i >= 0; i--) {
-    const p = peds[i], x0 = p.x, z0 = p.z; if (!p.thug && !p.act) p.pose = null; sentidos(p, dt); if (p.mirada && (p.mirada.t -= dt) <= 0) p.mirada = null;
+    const p = peds[i], x0 = p.x, z0 = p.z; if (caida(p, dt)) continue; if (!p.thug && !p.act) p.pose = null; sentidos(p, dt); if (p.mirada && (p.mirada.t -= dt) <= 0) p.mirada = null;
     if (p.act || p.flee > 0 || p.thug) p.vuelve = true; else if (p.vuelve) { p.vuelve = false; retoma(p); }
     if (p.thug) {
       const d = dist(p, P);
@@ -69,7 +71,7 @@ function updatePeds(dt) {
         if (see && d > (p.boss ? 14 : 9)) walkTo(p, P.x, P.z, 4.6, dt); else if (see) p.a = Math.atan2(P.x - p.x, P.z - p.z);
         if (p.aim && p.cool <= 0) { p.cool = p.boss ? .45 : rand(1, 1.8); Snd.shot(); tracer({ x: p.x, y: 1.4, z: p.z }, { x: P.x + rand(-1, 1), y: P.y + 1.2, z: P.z + rand(-1, 1) }); if (Math.random() < .42) P.car ? damageCar(P.car, 6) : hurt(6, shotImp(p, P, 2.6)); }
       } else if ((P.inside || null) === (p.room || null) && d < 40) {
-        if (d > 1.8) walkTo(p, P.x, P.z, 4.4, dt);
+        if (d > (P.car ? 2.3 : 1.8)) walkTo(p, P.x, P.z, 4.4, dt); else if (p.riña && tiraDe(p, dt)) { p.speed = 0; p.a = Math.atan2(P.x - p.x, P.z - p.z); p.pose = 'empuja'; }
         else { p.speed = 0; p.a = Math.atan2(P.x - p.x, P.z - p.z); p.cool -= dt; if (p.cool <= 0 && !P.car) { p.cool = 1.1; p.golpeo = p.golpeoT = .42; p.puño = !p.puño; hurt(p.riña ? 6 : 9, shotImp(p, P, 2.6)); Snd.punch(); } }
       } else p.speed = 0;
     } else if (!p.room && !p.thug && esquiva(p, dt)) { if (p.act && /mira|graba|charla|senala/.test(p.act.k)) p.act = null;
@@ -93,7 +95,7 @@ const shotImp = (a, b, f) => { const d = dist(a, b) || 1; return { x: (b.x - a.x
 const blastImp = (a, b) => { const d = Math.max(.6, dist(a, b)), f = 11 - Math.min(7, d); return { x: (b.x - a.x) / d * f, y: 4 + f * .45, z: (b.z - a.z) / d * f, kind: 'blast' }; };
 function knock(p, dmg, byPlayer, imp) {
   if (p.remote) { if (byPlayer && !(p.bump > 0)) { if (imp && imp.kind === 'car') p.bump = .7; netHit(p, dmg, imp); } return; }
-  if (p.down) return;
+  if (p.down) return; if (p.caido) { if (p.hp > dmg) dmg = Math.min(dmg, p.hp); else sueltaCaida(p); }
   p.hp -= dmg; p.hitT = .4; imp = imp || { x: 0, y: 0, z: 0, kind: 'shot' }; if (p.hp > 0 && p.mesh) sacude(p.mesh, imp);
   if (imp.kind !== 'blast') for (let i = 0; i < 5; i++) particle(p.x, 1.35 + pisoDe(p.room, p.x, p.z), p.z, '#5e0a0a', rand(.05, .11), imp.x * .3 + rand(-1, 1), rand(0, 1.6), imp.z * .3 + rand(-1, 1), rand(.25, .5), 9);
   if (p.hp <= 0) {

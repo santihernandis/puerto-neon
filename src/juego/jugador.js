@@ -67,6 +67,7 @@ function nearestCar() {
   return best;
 }
 function enterCar(c) {
+  P.ocio = null; if (P.gun) P.gun.visible = true;
   if (c.driver === 'npc' || c.driver === 'cop') {
     const cop = c.driver === 'cop', X = c.x - Math.cos(c.a) * 2.5, Z = c.z + Math.sin(c.a) * 2.5, k = cop ? makeCop(X, Z, null) : makeNPC(X, Z, pick(PED_COLORS), '#333');
     if (c.rider) { scene.remove(k.mesh); k.mesh = c.rider; c.rider = null; }
@@ -82,16 +83,17 @@ escucha('bajar', function exitCar(force) {
   const high = isAir(c) && c.y > 6, alt = c.y; if (!force && isAir(c) && c.y > 1 && !high) { toast('Baja al suelo o sube más para saltar'); return; }
   if (!force && !high && Math.abs(c.v) > 16) { toast('Frena antes de salir'); return; }
   c.driver = null; if (c.type === 'moto') c.mesh.rotation.z = c.ml = 0; P.car = null; Snd.music(false); Snd.engine(-1);
-  let ok = false;
+  let ok = 0;
   for (const off of [2.4, -2.4, 3.6, -3.6]) {
     const p = { x: c.x + Math.cos(c.a) * off, z: c.z - Math.sin(c.a) * off };
     const q = { x: p.x, z: p.z };
-    if (!collide(q, .5, 0)) { P.x = p.x; P.z = p.z; ok = true; break; }
+    if (!collide(q, .5, 0)) { P.x = p.x; P.z = p.z; ok = off; break; }
   }
   if (!ok) { P.x = c.x; P.z = c.z; }
   if (c.type === 'lancha' && Math.abs(c.x + 82) < 16 && c.z < 452) { P.x = -82; P.z = clamp(c.z, 406, 436); }
   P.y = high ? alt : 0; P.vy = 0; P.air = high; P.a = c.a; if (high && !force) toast('¡Salto! El paracaídas se abre solo');
   if (taxi) { cambia.taxi(null); toast('Turno de taxi terminado'); }
+  if (ok && !force && !high) avisa('ha bajado', c, ok);
 });
 
 // cuestas y cortados: lo muy empinado no se sube andando, y al pasarse del borde se cae
@@ -121,7 +123,7 @@ function updatePlayer(dt) {
     P.x = c.x; P.z = c.z; P.y = c.y; P.a = c.a; P.speed = Math.abs(c.v);
     P.mesh.visible = c.type === 'moto';
     if (c.type === 'moto') poseRider(P.mesh, c);
-    Snd.engine(Math.abs(c.v), c.type);
+    Snd.engine(Math.abs(c.v), c.type, c.marcha && c.rpm);
     return;
   }
   if (P.ocio) { if (P.ocio(dt)) return; P.ocio = null; }      // sentado en un banco o remando (ocio.js)

@@ -60,6 +60,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - **La ciudad a escala** (hecho): plano 1,5 veces mayor (a lo largo y a lo ancho) con el Retiro como punto fijo (`src/nucleo/plano.js`), personas de estatura real, torres de unos 200 a 245 m, sección propia por calle (`TIPOS` en `src/mundo/madrid.js`), sentidos únicos, plazas de aparcamiento con coches (`src/vehiculos/aparcados.js`) y transeúntes ligeros (`src/personajes/transeuntes.js`).
 - **Foco del helicóptero** (hecho): luz con dirección, borde blando, sombra de quien está dentro y corte en los edificios (`src/juego/foco_heli.js`).
 - **Vídeo** (hecho): `herramientas/video/` graba planos del juego con el reloj controlado (`guion.js`, `grabar.js`), les pone sonido (`sonido.js`) y los une (`montar.sh`).
+- **Conducción** (hecho): tráfico lejano instanciado (`lejanos.js`), choques con cajas orientadas (`cajas.js`), conductores que reaccionan (`conductores.js`), puertas recortadas de la chapa (`puertas.js`), subir y bajar paso a paso (`src/juego/subir.js`), caída sin muerte (`src/personajes/caida.js`), luces ancladas a la lámpara real, batería y motos con peso.
 
 ## En cola
 - [x] **Real Conservatorio Superior de Música de Madrid**, en la calle Doctor Mata 2, junto al Museo Reina Sofía. Primera planta: aula 102, clase de trombón, en la esquina más al oeste del edificio. Tercera planta: sala Tomás Luis de Victoria, donde ensaya la Orquesta Sinfónica. Nada más dentro.
