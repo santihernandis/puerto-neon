@@ -1,6 +1,6 @@
 /* Rostros para las escenas: cabeza esculpida por fórmula, piel pintada, ojos con párpados y gestos musculares */
 import { angDiff, clamp, rand, sstep } from '../nucleo/utiles.js';
-import { Batch, canvasTex, cloudField, gfx, lin, lowSeg, seeded } from '../motor/gfx.js';
+import { Batch, canvasTex, cloudField, datosTex, gfx, lin, lowSeg, seeded } from '../motor/gfx.js';
 import { bustAt, makePerson } from './persona.js';
 const bump = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2) - ((y - y0) / sy) ** 2);
 // perfil de la cabeza: altura, media anchura, fondo delantero y trasero (barbilla en -1, coronilla en 1)
@@ -87,7 +87,7 @@ const LOOKS = {
 const mixC = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t), rgbOf = c => { const k = new THREE.Color(c); return [k.r * 255, k.g * 255, k.b * 255]; };
 function paintSkin(f, seed) {
   const N = FACE_LOW() ? 384 : 768, cv = document.createElement('canvas'), cb = document.createElement('canvas'); cv.width = cv.height = cb.width = cb.height = N;
-  const g = cv.getContext('2d'), h = cb.getContext('2d'), im = g.createImageData(N, N), bm = h.createImageData(N, N), r = seeded(seed), age = f.age || 0;
+  const lee = { willReadFrequently: true }, g = cv.getContext('2d', lee), h = cb.getContext('2d', lee), im = g.createImageData(N, N), bm = h.createImageData(N, N), r = seeded(seed), age = f.age || 0;
   const S0 = rgbOf(f.skin), RED = mixC(S0, [190, 60, 48], .4), DARK = mixC(S0, [70, 34, 26], .5), LIP = f.lipC ? rgbOf(f.lipC) : mixC(S0, [150, 62, 56], .52), HAIR = mixC(rgbOf(f.roots || f.hair), S0, .35), WH = mixC(S0, [255, 236, 214], .35);
   const yOf = j => 1 - j / N * 2.1, folds = [];
   for (let k = 0; k < 4; k++) folds.push([.34 + k * .085, .02 + r() * .015]);
@@ -116,7 +116,7 @@ function paintSkin(f, seed) {
   const X = (x, y) => angleGrid(Math.asin(clamp(x / skullAt(y)[0], -1, 1))) * N, Y = y => (1 - y) / 2.1 * N, bh = f.browH || 1, bc = f.roots || f.hair;
   g.strokeStyle = new THREE.Color(bc).lerp(new THREE.Color('#1a1310'), age > .6 ? .15 : .45).getStyle(); g.lineCap = 'round'; g.lineWidth = N / 440;
   for (const s of [-1, 1]) for (let k = 0; k < 190; k++) { const t = r(), x = .1 + t * .37, y = .175 + Math.sin(t * 2.3) * .055 - t * .03 + (r() - .5) * .062 * bh * (1.1 - t * .8), l = .035 + r() * .03; g.globalAlpha = .35 + r() * .5; g.beginPath(); g.moveTo(X(s * x, y), Y(y)); g.lineTo(X(s * (x + l * (.45 + t * .7)), y), Y(y + l * (.75 - t * 1.1))); g.stroke(); }
-  const T1 = new THREE.CanvasTexture(cv), T2 = new THREE.CanvasTexture(cb); T1.encoding = THREE.sRGBEncoding; T1.anisotropy = T2.anisotropy = 4; return [T1, T2];
+  const T1 = datosTex(g.getImageData(0, 0, N, N).data, N, N, true), T2 = datosTex(bm.data, N, N); T1.wrapS = T1.wrapT = T2.wrapS = T2.wrapT = THREE.ClampToEdgeWrapping; T1.anisotropy = T2.anisotropy = 4; return [T1, T2];
 }
 function irisTex(color) {
   return canvasTex(128, 128, (g) => { const r = seeded(9), c = new THREE.Color(color); g.fillStyle = '#120c0a'; g.fillRect(0, 0, 128, 128); g.fillStyle = c.getStyle(); g.beginPath(); g.arc(64, 64, 57, 0, 7); g.fill(); for (let i = 0; i < 170; i++) { const a = r() * 6.3, l = c.clone().offsetHSL((r() - .5) * .05, 0, (r() - .35) * .26); g.strokeStyle = l.getStyle(); g.globalAlpha = .55; g.lineWidth = 1.4; g.beginPath(); g.moveTo(64 + Math.cos(a) * 24, 64 + Math.sin(a) * 24); g.lineTo(64 + Math.cos(a) * (40 + r() * 16), 64 + Math.sin(a) * (40 + r() * 16)); g.stroke(); } g.globalAlpha = 1; const d = g.createRadialGradient(64, 64, 40, 64, 64, 64); d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, 'rgba(10,6,4,.9)'); g.fillStyle = d; g.fillRect(0, 0, 128, 128); g.fillStyle = '#050304'; g.beginPath(); g.arc(64, 64, 25, 0, 7); g.fill(); });

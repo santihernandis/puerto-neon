@@ -1,4 +1,6 @@
 /* El Retiro: estanque grande con agua viva, columnata, escalinata y embarcadero. Diseño propio: no reproduce el monumento real. */
+import { escucha } from '../nucleo/eventos.js';
+import { scene } from '../motor/escena.js';
 import { Batch, M, gfx, lampMats, lin, lowSeg, skyDome, skyU, std, waterNormal } from '../motor/gfx.js';
 import { LAKE } from './madrid.js';
 const AGUA = -.34, MUELLE = { x0: 322, x1: 336, z0: -39.6, z1: -35 };      // nivel del agua, algo por encima del mar (-0,45), que pasa por debajo; embarcadero que se pisa
@@ -160,7 +162,14 @@ function construyeEstanque(city, addSolid, piedraMapa) {
   const pm = new THREE.MeshLambertMaterial({ map: mapa, vertexColors: true, side: lado, emissive: lin('#a8703a'), emissiveIntensity: 0 }), pd = p.chunks(pm, true, 0, 24); city.add(pd); lampMats.push([pm, .16, 1]);      // luz cálida de noche
  pon(br, { roughness: .42, metalness: .55 }, 1.2); for (const m of pon(hi, { roughness: .5, metalness: .4 }, .8).children) m.castShadow = false; pon(ma, { roughness: .8 }, .7);
   /* agua */
-  lagoU.caja.value.set(X, Z, W, D); const g = new THREE.PlaneGeometry(W * 2, D * 2); g.rotateX(-Math.PI / 2); const m = LAGO.m = new THREE.Mesh(g, lagoMat); m.position.set(X, AGUA, Z); m.onBeforeRender = reflejo; lagoMat.defines = gfx.flat ? { LIGERO: 1 } : {}; city.add(m);
+  lagoU.caja.value.set(X, Z, W, D); const g = new THREE.PlaneGeometry(W * 2, D * 2); g.rotateX(-Math.PI / 2); const m = LAGO.m = new THREE.Mesh(g, lagoMat); m.position.set(X, AGUA, Z); lagoMat.defines = gfx.flat ? { LIGERO: 1 } : {}; city.add(m);
 }
+
+// el reflejo se dibuja antes de empezar el fotograma: hacerlo a medias obliga a cambiar de lienzo con la escena a medio pintar, y algunos móviles pierden lo ya pintado
+const vistaLago = new THREE.Frustum(), matLago = new THREE.Matrix4();
+escucha('luces', (cam, t, dentro) => {
+  if (!LAGO.m || dentro || LAGO.dentro) return; cam.updateMatrixWorld(); matLago.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); vistaLago.setFromProjectionMatrix(matLago);
+  if (vistaLago.intersectsObject(LAGO.m)) reflejo(gfx.renderer, scene, cam);
+});
 
 export { AGUA, LAGO, MUELLE, construyeEstanque, enColumnata, lagoU, recorta };

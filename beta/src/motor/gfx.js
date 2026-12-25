@@ -8,8 +8,9 @@ const gfx = { night: 0, envMats: [], renderer: null, quality: 'alta', flat: fals
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
 /* ---------- texturas ---------- */
+const LIENZO = /firefox/i.test(navigator.userAgent) ? { willReadFrequently: true } : undefined;      // en Firefox, lienzos sin aceleración: los acelerados se mezclaban entre sí en Android
 function canvasTex(w, h, draw, srgb, raw) {
-  const c = document.createElement('canvas'), k = gfx.low && !raw && w >= 512 ? .5 : 1, x = c.getContext('2d'); c.width = w * k; c.height = h * k;
+  const c = document.createElement('canvas'), k = gfx.low && !raw && w >= 512 ? .5 : 1, x = c.getContext('2d', LIENZO); c.width = w * k; c.height = h * k;
   x.scale(k, k); draw(x, w, h);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = gfx.low ? 1 : 8;
@@ -32,17 +33,20 @@ function noiseField(n, base, oct, seed) {
   return out.map(v => v / tot);
 }
 const cloudField = noiseField(256, 4, 6, 77);
+// píxeles calculados a mano: van directos a la gráfica. En Firefox para Android, los lienzos rellenados con putImageData llegaban negros o cambiados unos por otros
+function datosTex(d, w, h, srgb) {
+  const t = new THREE.DataTexture(new Uint8Array(d.buffer, d.byteOffset, d.length), w, h, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = t.flipY = true; t.unpackAlignment = 4; t.anisotropy = gfx.low ? 1 : 8; if (srgb) t.encoding = THREE.sRGBEncoding; t.needsUpdate = true; return t;
+}
 // superficie: color base con manchas suaves y grano fino
 function groundTex(color, grain, blotch, extra) {
-  const N2 = gfx.low ? 256 : 512;
-  return canvasTex(N2, N2, (g, w, h) => {
-    const c = new THREE.Color(color), im = g.createImageData(w, h), r = seeded(5);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const k = 1 + (cloudField[(y >> 1) * 256 + (x >> 1)] - .5) * blotch + (r() - .5) * grain, i = (y * w + x) * 4;
-      im.data[i] = c.r * 255 * k; im.data[i + 1] = c.g * 255 * k; im.data[i + 2] = c.b * 255 * k; im.data[i + 3] = 255;
-    }
-    g.putImageData(im, 0, 0); if (extra) { g.scale(w / 512, w / 512); extra(g, 512, 512, r); }
-  }, true, true);
+  const w = gfx.low ? 256 : 512, h = w, c = new THREE.Color(color), r = seeded(5), im = { data: new Uint8ClampedArray(w * h * 4) };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = 1 + (cloudField[(y >> 1) * 256 + (x >> 1)] - .5) * blotch + (r() - .5) * grain, i = (y * w + x) * 4;
+    im.data[i] = c.r * 255 * k; im.data[i + 1] = c.g * 255 * k; im.data[i + 2] = c.b * 255 * k; im.data[i + 3] = 255;
+  }
+  if (!extra) return datosTex(im.data, w, h, true);
+  const l = document.createElement('canvas'); l.width = l.height = w; const g = l.getContext('2d', { willReadFrequently: true }); const q = g.createImageData(w, h); q.data.set(im.data); g.putImageData(q, 0, 0); g.scale(w / 512, w / 512); extra(g, 512, 512, r); return datosTex(g.getImageData(0, 0, w, h).data, w, h, true);
 }
 const radialTex = canvasTex(128, 128, (g) => {
   const d = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -279,4 +283,4 @@ scene.add(hemi, sun, sun.target, skyDome);
 scene.background = new THREE.Color(0x05040a);
 scene.fog = new THREE.Fog(0x8fd8ff, 90, 560);
 
-export { Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowSeg, mat, paint, partsMat, radialTex, seeded, setQuality, skinMat, skyDome, skyU, smooth, softMat, std, sun, sv, unitBox, updateGfx, waterNormal };
+export { Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, datosTex, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowSeg, mat, paint, partsMat, radialTex, seeded, setQuality, skinMat, skyDome, skyU, smooth, softMat, std, sun, sv, unitBox, updateGfx, waterNormal };
