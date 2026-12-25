@@ -12,6 +12,7 @@ import { amueblaRetiro, ocupado } from './jardin.js';
 import { construyeCibeles } from './cibeles.js';
 import { construyePuerta } from './puerta.js';
 import { construyeSol } from './sol.js';
+import { construyePalacioReal, despejado } from './palacio_real.js';
 import { plantaRetiro } from './arboleda.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
 import { solids } from '../motor/colisiones.js';
@@ -232,7 +233,9 @@ function buildCity() {
     const L = F.pt(0, v + 4); portales.push(L);
   };
 
-  buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B, q, r, facades });
+  // para monumentos con modelo propio en otro archivo: conserva choques, reservas y azar de la pieza, pero no lo que dibujaba
+  const sinDibujo = f => { const L = [...new Set([...Object.values(B), ...facades])].filter(b => b && b.p), n = L.map(b => [b.p.length, b.n.length, b.c.length, b.u.length]); f(); L.forEach((b, i) => { [b.p.length, b.n.length, b.c.length, b.u.length] = n[i]; }); };
+  buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B, q, r, facades, sinDibujo });
 
   // locales
   for (const sp of SHOPS) {
@@ -245,6 +248,7 @@ function buildCity() {
       const c = F.pt(0, 5), m = F.pt(6, .8); places.push(Object.assign({}, sp, { x: c[0], z: c[1], nx: -F.s, nz: F.c, mx: m[0], mz: m[1], ma: Math.atan2(-F.s, F.c) }));
     } else door(building(o, sp.id === 'hospital' ? 18 : 13, { style: { casa: 1, armas: 1, coches: 3, hospital: 3, poli: 1 }[sp.id] || 4, place: true, tint: '#efe3cb' }), hd, sp);
   }
+  const levanta = (o, f) => { if (!despejado(o)) return f(); const n = solids.length; sinDibujo(f); solids.length = n; };
   // viviendas alineadas a cada calle, sin pisar calzadas, plazas ni monumentos
   const free = o => !roadBoxes.some(k => obbHit(o, k)) && !reserved.some(k => obbHit(o, k, .5)) && !placed.some(k => obbHit(o, k, -.05)) && !rbs.some(n => obbHit(o, obb(n.x, n.z, n.rb + 2.5, n.rb + 2.5, .785)) && Math.hypot(o.cx - n.x, o.cz - n.z) < n.rb + 3 + Math.hypot(o.hw, o.hd)) && [[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([a, b]) => landDist(CITY, o.cx + a * o.hw * o.c - b * o.hd * o.s, o.cz + a * o.hw * o.s + b * o.hd * o.c) < -7);
   const tall = (x, z) => { const e = nearestEdge(x, z).e.name; return e === 'Gran Vía' || e.includes('Castellana') ? 26 + r() * 12 : /Alcalá|Prado|Recoletos|Princesa|Goya|Serrano|Génova/.test(e) ? 19 + r() * 9 : 12.5 + r() * 8; };
@@ -252,12 +256,12 @@ function buildCity() {
     let t = 2; while (t < e.len - 4) {
       let ok = false; for (const w of [17, 13, 10, 7]) {
         const W = w * (.9 + r() * .2) / 2, hd = 6 + r() * 1.5, p = edgePt(e, t + W, sd * (e.hw + 3.3 + hd)), o = { cx: p.x, cz: p.z, hw: W, hd, c: -e.dx * sd, s: -e.dz * sd };
-        if (t + W * 2 > e.len - 2 || !free(o)) continue; placed.push(o); building(o, tall(p.x, p.z), { calle: e.name }); t += W * 2 + .02; ok = true; break;
+        if (t + W * 2 > e.len - 2 || !free(o)) continue; placed.push(o); levanta(o, () => building(o, tall(p.x, p.z), { calle: e.name })); t += W * 2 + .02; ok = true; break;
       } if (!ok) t += 2.5;
     }
   }
   // interior de las manzanas
-  for (const w of [9, 6]) for (let x = CITY.x - CITY.hw + 20; x < CITY.x + CITY.hw; x += w * 1.5) for (let z = CITY.z - CITY.hd + 18; z < CITY.z + CITY.hd; z += w * 1.5) { const o = obb(x, z, w, w, 0); if (nearestEdge(x, z).d < 45 && free(o)) { placed.push(o); building(o, 9 + r() * 9, { noShop: true }); } }
+  for (const w of [9, 6]) for (let x = CITY.x - CITY.hw + 20; x < CITY.x + CITY.hw; x += w * 1.5) for (let z = CITY.z - CITY.hd + 18; z < CITY.z + CITY.hd; z += w * 1.5) { const o = obb(x, z, w, w, 0); if (nearestEdge(x, z).d < 45 && free(o)) { placed.push(o); levanta(o, () => building(o, 9 + r() * 9, { noShop: true })); } }
   // bocas de metro
   for (const m of METRO) { const F = frame(m.x, m.z, -(m.a || 0)); F.box(0, .03, 0, 2.6, .06, 3.6, '#0b0c0e'); for (const s of [-1, 1]) { F.box(s * 1.35, .22, 0, .2, .44, 3.8, '#b9b4a8'); F.box(s * 1.35, 1.08, 0, .07, .07, 3.8, '#c9ccce'); F.box(s * 1.35, .78, 0, .04, .04, 3.8, '#8d9196'); for (let k = -3; k < 4; k++) F.box(s * 1.35, .76, k * .6, .05, .66, .05, '#7d8287'); } F.box(0, .5, -1.8, 2.9, 1, .2, '#b9b4a8'); F.box(0, 1.03, -1.8, 3, .08, .3, '#8a867c');
     // peldaños que se oscurecen hacia abajo, con la banda amarilla en el primero
@@ -284,14 +288,12 @@ function buildCity() {
 }
 
 /* ---------- monumentos (versiones propias y simplificadas) ---------- */
-function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B, q, r, facades }) {
+function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B, q, r, facades, sinDibujo }) {
   const { props, leaves, marks, grass, sand, walk, asphalt, wood } = B, STONE = '#e2d8c3', GRAN = '#b9b2a6', fr = k => { const m = MARKS_[k]; return frame(m[0], m[1], FACE[m[4]]); }, box = k => { const m = MARKS_[k]; return obb(m[0], m[1], m[2], m[3], FACE[m[4]]); };
   const pave = (k, col) => { const m = MARKS_[k], F = fr(k); flatQuad(walk, [F.pt(-m[2], -m[3]), F.pt(m[2], -m[3]), F.pt(m[2], m[3]), F.pt(-m[2], m[3])], .014, 5, col || '#e5dccb'); };
   const statue = (F, u, v, h, col) => { F.box(u, h / 2, v, 2, h, 2, STONE); F.cyl(u, h + 1, v, .45, .3, 2, col, 8).ball(u, h + 2.3, v, .3, .36, .3, col, 8); };
   const horse = (F, u, v, h, col) => { F.box(u, h / 2, v, 4.4, h, 2.2, STONE).solid(u, v, 4.6, 2.4, h + 2).ball(u, h + 1.6, v, 1.5, .65, .6, col, 10); for (const [a, b] of [[-1, .3], [-1, -.3], [1, .3], [1.1, -.3]]) F.cyl(u + a, h + .6, v + b, .13, .16, 1.4, col, 6); const g = new THREE.CylinderGeometry(.25, .42, 1.3, 8); g.rotateZ(-.6); g.translate(u + 1.6, h + 2.4, v); F.add(props, g, col); F.ball(u + 2.1, h + 2.95, v, .55, .26, .24, col, 8).cyl(u - .1, h + 2.7, v, .34, .26, 1.2, col, 8).ball(u - .1, h + 3.6, v, .24, .3, .24, col, 8); };
   const fountain = (n, R, body) => { const F = frame(n.x, n.z, 0); F.cyl(0, .5, 0, R, R, 1, STONE, 26).cyl(0, 1.01, 0, R - .5, R - .5, .06, '#4a93a8', 26); addSolid(n.x - R * .8, n.x + R * .8, n.z - R * .8, n.z + R * .8, 2.4); body(F); };
-  // para monumentos con modelo propio en otro archivo: conserva choques, reservas y azar de la pieza, pero no lo que dibujaba
-  const sinDibujo = f => { const L = [...new Set([...Object.values(B), ...facades])].filter(b => b && b.p), n = L.map(b => [b.p.length, b.n.length, b.c.length, b.u.length]); f(); L.forEach((b, i) => { [b.p.length, b.n.length, b.c.length, b.u.length] = n[i]; }); };
   let F;
   /* Sol */
   sinDibujo(() => { F = fr('correos'); building(box('correos'), 12, { style: 1, tint: '#e9b9a0', place: true }); F.box(0, 14, 5, 5, 5, 4.4, '#e9d6bf').cyl(0, 14.6, 7.25, 1.5, 1.5, .1, '#fbfaf3', 20, 'z').box(0, 15.1, 7.33, .12, 1.1, .05, '#222').box(.4, 14.6, 7.33, .8, .12, .05, '#222').cyl(0, 18.2, 5, 1.6, 1.4, 3.4, '#6d6f76', 10).ball(0, 20.2, 5, 1.1, 1.1, 1.1, '#c79a3a', 12).cyl(0, 22, 5, .06, .03, 2.6, '#333', 5); });
@@ -318,8 +320,8 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   /* Prado */
   F = fr('prado'); building(obb(...F.pt(0, -1), 31, 15, F.ang), 11, { style: 1, tint: '#e6b69c', place: true, noShop: true, flat: true }); F.columns(6, -6, 6, .6, 16.6, .75, 9, STONE).box(0, .3, 16.6, 16, .6, 4.4, STONE).box(0, 10.4, 16.4, 16, 1.6, 4, STONE).gable(0, 11.2, 16, 16, 3, 5, STONE); for (const s of [-1, 1]) F.columns(6, s * 11, s * 29, .4, 15, .4, 6, STONE).box(s * 20, 6.6, 14.9, 20, .8, 1.2, STONE).dome(s * 25, 11.6, -1, 5, 4, '#7a848a'); door(F, 15.2, { id: 'prado', name: 'Museo del Prado', icon: 'p', color: '#e6b69c' }, true); { const p = F.pt(9, 18); const f = frame(p[0], p[1], F.ang); statue(f, 0, 0, 2.2, '#4d5a50'); f.solid(0, 0, 2, 2, 4); }
   /* Palacio Real, Almudena y Sabatini */
-  F = fr('palacio'); pave('palacio'); { const S2 = '#eee6d6', o = (u, v, a, b) => { const p = F.pt(u, v); return obb(p[0], p[1], a, b, F.ang); }; building(o(0, 0, 34, 15), 19, { style: 3, tint: S2, place: true, noShop: true, flat: true }); F.columns(17, -32, 32, 5, 15.4, .5, 13, S2).box(0, 18.6, 15.4, 68, 1, 1.4, S2).box(0, 21.5, 14, 12, 5, 3, S2).cyl(0, 21.8, 15.6, 1.4, 1.4, .1, '#fbfaf3', 16, 'z'); for (let k = -8; k <= 8; k++) F.cyl(k * 4, 20.7, 15.2, .35, .2, 1.8, S2, 6); door(F, 15.4, { id: 'palacio', name: 'Palacio Real', icon: 'r', color: '#ffd9a0' }, true); for (const u of [-18, 18]) tree(...F.pt(u, 21), false); }
-  F = fr('almudena'); { const S2 = '#d9d3c6'; building(obb(...F.pt(0, -2), 12, 20, F.ang), 14, { style: 3, tint: S2, place: true, noShop: true, flat: true }); for (const s of [-1, 1]) { F.box(s * 9, 13, 17, 5.4, 26, 5.4, S2).box(s * 9, 26.4, 17, 6, .6, 6, '#c9c1b0'); const g = new THREE.ConeGeometry(3, 7, 8); g.translate(s * 9, 30, 17); F.add(props, g, '#4c5866'); F.solid(s * 9, 17, 5.4, 5.4, 26); } F.cyl(0, 18, -4, 7, 7, 8, S2, 18).dome(0, 22, -4, 7.2, 7, '#4c5866').cyl(0, 30.5, -4, 1.2, .9, 3, S2, 10).columns(4, -5, 5, .5, 18.4, .5, 10, S2).box(0, 11, 18.2, 13, 1, 2.4, S2); door(F, 18, { id: 'catedral', name: 'Catedral de la Almudena', icon: '†', color: '#cfe0ff' }, true); }
+  F = fr('palacio'); pave('palacio'); flatQuad(walk, [F.pt(-37, 15), F.pt(31, 15), F.pt(31, 43.2), F.pt(-37, 43.2)], .013, 5, '#ddd2bd'); flatQuad(walk, [F.pt(-103, -8), F.pt(-37, -8), F.pt(-37, 43.2), F.pt(-103, 43.2)], .013, 5, '#ddd2bd'); { sinDibujo(() => { const S2 = '#eee6d6', o = (u, v, a, b) => { const p = F.pt(u, v); return obb(p[0], p[1], a, b, F.ang); }; building(o(0, 0, 34, 15), 19, { style: 3, tint: S2, place: true, noShop: true, flat: true }); F.columns(17, -32, 32, 5, 15.4, .5, 13, S2).box(0, 18.6, 15.4, 68, 1, 1.4, S2).box(0, 21.5, 14, 12, 5, 3, S2).cyl(0, 21.8, 15.6, 1.4, 1.4, .1, '#fbfaf3', 16, 'z'); for (let k = -8; k <= 8; k++) F.cyl(k * 4, 20.7, 15.2, .35, .2, 1.8, S2, 6); }); construyePalacioReal(); door(F, 15.4, { id: 'palacio', name: 'Palacio Real', icon: 'r', color: '#ffd9a0' }, true); for (const u of [-18, 18]) tree(...F.pt(u, 21), false); }
+  F = fr('almudena'); { sinDibujo(() => { const S2 = '#d9d3c6'; building(obb(...F.pt(0, -2), 12, 20, F.ang), 14, { style: 3, tint: S2, place: true, noShop: true, flat: true }); for (const s of [-1, 1]) { F.box(s * 9, 13, 17, 5.4, 26, 5.4, S2).box(s * 9, 26.4, 17, 6, .6, 6, '#c9c1b0'); const g = new THREE.ConeGeometry(3, 7, 8); g.translate(s * 9, 30, 17); F.add(props, g, '#4c5866'); F.solid(s * 9, 17, 5.4, 5.4, 26); } F.cyl(0, 18, -4, 7, 7, 8, S2, 18).dome(0, 22, -4, 7.2, 7, '#4c5866').cyl(0, 30.5, -4, 1.2, .9, 3, S2, 10).columns(4, -5, 5, .5, 18.4, .5, 10, S2).box(0, 11, 18.2, 13, 1, 2.4, S2); }); door(F, 18, { id: 'catedral', name: 'Catedral de la Almudena', icon: '†', color: '#cfe0ff' }, true); }
   const garden = (k, col) => { const m = MARKS_[k], f = fr(k); flatQuad(grass, [f.pt(-m[2], -m[3]), f.pt(m[2], -m[3]), f.pt(m[2], m[3]), f.pt(-m[2], m[3])], .018, 12); flatQuad(sand, [f.pt(-2, -m[3]), f.pt(2, -m[3]), f.pt(2, m[3]), f.pt(-2, m[3])], .03, 9, '#e8dccb'); flatQuad(sand, [f.pt(-m[2], -1.6), f.pt(m[2], -1.6), f.pt(m[2], 1.6), f.pt(-m[2], 1.6)], .034, 9, '#e8dccb'); return f; };
   F = garden('sabatini'); for (const u of [-14, 14]) for (const v of [-7, 7]) { for (const [a, b, w, d] of [[0, 4, 16, .8], [0, -4, 16, .8], [8, 0, .8, 8], [-8, 0, .8, 8]]) F.box(u + a, .5, v + b, w, 1, d, '#3f6236', leaves); F.cyl(u, 2, v, .9, .2, 4, '#36552f', 8, null, leaves); }
   F = fr('sanfran'); building(obb(...F.pt(0, -2), 13, 13, F.ang), 11, { style: 4, tint: '#e9dfca', place: true, noShop: true, flat: true }); F.cyl(0, 13, -2, 10, 10, 5, '#e9dfca', 20).dome(0, 15.5, -2, 10.2, 8, '#8a8f86').cyl(0, 24.6, -2, 1.3, 1, 3, STONE, 8); for (const s of [-1, 1]) F.box(s * 10, 9, 10, 4, 18, 4, '#e9dfca');
