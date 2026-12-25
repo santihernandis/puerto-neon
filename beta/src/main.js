@@ -18,6 +18,7 @@ import './nucleo/estado.js';
 import './motor/escena.js';
 import './motor/relieve.js';
 import './motor/gfx.js';
+import './motor/luz_sala.js';
 import './motor/luces.js';
 import './motor/pavimentos.js';
 import './mundo/alumbrado.js';
