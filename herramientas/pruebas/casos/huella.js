@@ -1,11 +1,11 @@
 /* Huella del juego con azar fijo: mundo, simulación e imágenes. Sirve para demostrar que un cambio interno no altera nada.
-   node huella.js            compara esta versión con la de referencia (por defecto bd3fc36, la última antes del Retiro; REF=<commit o rama> la cambia) */
+   node huella.js            compara esta versión con la de referencia (por defecto 98fbda9, la primera con el plano a escala; REF=<commit o rama> la cambia) */
 'use strict';
 const { chromium } = require('playwright'), { servir, ARGS, RAIZ, SALIDA } = require('../navegador'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
-const REPO = path.resolve(__dirname, '../../..'), REF = process.env.REF || 'bd3fc36';
+const REPO = path.resolve(__dirname, '../../..'), REF = process.env.REF || '98fbda9';
 const FUERA = `(() => { let s = 12345; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; window.semilla = n => { s = n; }; let t = 1000; performance.now = () => t; Date.now = () => 1.7e12 + t; window.requestAnimationFrame = () => 0; window.setInterval = () => 0; window.LLANO = true; })()`;
-// el Retiro se está rehaciendo a propósito: lo que cae dentro no cuenta; fuera, los vértices deben ser los mismos
-const ZONA = process.env.ZONA === '' ? null : [299.5, 388.5, -84.5, 202.5];
+// con ZONA=1 se deja fuera lo que cae en el Retiro y en los monumentos; sin ella se compara todo
+const ZONA = process.env.ZONA === '1' ? [299.5, 388.5, -84.5, 202.5] : null;
 // monumentos con modelo nuevo: cambia lo que se ve, pero sus choques sí se comparan
 const LATINA = [[-204, -108, 60, 232], [-150, -54, 94, 236], [-108, -54, 79, 97]];      // La Latina se ha rehecho con planta real
 const MONUMENTOS = [...LATINA, [116, 164, 145, 192], [224, 262, -61, -26], [197.5, 212.5, -77.5, -62.5], [282, 298, -103, -87], [-38, -2, 12, 30], [-21, -15, -16, -12], [17, 23, -18.5, -13.5], [-9, 17, -141, -117], [-87, -61, -99, -70], [74.5, 91.5, -74, -57], [-300, -231, -61, 82], [-231, -214.2, -53, 81.8], [-109.5, -38.5, 21.5, 78.5], [-144, -118, 36, 60], [213, 259, 70, 140], [185, 259, 223.5, 273], [-300, -244, -204, -152], [-188, -132, -245, -156], [-184, -152, -19, 8], [135, 181, -63, -23], [-263, -194, 160, 196], [275, 337, -277, -213], [115, 213, -332, -313], [188, 202, 38, 52], [206, 218, -206, -194], [-157, -143, 213, 227]];
