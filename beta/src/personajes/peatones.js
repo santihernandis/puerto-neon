@@ -1,6 +1,6 @@
 /* Gente de la calle: aparición, paseo, heridas y pánico. */
 import { clamp, dist, pick, rand } from '../nucleo/utiles.js';
-import { crime, dropMoney, hurt, netHit } from '../nucleo/eventos.js';
+import { avisa, crime, dropMoney, hurt, netHit } from '../nucleo/eventos.js';
 import { P, S, T, cops, melee_, peds } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
 import { Q } from '../motor/gfx.js';
@@ -92,7 +92,7 @@ function knock(p, dmg, byPlayer, imp) {
     if (byPlayer && !p.thug) crime(p.cop ? 18 : 13);
   } else if (byPlayer && !p.cop && !p.thug) { genio(p); if (melee_(S.weapon) && !P.car && !p.clerk && Math.random() < .3 - GENIO[p.gen].f * .5) pelear(p); else { p.act = null; p.flee = 6; if (!p.clerk) dice(p, 'huye', 'miedo'); } p.scared = true; crime(4); }
 }
-function panic(x, z, r) { for (const p of peds) if (!p.thug && Math.hypot(p.x - x, p.z - z) < r) { if (!p.keep && Math.random() < .22) act(p, 'cubre', rand(3, 6), { luego: () => huir(p) }); else { p.act = null; p.flee = rand(4, 8); } } }
+function panic(x, z, r) { avisa('susto', x, z, r); for (const p of peds) if (!p.thug && Math.hypot(p.x - x, p.z - z) < r) { if (!p.keep && Math.random() < .22) act(p, 'cubre', rand(3, 6), { luego: () => huir(p) }); else { p.act = null; p.flee = rand(4, 8); } } }
 function ponOUT(v) { return OUT = v; }
 
 export { OUT, PED_COLORS, blastImp, flinch, knock, makeNPC, panic, placeNPC, ponOUT, shotImp, spawnPed, updatePeds, walkTo };

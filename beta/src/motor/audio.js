@@ -50,6 +50,14 @@ const Snd = (() => {
       else if (k === 'pago') { tone(1175, .07, 'sine', .14); tone(1568, .12, 'sine', .14, t + .08); }
       else if (k === 'guitarra') { const a = [[220, 262, 330], [196, 247, 294], [175, 220, 262], [165, 208, 247]][Math.floor(t / 2) % 4]; for (let i = 0; i < 6; i++) tone(a[(i * 2 + (i > 2)) % 3] * (i > 3 ? 2 : 1), .5, 'triangle', .05, t + i * .16); }
     },
+    animal(k) {
+      if (!ac) return; const t = ac.currentTime;
+      if (k === 'alas') for (let i = 0; i < 9; i++) noise(.05, .16 * (1 - i / 11), 1500, t + i * .07);
+      else if (k === 'pato') for (let i = 0; i < 3; i++) tone(430 - i * 25, .13, 'sawtooth', .06, t + i * .2, 250);
+      else if (k === 'pavo') { tone(620, .35, 'sawtooth', .06, t, 1150); tone(1150, .4, 'sawtooth', .06, t + .33, 560); }
+      else if (k === 'perro') for (let i = 0; i < 2; i++) { tone(390, .12, 'sawtooth', .13, t + i * .27, 170); noise(.09, .16, 1300, t + i * .27); }
+      else tone(420, 1.1, 'triangle', .12, t, 690);
+    },
     alarm() { tone(1250, .18, 'square', .07); if (ac) tone(950, .18, 'square', .07, ac.currentTime + .2); },
     coin() { tone(988, .08, 'square', .15); if (ac) tone(1319, .2, 'square', .15, ac.currentTime + .08); },
     win() { if (ac) [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .3, ac.currentTime + i * .13)); },

@@ -157,4 +157,4 @@ function plantaRetiro(city, addSolid, suelo, bancos) {
   city.add(macizo, follaje, hojas); V.ho = V.ma = V.fo = null;
 }
 
-export { plantaRetiro };
+export { PLANTADOS, plantaRetiro };
