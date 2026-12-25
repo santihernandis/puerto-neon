@@ -1,4 +1,4 @@
-'use strict';
+import { TASKS, vecino } from '../vecinos.js';
 vecino({ id: 'anselmo', donde: 'en la Plaza Mayor', x: -66, z: 58, shirt: '#5a5f55', pants: '#3b3a34', hair: '#b9b6b0', look: { v: 1, woman: false, style: 'gorra' }, steps: [
   { say: [['anselmo', 'Siéntate, joven. ¿Juegas al ajedrez? Yo jugaba con cajas fuertes. Hace mucho. Ya prescribió.'], ['nico', '¿Era usted ladrón?'], ['anselmo', 'Cerrajero creativo. Hazme un favor: hay un cuadro en el Prado que no veo desde hace años. Entra y dime si sigue torcido.']], task: () => TASKS.ir(250, 'prado', 'Visita el Museo del Prado (p)'), end: [['anselmo', '¿Sigue torcido? Lo torcí yo, en el setenta y uno. Qué alegría.']] },
   { say: [['anselmo', 'Mi antiguo socio dejó una libreta en su moto. La lleva puesta un raterillo.']], task: () => TASKS.ladron(400, 'la libreta de Anselmo', -74, 110), end: [['anselmo', 'Aquí está todo: ruedas, muelles, tiempos… y el nombre de la banda que lo delató.']] },

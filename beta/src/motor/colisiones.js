@@ -1,5 +1,5 @@
 /* Choques con el mundo: rejilla de obstáculos, empujes y líneas de visión. */
-'use strict';
+import { clamp, dist } from '../nucleo/utiles.js';
 const solids = [];      // {x0,x1,z0,z1,h,r}: r es la caja girada, si lo está
 function inSolid(s, x, z, pad) {
   pad = pad || 0; if (x < s.x0 - pad || x > s.x1 + pad || z < s.z0 - pad || z > s.z1 + pad) return false;
@@ -43,3 +43,5 @@ function blockedLine(a, b) {
 
 // altura del suelo en una sala; casi todas son llanas
 const pisoDe = (sala, x, z) => sala && sala.piso ? sala.piso(x, z) : 0;
+
+export { blockedLine, collide, inSolid, indexSolids, near, pisoDe, solids };

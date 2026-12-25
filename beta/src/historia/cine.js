@@ -1,5 +1,17 @@
 /* Modo película: monta a los personajes de cada diálogo, elige planos cortos y desenfoca la ciudad del fondo */
-'use strict';
+import { $, angDiff, clamp, rand } from '../nucleo/utiles.js';
+import { aporta, avisa, resize } from '../nucleo/eventos.js';
+import { OUTFITS } from '../contenido/ropa.js';
+import { P, S, T, camYaw, cars, cops, mate, peds } from '../nucleo/estado.js';
+import { camera, renderer, scene } from '../motor/escena.js';
+import { blobMat, gfx, sv, updateGfx } from '../motor/gfx.js';
+import { groundH } from '../mundo/world.js';
+import { personGeos } from '../personajes/persona.js';
+import { isWater } from '../mundo/madrid.js';
+import { collide } from '../motor/colisiones.js';
+import { clerks } from '../juego/robos.js';
+import { LOOKS, MOODS, VISEME, clothTex, filmMats, makeActor, plain } from '../personajes/rostro.js';
+import { VECINOS } from './vecinos.js';
 const CINE = { on: false, actors: {}, cast: [], cam: null, scene: null };
 // gesto según el texto cuando la línea no lo indica
 function moodOf(who, t) {
@@ -128,3 +140,5 @@ function cineFrame(dt) {
 }
 
 aporta('escena abierta', () => CINE.on);
+
+export { CINE, cineEnd, cineFinish, cineFrame, cineLine, cineStart, cineTyping };

@@ -1,4 +1,7 @@
-'use strict';
+import { S } from '../../nucleo/estado.js';
+import { spawnCar } from '../../vehiculos/vehiculos.js';
+import { GARAGE } from '../../juego/bucle.js';
+import { TASKS, vecino } from '../vecinos.js';
 vecino({ id: 'samira', donde: 'en Lavapiés', at: ['LAV ANT', .4, -1, 2.4], shirt: '#e0a21c', pants: '#24303f', hair: '#1d1816', look: { v: 6, woman: true, style: '' }, steps: [
   { say: [['samira', 'Se me ha roto la moto con el último pedido dentro. Si llega tarde, me lo descuentan.']], task: () => TASKS.llevar(200, 'CHU GAL', .5, 1, 100, 'el pedido de Samira'), end: [['samira', 'Cinco estrellas. Las mereces tú, pero me las quedo yo.']] },
   { say: [['samira', 'Estamos montando una cooperativa de reparto y a la empresa no le hace gracia. Han mandado gente.']], task: () => TASKS.matones(700, [[60, 165], [52, 140], [66, 146], [40, 160]], 'Protege la cooperativa en Lavapiés'), end: [['samira', 'Nueve repartidores, cero jefes. Ha merecido la pena.']] },

@@ -1,5 +1,7 @@
 /* Fachadas de Madrid: nueve estilos dibujados por código, repartidos por barrios */
-'use strict';
+import { canvasTex, gfx, lampMats, std } from '../motor/gfx.js';
+import { rng } from './world.js';
+import { barrioAt } from './madrid.js';
 /* Cada textura tiene 4 columnas y 8 filas con función propia (de abajo arriba):
    0 planta principal, 1-5 plantas intermedias, 6 ático, 7 medianera casi ciega */
 const ESTILO = { austrias: 0, ladrillo: 1, vidrio: 2, piedra: 3, estuco: 4, granvia: 5, salamanca: 6, setenta: 7, lavapies: 8 };
@@ -98,3 +100,5 @@ function shopMat() {
   const m = std({ map: canvasTex(W, H, paintIt(0)), emissiveMap: small(1), emissive: 0xffffff, emissiveIntensity: 0, roughnessMap: small(2, false), roughness: 1, metalness: .1, vertexColors: true }, 1);
   lampMats.push([m, .8, true]); return m;
 }
+
+export { LOCALES, MEZCLA, TONES, facadeMat, shopMat, zonaDe };

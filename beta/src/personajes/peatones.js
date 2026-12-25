@@ -1,5 +1,20 @@
 /* Gente de la calle: aparición, paseo, heridas y pánico. */
-'use strict';
+import { clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { crime, dropMoney, hurt, netHit } from '../nucleo/eventos.js';
+import { P, S, T, cops, melee_, peds } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { Q } from '../motor/gfx.js';
+import { PLAZAS } from '../mundo/alumbrado.js';
+import { groundH } from '../mundo/world.js';
+import { animatePerson, makePerson } from './persona.js';
+import { EDGES, edgePt, isWater } from '../mundo/madrid.js';
+import { Snd } from '../motor/audio.js';
+import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
+import { particle, tracer } from '../motor/efectos.js';
+import { damageCar } from '../vehiculos/danos.js';
+import { startRag } from './ragdoll.js';
+import { updateHead } from './rostro.js';
+import { GENIO, act, applyPose, dice, genio, huir, pelear, sentidos, updateAct } from './gestos.js';
 /* ---------- peatones ---------- */
 const PED_COLORS = ['#a8545c', '#6f9bb0', '#d6cba6', '#74967a', '#85759f', '#b97342', '#e6e2d8', '#3f5687', '#2e323a', '#2e6f78', '#8c3f35', '#c9a13f'];
 function makeNPC(x, z, shirt, pants, look) {
@@ -79,3 +94,5 @@ function knock(p, dmg, byPlayer, imp) {
 }
 function panic(x, z, r) { for (const p of peds) if (!p.thug && Math.hypot(p.x - x, p.z - z) < r) { if (!p.keep && Math.random() < .22) act(p, 'cubre', rand(3, 6), { luego: () => huir(p) }); else { p.act = null; p.flee = rand(4, 8); } } }
 function ponOUT(v) { return OUT = v; }
+
+export { OUT, PED_COLORS, blastImp, flinch, knock, makeNPC, panic, placeNPC, ponOUT, shotImp, spawnPed, updatePeds, walkTo };

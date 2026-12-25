@@ -1,5 +1,8 @@
 /* Interiores de los locales. */
-'use strict';
+import { bx, canvasTex, glow, mat, seeded, std } from '../motor/gfx.js';
+import { floorTex } from '../mundo/world.js';
+import { makePerson } from '../personajes/persona.js';
+import { makeCar } from '../vehiculos/modelos.js';
 /* ---------- interiores ---------- */
 // cuadros inventados: manchas, horizontes y figuras geométricas
 function abstractArt(n) {
@@ -96,3 +99,5 @@ function buildInterior(id, idx, scene) {
   extra.clerkShirt = id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : id === 'disco' ? '#3ee6e0' : theme[1];
   return interiors[id] = Object.assign({ id, g, ox, oz, W, D, boxes }, extra);
 }
+
+export { buildInterior, interiors };

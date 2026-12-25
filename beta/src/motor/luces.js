@@ -3,7 +3,9 @@
    y cuesta lo mismo con una luz que con cien.
    Mapa A: r = farolas, g = rojo (frenos), b = azul (sirenas), a = luz blanca suelta (fuego, foco del helicóptero).
    Mapa B: faros; cada canal es la luz que viaja hacia +x, -x, +z o -z, para saber qué cara de las cosas la recibe. */
-'use strict';
+import { P } from '../nucleo/estado.js';
+import { scene } from './escena.js';
+import { Batch, gfx } from './gfx.js';
 const LZ = { a: { value: null }, b: { value: null }, w: { value: new THREE.Vector4(0, 0, 1, 0) }, on: false, lado: 160, px: 384, breves: [], suave: false, ciego: 0, ojo: 0 };
 const LUZ_MAX = 24, RAYOS = 9, ANCHO = .62;      // coches con faros, rayos por coche, semiapertura en radianes
 
@@ -98,3 +100,5 @@ function montaDestellos() {
 function destello(x, y, z, col, tam, s) { const D = LZ.dest, i = D.n; if (i >= DEST) return; D.n++; D.pos.setXYZ(i, x, y, z); D.col.setXYZ(i, col[0] * s, col[1] * s, col[2] * s); D.t.setXY(i, tam, Math.min(1, s)); }
 // luz que dura un instante: disparos, explosiones
 function luzBreve(x, z, r, k, t) { if (gfx.night > .05 && !P.inside && LZ.breves.length < 14) LZ.breves.push({ x, z, r, k, t, T: t }); }
+
+export { ANCHO, LUZ_MAX, LZ, RAYOS, destello, lampSpots, luzBreve, lzFin, lzMalla, lzMat, lzVer, mancha, medidaLuces, montaDestellos, montaFarolillos, portales };

@@ -1,5 +1,21 @@
 /* Delitos, estrellas, denuncias, agentes y patrullas. */
-'use strict';
+import { angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { crime, escucha, exitCar, getOut, hurt, toast } from '../nucleo/eventos.js';
+import { P, S, T, cambia, cars, cops, heat, hidden, mission, peds, wanted } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { NODES, WORLD, findRoute, inCity, isWater } from '../mundo/madrid.js';
+import { inBase } from '../mundo/mapa2.js';
+import { Radio } from '../motor/radio.js';
+import { Snd } from '../motor/audio.js';
+import { blockedLine, collide } from '../motor/colisiones.js';
+import { tracer } from '../motor/efectos.js';
+import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
+import { drivable, laneAt } from '../vehiculos/trafico.js';
+import { damageCar } from '../vehiculos/danos.js';
+import { makeNPC, placeNPC, shotImp, walkTo } from '../personajes/peatones.js';
+import { busted } from './jugador.js';
+import { rob } from './robos.js';
+import { muzzle, weaponModel } from './armas.js';
 /* ---------- policía ---------- */
 const STARS = [12, 30, 52, 74, 94];      // delitos acumulados que hacen falta para cada estrella
 let report = null;
@@ -135,3 +151,5 @@ function updatePolice(dt) {
   if (hidden > 7 + wanted * 2.5) { clearWanted(); toast('Has despistado a la policía'); }
   Snd.siren(nearest < 70 ? 1 - nearest / 70 : 0);
 }
+
+export { clearWanted, makeCop, updatePolice };

@@ -1,5 +1,5 @@
 /* Estado de la partida (S), del jugador (P) y de lo que hay en la calle. */
-'use strict';
+import { WEAPONS } from '../contenido/armas.js';
 const input = { x: 0, y: 0, a: false, b: false, c: false, d: false, e: false, camDrag: 0, pitchDrag: 0 };
 
 const ARCOS = {};      // capítulos de cada vecino; los apunta vecino() al cargar su ficha
@@ -39,3 +39,5 @@ const cambia = {
   T(v) { return T = v; },
   paused(v) { return paused = v; },
 };
+
+export { ARCOS, NET, P, S, T, TEST, armed, camIdle, camPitch, camYaw, cambia, cars, cops, fresh, fx, heat, hidden, input, mate, melee_, mission, moon, paused, peds, pickups, started, taxi, wanted, waypoint };

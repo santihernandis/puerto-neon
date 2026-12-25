@@ -1,5 +1,11 @@
 /* Hora del día y cámara. */
-'use strict';
+import { angDiff, clamp } from '../nucleo/utiles.js';
+import { primera } from '../nucleo/eventos.js';
+import { P, S, T, camIdle, camPitch, camYaw, cambia, input } from '../nucleo/estado.js';
+import { camera, scene } from '../motor/escena.js';
+import { updateGfx } from '../motor/gfx.js';
+import { city, groundH } from '../mundo/world.js';
+import { inSolid, near } from '../motor/colisiones.js';
 /* ---------- tiempo y cámara ---------- */
 function updateSky(dt) {
   S.time = (S.time + dt / 25) % 24;       // un día dura 10 minutos
@@ -42,3 +48,5 @@ function updateCamera(dt) {
   camera.position.set(P.x + dx * d, Math.max(.6 + Math.max(0, groundH(P.x + dx * d, P.z + dz * d)), ty + dy * d), P.z + dz * d);
   camera.lookAt(P.x, ty, P.z);
 }
+
+export { updateCamera, updateSky };

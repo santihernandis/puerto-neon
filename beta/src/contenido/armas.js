@@ -1,5 +1,4 @@
 /* Armas. dmg: daño, rate: segundos entre disparos, range: alcance en metros, ammo: munición al comprarla, mostrador: puesto en la armería. El modelo se dibuja en GUNS (src/juego/armas.js). */
-'use strict';
 const WEAPONS = {
   punos: { name: 'Puños', dmg: 25, rate: .45, range: 2.4, melee: true },
   pistola: { name: 'Pistola', dmg: 40, rate: .38, range: 38, ammo: 36, price: 200, mostrador: 2 },
@@ -13,3 +12,5 @@ const WEAPONS = {
 };
 // armas tiradas por la ciudad: [arma, x, z]
 const GUN_SPOTS = [['cohete', 60, 408], ['franco', 650, 76], ['fusil', 754, -10], ['granada', -532, 62], ['bate', -60, 170], ['pistola', 30, -160], ['escopeta', -262, -108], ['metra', 330, 128], ['escopeta', 90, 276], ['pistola', 90, 180]];
+
+export { GUN_SPOTS, WEAPONS };

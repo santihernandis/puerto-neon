@@ -1,5 +1,19 @@
 /* Dependientes y atracos: cualquier negocio con caja se puede atracar */
-'use strict';
+import { $, dist, rand } from '../nucleo/utiles.js';
+import { crime, hurt, openShop, save, toast } from '../nucleo/eventos.js';
+import { LOOT } from '../contenido/locales.js';
+import { P, S, T, armed, mission } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { groundH, places } from '../mundo/world.js';
+import { interiors } from './interiores.js';
+import { animatePerson, makePerson } from '../personajes/persona.js';
+import { Radio } from '../motor/radio.js';
+import { Snd } from '../motor/audio.js';
+import { tracer } from '../motor/efectos.js';
+import { flinch, shotImp } from '../personajes/peatones.js';
+import { weaponModel } from './armas.js';
+import { updateHead } from '../personajes/rostro.js';
+import { applyPose } from '../personajes/gestos.js';
 const clerks = [];
 let rob = null;
 
@@ -65,3 +79,5 @@ function talk(pl) {
   openShop(pl);
 }
 function ponRob(v) { return rob = v; }
+
+export { buildClerks, clerks, handsUp, nearClerk, ponRob, rob, robbable, startRob, talk, updateRob };

@@ -1,4 +1,7 @@
-'use strict';
+import { S } from '../../nucleo/estado.js';
+import { edgeBy, edgePt } from '../../mundo/madrid.js';
+import { mision } from '../../juego/encargos.js';
+import { endGang, gang } from '../ayudas.js';
 mision({ name: '4 · Cuentas pendientes', duo: true, pay: 1500, brief: 'Los Cangrejos cobran «protección» a los puestos del Rastro. La Chata está harta. Lleva un arma.',
   intro: [['chata', 'El Cangrejo le ha volcado el puesto a la Tere. Era de aquí, de este barrio, y ahora nos cobra por respirar.', 'enfado'], ['vera', '¿Quieres que hablemos con él?'], ['chata', 'Quiero que os escuche.', 'enfado']],
   start(m) { const e = edgeBy('CAS', 'RTO'); m.thugs = gang([.35, .45, .55, .65, .75].map((f, i) => { const p = edgePt(e, e.len * f, i % 2 ? .8 : -.8); return [p.x, p.z]; })); m.target = m.thugs[0]; }, text: m => `Derrota a Los Cangrejos en el Rastro (${m.thugs.filter(k => k.down).length}/${m.thugs.length})`,

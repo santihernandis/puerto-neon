@@ -1,5 +1,7 @@
 /* Fachadas, interiores y modelos 3D */
-'use strict';
+import { canvasTex, seeded } from '../motor/gfx.js';
+import { ISLAND, islandH, rampH } from './mapa2.js';
+import { solids } from '../motor/colisiones.js';
 const places = [];      // locales: {id,name,icon,color,x,z,nx,nz}
 const city = new THREE.Group();
 const rng = seeded;
@@ -36,3 +38,5 @@ function floorTex(kind, color) {
 }
 
 function ponWindowMat(v) { return windowMat = v; }
+
+export { addSign, addSolid, city, floorTex, groundH, places, ponWindowMat, rng };

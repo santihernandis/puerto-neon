@@ -1,4 +1,4 @@
-'use strict';
+import { TASKS, vecino } from '../vecinos.js';
 vecino({ id: 'paca', donde: 'en Sol', x: 8, z: -13, shirt: '#7a3f55', pants: '#3b2f2a', hair: '#8d8a86', look: { v: 4, woman: true, style: 'moño' }, steps: [
   { say: [['paca', '¡Castañas calentitas! Bueno, templadas: me he quedado sin carbón y no puedo dejar el puesto.'], ['nico', 'Yo se lo traigo.']], task: () => TASKS.llevar(150, 'EMB ARG', .3, 1, 95, 'el pedido de carbón'), end: [['paca', 'Un cielo. Toma, el cucurucho grande.']] },
   { say: [['paca', 'Unos trajeados dicen que mi esquina ahora es de una inmobiliaria. Que me vaya o me volcarán el carro.']], task: () => TASKS.matones(500, [[20, -20], [-18, -18], [14, -6]], 'Echa a los matones de Sol'), end: [['paca', 'Treinta inviernos en esta esquina y nunca me había defendido nadie.']] },

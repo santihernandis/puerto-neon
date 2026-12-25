@@ -1,4 +1,9 @@
-'use strict';
+import { dist } from '../../nucleo/utiles.js';
+import { talkScene } from '../../nucleo/eventos.js';
+import { P, S, T } from '../../nucleo/estado.js';
+import { mision } from '../../juego/encargos.js';
+import { handsUp } from '../../juego/robos.js';
+import { endGang, gang } from '../ayudas.js';
 mision({ name: '11 · El Marqués', duo: true, pay: 15000, brief: 'Arruinado y furioso, El Marqués se ha encerrado al pie de las Cuatro Torres con lo que le queda de guardia. Esto termina hoy.',
   intro: [['chata', 'Acaba de llamar. Que o le devolvemos lo suyo o quema el barrio entero.', 'miedo'], ['vera', '«Lo suyo», dice.', 'enfado'], ['nico', 'Vamos a explicarle el posesivo.']],
   start(m) { m.thugs = gang([[165, -304, true], [155, -303], [175, -303], [145, -302], [185, -302], [160, -300], [170, -300], [190, -304]]); m.boss = m.thugs[0]; m.boss.hp = 700; m.target = m.boss; }, text: m => m.beaten ? 'Acércate a El Marqués' : `Abriros paso hasta El Marqués (quedan ${m.thugs.filter(k => !k.down && k !== m.boss).length})`,

@@ -1,5 +1,23 @@
 /* Armas en mano, disparos, golpes, granadas y cohetes. */
-'use strict';
+import { angDiff, clamp, dist, rand } from '../nucleo/utiles.js';
+import { crime, hurt, netHit, netSend, save, toast } from '../nucleo/eventos.js';
+import { GUN_SPOTS, WEAPONS } from '../contenido/armas.js';
+import { P, S, T, camYaw, cambia, cars, cops, heat, input, mission, peds } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { gfx, glow } from '../motor/gfx.js';
+import { luzBreve } from '../motor/luces.js';
+import { groundH } from '../mundo/world.js';
+import { animatePerson } from '../personajes/persona.js';
+import { Snd } from '../motor/audio.js';
+import { blockedLine } from '../motor/colisiones.js';
+import { burst, tracer } from '../motor/efectos.js';
+import { throwRider } from '../vehiculos/vehiculos.js';
+import { damageCar } from '../vehiculos/danos.js';
+import { blastImp, knock, panic, shotImp } from '../personajes/peatones.js';
+import { outdoors } from './bucle.js';
+import { clerks } from './robos.js';
+import { lockOn, shell } from './militar.js';
+import { muzzle, weaponModel } from './armas.js';
 function holdWeapon() {
   const hand = P.mesh.userData.hand;
   if (P.held === S.weapon && P.gun && P.gun.parent === hand) return;
@@ -81,3 +99,5 @@ function attack() {
   panic(P.x, P.z, 30); crime(best && !best.thug ? 2 : 1);
   if (mission && mission.thugs) cambia.heat(Math.min(heat, 10));
 }
+
+export { attack, blastFx, boom, buildGunSpots, giveWeapon, guns, holdWeapon, rockets, updateGuns };

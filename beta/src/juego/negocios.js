@@ -1,5 +1,18 @@
 /* Negocios, tuning, trucos y saltos acrobáticos */
-'use strict';
+import { dist, pick } from '../nucleo/utiles.js';
+import { crime, earn, escucha, save, toast } from '../nucleo/eventos.js';
+import { WEAPONS } from '../contenido/armas.js';
+import { NEGOCIOS } from '../contenido/negocios.js';
+import { NET, P, S, cambia, moon } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { glow, radialTex } from '../motor/gfx.js';
+import { blobGeo } from '../vehiculos/modelos.js';
+import { curbAt } from '../mundo/madrid.js';
+import { Snd } from '../motor/audio.js';
+import { back, closePanel, openPanel } from '../motor/paneles.js';
+import { spawnCar } from '../vehiculos/vehiculos.js';
+import { clearWanted } from './policia.js';
+import { giveWeapon } from './combate.js';
 /* ---------- negocios ---------- */
 const DEALS = NEGOCIOS.map(d => d.at ? Object.assign(d, (p => ({ x: p.x, z: p.z }))(curbAt(...d.at, 2.2))) : d);
 let dealMarks = [], payT = 0;
@@ -31,3 +44,5 @@ function openCheats() {
 
 /* ---------- salto acrobático ---------- */
 escucha('salto', function stunt(c, t) { if (c !== P.car || t < .75) return; const n = Math.round(t * 120); earn(n); S.bestJump = Math.max(S.bestJump || 0, t); toast(`¡Salto acrobático!\n${t.toFixed(1)} s en el aire · +${n} €`); });
+
+export { DEALS, buildDeals, nearDeal, offerDeal, openCheats, tuneItems, updateDeals };

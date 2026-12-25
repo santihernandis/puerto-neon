@@ -1,5 +1,6 @@
 /* Modelos del tanque, el caza, la avioneta y el todoterreno. */
-'use strict';
+import { Batch, lowSeg, smooth } from '../motor/gfx.js';
+import { partCache, poly, sidePart } from './modelos.js';
 function tankParts() {
   if (partCache.tanque) return partCache.tanque;
   const p = new Batch(), d = new Batch(), l = new Batch(), gl = new Batch(), t = new Batch();
@@ -41,3 +42,5 @@ function jeepParts() {
   d.box(0, .5, 0, 1.5, .2, 3.9, '#141416'); for (const x of [-.45, .45]) { d.box(x, 1.1, -.35, .6, .25, .6, '#3b3a34'); d.box(x, 1.45, -.65, .6, .6, .15, '#3b3a34'); } for (const s of [-1, 1]) { d.box(s * .85, 1.65, -1, .08, 1.1, .08, '#2b2c2a'); l.box(s * .65, .95, 2.17, .26, .22, .04, '#fff4d8'); l.box(s * .75, 1, -2.12, .18, .14, .04, '#e01020'); } d.box(0, 2.2, -1, 1.78, .08, .08, '#2b2c2a'); d.box(0, .9, 2.14, .8, .4, .05, '#1c1d1b'); d.cyl(0, 1.05, -2.25, .42, .42, .26, '#17171a', 14, 'z'); gl.box(0, 1.55, .78, 1.65, .55, .06, '#fff'); d.box(0, 1.85, .78, 1.75, .06, .08, '#2b2c2a');
   return partCache.jeep = { paint: p.geo(), glass: gl.geo(), parts: d.geo(), lights: l.geo(), wheels: [[-.86, wz], [.86, wz], [-.86, -wz], [.86, -wz]] };
 }
+
+export { jeepParts, jetParts, propParts, tankParts };

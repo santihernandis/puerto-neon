@@ -1,5 +1,9 @@
 /* Tráfico: aparición y conducción automática por las calles. */
-'use strict';
+import { angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { P, cars, peds } from '../nucleo/estado.js';
+import { EDGES, edgePt } from '../mundo/madrid.js';
+import { Snd } from '../motor/audio.js';
+import { addRider, spawnCar } from './vehiculos.js';
 // tráfico: recorre las calles por su carril derecho y rodea las glorietas
 const drivable = n => n.adj.filter(e => !e.ped && !e.quiet), ROADS = EDGES.filter(e => !e.ped && !e.quiet);
 const endGap = n => n.rb ? n.rb + 3 : 9;
@@ -38,3 +42,5 @@ function trafficAI(c, dt) {
   c.v += clamp(goal - c.v, -30 * dt, 8 * dt);
   if (stop && P.car && ai.stuck > 2 && ai.stuck < 2.05) Snd.horn();
 }
+
+export { ROADS, drivable, laneAt, spawnTraffic, trafficAI };

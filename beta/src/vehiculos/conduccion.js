@@ -1,5 +1,21 @@
 /* Conducir y mover cualquier vehículo, con sus choques. */
-'use strict';
+import { clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { avisa, stunt } from '../nucleo/eventos.js';
+import { P, S, T, cars, input, moon, wanted } from '../nucleo/estado.js';
+import { Q } from '../motor/gfx.js';
+import { groundH } from '../mundo/world.js';
+import { isAir } from './modelos.js';
+import { WORLD, isWater } from '../mundo/madrid.js';
+import { rampH } from '../mundo/mapa2.js';
+import { Snd } from '../motor/audio.js';
+import { aplasta, choque, dent, golpe } from './choques.js';
+import { muelles } from './suspension.js';
+import { collide } from '../motor/colisiones.js';
+import { burst, particle } from '../motor/efectos.js';
+import { fallOff, poseRider, removeCar, throwRider } from './vehiculos.js';
+import { damageCar, explode } from './danos.js';
+import { drivePlane, wreck } from './aviones.js';
+import { OUT, knock } from '../personajes/peatones.js';
 function driveCar(c, dt) {
   const t = c.t, sick = c.ko ? .22 : c.burn ? .55 : 1;
   avisa('gatillo', c, dt);
@@ -105,3 +121,5 @@ function moveCar(c, dt) {
   c.mesh.userData.wheels.forEach((w, i) => { w.rotation.x += c.v * dt / .42; if (i < c.mesh.userData.wheels.length / 2) w.rotation.y += (steer - w.rotation.y) * Math.min(1, dt * 10); });
   if (c.type === 'poli' && c.mesh.userData.red) { const f = wanted && c.driver && Math.floor(T * 5) % 2; c.mesh.userData.red.visible = !wanted || !!f; c.mesh.userData.blue.visible = !wanted || !f; }
 }
+
+export { driveCar, moveCar };

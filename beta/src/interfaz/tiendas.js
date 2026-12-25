@@ -1,5 +1,27 @@
 /* Tiendas: junta la carta (src/contenido/cartas.js) con lo que necesita programa propio, como el casino o el taller. */
-'use strict';
+import { pick } from '../nucleo/utiles.js';
+import { earn, escucha, save } from '../nucleo/eventos.js';
+import { WEAPONS } from '../contenido/armas.js';
+import { OUTFITS } from '../contenido/ropa.js';
+import { CAR_TYPES, PAINT } from '../contenido/vehiculos.js';
+import { LOOT, TRAINS } from '../contenido/locales.js';
+import { CARTAS } from '../contenido/cartas.js';
+import { P, S, T, armed, wanted } from '../nucleo/estado.js';
+import { paint } from '../motor/gfx.js';
+import { Snd } from '../motor/audio.js';
+import { back, closePanel, openPanel } from '../motor/paneles.js';
+import { repair } from '../vehiculos/choques.js';
+import { spawnCar } from '../vehiculos/vehiculos.js';
+import { clearWanted } from '../juego/policia.js';
+import { giveWeapon } from '../juego/combate.js';
+import { dressPlayer } from '../juego/jugador.js';
+import { MISSIONS } from '../juego/encargos.js';
+import { GARAGE } from '../juego/bucle.js';
+import { nearClerk, startRob } from '../juego/robos.js';
+import { DEALS, tuneItems } from '../juego/negocios.js';
+import { weaponIcon } from '../juego/armas.js';
+import { CHATA } from '../historia/historia.js';
+import { travel } from '../historia/vecinos.js';
 const EFECTOS = { salud: n => { S.hp = Math.min(100, S.hp + n); }, chaleco: n => { S.armor = Math.min(100, S.armor + n); }, fama: n => { S.rep = Math.min(100, S.rep + n); } };
 const lleno = { salud: () => S.hp >= 100, chaleco: () => S.armor >= 100 };
 // cada una devuelve { text, items }, que se suman a los de la carta

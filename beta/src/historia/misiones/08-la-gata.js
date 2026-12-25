@@ -1,4 +1,9 @@
-'use strict';
+import { dist } from '../../nucleo/utiles.js';
+import { crime, talkScene } from '../../nucleo/eventos.js';
+import { P, S, wanted } from '../../nucleo/estado.js';
+import { dressPlayer } from '../../juego/jugador.js';
+import { mision } from '../../juego/encargos.js';
+import { place } from '../ayudas.js';
 mision({ name: '8 · La gata que se fue', duo: m => m.step === 2, pay: 1000, brief: 'Vera no contesta. La han visto entrar en la comisaría por su propio pie.',
   intro: [['chata', 'La vieron ayer hablando con la inspectora Robles. En la comisaría. Sin esposas.', 'serio'], ['nico', 'Tiene que haber una explicación.', 'sorpresa'], ['chata', 'Siempre la hay. Otra cosa es que guste.', 'triste']],
   start(m) { if (S.hero) { S.hero = 0; dressPlayer(); } S.veraGone = true; m.step = 0; m.target = place('poli'); }, text: m => ['Busca a Vera en la comisaría (P)', 'Ve al templo de Debod, al atardecer', wanted ? 'Despista a la policía con Vera' : ''][m.step],

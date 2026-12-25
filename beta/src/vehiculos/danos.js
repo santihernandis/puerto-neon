@@ -1,5 +1,14 @@
 /* Daño y explosión de los vehículos. */
-'use strict';
+import { dist, rand } from '../nucleo/utiles.js';
+import { crime, dropMoney, exitCar, hurt, reune, toast } from '../nucleo/eventos.js';
+import { P, mission } from '../nucleo/estado.js';
+import { M, blobMat, charred } from '../motor/gfx.js';
+import { luzBreve } from '../motor/luces.js';
+import { Radio } from '../motor/radio.js';
+import { Snd } from '../motor/audio.js';
+import { burst } from '../motor/efectos.js';
+import { throwRider } from './vehiculos.js';
+import { blastImp, knock } from '../personajes/peatones.js';
 function damageCar(c, n, byPlayer) {
   if (c.dead) return;
   c.hp -= n;
@@ -19,3 +28,5 @@ function explode(c) {
   else if (!P.inside && dist(c, P) < 8) hurt(45, blastImp(c, P));
   for (const p of reune('gente')) if (!p.down && dist(c, p) < 8) knock(p, 100, true, blastImp(c, p));
 }
+
+export { damageCar, explode };

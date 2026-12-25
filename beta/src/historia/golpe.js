@@ -1,5 +1,14 @@
 /* El golpe al banco: planes, equipo, pizarra y minijuegos. */
-'use strict';
+import { pick } from '../nucleo/utiles.js';
+import { crime, save, toast } from '../nucleo/eventos.js';
+import { CAST } from '../contenido/personajes.js';
+import { S } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { interiors } from '../juego/interiores.js';
+import { Snd } from '../motor/audio.js';
+import { back, closePanel, openPanel } from '../motor/paneles.js';
+import { makeCop } from '../juego/policia.js';
+import { S_, bags } from './ayudas.js';
 /* ---------- el atraco: elección y minijuegos ---------- */
 const PLANS = {
   sigilo: { n: 'Sigilo', d: 'Anular las alarmas y entrar como fantasmas. Hace falta un inhibidor que está en la Isla del Tesorillo.', loot: 24000, gear: 'Recoge el inhibidor en la Isla del Tesorillo (lancha o helicóptero)' },
@@ -28,3 +37,5 @@ function heistAlarm(m, why) { if (m.alarm) return; m.alarm = true; Snd.alarm(); 
 
 const HEIST_EXIT = S_('CIB NEP', .55, 1, -2);
 function clearBags() { for (const b of bags) scene.remove(b); bags.length = 0; }
+
+export { HEIST_EXIT, PLANS, clearBags, heistAlarm, heistCut, memoryGame, newHeist, openBoard, quiz };

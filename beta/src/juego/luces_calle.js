@@ -1,5 +1,13 @@
 /* Qué luces hay encendidas en cada fotograma: farolas, faros, frenos, sirenas y deslumbramiento. */
-'use strict';
+import { $, clamp, dist, sstep } from '../nucleo/utiles.js';
+import { escucha, primera } from '../nucleo/eventos.js';
+import { P, T, cars, started, wanted } from '../nucleo/estado.js';
+import { gfx } from '../motor/gfx.js';
+import { ANCHO, LUZ_MAX, LZ, RAYOS, destello, lampSpots, lzFin, lzMalla, lzMat, lzVer, mancha, medidaLuces, montaDestellos, montaFarolillos, portales } from '../motor/luces.js';
+import { farolasPlaza } from '../mundo/alumbrado.js';
+import { BODIES, lightMat } from '../vehiculos/modelos.js';
+import { blockedLine, inSolid, near } from '../motor/colisiones.js';
+import { spot } from './militar.js';
 function montaLuces() {
   const r = gfx.renderer, half = r.capabilities.isWebGL2 && (r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float'));
   LZ.tipo = half ? THREE.HalfFloatType : THREE.UnsignedByteType; LZ.sa = new THREE.Scene(); LZ.sb = new THREE.Scene(); LZ.cam = new THREE.Camera();
@@ -78,3 +86,5 @@ function ojos(dt, b) {
 }
 
 escucha('luces', updateLuces);
+
+export { montaLuces };

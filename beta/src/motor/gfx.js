@@ -1,5 +1,6 @@
 /* Motor visual: materiales, texturas generadas, cielo, sol, sombras, agua y luces de noche */
-'use strict';
+import { avisa } from '../nucleo/eventos.js';
+import { camera, scene } from './escena.js';
 const lin = c => new THREE.Color(c).convertSRGBToLinear();
 // quality: nivel actual; flat: materiales baratos sin reflejos; low: geometría y texturas reducidas (se decide al cargar)
 const gfx = { night: 0, envMats: [], renderer: null, quality: 'alta', flat: false, low: false, scale: 1 };
@@ -276,3 +277,5 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
 scene.add(hemi, sun, sun.target, skyDome);
 scene.background = new THREE.Color(0x05040a);
 scene.fog = new THREE.Fog(0x8fd8ff, 90, 560);
+
+export { Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowSeg, mat, paint, partsMat, radialTex, seeded, setQuality, skinMat, smooth, softMat, std, sv, unitBox, updateGfx, waterNormal };

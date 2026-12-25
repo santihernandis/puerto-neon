@@ -1,6 +1,19 @@
 /* El metro por dentro: vestíbulo, tornos, escaleras, andenes, túnel y trenes en los que se viaja de verdad.
    Línea, rótulos, murales, anuncios y trenes son inventados. Una sola estación se redecora según dónde estés. */
-'use strict';
+import { $, angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { avisa, crime, hurt, maybeCrime, save, toast } from '../nucleo/eventos.js';
+import { P, S, T, camPitch, camYaw, cambia, cops, mate, paused, peds, wanted } from '../nucleo/estado.js';
+import { camera, scene } from '../motor/escena.js';
+import { Batch, M, bx, canvasTex, gfx, groundTex, lin, lowSeg, partsMat, seeded, std, unitBox } from '../motor/gfx.js';
+import { METRO } from '../mundo/madrid.js';
+import { Radio } from '../motor/radio.js';
+import { Snd } from '../motor/audio.js';
+import { back, closePanel, openPanel } from '../motor/paneles.js';
+import { pisoDe } from '../motor/colisiones.js';
+import { PED_COLORS, makeNPC } from '../personajes/peatones.js';
+import { leave } from './acciones.js';
+import { dropRag, rags } from '../personajes/ragdoll.js';
+import { POSES, bubble, genio, hablar, nearPed } from '../personajes/gestos.js';
 // orden de la línea circular, color, revestimiento y mural de cada parada
 const PARADAS = [['Plaza de España', '#d8743c', 'panel', 'cometas'], ['Tribunal', '#7b5ea7', 'ladrillo', 'gatos'], ['Colón', '#2f7fb5', 'panel', 'velas'], ['Ventas', '#b5482f', 'ladrillo', 'arcos'], ['Retiro', '#3f8f5a', 'azulejo', 'arboles'], ['Banco', '#b8923a', 'panel', 'monedas'], ['Atocha', '#3d9a8b', 'ladrillo', 'palmeras'], ['Lavapiés', '#c94f7c', 'azulejo', 'ropa'], ['La Latina', '#cf9a2b', 'azulejo', 'flores'], ['Ópera', '#8c3548', 'panel', 'ondas'], ['Sol', '#e0a52a', 'azulejo', 'sol'], ['Gran Vía', '#3f5fb0', 'azulejo', 'torres']];
 const MX = 3860, LARGO = 28, PISO = 4.2, PUERTAS = [-22.4, -17, -11.6, -5.4, 0, 5.4, 11.6, 17, 22.4], TORNOS = [-3.75, -2.25, -.75, .75, 2.25, 3.75];
@@ -324,3 +337,5 @@ METROI.camara = () => {
   METROI.cd = METROI.cd === undefined || d < METROI.cd ? d : Math.min(d, METROI.cd + .12); d = METROI.cd; const lado = Math.min(.45, d * .14); let sx = -Math.cos(camYaw) * lado, sz = Math.sin(camYaw) * lado; if (!cabe(x + dx * d + sx, ty + dy * d, P.z + dz * d + sz)) sx = sz = 0;
   camera.position.set(P.x + dx * d + sx, ty + dy * d, P.z + dz * d + sz); camera.lookAt(P.x + sx - dx * 2, ty - dy * 1.2, P.z + sz - dz * 2); if (P.mesh && !P.dead) P.mesh.visible = d > .75; const near = d < 1.6 || P.tr ? .12 : .3; if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
 };
+
+export { entraMetro, updateMetro };

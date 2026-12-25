@@ -1,5 +1,5 @@
 /* Radio: cuatro emisoras originales con canciones generadas, locutores, cuñas y noticias de lo que vas liando */
-'use strict';
+import { Snd } from './audio.js';
 const Radio = (() => {
   const hz = m => 440 * Math.pow(2, (m - 69) / 12), rnd = a => a[(Math.random() * a.length) | 0];
   /* ---------- parrilla ---------- */
@@ -136,3 +136,5 @@ const Radio = (() => {
     async render(stN, n, bar, secs) { const ac = new OfflineAudioContext(1, 22050 * secs, 22050), m = mesa(ac, ac.destination), s = ST[stN], song = s.songs[n], mot = motif(song[5], s.style), sp = 60 / song[3] / 4; m.bus.gain.value = .75; let t = .05; if (bar === 0) t += sintonia(m, .05, s.style); for (let k = bar * 16; t < secs; k++, t += sp) paso(m, s.style, song, mot, k, t, sp); return ac.startRendering(); },
   };
 })();
+
+export { Radio };

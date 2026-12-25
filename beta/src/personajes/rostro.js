@@ -1,5 +1,7 @@
 /* Rostros para las escenas: cabeza esculpida por fórmula, piel pintada, ojos con párpados y gestos musculares */
-'use strict';
+import { angDiff, clamp, rand, sstep } from '../nucleo/utiles.js';
+import { Batch, canvasTex, cloudField, gfx, lin, lowSeg, seeded } from '../motor/gfx.js';
+import { bustAt, makePerson } from './persona.js';
 const bump = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2) - ((y - y0) / sy) ** 2);
 // perfil de la cabeza: altura, media anchura, fondo delantero y trasero (barbilla en -1, coronilla en 1)
 const SKULL = [[-1.1, .34, .3, .42], [-1.05, .37, .52, .43], [-1, .38, .7, .45], [-.93, .42, .77, .48], [-.78, .5, .78, .56], [-.6, .575, .78, .68], [-.35, .635, .785, .82], [-.1, .67, .79, .9], [.15, .69, .8, .96], [.4, .69, .785, .96], [.6, .63, .7, .86], [.78, .5, .56, .68], [.91, .33, .37, .46], [.98, .15, .17, .2], [1, .001, .001, .001]];
@@ -288,3 +290,5 @@ function makeActor(id) {
   const head = makeHead(id); head.root.position.set(0, .165, .028); neck.add(head.root);
   return { id, body, neck, head, u };
 }
+
+export { LOOKS, MOODS, NPC_N, VISEME, clothTex, clothes, filmMats, headGeo, makeActor, plain, updateHead };

@@ -1,5 +1,11 @@
 /* Trato con la gente: hablar, provocar y atracar; carácter, emociones y lenguaje corporal */
-'use strict';
+import { $, angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { avisa, crime, earn, hurt, maybeCrime, primera, toast } from '../nucleo/eventos.js';
+import { P, S, T, armed, melee_, mission, peds, taxi } from '../nucleo/estado.js';
+import { camera } from '../motor/escena.js';
+import { bx } from '../motor/gfx.js';
+import { barrioAt } from '../mundo/madrid.js';
+import { walkTo } from './peatones.js';
 /* ---------- posturas: giros de cada articulación [x, z]; se mezclan con suavidad sobre la animación base ---------- */
 const s_ = Math.sin, wob = (t, n) => s_(t * 1.9 + n) * .6 + s_(t * 3.1 + n * 2.3) * .4;
 const POSES = {
@@ -123,3 +129,5 @@ function sentidos(p, dt) {
   if (!P.car && d < 1.05 && P.speed > 6 && !p.keep) { genio(p); sentir(p, 0, .3); dice(p, 'choque', 'ira'); act(p, p.ira > .6 ? 'encara' : 'molesto', 2.4); }
 }
 function updatePlayerPose(dt) { if ((P.poseT = (P.poseT || 0) - dt) <= 0 || P.speed > .3 || P.aimT > 0) P.pose = null; P.phase = 1; applyPose(P.mesh, P, dt); }
+
+export { GENIO, POSES, YO, act, applyPose, atracar, bubble, bubbles, dice, dropBubble, genio, hablar, huir, nearPed, pelear, provocar, s_, sentidos, sentir, updateAct, updateBubbles, updatePlayerPose };
