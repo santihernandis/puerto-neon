@@ -1,6 +1,7 @@
 /* Delitos, estrellas, denuncias, agentes y patrullas. */
 import { angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
 import { crime, escucha, exitCar, getOut, hurt, toast } from '../nucleo/eventos.js';
+import { DICHOS } from '../contenido/habitantes.js';
 import { P, S, T, cambia, cars, cops, heat, hidden, mission, peds, wanted } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
 import { NODES, WORLD, findRoute, inCity, isWater } from '../mundo/madrid.js';
@@ -16,6 +17,7 @@ import { makeNPC, placeNPC, shotImp, walkTo } from '../personajes/peatones.js';
 import { busted } from './jugador.js';
 import { rob } from './robos.js';
 import { muzzle, weaponModel } from './armas.js';
+import { bubble } from '../personajes/gestos.js';
 /* ---------- policía ---------- */
 const STARS = [12, 30, 52, 74, 94];      // delitos acumulados que hacen falta para cada estrella
 let report = null;
@@ -26,7 +28,7 @@ escucha('delito', function crime(n) {
 });
 // delitos menores: solo cuentan si alguien los ve y se decide a llamar
 escucha('sospecha', function maybeCrime(n, base) {
-  const law = cops.some(k => dist(k, P) < 45) || cars.some(c => c.type === 'poli' && c.driver && c !== P.car && dist(c, P) < 45 && !blockedLine(c, P)), eyes = peds.filter(p => !p.thug && dist(p, P) < 22).length;
+  const law = cops.some(k => dist(k, P) < 45) || peds.some(p => p.agente && dist(p, P) < 35 && !blockedLine(p, P)) || cars.some(c => c.type === 'poli' && c.driver && c !== P.car && dist(c, P) < 45 && !blockedLine(c, P)), eyes = peds.filter(p => !p.thug && dist(p, P) < 22).length;
   const chance = law ? .85 : clamp(base + eyes * .05 - (S.time > 22 || S.time < 6 ? .1 : 0), .08, .55);
   if (Math.random() < chance && !report) report = { n, t: law ? .3 : rand(2.5, 6), law };
 });
@@ -59,6 +61,8 @@ function dragOut(k) {
 function updatePolice(dt) {
   if (report && (report.t -= dt) <= 0) { const r = report; report = null; toast(r.law ? 'Una patrulla lo ha visto todo' : 'Un testigo ha llamado a la policía'); crime(r.n); }
   if (!wanted) { cambia.heat(Math.max(0, heat - dt)); Snd.siren(0); return; }
+  // el agente que hacía la ronda deja de pasear y se une
+  for (const p of [...peds]) if (p.agente && !p.down && dist(p, P) < 40 && !P.inside) { peds.splice(peds.indexOf(p), 1); scene.remove(p.mesh); const k = makeCop(p.x, p.z, null); k.a = p.a; k.hp = Math.max(20, p.hp + 20); k.cool = 1.4; bubble(k, pick(DICHOS.agente), 'ira'); }
   // si estás en un local, la policía acude a la puerta
   const W = P.inside ? P.back : P, pc = P.car, home = P.inside && P.inside.id === 'casa';
   const stopped = pc && pc.y < 1 && pc.type !== 'lancha' && !pc.t.big && !pc.t.air && Math.abs(pc.v) < 5, reach = !pc || stopped;

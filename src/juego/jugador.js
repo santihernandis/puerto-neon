@@ -1,9 +1,9 @@
 /* El jugador: ropa, heridas, muerte, subir y bajar de vehículos, andar. */
 import { angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
-import { crime, escucha, exitCar, flashRed, hurt, maybeCrime, netDied, save, toast } from '../nucleo/eventos.js';
+import { avisa, crime, escucha, exitCar, flashRed, hurt, maybeCrime, netDied, save, toast } from '../nucleo/eventos.js';
 import { WEAPONS } from '../contenido/armas.js';
 import { OUTFITS } from '../contenido/ropa.js';
-import { NET, P, S, T, camPitch, camYaw, cambia, cars, input, mission, moon, peds, taxi } from '../nucleo/estado.js';
+import { NET, P, S, T, armed, camPitch, camYaw, cambia, cars, input, mission, moon, peds, taxi } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
 import { groundH, places } from '../mundo/world.js';
 import { animatePerson, makePerson } from '../personajes/persona.js';
@@ -14,7 +14,7 @@ import { Snd } from '../motor/audio.js';
 import { collide, pisoDe } from '../motor/colisiones.js';
 import { poseRider } from '../vehiculos/vehiculos.js';
 import { driveCar } from '../vehiculos/conduccion.js';
-import { PED_COLORS, makeNPC, panic } from '../personajes/peatones.js';
+import { PED_COLORS, makeNPC } from '../personajes/peatones.js';
 import { clearWanted, makeCop } from './policia.js';
 import { attack, holdWeapon } from './combate.js';
 import { failMission } from './encargos.js';
@@ -22,7 +22,7 @@ import { dropRag, rags, startRag } from '../personajes/ragdoll.js';
 import { handsUp, robbable, startRob } from './robos.js';
 import { chute, skydive } from './militar.js';
 import { updateHead } from '../personajes/rostro.js';
-import { updatePlayerPose } from '../personajes/gestos.js';
+import { act, dice, genio, huir, updatePlayerPose } from '../personajes/gestos.js';
 const VERA_LOOK = { id: 'vera' };
 function heroMesh(h) { const o = OUTFITS[S.outfit]; return h ? makePerson('#3f5a43', '#2b2b33', '#d9c08a', VERA_LOOK) : makePerson(o.shirt, o.pants, '#2b1b12'); }
 function dressPlayer() {
@@ -66,7 +66,7 @@ function enterCar(c) {
   if (c.driver === 'npc' || c.driver === 'cop') {
     const cop = c.driver === 'cop', X = c.x - Math.cos(c.a) * 2.5, Z = c.z + Math.sin(c.a) * 2.5, k = cop ? makeCop(X, Z, null) : makeNPC(X, Z, pick(PED_COLORS), '#333');
     if (c.rider) { scene.remove(k.mesh); k.mesh = c.rider; c.rider = null; }
-    if (cop) crime(30); else { k.flee = 8; k.loop = [{ x: k.x, z: k.z }, { x: k.x + 5, z: k.z }, { x: k.x + 5, z: k.z + 5 }, { x: k.x, z: k.z + 5 }]; k.k = 0; k.walk = 2; peds.push(k); maybeCrime(14, .22); }
+    if (cop) crime(30); else { peds.push(k); genio(k); if (!armed() && /chulo|valiente/.test(k.gen)) act(k, 'encara', 5, { luego: () => dice(k, 'paz') }); else huir(k, true); avisa('suceso', 'roboCoche', c.x, c.z, { victima: k }); maybeCrime(14, .22); }
     Snd.punch();
   } else if (c.type === 'poli' && !c.used) maybeCrime(16, .5);
   c.used = true; c.driver = 'player'; c.ai = null; c.chase = null; P.car = c; Snd.music(true); if (c.t.big) Radio.event('tanque');
@@ -106,7 +106,7 @@ function updatePlayer(dt) {
     const c = P.car; P.run = false; P.bWas = input.b;
     driveCar(c, dt);
     if (cEdge && (c.type === 'lancha' || isAir(c) || c.t.big)) toast('📻 ' + Snd.nextStation());
-    if (dEdge && !isAir(c)) Snd.horn(), panic(c.x, c.z, 12);
+    if (dEdge && !isAir(c)) Snd.horn(), avisa('suceso', 'claxon', c.x, c.z);
     P.x = c.x; P.z = c.z; P.y = c.y; P.a = c.a; P.speed = Math.abs(c.v);
     P.mesh.visible = c.type === 'moto';
     if (c.type === 'moto') poseRider(P.mesh, c);

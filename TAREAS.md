@@ -39,5 +39,5 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - Archivos en su capa y órdenes hacia arriba por eventos: ninguna capa depende ya de una superior.
 
 ## Habitantes (pedido el 25 de diciembre)
-- [ ] Repaso de fallos de la gente de la calle
-- [ ] Comportamiento con motivo visible, reacción proporcional, rasgos propios y memoria breve, sin estorbar al jugador
+- [x] Repaso de fallos de la gente de la calle
+- [x] Comportamiento con motivo visible, reacción proporcional, rasgos propios y memoria breve, sin estorbar al jugador

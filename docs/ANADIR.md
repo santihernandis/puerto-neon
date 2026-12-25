@@ -38,3 +38,13 @@ Ayudas en `src/historia/ayudas.js`: `place(id)`, `S_(calle, fracción, lado)`, `
 - **Lo que se guarda por número** (ropa, gatos de cristal, misiones): añade siempre al final, o las partidas guardadas cambiarán de contenido.
 - **Los identificadores** (`id`) de locales, vecinos y negocios: no se renombran, porque están en las partidas guardadas.
 - **Las calles** se nombran por sus dos extremos, como `'SOL CAL'`. La lista está en `NODES`, en `src/mundo/madrid.js`.
+
+## Un habitante, un motivo o un suceso
+
+Todo está en `src/contenido/habitantes.js`:
+
+- **Oficio** (`HABITANTES`): nombre, frase, cuánto abunda, horario, peso de cada motivo y rasgos. Aparece solo por la calle.
+- **Motivo** (`MOTIVOS`): ritmo, qué hace al parar y frases que lo delatan. Una actividad nueva necesita su postura en `vida_calle.js` (`PARADA` y `POSES`).
+- **Suceso** (`SUCESOS`): gravedad de 0 a 5 y alcance. Desde cualquier capa: `avisa('suceso', 'choque', x, z, { autor: false })`. La reacción se decide en `percepcion.js`.
+
+La memoria (`memoria.js`) guarda como mucho 10 recuerdos graves durante 10 minutos, ligados al barrio y a la ropa.

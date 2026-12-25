@@ -13,7 +13,7 @@ import { updateFx } from '../motor/efectos.js';
 import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
 import { spawnTraffic, trafficAI } from '../vehiculos/trafico.js';
 import { moveCar } from '../vehiculos/conduccion.js';
-import { ponOUT, spawnPed, updatePeds } from '../personajes/peatones.js';
+import { gentio, ponOUT, spawnPed, updatePeds } from '../personajes/peatones.js';
 import { buildPackages, updatePickups } from './objetos.js';
 import { updatePolice } from './policia.js';
 import { buildGunSpots, updateGuns } from './combate.js';
@@ -38,7 +38,7 @@ function update(dt) {
   for (const c of [...cars]) if ((c.driver === 'npc' && !c.keep && dist(c, P) > 230) || (c.traffic && !c.driver && !c.used && !P.inside && dist(c, P) > 130)) removeCar(c);
   if (cars.filter(c => c.ai).length < Q().cars && Math.random() < dt * 2) spawnTraffic(true);
   if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 60) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
-  if (peds.length < Q().peds && Math.random() < dt * 2) spawnPed(true);
+  if (peds.length < gentio() && Math.random() < dt * 2) spawnPed(true);
   updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); avisa('compañía', dt); updateMetro(dt); avisa('vida', dt); avisa('vecinos', dt); updateFx(dt);
   updateCamera(dt); updateSky(dt);
   const t = target();
@@ -67,7 +67,7 @@ function startGame() {
   if (S.hp <= 0) S.hp = 100;
   dressPlayer(); parkedCars();
   for (let i = 0; i < Q().cars; i++) spawnTraffic(false);
-  for (let i = 0; i < Q().peds; i++) spawnPed(false);
+  for (let i = 0; i < gentio(); i++) spawnPed(false);
   cambia.started(true);
 }
 
