@@ -31,7 +31,7 @@ function spawnPed(far) {
   for (let tries = 0; tries < 50; tries++) {
     let sitio, x, z; const plz = Math.random() < .3 && pick(PLAZAS);
     if (plz) { x = plz[0] + rand(-plz[2], plz[2]); z = plz[1] + rand(-plz[3], plz[3]); if (enCalzada(x, z)) continue; sitio = { plz }; }
-    else { const e = pick(EDGES), a = e.a.rb || 9, b = e.len - (e.b.rb || 9); if (b - a < 8) continue; const s = e.ped ? 1 : Math.random() < .5 ? 1 : -1, l = e.ped ? rand(-3, 3) : rand(-1, 1), q = edgePt(e, rand(a, b), e.ped ? l : s * (e.hw + 1.9 + l * .22)); x = q.x; z = q.z; sitio = { e, s, l, dir: Math.random() < .5 ? 1 : -1 }; }
+    else { const e = pick(EDGES), a = e.a.rb || 9, b = e.len - (e.b.rb || 9); if (b - a < 8) continue; const s = e.ped ? 1 : Math.random() < .5 ? 1 : -1, l = e.ped ? rand(-1, 1) * (e.estrecha ? 1.2 : 3) : rand(-1, 1), q = edgePt(e, rand(a, b), e.ped ? l : s * (e.hw + 1.9 + l * .22)); x = q.x; z = q.z; sitio = { e, s, l, dir: Math.random() < .5 ? 1 : -1 }; }
     const d = Math.hypot(x - P.x, z - P.z); if ((far && (d < 34 || (tries < 40 && aLaVista(x, z, d)))) || d > Q().pfar + 40 || tapado(x, z, .6)) continue;
     const of = eligeOficio(), p = makeNPC(x, z, ...vestir(of)); nace(p, of, sitio); p.a = sitio.e ? Math.atan2(sitio.e.dx * sitio.dir, sitio.e.dz * sitio.dir) : rand(0, 6.28); peds.push(p); return;
   }

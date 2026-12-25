@@ -18,6 +18,7 @@ import { construyeMuseoEstacion } from './museo_estacion.js';
 import { construyeTemploPlaza } from './templo_plaza.js';
 import { construyeVillaTorres } from './villa_torres.js';
 import { construyeGlorietas } from './glorietas.js';
+import { construyeLatina } from './latina.js';
 import { plantaRetiro } from './arboleda.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
 import { solids } from '../motor/colisiones.js';
@@ -349,7 +350,7 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   F = frame(344, 59, 0); for (const [x0, x1, z0, z1] of [[300, 388, -84, LAKE.z - LAKE.hd], [300, 388, LAKE.z + LAKE.hd, 202], [300, LAKE.x - LAKE.hw, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd], [LAKE.x + LAKE.hw, 388, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd]]) flatQuad(grass, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], .016, 12, '#d2dabf'); for (const [x0, x1, z0, z1] of [[312, 376, -48, -42], [312, 376, 0, 6], [312, 318, -48, 180], [370, 376, -48, 180], [312, 376, 60, 65], [312, 376, 120, 126], [341, 347, 0, 200], [341, 347, -84, -42], [300, 388, 176, 181]]) sand.floor(x0, x1, z0, z1, .03, 9, '#e8dccb');
   const caliza = groundTex('#f1ede4', .1, .16); construyeEstanque(city, addSolid, caliza); construyePalacio(city, addSolid, caliza, p => flatQuad(sand, p, .036, 9, '#e8dccb'));
   for (let k = 0, n = 0; k < 400 && n < (gfx.low ? 44 : 84); k++) { const x = 303 + q() * 82, z = -80 + q() * 278; if (Math.abs(x - LAKE.x) < LAKE.hw + 12 && Math.abs(z - LAKE.z) < LAKE.hd + 5) continue; if ((x > 310 && x < 320) || (x > 368 && x < 378) || Math.abs(x - 344) < 5 || [-45, 3, 62.5, 123, 178].some(t => Math.abs(z - t) < 5) || (Math.abs(x - 344) < 15 && Math.abs(z - 92) < 11) || Math.hypot(x - 344, z - 153) < 8) continue; for (let j = 0; j < (gfx.low ? 2 : 4); j++) q(); n++; }      // aquí ya no se planta: solo gasta el mismo azar para que el resto de la ciudad no cambie
-  const tierra = { disc: (x, z, r0, r1) => disc(sand, x, z, r0 || .05, r1, .026, 9, '#e8dccb', 28), franja: (a, b, c, d) => sand.floor(a, b, c, d, .024, 9, '#e8dccb') }; amueblaRetiro(city, addSolid, tierra, caliza); plantaRetiro(city, addSolid, tierra, ocupado());
+  construyeLatina(); const tierra = { disc: (x, z, r0, r1) => disc(sand, x, z, r0 || .05, r1, .026, 9, '#e8dccb', 28), franja: (a, b, c, d) => sand.floor(a, b, c, d, .024, 9, '#e8dccb') }; amueblaRetiro(city, addSolid, tierra, caliza); plantaRetiro(city, addSolid, tierra, ocupado());
   /* playa de Madrid y embarcadero */
   sand.floor(-10, 130, 268, 288, .02, 16); for (let z = PIER.z0; z < PIER.z1; z += .8) wood.box(60, .02, z + .4, 8, .14, .74, ['#8d6a4b', '#7d5d41', '#97755a'][(q() * 3) | 0]); for (let z = PIER.z0; z < PIER.z1; z += 5) for (const x of [56.2, 63.8]) wood.cyl(x, -.5, z, .18, .18, 3.2, '#5d4531', 8);
   for (let k = 0; k < 9; k++) { const x = -2 + k * 15; if (Math.abs(x - 60) < 7) continue; props.cyl(x, 1.3, 281, .05, .05, 2.6, '#e8e4dc', 6); const g = new THREE.ConeGeometry(1.9, .75, 10, 1, true); g.translate(x, 2.55, 281); leaves.add(g, ['#c9515f', '#e0b44a', '#3f8f94'][k % 3]); props.box(x + 1.7, .3, 281, .8, .08, 1.9, '#eae4d6'); }
