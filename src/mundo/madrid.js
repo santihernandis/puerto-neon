@@ -1,6 +1,7 @@
 /* Centro de Madrid en miniatura: plano de calles, monumentos, manzanas y agua alrededor */
 import { clamp } from '../nucleo/utiles.js';
 import { SHOPS } from '../contenido/locales.js';
+import { CONSERVA } from '../contenido/conservatorio.js';
 import { Batch, clamp01, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
 import { portales } from '../motor/luces.js';
 import { farola } from './alumbrado.js';
@@ -20,6 +21,7 @@ import { construyeMuseoEstacion } from './museo_estacion.js';
 import { construyeTemploPlaza } from './templo_plaza.js';
 import { construyeVillaTorres } from './villa_torres.js';
 import { construyeGlorietas } from './glorietas.js';
+import { construyeConservatorio, enConserva } from './conservatorio.js';
 import { construyeLatina } from './latina.js';
 import { plantaRetiro } from './arboleda.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
@@ -110,7 +112,7 @@ const MARKS_ = {
 const reserved = [], placed = [];
 for (const k in MARKS_) { const m = MARKS_[k]; reserved.push(Object.assign(obb(m[0], m[1], m[2], m[3], FACE[m[4]]), { id: k })); }
 // suelos que el relieve deja llanos: plazas, monumentos, glorietas y las dos aguas del Retiro
-const explanadas = () => [...reserved.filter(o => !/retiro|playa|debod|torres/.test(o.id)), ...['debod', 'torres'].map(k => { const o = reserved.find(r => r.id === k); return Object.assign({}, o, { hw: o.hw * .8, hd: o.hd * .7 }); }), ...Object.values(NODES).filter(n => n.rb).map(n => obb(n.x, n.z, n.rb - 2, n.rb - 2)), obb(344, -22, 40, 27), obb(344, 96, 34, 34)];
+const explanadas = () => [...reserved.filter(o => !/retiro|playa|debod|torres/.test(o.id)), ...['debod', 'torres'].map(k => { const o = reserved.find(r => r.id === k); return Object.assign({}, o, { hw: o.hw * .8, hd: o.hd * .7 }); }), ...Object.values(NODES).filter(n => n.rb).map(n => obb(n.x, n.z, n.rb - 2, n.rb - 2)), obb(344, -22, 40, 27), obb(344, 96, 34, 34), obb(CONSERVA.x - 2.8, CONSERVA.z - 2.9, 13.5, 16.5, -CONSERVA.giro)];
 const roadBoxes = EDGES.filter(e => !e.quiet).map(e => ({ cx: (e.a.x + e.b.x) / 2, cz: (e.a.z + e.b.z) / 2, hw: e.len / 2 + e.hw, hd: e.hw + 3.1, c: e.dx, s: e.dz, e }));
 const rbs = Object.values(NODES).filter(n => n.rb);
 const SPECIAL = SHOPS;
@@ -251,7 +253,7 @@ function buildCity() {
       const c = F.pt(0, 5), m = F.pt(6, .8); places.push(Object.assign({}, sp, { x: c[0], z: c[1], nx: -F.s, nz: F.c, mx: m[0], mz: m[1], ma: Math.atan2(-F.s, F.c) }));
     } else door(building(o, sp.id === 'hospital' ? 18 : 13, { style: { casa: 1, armas: 1, coches: 3, hospital: 3, poli: 1 }[sp.id] || 4, place: true, tint: '#efe3cb' }), hd, sp);
   }
-  const levanta = (o, f) => { if (!despejado(o)) return f(); const n = solids.length; sinDibujo(f); solids.length = n; };
+  const levanta = (o, f) => { if (!despejado(o) && !enConserva(o)) return f(); const n = solids.length; sinDibujo(f); solids.length = n; };
   // viviendas alineadas a cada calle, sin pisar calzadas, plazas ni monumentos
   const free = o => !roadBoxes.some(k => obbHit(o, k)) && !reserved.some(k => obbHit(o, k, .5)) && !placed.some(k => obbHit(o, k, -.05)) && !rbs.some(n => obbHit(o, obb(n.x, n.z, n.rb + 2.5, n.rb + 2.5, .785)) && Math.hypot(o.cx - n.x, o.cz - n.z) < n.rb + 3 + Math.hypot(o.hw, o.hd)) && [[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([a, b]) => landDist(CITY, o.cx + a * o.hw * o.c - b * o.hd * o.s, o.cz + a * o.hw * o.s + b * o.hd * o.c) < -7);
   const tall = (x, z) => { const e = nearestEdge(x, z).e.name; return e === 'Gran Vía' || e.includes('Castellana') ? 26 + r() * 12 : /Alcalá|Prado|Recoletos|Princesa|Goya|Serrano|Génova/.test(e) ? 19 + r() * 9 : 12.5 + r() * 8; };
@@ -273,6 +275,7 @@ function buildCity() {
   // sierra al fondo
   for (let i = 0; i < 26; i++) { const g = new THREE.IcosahedronGeometry(1, 1), h = 26 + q() * 44; g.scale(80 + q() * 50, h, 50); g.translate(-760 + i * 66, -6, -700 - q() * 60); leaves.add(smooth(g, 60), ['#6b7f86', '#7b8c90', '#5f7078'][i % 3]); }
   buildOutskirts({ asphalt, grass, sand, marks, props, leaves, wood, walk }, { tree, addSign, addSolid });
+  construyeConservatorio({ frame: (x, z, a) => Object.assign(frame(x, z, a), { ultimo: () => solids[solids.length - 1] }), door, tree, bench, flatQuad, walk, farola, props });
 
   const flat = (map, o) => new THREE.MeshLambertMaterial(Object.assign({ map, vertexColors: true }, o));
   construyeCalzada(B);

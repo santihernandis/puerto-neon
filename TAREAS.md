@@ -58,4 +58,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - **Luz de interiores** (hecho): cada local declara sus `focos` (lámparas, ventanas, pantallas, sirenas) y `src/motor/luz_sala.js` calcula al entrar un mapa con la luz que llega de cada uno, tapada por paredes y muebles. El sol no alumbra dentro salvo por la claraboya del banco. El metro conserva su luz anterior.
 
 ## En cola
-- [ ] **Real Conservatorio Superior de Música de Madrid**, en la calle Doctor Mata 2, junto al Museo Reina Sofía. Primera planta: aula 102, clase de trombón, en la esquina más al oeste del edificio. Tercera planta: sala Tomás Luis de Victoria, donde ensaya la Orquesta Sinfónica. Nada más dentro.
+- [x] **Real Conservatorio Superior de Música de Madrid**, en la calle Doctor Mata 2, junto al Museo Reina Sofía. Primera planta: aula 102, clase de trombón, en la esquina más al oeste del edificio. Tercera planta: sala Tomás Luis de Victoria, donde ensaya la Orquesta Sinfónica. Nada más dentro.

@@ -5,6 +5,7 @@ import { floorTex } from '../mundo/world.js';
 import { makePerson } from '../personajes/persona.js';
 import { makeCar } from '../vehiculos/modelos.js';
 import { preparaBanco } from './banco.js';
+import { preparaConservatorio } from './conservatorio.js';
 /* ---------- interiores ---------- */
 // cuadros inventados: manchas, horizontes y figuras geométricas
 function abstractArt(n) {
@@ -20,6 +21,7 @@ const LUZ_EXTRA = { disco: [-4, 0, 4].map((x, i) => ({ x, y: 1, z: 0, c: ['#ff4f
 const oscuro = c => '#' + new THREE.Color(c).lerp(new THREE.Color('#d8d2c6'), .45).multiplyScalar(.8).getHexString();
 function buildInterior(id, idx, scene) {
   if (id === 'banco') return interiors[id] = preparaBanco(scene, makePerson('#2f6b4f', '#333'));
+  if (id === 'conservatorio') return interiors[id] = preparaConservatorio(scene);
   const ox = 2000 + idx * 100, oz = 0, [W, D] = { prado: [32, 16], palacio: [30, 18], catedral: [18, 26], atocha: [34, 18], mercado: [26, 16], tablao: [20, 16] }[id] || [18, 14];
   const g = new THREE.Group(); g.position.set(ox, 0, oz); scene.add(g);
   const theme = {
