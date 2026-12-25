@@ -10,6 +10,7 @@ import { MUELLE, construyeEstanque, recorta } from './retiro.js';
 import { construyePalacio, enLaguna } from './palacio.js';
 import { amueblaRetiro, ocupado } from './jardin.js';
 import { construyeCibeles } from './cibeles.js';
+import { construyePuerta } from './puerta.js';
 import { plantaRetiro } from './arboleda.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
 import { solids } from '../motor/colisiones.js';
@@ -310,7 +311,7 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   F = fr('bancoV'); building(box('bancoV'), 15, { style: 3, tint: '#e6dcc8', place: true, noShop: true, flat: true }); F.columns(8, -12, 12, 1, 17, .55, 10, STONE).box(0, 11.6, 16.8, 27, 1.2, 2.4, STONE).gable(0, 12.2, 16, 27, 3, 5, STONE).dome(0, 15.4, 0, 6, 5, '#5b6b66'); door(F, 16, { id: 'banco', name: 'Banco de la Villa', icon: 'B', color: '#8dff9a' }, true); F.sign('BANCO DE LA VILLA', '#8dff9a', 0, 11.6, 18.1, 12);
   /* Puerta de Alcalá, Neptuno, Colón, Puerta de Toledo */
   const arch = (n, W, H, holes, ang) => { const f = frame(n.x, n.z, ang), k = holes * 2 + 1, w = W / k; for (let i = 0; i < k; i += 2) { f.box(-W / 2 + w * (i + .5), H * .36, 0, w, H * .72, 3.4, STONE).solid(-W / 2 + w * (i + .5), 0, w, 3.4, H).cyl(-W / 2 + w * (i + .5), H * .36, 1.9, .3, .26, H * .7, '#f0e8d8', 8).cyl(-W / 2 + w * (i + .5), H * .36, -1.9, .3, .26, H * .7, '#f0e8d8', 8); } f.box(0, H * .8, 0, W, H * .18, 3.6, STONE).box(0, H * .9, 0, W + .8, .4, 4.2, '#efe6d2').box(0, H, 0, W * .32, H * .2, 3, STONE).gable(0, H * 1.1, 0, W * .32, 1, 3, STONE); for (const s of [-1, 1]) f.ball(s * W * .32, H * .98, 0, .6, .8, .5, STONE, 7); };
-  arch(NODES.ALC, 13, 9.5, 3, .3); arch(NODES.PTO, 10, 8.5, 2, .5);
+  sinDibujo(() => arch(NODES.ALC, 13, 9.5, 3, .3)); construyePuerta(); arch(NODES.PTO, 10, 8.5, 2, .5);
   fountain(NODES.NEP, 5.6, f => { f.box(0, 1.6, 0, 2.4, 1.4, 3, GRAN).cyl(0, 3.6, 0, .5, .38, 2.6, '#f0e8d8', 9).ball(0, 5.2, 0, .34, .42, .34, '#f0e8d8', 9).cyl(.9, 4.2, 0, .05, .05, 3.6, '#8a7a4a', 6); for (const u of [.65, .9, 1.15]) f.cyl(u, 6.2, 0, .04, .04, .7, '#8a7a4a', 5); f.box(.9, 5.85, 0, .55, .07, .07, '#8a7a4a'); for (const s of [-1, 1]) f.ball(s * 1.2, 2, 2, .4, .6, 1, '#e6dcc6', 8); });
   fountain(NODES.COL, 5, f => { f.box(0, 2.4, 0, 3, 3, 3, STONE).cyl(0, 9, 0, .8, .6, 10.5, '#efe6d2', 12).box(0, 14.4, 0, 1.6, .5, 1.6, STONE).cyl(0, 15.6, 0, .45, .3, 2, '#f0e8d8', 8).ball(0, 16.9, 0, .3, .36, .3, '#f0e8d8', 8); }); { const f = frame(236, -222, 0); f.cyl(0, 13, 0, .28, .16, 26, '#d8dcde', 10).solid(0, 0, 1, 1, 9); for (const [y, h, c] of [[24, 2, '#b8202c'], [21, 4, '#e9b52c'], [18, 2, '#b8202c']]) f.box(6, y, 0, 11.6, h, .1, c); MARKS_.flag = 1; }
   /* Prado */
