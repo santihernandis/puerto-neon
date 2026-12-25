@@ -14,7 +14,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Luz y sonido: rayos entre las copas, rachas de viento, hojas que caen, luciérnagas, pájaros, agua, brisa y grillos
    - [x] Repaso de fluidez en las cuatro calidades: cielo al final, piedra en trozos, reflejo sin lo que no se ve y sombras alternas a pie
 2. **Monumentos**: rehacer el modelado de todos con el mismo espíritu. Versiones propias y reducidas, sin copiar rótulos ni marcas. Una parte por ronda, empezando por los más visibles:
-   - [ ] Plaza de la Cibeles: la fuente y el palacio de correos
+   - [x] Plaza de la Cibeles: la fuente y el palacio (diseños propios)
    - [ ] Puerta de Alcalá, plaza y entorno
    - [ ] Sol y Gran Vía: edificio del reloj, estatua ecuestre y torres de la Gran Vía
    - [ ] Palacio Real y catedral de la Almudena

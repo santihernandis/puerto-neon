@@ -24,6 +24,7 @@ import './mundo/madrid.js';
 import './mundo/retiro.js';
 import './mundo/palacio.js';
 import './mundo/jardin.js';
+import './mundo/cibeles.js';
 import './mundo/arboleda.js';
 import './mundo/aire.js';
 import './mundo/sombras.js';

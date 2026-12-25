@@ -136,7 +136,7 @@ function chorros(city, x, z, lista, R) {
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: skyU.t, night: skyU.night, sunCol: skyU.sunCol, alto: { value: gfx.low ? 230 : 420 } },
     vertexShader: 'attribute vec3 vel, fase; uniform float t, alto; varying float k; void main(){ float s = fract(t / fase.z + fase.x) * fase.z; k = s / fase.z; vec4 q = modelViewMatrix * vec4(position + vel * s - vec3(0., 4.9 * s * s, 0.), 1.); gl_Position = projectionMatrix * q; gl_PointSize = clamp(alto * .2 * fase.y * (.5 + k) / -q.z, 1.2, 26.); }',
     fragmentShader: 'uniform float night; uniform vec3 sunCol; varying float k; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(mix(vec3(.93, .98, 1.) * (.55 + .45 * sunCol), vec3(.55, .42, .3), night * .7), (1. - d * 1.9) * (.8 - k * .35)); }' }));
-  m.position.set(x, 0, z); m.renderOrder = 3; m.userData.reflejo = 1; city.add(m); LEJANOS.push([m, m.position, gfx.low ? 55 : 100]);
+  m.position.set(x, 0, z); m.renderOrder = 3; m.userData.reflejo = 1; city.add(m); LEJANOS.push([m, m.position, gfx.low ? 55 : 100]); return m;
 }
 // pilón de piedra con cornisa; el choque es casi redondo
 function pilon(B, x, z, R, lados, addSolid) {
@@ -175,4 +175,4 @@ function amueblaRetiro(city, addSolid, suelo, piedra) {
   pon(B.re, new THREE.MeshLambertMaterial({ map: laminaVerja(), vertexColors: true, transparent: true, alphaTest: .06, depthWrite: false, side: THREE.DoubleSide }), false, 2, 30); pon(B.ro, new THREE.MeshLambertMaterial({ map: laminaRotulos(), vertexColors: true }), false, 0, 1, 44, v); pon(B.ag, aguaMat(), false, 2, 1, 44, v);
 }
 
-export { BANCOS, CONTORNO, DANZA, FUENTE, PICNIC, QUIOSCOS, TEMPLETE, accesos, amueblaRetiro, ocupado };
+export { BANCOS, CONTORNO, DANZA, FUENTE, PICNIC, QUIOSCOS, TEMPLETE, accesos, amueblaRetiro, chorros, en, ocupado, pilon };
