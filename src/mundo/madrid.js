@@ -1,7 +1,7 @@
 /* Centro de Madrid en miniatura: plano de calles, monumentos, manzanas y agua alrededor */
 import { clamp } from '../nucleo/utiles.js';
 import { SHOPS } from '../contenido/locales.js';
-import { Batch, canvasTex, clamp01, cloudField, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
+import { Batch, clamp01, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
 import { portales } from '../motor/luces.js';
 import { farola, pintaBaches } from './alumbrado.js';
 import { LOCALES, MEZCLA, TONES, facadeMat, shopMat, zonaDe } from './fachadas.js';
@@ -107,6 +107,8 @@ const MARKS_ = {
 };
 const reserved = [], placed = [];
 for (const k in MARKS_) { const m = MARKS_[k]; reserved.push(Object.assign(obb(m[0], m[1], m[2], m[3], FACE[m[4]]), { id: k })); }
+// suelos que el relieve deja llanos: plazas, monumentos, glorietas y las dos aguas del Retiro
+const explanadas = () => [...reserved.filter(o => !/retiro|playa|debod|torres/.test(o.id)), ...['debod', 'torres'].map(k => { const o = reserved.find(r => r.id === k); return Object.assign({}, o, { hw: o.hw * .8, hd: o.hd * .7 }); }), ...Object.values(NODES).filter(n => n.rb).map(n => obb(n.x, n.z, n.rb - 2, n.rb - 2)), obb(344, -22, 40, 27), obb(344, 96, 34, 34)];
 const roadBoxes = EDGES.filter(e => !e.quiet).map(e => ({ cx: (e.a.x + e.b.x) / 2, cz: (e.a.z + e.b.z) / 2, hw: e.len / 2 + e.hw, hd: e.hw + 3.1, c: e.dx, s: e.dz, e }));
 const rbs = Object.values(NODES).filter(n => n.rb);
 const SPECIAL = SHOPS;
@@ -140,14 +142,9 @@ function buildCity() {
 
   /* suelo */
   const outline = (l, n) => { const o = []; for (let k = 0; k < 4; k++) for (let i = 0; i <= n; i++) { const a = k * Math.PI / 2 + i / n * Math.PI / 2; o.push([l.x + (k === 0 || k === 3 ? 1 : -1) * (l.hw - l.r) + Math.cos(a) * l.r, l.z + (k < 2 ? 1 : -1) * (l.hd - l.r) + Math.sin(a) * l.r]); } return o; };
-  const foamB = new Batch();
   for (const l of LANDS) {
     const o = outline(l, 14), sh = new THREE.Shape(); o.forEach((p, i) => i ? sh.lineTo(p[0], -p[1]) : sh.moveTo(p[0], -p[1])); const enEsta = Math.abs(LAKE.x - l.x) < l.hw && Math.abs(LAKE.z - l.z) < l.hd, base = new THREE.ShapeGeometry(sh), g = enEsta ? recorta(base, LAKE) : base, uv = g.attributes.uv, k = l.green ? 12 : 4; g.rotateX(-Math.PI / 2); g.translate(0, l.green ? -.05 : 0, 0); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / k, uv.getY(i) / k);
-    (l.green ? grass : walk).add(g, '#ffffff'); let acc = 0;
-    o.forEach((p, i) => { const e = o[(i + 1) % o.length], len = Math.hypot(e[0] - p[0], e[1] - p[1]); if (len < .1) return; const nx = (e[1] - p[1]) / len, nz = -(e[0] - p[0]) / len, U = [[0, 0], [1, 0], [1, 1], [0, 1]];
-      leaves.quad([e[0], -3, e[1]], [p[0], -3, p[1]], [p[0], 0, p[1]], [e[0], 0, e[1]], U, l.green ? '#8a7a5c' : '#a9a295', [.6, .6, 1, 1]);
-      if (!l.green) { const g2 = new THREE.BoxGeometry(len + .3, .8, .5); props.add(g2, '#c2bbad', new THREE.Matrix4().makeRotationY(-Math.atan2(e[1] - p[1], e[0] - p[0])).setPosition((p[0] + e[0]) / 2 - nx * .4, .4, (p[1] + e[1]) / 2 - nz * .4)); }
-      const W = 5, v = [[p[0], -.36, p[1]], [e[0], -.36, e[1]], [e[0] + nx * W, -.36, e[1] + nz * W], [p[0] + nx * W, -.36, p[1] + nz * W]]; foamB.quad(v[1], v[0], v[3], v[2], [[(acc + len) / 30, 1], [acc / 30, 1], [acc / 30, 0], [(acc + len) / 30, 0]], '#ffffff'); acc += len; });
+    (l.green ? grass : walk).add(g, '#ffffff');
   }
   for (const b of BRIDGES) { asphalt.floor(b.x0, b.x1, b.z0 + 2, b.z1 - 2, .02, 14); walk.floor(b.x0, b.x1, b.z0, b.z0 + 2, .03, 4); walk.floor(b.x0, b.x1, b.z1 - 2, b.z1, .03, 4); for (const z of [b.z0, b.z1]) { props.box((b.x0 + b.x1) / 2, .5, z, b.x1 - b.x0, 1, .4, '#c9c1b0'); addSolid(b.x0 + 6, b.x1 - 6, z - .3, z + .3, 1); } for (let x = b.x0 + 14; x < b.x1; x += 17) props.box(x, -2.6, (b.z0 + b.z1) / 2, 3.4, 5, 16.4, '#b5ad9c'); props.box((b.x0 + b.x1) / 2, -.35, (b.z0 + b.z1) / 2, b.x1 - b.x0, .6, 16.2, '#b5ad9c'); }
   asphalt.floor(-420, -398, 123, 137, .01, 14); asphalt.floor(516, 524, 53, 67, .01, 14);
@@ -280,17 +277,15 @@ function buildCity() {
   const flat = (map, o) => new THREE.MeshLambertMaterial(Object.assign({ map, vertexColors: true }, o));
   city.add(asphalt.chunks(std({ map: groundTex('#434345', .22, .4), vertexColors: true, roughness: .88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, .6)));
   city.add(walk.chunks(flat(groundTex('#b8b0a2', .1, .22, (g, w) => { g.fillStyle = 'rgba(40,36,30,.42)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 128, 0, 2.5, w); g.fillRect(0, i * 128, w, 2.5); } for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(${i % 2 ? '0,0,0' : '255,255,255'},.05)`; g.fillRect((i % 4) * 128, ((i * 7) % 16 >> 2) * 128, 128, 128); } }))));
-  for (const m of [grass.mesh(flat(groundTex('#5f7f3c', .35, .7))), sand.mesh(flat(groundTex('#dcc59a', .13, .22)))]) { m.renderOrder = 5; city.add(m); }      // después de lo que tienen encima: menos píxeles pintados dos veces
+  for (const [b, m] of [[grass, flat(groundTex('#5f7f3c', .35, .7))], [sand, flat(groundTex('#dcc59a', .13, .22))]]) city.add(b.chunks(m, false, 5));      // después de lo que tienen encima: menos píxeles pintados dos veces
   city.add(marks.chunks(flat(null, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   city.add(props.chunks(flat(null), true), wood.mesh(flat(null), true), leaves.chunks(flat(null, { side: THREE.DoubleSide }), true), shops.chunks(shopMat(), true));
   facades.forEach((b, i) => { const m = b.chunks(facadeMat(i, 11 + i * 7), true, 0); if (i === 0) ponWindowMat(m.material); city.add(m); });
   city.add(shade.chunks(new THREE.MeshBasicMaterial({ color: 0, map: radialTex, transparent: true, opacity: .5, depthWrite: false }), false, 1));
   // agua
   const waterMat = std({ color: lin('#1d6f86'), roughness: .2, metalness: .25, normalMap: waterNormal, normalScale: new THREE.Vector2(.55, .55), transparent: true, opacity: .93 }, 1.1);
-  const sheet = (w, d, x, y, z) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 12.7, uv.getY(i) * d / 12.7); const m = new THREE.Mesh(g, waterMat); m.position.set(x, y, z); m.receiveShadow = true; city.add(m); };
+  const sheet = (w, d, x, y, z) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 12.7, uv.getY(i) * d / 12.7); const m = new THREE.Mesh(g, waterMat); m.position.set(x, y, z); m.userData.fijo = 'abs'; city.add(m); };
   sheet(3000, 2600, 75, -.45, 45);
-  const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4, depthWrite: false, map: canvasTex(512, 64, (g, w, h) => { for (let x = 0; x < w; x++) { const e = h * (.35 + .3 * cloudField[(x >> 1) + 256 * 40] + .12 * Math.sin(x / w * 18.85)); for (let y = 0; y < h; y++) { const a = Math.max(0, 1 - Math.abs(y - e) / 9) * (.4 + cloudField[((y * 4) & 255) * 256 + ((x * 3) & 255)]); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, 1, 1); } } }) });
-  const foam = foamB.mesh(foamMat, false, false); city.add(foam); city.userData.foam = foam;
 }
 
 /* ---------- monumentos (versiones propias y simplificadas) ---------- */
@@ -358,4 +353,4 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   { const e = edgeBy('CAS', 'RTO'), f = frame(NODES.CAS.x, NODES.CAS.z, 0); statue(f, 0, 0, 3, '#5a5f55'); f.solid(0, 0, 2.2, 2.2, 5); for (let t = 14, k = 0; t < e.len - 12; t += 7, k++) { const p = edgePt(e, t, k % 2 ? 2.8 : -2.8), s = frame(p.x, p.z, Math.atan2(e.dx, -e.dz) + (k % 2 ? Math.PI : 0)); s.box(0, .8, 0, 3, .1, 1.5, '#a07a52'); for (const u of [-1.4, 1.4]) s.cyl(u, 1.3, -.7, .05, .05, 2.6, '#777', 5).cyl(u, 1.2, .7, .05, .05, 2.4, '#777', 5); s.box(0, 2.6, 0, 3.4, .08, 2, ['#b3392f', '#e0b44a', '#3f6f8a', '#5f7f3c'][k % 4]); for (let j = 0; j < 5; j++) s.box(-1.1 + j * .55, 1, (j % 2) * .4 - .2, .35, .3 + (j % 3) * .15, .35, ['#c94f5d', '#d8d2c4', '#4d7a9a', '#c79a3a'][(j + k) % 4]); s.solid(0, 0, 3, 1.4, 1.4); } }
 }
 
-export { BRIDGES, EDGES, LAKE, LANDS, METRO, NODES, PIER, WORLD, barrioAt, buildCity, curbAt, edgeBy, edgePt, findRoute, inCity, isWater, nearestEdge };
+export { BRIDGES, EDGES, LAKE, LANDS, METRO, NODES, PIER, WORLD, barrioAt, buildCity, curbAt, edgeBy, edgePt, explanadas, findRoute, inCity, inRect, isWater, landDist, nearestEdge };

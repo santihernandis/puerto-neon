@@ -3,6 +3,7 @@ import { angDiff, clamp } from '../nucleo/utiles.js';
 import { primera } from '../nucleo/eventos.js';
 import { P, S, T, camIdle, camPitch, camYaw, cambia, input } from '../nucleo/estado.js';
 import { camera, scene } from '../motor/escena.js';
+import { alzaCamara } from '../motor/relieve.js';
 import { updateGfx } from '../motor/gfx.js';
 import { city, groundH } from '../mundo/world.js';
 import { inSolid, near } from '../motor/colisiones.js';
@@ -23,7 +24,7 @@ function updateCamera(dt) {
   cambia.camYaw(camYaw - (input.camDrag * .008)); cambia.camPitch(clamp(camPitch + input.pitchDrag * .004, .08, 1.1));
   input.camDrag = input.pitchDrag = 0;
   const c = P.car, fov = P.zoom ? 18 : camera.aspect < 1 ? 74 : 62; if (Math.abs(camera.fov - fov) > .5) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 10); camera.updateProjectionMatrix(); }
-  if (P.zoom) { camera.position.set(P.x + Math.sin(camYaw) * .6 - Math.cos(camYaw) * .5, P.y + 1.95 + groundH(P.x, P.z), P.z + Math.cos(camYaw) * .6 + Math.sin(camYaw) * .5); camera.lookAt(P.x + Math.sin(camYaw) * 40, P.y + 1.5 - (camPitch - .3) * 26, P.z + Math.cos(camYaw) * 40); return; }
+  if (P.zoom) { camera.position.set(P.x + Math.sin(camYaw) * .6 - Math.cos(camYaw) * .5, P.y + 1.95 + groundH(P.x, P.z), P.z + Math.cos(camYaw) * .6 + Math.sin(camYaw) * .5); camera.lookAt(P.x + Math.sin(camYaw) * 40, P.y + 1.5 - (camPitch - .3) * 26, P.z + Math.cos(camYaw) * 40); alzaCamara(camera, P.x, P.z); return; }
   if (P.inside && P.inside.camara) return P.inside.camara();
   if (camera.near !== .5) { camera.near = .5; camera.updateProjectionMatrix(); }
   if (P.inside) {
@@ -46,7 +47,7 @@ function updateCamera(dt) {
     if (near(x, z).some(o => y < o.h && o.big && inSolid(o, x, z, 1.3))) { d = Math.max(2, s - .6); break; }
   }
   camera.position.set(P.x + dx * d, Math.max(.6 + Math.max(0, groundH(P.x + dx * d, P.z + dz * d)), ty + dy * d), P.z + dz * d);
-  camera.lookAt(P.x, ty, P.z);
+  camera.lookAt(P.x, ty, P.z); alzaCamara(camera, P.x, P.z);
 }
 
 export { updateCamera, updateSky };

@@ -11,6 +11,7 @@ const CASOS = [
   { id: 'retiro', t: 'El Retiro: estanque, barcas, jardines, palacio de cristal, laguna, animales, mobiliario, gente, ocio y ambiente', a: ['retiro'], pide: [t => n(/^OK /gm, t) === 42], veta: [/^MAL/m] },
   { id: 'monumentos', t: 'Monumentos nuevos: geometría, choques, glorietas, arcos, reloj, palacio, plaza porticada, museo, estación, templo, plaza de la cometa, teatro, banco, basílica, ruedo, torres y tres glorietas', a: ['monumentos'], pide: [t => n(/^OK /gm, t) === 23], veta: [/^MAL/m] },
   { id: 'latina', t: 'La Latina con planta real: fachadas que paran, calzadas libres, cinco calles que se recorren a pie y gente fuera de las casas', a: ['latina'], pide: [t => n(/^OK /gm, t) === 9], veta: [/^MAL/m] },
+  { id: 'relieve', t: 'Relieve de Madrid: cotas reales, cuestas, acantilados, playas, escaleras y caídas', a: ['relieve'], pide: [t => n(/^OK /gm, t) === 21], veta: [/^FALLA/m] },
   { id: 'dinamica', t: 'Dinámica de cuerpos: inercia, dos ruedas, vuelco, derrape, agarre de las armas y golpes', a: ['dinamica'], pide: [t => n(/^OK /gm, t) === 21], veta: [/^MAL/m] },
   { id: 'historia1', t: 'Misiones 1 a 6', a: ['historia', 0, 5], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },
   { id: 'historia2', t: 'Misiones 7 a 12, golpe a lo bruto', a: ['historia', 6, 11], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },

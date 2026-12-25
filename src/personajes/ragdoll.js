@@ -6,6 +6,7 @@ import { canvasTex, lin, seeded } from '../motor/gfx.js';
 import { groundH } from '../mundo/world.js';
 import { blobGeo } from '../vehiculos/modelos.js';
 import { isWater } from '../mundo/madrid.js';
+import { enMar } from '../mundo/relieve.js';
 import { collide, pisoDe } from '../motor/colisiones.js';
 const rags = [], DOWN = new THREE.Vector3(0, -1, 0);
 const bloodMat = new THREE.MeshBasicMaterial({
@@ -49,7 +50,7 @@ function ragAxes(r) {
   _a.addVectors(p.hL, p.hR).multiplyScalar(.5); _b.addVectors(p.sL, p.sR).multiplyScalar(.5);
   _u.subVectors(_b, _a).normalize(); _r.subVectors(p.sR, p.sL).add(p.hR).sub(p.hL); _r.addScaledVector(_u, -_r.dot(_u)).normalize(); _z.crossVectors(_r, _u);
 }
-const floorAt = (x, z, room) => room ? pisoDe(room, x, z) : isWater(x, z) ? -.62 : groundH(x, z);
+const floorAt = (x, z, room) => room ? pisoDe(room, x, z) : enMar(x, z) ? -.62 : groundH(x, z);
 function ragStep(r) {
   const p = r.p; let move = 0;
   for (const n in p) {

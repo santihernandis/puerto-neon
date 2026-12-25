@@ -3,6 +3,7 @@ import { angDiff, clamp, dist, rand } from '../nucleo/utiles.js';
 import { escucha, hurt, reune, toast } from '../nucleo/eventos.js';
 import { P, S, T, camYaw, cambia, cars, cops, heat, input, peds, wanted } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
+import { desnivel } from '../motor/relieve.js';
 import { Q, gfx, glow, lin, unitBox } from '../motor/gfx.js';
 import { groundH } from '../mundo/world.js';
 import { makePerson } from '../personajes/persona.js';
@@ -51,7 +52,7 @@ function updateRockets(dt) {
     if (r.tgt && !r.tgt.dead && !r.tgt.down) { const t = r.tgt, dx = t.x - r.x, dy = (t.y || 0) + 1 - r.y, dz = t.z - r.z, d = Math.hypot(dx, dy, dz) || 1, k = Math.min(1, dt * 4.5), v = Math.hypot(r.vx, r.vy, r.vz); r.vx += (dx / d * v - r.vx) * k; r.vy += (dy / d * v - r.vy) * k; r.vz += (dz / d * v - r.vz) * k; r.m.rotation.y = Math.atan2(r.vx, r.vz); }
     if (r.grav) r.vy -= r.grav * dt;
     for (let s = 0; s < 4 && !hit; s++) {
-      r.x += r.vx * dt / 4; r.y += r.vy * dt / 4; r.z += r.vz * dt / 4;
+      const rx = r.x, rz = r.z; r.x += r.vx * dt / 4; r.y += r.vy * dt / 4; r.z += r.vz * dt / 4; if (!r.tgt) r.y += desnivel(rx, rz, r.x, r.z);
       const g = Math.max(0, groundH(r.x, r.z)) + .1;
       if (r.grav) { if (r.y < g) { r.y = g; r.vy = -r.vy * .35; r.vx *= .6; r.vz *= .6; } if (near(r.x, r.z).some(o => r.y < o.h && inSolid(o, r.x, r.z))) { r.vx *= -.4; r.vz *= -.4; r.x += r.vx * dt; r.z += r.vz * dt; } continue; }
       hit = r.y < g || near(r.x, r.z).some(o => r.y < o.h && inSolid(o, r.x, r.z))
@@ -70,9 +71,9 @@ const chute = new THREE.Group(); {
   for (const x of [-1, 1]) for (const z of [-1, 1]) { const m = new THREE.Mesh(unitBox, glow('#dddddd')); m.scale.set(.025, 3.5, .025); m.position.set(x * 1.15, 2.6, z * .9); m.rotation.set(z * .5, 0, -x * .6); chute.add(m); } chute.visible = false;
 }
 function skydive(dt, jump) {      // devuelve true mientras cae desde altura
-  if (P.y <= 0) { if (P.chute) { P.chute = false; chute.visible = false; } P.air = false; return false; }
+  if (P.y <= 0) { if (P.chute) { P.chute = false; chute.visible = false; } P.air = P.borde = false; return false; }
   if (!P.air && P.y < 6) return false;
-  P.air = true; if (!P.chute && (jump || P.y < 34)) { P.chute = true; toast('¡Paracaídas abierto!'); }
+  P.air = true; if (!P.chute && (jump || P.y < 34 && !P.borde)) { P.chute = true; toast('¡Paracaídas abierto!'); }
   P.vy = Math.max(P.chute ? -5.5 : -38, P.vy); if (P.chute && P.vy < -5.5) P.vy = -5.5;
   chute.visible = P.chute; chute.position.set(P.x, P.y + 1.1, P.z); chute.rotation.y = P.a; return true;
 }

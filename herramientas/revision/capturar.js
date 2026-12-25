@@ -22,7 +22,7 @@ async function open(browser, folder, sc) {
   p.setDefaultTimeout(100000); await p.goto(await require('../pruebas/navegador').servir(folder)); await p.waitForFunction('document.readyState === "complete" && window.THREE && typeof started !== "undefined"');
   await p.evaluate(`autoQ = false; begin(false); paused = true; $('toast').textContent = ''; window.CAP = {
     limpia() { for (const c of [...cars]) removeCar(c); for (const l of [peds, cops]) { for (const p of l) scene.remove(p.mesh); l.length = 0; } },
-    pinta(px, py, pz, tx, ty, tz, fov) { camera.fov = fov || 45; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); updateGfx(scene, camera, S.time, 0, tx, tz, !!P.inside); renderer.render(scene, camera); },
+    pinta(px, py, pz, tx, ty, tz, fov) { camera.fov = fov || 45; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); if (window.alzaVista) alzaVista(camera); updateGfx(scene, camera, S.time, 0, tx, tz, !!P.inside); renderer.render(scene, camera); },
     foto() { return ($('cv') || renderer.domElement).toDataURL('image/webp', ${sc.compresion || .62}); } };`); return { p, errs };
 }
 async function side(browser, folder, which) {

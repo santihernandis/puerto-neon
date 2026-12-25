@@ -1,6 +1,7 @@
 /* Motor visual: materiales, texturas generadas, cielo, sol, sombras, agua y luces de noche */
 import { avisa } from '../nucleo/eventos.js';
 import { camera, scene } from './escena.js';
+import { REL } from './relieve.js';
 const lin = c => new THREE.Color(c).convertSRGBToLinear();
 // quality: nivel actual; flat: materiales baratos sin reflejos; low: geometría y texturas reducidas (se decide al cargar)
 const gfx = { night: 0, envMats: [], renderer: null, quality: 'alta', flat: false, low: false, scale: 1 };
@@ -280,13 +281,13 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
   // el foco avanza a saltos de un texel para que las sombras no tiemblen
   if (gfx.flat) hemi.intensity *= 1.35;      // compensa la falta de reflejos
   const step = 124 / 512; fx = Math.round(fx / step) * step; fz = Math.round(fz / step) * step;
-  sun.target.position.set(fx, 0, fz); sun.position.set(fx + sv.x * 200, sv.y * 200, fz + sv.z * 200); sun.target.updateMatrixWorld();
+  const fy = inside ? 0 : REL.foco; sun.target.position.set(fx, fy, fz); sun.position.set(fx + sv.x * 200, fy + sv.y * 200, fz + sv.z * 200); sun.target.updateMatrixWorld();
   for (const [m, o, k] of lampMats) { if (k) { m.emissiveIntensity = n * o; if (m.userData.low) m.userData.low.emissiveIntensity = n * o; } else { m.opacity = n * o; m.visible = n > .02; } }
   waterNormal.offset.set(t * .012, t * .02);
   if (!inside) { hemi.intensity *= 1 - n * .3; sun.intensity *= 1 - n * .35; } avisa('luces', camera, t, inside, h);
 }
 
-scene.add(hemi, sun, sun.target, skyDome);
+scene.add(hemi, sun, sun.target, skyDome); for (const o of [hemi, sun, sun.target, skyDome]) o.userData.fijo = true;
 scene.background = new THREE.Color(0x05040a);
 scene.fog = new THREE.Fog(0x8fd8ff, 90, 560);
 

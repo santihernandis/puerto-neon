@@ -5,10 +5,12 @@ import { WEAPONS } from '../contenido/armas.js';
 import { OUTFITS } from '../contenido/ropa.js';
 import { NET, P, S, T, armed, camPitch, camYaw, cambia, cars, input, mission, moon, peds, taxi } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
+import { desnivel, pendiente } from '../motor/relieve.js';
 import { groundH, places } from '../mundo/world.js';
 import { animatePerson, makePerson } from '../personajes/persona.js';
 import { isAir } from '../vehiculos/modelos.js';
-import { WORLD, isWater } from '../mundo/madrid.js';
+import { WORLD } from '../mundo/madrid.js';
+import { enMar } from '../mundo/relieve.js';
 import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
 import { collide, pisoDe } from '../motor/colisiones.js';
@@ -91,6 +93,13 @@ escucha('bajar', function exitCar(force) {
   if (taxi) { cambia.taxi(null); toast('Turno de taxi terminado'); }
 });
 
+// cuestas y cortados: lo muy empinado no se sube andando, y al pasarse del borde se cae
+function pisaTerreno(o, x0, z0, dt) {
+  const d = desnivel(x0, z0, o.x, o.z), m = Math.hypot(o.x - x0, o.z - z0); if (m > 8) return;
+  if (o.y > 0) { const y = o.y; o.y += d; if (d > 1) o.borde = true; if (o.y < 0) { if (-o.y > m * 1.1 + .3) { o.x = x0; o.z = z0; o.y = y; o.vx = o.vz = 0; } else o.y = 0; } }
+  else if (d > m * 1.1 + .02) { o.y = d; o.borde = true; o.vy = Math.min(0, o.vy || 0); } else if (-d > m * 1.1 + .02) { o.x = x0; o.z = z0; o.vx = o.vz = 0; }
+  if (o.y > 0) return; const gx = pendiente(o.x, o.z, 1, 0, .4), gz = pendiente(o.x, o.z, 0, 1, .4), g = Math.hypot(gx, gz); if (g > 1.1) { const X = o.x, Z = o.z; o.x -= gx / g * 7 * dt; o.z -= gz / g * 7 * dt; collide(o, .55, o.y); if (desnivel(X, Z, o.x, o.z) < 0) { o.x = X; o.z = Z; } }
+}
 let pressed = { c: false, d: false, a: false };
 function updatePlayer(dt) {
   P.cool -= dt; P.invul -= dt; P.aimT = (P.aimT || 0) - dt;
@@ -120,12 +129,12 @@ function updatePlayer(dt) {
     P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) + .16 * k, P.z); P.mesh.rotation.set(-Math.PI / 2 * k, P.a, 0, 'YXZ'); animatePerson(P.mesh, 0, 0, false);
     const u = P.mesh.userData; u.legL.rotation.x = -.7 * k; u.kneeL.rotation.x = 1.1 * k; u.armR.rotation.x = -.9 * k; u.elbL.rotation.x = -1.2 * k; return;
   }
-  const swim = !P.inside && isWater(P.x, P.z);
+  const swim = !P.inside && enMar(P.x, P.z), x0 = P.x, z0 = P.z;
   let jx = input.x, jy = input.y, m = Math.min(1, Math.hypot(jx, jy));
   // CORRER: mantener pulsado, o un toque para dejarlo puesto hasta que te pares
   if (input.b && !P.bWas) { P.bT = T; P.bOn = P.run; P.run = true; } else if (!input.b && P.bWas && (T - P.bT > .3 || P.bOn)) P.run = false; P.bWas = input.b;
   P.still = m < .12 ? (P.still || 0) + dt : 0; if (P.still > .6 && !input.b) P.run = false; const sprint = P.run;
-  const sp = m < .12 ? 0 : swim ? (sprint ? 5 : 3.5) : sprint ? 10.5 : 5.6 * Math.max(.45, m);
+  const cuesta = !P.inside && !swim && P.y === 0 && P.speed > .5 ? clamp(1 - pendiente(P.x, P.z, Math.sin(P.a), Math.cos(P.a)) * .9, .7, 1.12) : 1, sp = cuesta * (m < .12 ? 0 : swim ? (sprint ? 5 : 3.5) : sprint ? 10.5 : 5.6 * Math.max(.45, m));
   // el cuerpo pesa: tarda un instante en arrancar, en frenar y en darse la vuelta (mucho menos en el aire)
   { let tx = 0, tz = 0; if (sp) { const vx = Math.sin(camYaw) * -jy - Math.cos(camYaw) * jx, vz = Math.cos(camYaw) * -jy + Math.sin(camYaw) * jx, want = Math.atan2(vx, vz), g = angDiff(want, P.a), w = clamp(g * 13, -12, 12) * dt; P.a += Math.abs(w) > Math.abs(g) ? g : w; tx = Math.sin(want) * sp; tz = Math.cos(want) * sp; }
     P.vx = P.vx || 0; P.vz = P.vz || 0; const ex = tx - P.vx, ez = tz - P.vz, e = Math.hypot(ex, ez), q = Math.min(1, (P.y > 0 ? 12 : swim ? 14 : sp ? 42 : 34) * dt / (e || 1)); P.vx += ex * q; P.vz += ez * q; P.x += P.vx * dt; P.z += P.vz * dt; }
@@ -142,7 +151,7 @@ function updatePlayer(dt) {
   } else {
     collide(P, .55, P.y);
     for (const c of cars) if (c.y < 1.5 && dist(c, P) < 2) { const d = dist(c, P) || 1; P.x += (P.x - c.x) / d * (2 - d); P.z += (P.z - c.z) / d * (2 - d); if (Math.abs(c.v) > 6 && c.driver) hurt(Math.abs(c.v) * .8, { x: Math.sin(c.a) * c.v * .75, y: 2.5, z: Math.cos(c.a) * c.v * .75, kind: 'car' }), c.v *= .3; if (P.dead) return; }
-    P.x = clamp(P.x, WORLD.x0, WORLD.x1); P.z = clamp(P.z, WORLD.z0, WORLD.z1);
+    P.x = clamp(P.x, WORLD.x0, WORLD.x1); P.z = clamp(P.z, WORLD.z0, WORLD.z1); pisaTerreno(P, x0, z0, dt);
   }
   if (!input.a) P.noFire = false;
   const shop = aEdge && robbable();

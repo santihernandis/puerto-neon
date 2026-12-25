@@ -5,6 +5,7 @@
    Mapa B: faros; cada canal es la luz que viaja hacia +x, -x, +z o -z, para saber qué cara de las cosas la recibe. */
 import { P } from '../nucleo/estado.js';
 import { scene } from './escena.js';
+import { REL } from './relieve.js';
 import { Batch, gfx } from './gfx.js';
 const LZ = { a: { value: null }, b: { value: null }, w: { value: new THREE.Vector4(0, 0, 1, 0) }, on: false, lado: 160, px: 384, breves: [], suave: false, ciego: 0, ojo: 0 };
 const LUZ_MAX = 24, RAYOS = 9, ANCHO = .62;      // coches con faros, rayos por coche, semiapertura en radianes
@@ -12,7 +13,7 @@ const LUZ_MAX = 24, RAYOS = 9, ANCHO = .62;      // coches con faros, rayos por 
 /* ---------- lectura del mapa en todos los materiales ---------- */
 THREE.Material.prototype.onBeforeCompile = function (s) {
   const mat = this; if (!(mat.isMeshStandardMaterial || mat.isMeshLambertMaterial) || !s.fragmentShader.includes('#include <aomap_fragment>')) return;
-  s.uniforms.lzA = LZ.a; s.uniforms.lzB = LZ.b; s.uniforms.lzW = LZ.w;
+  s.uniforms.lzA = LZ.a; s.uniforms.lzB = LZ.b; s.uniforms.lzW = LZ.w; s.uniforms.lzH = REL.mapa; s.uniforms.lzC = REL.caja;
   s.vertexShader = 'varying vec3 vLzP, vLzN;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
     { vec4 lp = vec4(transformed, 1.); vec3 ln = objectNormal;
     #ifdef USE_INSTANCING
@@ -20,7 +21,7 @@ THREE.Material.prototype.onBeforeCompile = function (s) {
     #endif
     vLzP = (modelMatrix * lp).xyz; vLzN = mat3(modelMatrix) * ln; }`);
   if (mat.isMeshLambertMaterial && gfx.flat) { s.fragmentShader = LZ_LIGERO(s.fragmentShader); return; }
-  s.fragmentShader = 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB; uniform vec4 lzW;\n' + s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+  s.fragmentShader = 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB, lzH; uniform vec4 lzW, lzC;\n' + s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
     if (lzW.w > .01) {
       vec2 q = (vLzP.xz - lzW.xy) * lzW.z, e = min(q, 1. - q); float borde = clamp(min(e.x, e.y) * 14., 0., 1.) * lzW.w;
       if (borde > 0.) {
@@ -28,7 +29,7 @@ THREE.Material.prototype.onBeforeCompile = function (s) {
         #ifdef DOUBLE_SIDED
           if (!gl_FrontFacing) n = -n;
         #endif
-        vec4 a = texture2D(lzA, q), b = texture2D(lzB, q); float y = vLzP.y, sobre = max(n.y, 0.);
+        vec4 a = texture2D(lzA, q), b = texture2D(lzB, q); float y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(n.y, 0.);
         // farola a 4,7 m: alumbra hacia abajo y a los lados; por encima se apaga pronto
         float alto = y < 4.7 ? 1. + y * .1 : 1.47 * exp((4.7 - y) * .5);
         vec3 luz = vec3(1., .68, .38) * 2.3 * a.r * alto * (.5 + .5 * sobre - .3 * max(-n.y, 0.));
@@ -48,9 +49,9 @@ THREE.Material.prototype.onBeforeCompile = function (s) {
 };
 
 // calidades baja y mínima: sin brillos y con la normal sin normalizar; de día no lee nada
-const LZ_LIGERO = f => 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB; uniform vec4 lzW;\n' + f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+const LZ_LIGERO = f => 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB, lzH; uniform vec4 lzW, lzC;\n' + f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
     if (lzW.w > .01) { vec2 q = (vLzP.xz - lzW.xy) * lzW.z, e = abs(q - .5); if (max(e.x, e.y) < .5) {
-      float borde = min((.5 - max(e.x, e.y)) * 14., 1.) * lzW.w, y = vLzP.y, sobre = max(vLzN.y, 0.); vec4 a = texture2D(lzA, q), b = texture2D(lzB, q);
+      float borde = min((.5 - max(e.x, e.y)) * 14., 1.) * lzW.w, y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(vLzN.y, 0.); vec4 a = texture2D(lzA, q), b = texture2D(lzB, q);
       vec3 luz = vec3(2.3, 1.56, .87) * a.r * (y < 4.7 ? 1.2 : max(0., 1.2 - (y - 4.7) * .3)) * (.5 + .5 * sobre); float bajo = max(0., 1. - max(y - .95, 0.) * .7);
       luz += (vec3(.8, .04, .03) * a.g + vec3(.09, .25, 1.1) * a.b + vec3(1., .8, .58) * a.a) * bajo;
       vec2 d = vec2(b.r - b.g, b.b - b.a); luz += vec3(3.4, 3.16, 2.72) * (max(dot(vLzN.xz, -d), 0.) * 1.5 + (abs(d.x) + abs(d.y)) * (.62 * sobre + .04)) * bajo;
@@ -95,7 +96,7 @@ function montaDestellos() {
     vertexShader: 'attribute vec3 c; attribute vec2 t; uniform float h; varying vec3 vc; varying float s; void main() { vec4 q = modelViewMatrix * vec4(position, 1.); q.xyz *= 1. - min(.4, .45 / max(-q.z, .6)); gl_Position = projectionMatrix * q; gl_PointSize = max(2.5, t.x * h); vc = c; s = t.y; }',
     // núcleo, halo y rayos finos, como en una pupila o un parabrisas con polvo
     fragmentShader: 'varying vec3 vc; varying float s; void main() { vec2 p = gl_PointCoord * 2. - 1.; float r = length(p); if (r > 1.) discard; float c = 1. - r, a = atan(p.y, p.x), y = pow(abs(cos(a * 3. + .4)), 40.) * .5 + pow(abs(cos(a * 7. + 1.)), 60.) * .3; float I = pow(c, 9.) * 2.4 + pow(c, 2.6) * .3 + y * pow(c, 3.) * s * .8 + (1. - smoothstep(.05, .11, r)) * s; gl_FragColor = vec4(mix(vc, vec3(1.), clamp(pow(c, 9.) * s * 1.5, 0., 1.)) * I * (.35 + s), 1.); }' });
-  const m = new THREE.Points(g, D.mat); m.frustumCulled = false; m.renderOrder = 6; scene.add(m); D.mesh = m;
+  const m = new THREE.Points(g, D.mat); m.frustumCulled = false; m.renderOrder = 6; m.userData.fijo = true; scene.add(m); D.mesh = m;
 }
 function destello(x, y, z, col, tam, s) { const D = LZ.dest, i = D.n; if (i >= DEST) return; D.n++; D.pos.setXYZ(i, x, y, z); D.col.setXYZ(i, col[0] * s, col[1] * s, col[2] * s); D.t.setXY(i, tam, Math.min(1, s)); }
 // luz que dura un instante: disparos, explosiones

@@ -52,3 +52,7 @@ La memoria (`memoria.js`) guarda como mucho 10 recuerdos graves durante 10 minut
 ## Un barrio con planta real
 
 `herramientas/datos/latina.py` convierte edificios de OpenStreetMap (descargados de Overture Maps) en `src/contenido/barrio_latina.js`: contorno, plantas, medianeras, tejado y choques. `src/mundo/latina.js` los levanta. Para otro barrio: nuevas zonas en `ZONAS`, su archivo de datos y sus reglas de fachada. Mantén la atribución ODbL.
+
+## Relieve
+
+La lógica del juego es llana: coloca las cosas con «y» medida desde el suelo y el relieve se suma solo. La geometría añadida a `city` antes de terminar `initGame` se moldea al terreno (`aplicaRelieve`); lo que se añade a `scene` sube al dibujarse, según su posición. Si algo ya trae su altura definitiva, márcalo con `userData.fijo = true` (en `city`, `'abs'`). Para dibujar por tu cuenta, usa `alturaDe(x, z)`. Una plaza nueva que deba ser llana va en `explanadas()`. `herramientas/datos/relieve.py` recalcula las cotas. `isWater` significa «fuera de la ciudad» (incluye la playa); el agua de verdad es `enMar`.

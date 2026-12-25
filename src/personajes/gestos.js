@@ -4,6 +4,7 @@ import { avisa, crime, earn, hurt, maybeCrime, primera, toast } from '../nucleo/
 import { DICHOS, HABITANTES } from '../contenido/habitantes.js';
 import { P, S, T, armed, melee_, mission, peds, taxi } from '../nucleo/estado.js';
 import { camera } from '../motor/escena.js';
+import { alturaDe } from '../motor/relieve.js';
 import { bx } from '../motor/gfx.js';
 import { barrioAt } from '../mundo/madrid.js';
 import { walkTo } from './peatones.js';
@@ -48,7 +49,7 @@ function bubble(who, text, cls) {
 }
 function dropBubble(i) { bubbles[i].el.remove(); bubbles.splice(i, 1); }
 function updateBubbles(dt) {
-  for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i], m = b.who.mesh; b.t -= dt; if (b.t <= 0 || b.who.down || !m || !m.visible) { dropBubble(i); continue; } bv.set(m.position.x, m.position.y + (b.who.alto || 2.35), m.position.z).project(camera); if (bv.z > 1 || Math.abs(bv.x) > 1.1) { b.el.style.opacity = 0; continue; } b.el.style.opacity = Math.min(1, b.t * 3); b.sx = clamp((bv.x + 1) / 2 * innerWidth, 95, innerWidth - 95); b.sy = Math.max(44, (1 - bv.y) / 2 * innerHeight); for (const o of bubbles) if (o !== b && o.sx && bubbles.indexOf(o) > i && Math.abs(o.sx - b.sx) < 190 && Math.abs(o.sy - b.sy) < 40) b.sy = Math.max(40, o.sy - 42); b.el.style.transform = `translate(${b.sx | 0}px,${b.sy | 0}px) translate(-50%,-100%)`; }
+  for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i], m = b.who.mesh; b.t -= dt; if (b.t <= 0 || b.who.down || !m || !m.visible) { dropBubble(i); continue; } bv.set(m.position.x, m.position.y + alturaDe(m.position.x, m.position.z) + (b.who.alto || 2.35), m.position.z).project(camera); if (bv.z > 1 || Math.abs(bv.x) > 1.1) { b.el.style.opacity = 0; continue; } b.el.style.opacity = Math.min(1, b.t * 3); b.sx = clamp((bv.x + 1) / 2 * innerWidth, 95, innerWidth - 95); b.sy = Math.max(44, (1 - bv.y) / 2 * innerHeight); for (const o of bubbles) if (o !== b && o.sx && bubbles.indexOf(o) > i && Math.abs(o.sx - b.sx) < 190 && Math.abs(o.sy - b.sy) < 40) b.sy = Math.max(40, o.sy - 42); b.el.style.transform = `translate(${b.sx | 0}px,${b.sy | 0}px) translate(-50%,-100%)`; }
 }
 
 /* ---------- carácter ---------- */

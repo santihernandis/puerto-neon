@@ -3,6 +3,7 @@
 import { escucha } from '../nucleo/eventos.js';
 import { P, peds } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
+import { alturaDe } from '../motor/relieve.js';
 import { Batch, M, Q, canvasTex, gfx, std } from '../motor/gfx.js';
 import { rng } from '../mundo/world.js';
 import { isWater } from '../mundo/madrid.js';
@@ -48,7 +49,7 @@ function mueveBandada(f, t, dt, ver) {
       const w = Math.sin(t * .23 + p.f * 5), anda = Math.max(0, w), pica = Math.max(0, Math.sin(t * 5.5 + p.f * 7)) * (w < -.1 ? 1 : 0); p.a += Math.sin(t * .31 + p.f * 3) * dt * .8; const v = anda * dt * .35; p.ox += Math.sin(p.a) * v; p.oz += Math.cos(p.a) * v; if (Math.hypot(p.ox, p.oz) > f.e.r) { p.ox *= .97; p.oz *= .97; p.a += 2 * dt; }
       p.x = S0[0] + p.ox; p.z = S0[1] + p.oz; p.y = f.especie === 'gorrion' ? Math.abs(Math.sin(t * 7 + p.f)) * .06 * (anda > .2 ? 1 : 0) : 0; cab = pica * .75;
     }
-    o3.position.set(p.x, p.y + .03, p.z); o3.rotation.set(cab, p.a, 0, 'YXZ'); o3.scale.setScalar(f.e.k); o3.updateMatrix(); f.mallas[0].setMatrixAt(i, o3.matrix);
+    o3.position.set(p.x, p.y + .03 + alturaDe(p.x, p.z), p.z); o3.rotation.set(cab, p.a, 0, 'YXZ'); o3.scale.setScalar(f.e.k); o3.updateMatrix(); f.mallas[0].setMatrixAt(i, o3.matrix);
     for (const s of [0, 1]) { const l = s ? 1 : -1, y = f.especie === 'paloma' ? .18 : .11; o4.position.set(l * (alt ? .04 : .07), y, 0); if (alt) { o4.rotation.set(0, 0, l * bate); o4.scale.set(1, 1, 1); } else { o4.rotation.set(-.12, l * 1.25, l * -.9, 'YXZ'); o4.scale.set(.62, 1, .7); } o4.updateMatrix(); mm.multiplyMatrices(o3.matrix, o4.matrix); f.mallas[s + 1].setMatrixAt(i, mm); }
   }); for (const m of f.mallas) m.instanceMatrix.needsUpdate = true;
 }
