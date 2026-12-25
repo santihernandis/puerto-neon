@@ -19,7 +19,8 @@ import { KEY, load } from '../juego/guardado.js';
 import { solids } from '../motor/colisiones.js';
 import { removeCar } from '../vehiculos/vehiculos.js';
 import { guns } from '../juego/combate.js';
-import { enterCar, nearestCar } from '../juego/jugador.js';
+import { nearestCar } from '../juego/jugador.js';
+import { subeA } from '../juego/subir.js';
 import { context } from '../juego/acciones.js';
 import { MISSIONS, START, failMission, startMission, target } from '../juego/encargos.js';
 import { SIGUE, cambiaSigue } from '../juego/camara_sigue.js';
@@ -208,7 +209,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (VIDA.cambia) return; if (paused) { $('mapScreen').classList.remove('on'); closeNav(); closePanel(); } else openMenu(); return; }
   if (paused) return;
   if (KEYMAP[e.code]) { input[KEYMAP[e.code]] = true; e.preventDefault(); }
-  else if (/Enter$/.test(e.code)) { e.preventDefault(); if (e.repeat || P.dead || P.stun > 0) return; const near = !P.car && !P.inside && nearestCar(); if (P.car) exitCar(); else if (near) enterCar(near); else if (ctx) ctx.run(); }      // Enter: subir y bajar
+  else if (/Enter$/.test(e.code)) { e.preventDefault(); if (e.repeat || P.dead || P.stun > 0) return; const near = !P.car && !P.inside && nearestCar(); if (P.car) exitCar(); else if (near) subeA(near); else if (ctx) ctx.run(); }      // Enter: subir y bajar
   else if (e.code === 'KeyE' && !e.repeat) { if (ctx) ctx.run(); }
   else if (/^Digit[123]$/.test(e.code) && ctx && ctx.ped) [hablar, provocar, atracar][e.code[5] - 1](ctx.ped);
   else if (e.code === 'KeyR' && Radio.on) Snd.nextStation();
@@ -256,7 +257,7 @@ function updateHud(dt) {
   const wk = P.car && P.car.t.gun ? '' : S.weapon; if (hudGun !== wk) { hudGun = wk; const src = wk && weaponIcon(wk), im = $('gunImg'); im.style.display = src ? '' : 'none'; if (src) im.src = src; }
   set('wName', 'textContent', P.car && P.car.t.gun ? (P.car.t.gun === 'cannon' ? 'Cañón' : 'Misiles') : melee_(S.weapon) ? WEAPONS[S.weapon].name : `${WEAPONS[S.weapon].name} · ${S.ammo[S.weapon] || 0}`);
   set('clock', 'textContent', String(S.time | 0).padStart(2, '0') + ':' + String((S.time % 1 * 60) | 0).padStart(2, '0'));
-  set('speed', 'textContent', c ? `${Math.round(Math.abs(c.v) * 4)} km/h` + (isAir(c) ? ` · ${Math.round(c.y)} m` : '') + (c.hp < c.t.hp * .4 ? ' ⚠️' : '') : '');
+  set('speed', 'textContent', c ? `${Math.round(Math.abs(c.v) * 4)} km/h` + (isAir(c) ? ` · ${Math.round(c.y)} m` : c.marcha ? ` · ${c.v < -.5 ? 'R' : c.marcha + 'ª'}` : '') + (c.hp < c.t.hp * .4 ? ' ⚠️' : '') : '');
   set('objective', 'textContent', mission ? mission.d.text(mission) : taxi ? (taxi.stage ? 'Lleva al pasajero a su destino' : 'Recoge al pasajero') : '');
   set('heroBtn', 'textContent', S.hero ? '⇄ Nico' : '⇄ Vera'); const hb = hasMate() ? '' : 'none'; if ($('heroBtn').style.display !== hb) $('heroBtn').style.display = hb;
   if (!P.inside) { const n = nearestEdge(P.x, P.z); set('zone', 'textContent', barrioAt(P.x, P.z) + (n.d < n.e.hw + 5 && n.e.name !== barrioAt(P.x, P.z) ? ' · ' + n.e.name : '')); } else set('zone', 'textContent', P.inside.place ? P.inside.place.name + (P.inside.donde ? P.inside.donde() : '') : '');

@@ -26,7 +26,7 @@ function startRag(mesh, imp, opt) {
   p.sL = w(u.armL, 0, 0, 0); p.sR = w(u.armR, 0, 0, 0); p.hL = w(u.legL, 0, 0, 0); p.hR = w(u.legR, 0, 0, 0); p.hd = w(mesh, 0, 1.9, 0);
   p.eL = w(u.elbL, 0, 0, 0); p.eR = w(u.elbR, 0, 0, 0); p.wL = w(u.elbL, 0, -.32, 0); p.wR = w(u.elbR, 0, -.32, 0);
   p.kL = w(u.kneeL, 0, 0, 0); p.kR = w(u.kneeR, 0, 0, 0); p.fL = w(u.kneeL, 0, -.46, 0); p.fR = w(u.kneeR, 0, -.46, 0);
-  const r = { mesh, p, q: {}, t: 0, acc: 0, rest: false, kind: k, scale: mesh.scale.x, player: o.player, room: o.room, life: 45 };
+  const r = { mesh, p, q: {}, t: 0, acc: 0, rest: false, kind: k, scale: mesh.scale.x, player: o.player, room: o.room, life: 45, vivo: o.vivo };
   const spin = rand(-1, 1), H = 1 / 60, vx = o.vx || 0, vz = o.vz || 0;
   for (const n in p) {
     const f = k === 'car' ? 1.15 - PART[n] * .55 : k === 'blast' ? .8 + Math.random() * .4 : PART[n], up = k === 'car' ? .7 + PART[n] * .3 : k === 'blast' ? 1 : PART[n];
@@ -39,7 +39,7 @@ function startRag(mesh, imp, opt) {
   const L = r.scale, full = { hf: .91, sw: .61, hd: 1.8, kk: 1 };
   r.spacers = SPACERS.map(([a, b, f]) => [p[a], p[b], f * L * (b[0] === 'f' && a[0] === 'h' && a !== 'hd' ? full.hf : a === 'hd' && b[0] === 'f' ? full.hd * .55 : a[0] === 's' ? full.sw : 1)]);
   rags.push(r);
-  if (rags.length > 14) { const i = rags.findIndex(x => !x.player); dropRag(i); }
+  if (rags.length > 14) { const i = rags.findIndex(x => !x.player); if (i >= 0) dropRag(i); }
   return r;
 }
 function dropRag(i) { const r = rags[i]; if (!r.player) scene.remove(r.mesh); if (r.pool) scene.remove(r.pool); rags.splice(i, 1); }
@@ -87,6 +87,7 @@ function poseRag(r) {
 function updateRags(dt) {
   for (let i = rags.length - 1; i >= 0; i--) {
     const r = rags[i]; r.t += dt;
+    if (r.vivo && r.t > 4) { dropRag(i); continue; }      // ya debería haberse levantado: su dueño ha desaparecido
     if (!r.player && (r.t > r.life || (r.t > 6 && dist(r.p.hL, P) > 130 && !P.inside))) { dropRag(i); continue; }
     if (!r.rest) {
       r.acc += dt; let m = 0, n = 0;
@@ -94,7 +95,7 @@ function updateRags(dt) {
       if (n && ((r.t > 2.2 && m < .004) || r.t > 9)) r.rest = true;
       poseRag(r);
     }
-    if (r.kind !== 'blast' && r.t > 1.1 && !r.pool && !isWater(r.p.hL.x, r.p.hL.z)) {
+    if (!r.vivo && r.kind !== 'blast' && r.t > 1.1 && !r.pool && !isWater(r.p.hL.x, r.p.hL.z)) {
       const c = r.kind === 'car' ? r.p.hd : r.p.sL; r.pool = new THREE.Mesh(blobGeo, bloodMat); r.pool.position.set(c.x, floorAt(c.x, c.z, r.room) + .03, c.z); r.pool.rotation.y = rand(0, 6); r.pool.renderOrder = 1; r.pool.scale.setScalar(.01); scene.add(r.pool);
     }
     if (r.pool && r.t < 11) { const s = 1.5 * (1 - Math.exp(-(r.t - 1.1) * .4)) + .01; r.pool.scale.set(s, 1, s * .85); }

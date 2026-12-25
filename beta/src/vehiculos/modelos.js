@@ -54,6 +54,22 @@ function cajaAbierta(e, S_, B) {
   const v = new THREE.TorusGeometry(.17, .018, 6, 18); v.rotateX(-.35); v.translate(.36, y + .02, z0 - .3); d.add(v, '#111214'); d.box(0, suelo + .14, zm, .16, .2, l * .8, '#1c1917');
 }
 const lightMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+/* pilotos: la luz está dentro del faro. Lente con prismas, bombillas al fondo que se desplazan al mirar de lado, y tres niveles: apagado, posición y freno */
+const MAT_PILOTO = [.16, .5, 1.5].map((f, i) => {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); m.onBeforeCompile = s => {
+    s.vertexShader = 'varying vec3 vPl, vOj;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vPl = position; vOj = normalize(((modelMatrix * vec4(position, 1.)).xyz - cameraPosition) * mat3(modelMatrix));');
+    s.fragmentShader = 'varying vec3 vPl, vOj;\n' + s.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      { vec2 lente = abs(fract(vPl.xy * vec2(34., 40.)) - .5), fondo = vPl.xy + vOj.xy / max(.35, abs(vOj.z)) * .045, b = fract(fondo * vec2(9., 13.)) - .5; float prisma = .72 + .56 * smoothstep(.5, .12, max(lente.x, lente.y)), bombilla = exp(-dot(b, b) * 11.), dentro = smoothstep(.2, .6, diffuseColor.r);
+        gl_FragColor.rgb = diffuseColor.rgb * prisma * (mix(.55, .5 + 1.5 * bombilla, dentro) * ${f.toFixed(2)} * 1.6 + .1) + vec3(1., .32, .2) * dentro * bombilla * ${(i ? f * .28 : .02).toFixed(3)}; }`);
+  }; m.customProgramCacheKey = () => 'piloto' + i; return m;
+});
+// separa lo rojo de atrás del resto de las luces y apunta dónde está cada lámpara de verdad
+function separaLuces(P) {
+  if (P.focos) return P; const G = P.lights.index ? P.lights.toNonIndexed() : P.lights, a = G.attributes, si = [], no = [], del = {}, tras = {}, suma = (o, x, y, z) => { const k = Math.abs(x) < .06 ? 0 : Math.sign(x), q = o[k] || (o[k] = [0, 0, 0, 0]); q[0] += x; q[1] += y; q[2] += z; q[3]++; };
+  for (let i = 0; i < a.position.count; i += 3) { const p = a.position.array, c = a.color.array, j = i * 3, x = (p[j] + p[j + 3] + p[j + 6]) / 3, y = (p[j + 1] + p[j + 4] + p[j + 7]) / 3, z = (p[j + 2] + p[j + 5] + p[j + 8]) / 3, rojo = c[j] > .08 && c[j + 1] < .06 && z < -.5; (rojo ? si : no).push(i); if (rojo && c[j] > .4) suma(tras, x, y, z); else if (!rojo && z > .6 && c[j + 1] > .3) suma(del, x, y, z); }
+  const saca = l => { const g = new THREE.BufferGeometry(); for (const n in a) { const s = a[n].itemSize, r = new Float32Array(l.length * 3 * s); l.forEach((i, k) => r.set(a[n].array.subarray(i * s, (i + 3) * s), k * 3 * s)); g.setAttribute(n, new THREE.BufferAttribute(r, s)); } return g; }, medio = o => { const l = Object.keys(o).map(k => [+k, o[k]]); return (l.length > 1 ? l.filter(q => q[0]) : l).map(([, q]) => [q[0] / q[3], q[1] / q[3], q[2] / q[3]]); };
+  if (si.length) { P.atras = saca(si); P.lights = saca(no); } P.focos = { del: medio(del), tras: medio(tras) }; return P;
+}
 const blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
 function bikeParts() {
   if (partCache.moto) return partCache.moto;
@@ -93,8 +109,8 @@ function heliParts() {
 }
 function makeCar(type, color) {
   const g = new THREE.Group(), u = g.userData, P = type === 'moto' ? bikeParts() : type === 'lancha' ? boatParts() : CAR_TYPES[type].heli ? heliParts() : type === 'tanque' ? tankParts() : type === 'caza' ? jetParts() : type === 'avioneta' ? propParts() : type === 'jeep' ? jeepParts() : carParts(type);
-  const add = (geo, m, cast) => { const o = new THREE.Mesh(geo, m); o.castShadow = !!cast; o.receiveShadow = !!cast; g.add(o); return o; };
-  u.paint = add(P.paint, paint(color), true); add(P.glass, M(glassMat), true); u.detail = [add(P.parts, M(partsMat), true)]; u.fx = [add(P.lights, lightMat)];
+  separaLuces(P); const add = (geo, m, cast) => { const o = new THREE.Mesh(geo, m); o.castShadow = !!cast; o.receiveShadow = !!cast; g.add(o); return o; };
+  u.paint = add(P.paint, paint(color), true); u.glass = add(P.glass, M(glassMat), true); u.detail = [add(P.parts, M(partsMat), true)]; u.fx = [add(P.lights, lightMat)]; u.focos = P.focos; if (P.atras) { u.atras = add(P.atras, MAT_PILOTO[0]); u.nivel = 0; u.fx.push(u.atras); }
   const rr = P.rueda ? P.rueda[1] : P.bike ? .4 : .42, gr = x => P.bike ? bikeWheel : P.rueda ? ruedaCoche(...P.rueda, Math.sign(x)) : carWheel;
   u.wheels = P.wheels.map(([x, z]) => { const w = add(gr(x), M(partsMat), P.bike); w.userData.r = rr; w.position.set(x, rr, z); w.rotation.order = 'YXZ'; u.detail.push(w); return w; });
   if (P.turret) { const t = u.turret = new THREE.Group(); t.position.set(0, 1.7, -.1); const m = new THREE.Mesh(P.turret, paint(color)); m.castShadow = m.receiveShadow = true; t.add(m); g.add(t); }
@@ -110,4 +126,4 @@ function makeCar(type, color) {
 
 const isAir = c => !!(c && c.t.air);
 
-export { blobGeo, isAir, lightMat, makeCar, partCache, poly, sidePart };
+export { MAT_PILOTO, blobGeo, isAir, lightMat, makeCar, partCache, poly, sidePart };

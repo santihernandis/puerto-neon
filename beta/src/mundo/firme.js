@@ -41,7 +41,7 @@ function lomo(b, e, m) {
 // ejes de todos los carriles de una calle
 const ejes = e => [1, -1].flatMap(d => Array.from({ length: carriles(e, d) }, (_, k) => ejeCarril(e, d, k)));
 /* plazas de aparcamiento: tramos [t0, t1] a cada lado, sin pisar pasos de peatones, badenes, bocacalles ni la puerta del taller */
-const LARGO_AP = 5.8;
+const LARGO_AP = 5.8, PASO_BAT = 3.75;      // largo de una plaza en línea; hueco de acera de una en batería
 function filasDe(e, s) {
   if (e['filas' + s]) return e['filas' + s]; const a = e.a.cl + 9, z = e.len - e.b.cl - 9, m = (e.a.cl + e.len - e.b.cl) / 2 + 3, L = [];
   const sirve = t => { for (const u of [.4, LARGO_AP / 2, LARGO_AP - .4]) { const p = edgePt(e, t + u, s * (e.hw - .5)), q = edgePt(e, t + u, s * (e.hw + 1)); if (enOtra(e, p.x, p.z) || enVia(q.x, q.z) || Math.abs(t + u - m) < 3.6) return false; } return !SHOPS.some(k => { if (!k.drive) return false; const [x, y] = k.at.split(' '); if (edgeBy(x, y) !== e) return false; const c = e.len * (e.a.id === x ? k.f : 1 - k.f); return k.side === s && Math.abs(t + LARGO_AP / 2 - c) < 13; }); };
@@ -56,7 +56,7 @@ function envejece(b, e, i) {
   if (e.uni) for (let k = 1; k < e.car; k++) corta_((k - e.car / 2) * e.paso); else for (const s of [-1, 1]) for (let k = 1; k < e.car; k++) corta_(s * (e.med + k * e.paso));
   if (e.med) for (const s of [-1, 1]) larga(s * (e.med + .18));
   // aparcamiento en fila: raya del borde y una marca entre plaza y plaza, blanca o de zona azul o verde
-  if (e.ap) { const c = RAYA[Math.round(e.len) % 4]; for (const s of [-1, 1]) for (const [t0, t1] of filasDe(e, s)) { for (let t = t0; t < t1 - .1; t += LARGO_AP) pinta_(K, e, r, t, t + LARGO_AP, s * (hw - e.ap - .06), s * (hw - e.ap + .06), c); for (let t = t0; t < t1 + .1; t += LARGO_AP) pinta_(K, e, r, t - .06, t + .06, s * (hw - e.ap), s * (hw - .3), c); } }
+  if (e.ap) { const c = RAYA[Math.round(e.len) % 4]; for (const s of [-1, 1]) for (const [t0, t1] of filasDe(e, s)) { if (e.bateria) { const q = e.ap - .35, l = q * Math.SQRT2, o = s * (hw - .3 - q / 2); for (let t = t0 + 1; t < t1; t += PASO_BAT) { const x = r() * .5; calca(K, e, 'pintura', t, o, l, .12, .042, c, [x, .1 + x, x + .47, .14 + x], Math.PI / 4); } continue; } for (let t = t0; t < t1 - .1; t += LARGO_AP) pinta_(K, e, r, t, t + LARGO_AP, s * (hw - e.ap - .06), s * (hw - e.ap + .06), c); for (let t = t0; t < t1 + .1; t += LARGO_AP) pinta_(K, e, r, t - .06, t + .06, s * (hw - e.ap), s * (hw - .3), c); } }
   else if (!e.ap) for (const s of [-1, 1]) larga(s * (hw - .4));
   // flechas del sentido único, al entrar
   if (e.uni && L > 20) for (let k = 0; k < e.car; k++) { const o = (k + .5 - e.car / 2) * e.paso; pinta_(K, e, r, a + 4, a + 6.4, o - .08, o + .08); for (const s of [-1, 1]) for (let j = 0; j < 4; j++) pinta_(K, e, r, a + 6.4 + j * .22, a + 6.75 + j * .22, o + s * (.42 - j * .11), o + s * (.56 - j * .11)); }
@@ -82,4 +82,4 @@ function pintaBaches(b, e, a, z) {
   for (const [f, s] of [[.24, 1], [.78, -1]]) { const t = a + (z - a) * f, l = ejes(e)[s > 0 ? 0 : ejes(e).length - 1]; if (z - a < 60 && s < 0) continue; pon(t, -l, 1.5, .85); socavon(b, e, t, l, seeded(Math.round(t * 7 + e.len))); }
 }
 
-export { BACHES, LARGO_AP, envejece, filasDe, pintaBaches };
+export { BACHES, LARGO_AP, PASO_BAT, envejece, filasDe, pintaBaches };

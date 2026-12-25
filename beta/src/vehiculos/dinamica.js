@@ -22,11 +22,14 @@ const agarre = c => {
   return Math.min(m, G * Math.max(.12, q.b * Math.cos(f) - q.h * Math.sin(f)) / (q.h * Math.cos(f) + q.b * Math.sin(f)) * 1.15);
 };
 
+const tumba = (c, a, dt) => { const n = dt > .02 ? 2 : 1, h = dt / n; c.ml = c.ml || 0; c.mlv = c.mlv || 0; for (let i = 0; i < n; i++) { c.mlv += ((a - c.ml) * 34 - c.mlv * 10.5) * h; c.mlv = clamp(c.mlv, -2.4, 2.4); c.ml += c.mlv * h; } };
 /* volante del jugador: el coche tarda en empezar a girar y en dejar de hacerlo, y si le falta agarre se va de lado */
 function conduce(c, dt, volante, freno) {
-  const t = c.t, q = apoyo(c), v = c.v, av = Math.abs(v), k = Math.min(1, av / t.max), mu = agarre(c), mano = freno && !t.big && c.type !== 'lancha';
-  c.st = (c.st || 0) + clamp(volante - (c.st || 0), -dt * (6.5 - 2.5 * k), dt * (6.5 - 2.5 * k));
+  const t = c.t, q = apoyo(c), v = c.v, av = Math.abs(v), k = Math.min(1, av / t.max), mu = agarre(c), mano = freno && !t.big && c.type !== 'lancha', moto = c.type === 'moto', gs = moto ? 4 - 1.2 * k : 6.5 - 2.5 * k;
+  c.st = (c.st || 0) + clamp(volante - (c.st || 0), -dt * gs, dt * gs);
   let w = -c.st * t.turn * (S.hero ? 1.12 : 1) * (t.big ? .55 : clamp(av / 9, 0, 1)) * (v < 0 ? -1 : 1) * (mano ? 1.7 : 1);
+  /* la moto no gira con el manillar sino con el cuerpo: primero se tumba, con su peso, y gira tanto como esté tumbada */
+  if (moto) { tumba(c, c.st * Math.atan(mu / G) * clamp(av / 13, 0, 1) * (v < 0 ? 0 : 1), dt); c.mlT = T; const b = clamp((av - 3) / 6, 0, 1), giro = -G * Math.tan(c.ml) / Math.max(av, 5) * (mano ? 1.5 : 1); w = w * (1 - b) + giro * b; }
   if (!t.big) { const m = mu * (mano ? 1.5 : c.type === 'lancha' ? 6 : 1) / Math.max(av, 4); w = clamp(w, -m, m); }
   c.wr = (c.wr || 0) + clamp(w - (c.wr || 0), -q.par * dt, q.par * dt); const da = c.wr * dt; c.a += da;
   const vs = c.vs || 0; c.vs = vs - v * da; c.v += vs * da;      // la velocidad conserva su dirección aunque el morro gire
@@ -37,7 +40,7 @@ function conduce(c, dt, volante, freno) {
 }
 /* volante automático (tráfico y policía): mismo cuerpo, mismas reglas */
 function vira(c, falta, max, dt) {
-  const av = Math.abs(c.v), m = Math.min(max, agarre(c) / Math.max(av, 4)), w = clamp(falta * 6, -m, m), p = apoyo(c).par * 2.4 * dt; c.wr = (c.wr || 0) + clamp(w - (c.wr || 0), -p, p); c.a += c.wr * dt; c.al = c.v * c.wr; c.alT = T; c.st = clamp(-c.wr * 2.6 / Math.max(av, 3) * 1.6, -1, 1);
+  const av = Math.abs(c.v), m = Math.min(max, agarre(c) / Math.max(av, 4)), w = clamp(falta * 6, -m, m), p = apoyo(c).par * (c.type === 'moto' ? .3 : 2.4) * dt; c.wr = (c.wr || 0) + clamp(w - (c.wr || 0), -p, p); c.a += c.wr * dt; c.al = c.v * c.wr; c.alT = T; c.st = clamp(-c.wr * 2.6 / Math.max(av, 3) * 1.6, -1, 1);
 }
 // un golpe de costado: las ruedas se traban y el impulso levanta el coche. jl: velocidad que recibe hacia +l
 const empujon = (c, jl) => { if (!vuelca(c)) return; const q = apoyo(c); c.rv = (c.rv || 0) - jl * q.h / inercia(q) * .62; };
@@ -53,7 +56,7 @@ function endereza(c) { c.r = c.rv = 0; c.caja = false; c.techoT = 0; }
 function dinamica(c, dt) {
   if (c.vs) { lado(c, c.vs * dt); if (c !== P.car || c.caja) { c.vs -= clamp(c.vs, -12 * dt, 12 * dt); } }
   if (T - (c.alT === undefined ? -9 : c.alT) > .1) { c.al = 0; c.wr = 0; c.st = (c.st || 0) * .9; }
-  const al = c.al || 0; if (c.type === 'moto') { const w = c.driver || c === P.car ? -Math.atan2(al, G) * .95 : 0; c.ml = (c.ml || 0) + (w - (c.ml || 0)) * Math.min(1, dt * 7); return; }
+  const al = c.al || 0; if (c.type === 'moto') { if (c.mlT !== T) tumba(c, c.driver || c === P.car ? -Math.atan2(al, G) * .95 : .15, dt); return; }      // sin nadie, apoyada en la pata
   if (c.type === 'lancha') { c.bl = (c.bl || 0) + (clamp(-(c.wr || 0) * c.v * .008, -.3, .3) - (c.bl || 0)) * Math.min(1, dt * 4); return; }
   if (!vuelca(c)) return;
   /* la suspensión se carga hacia fuera de la curva, con un pequeño rebote */

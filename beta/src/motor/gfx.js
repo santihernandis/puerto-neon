@@ -258,10 +258,10 @@ function makeEnvs() {
 }
 // pr: resolución, sh: sombras, far: distancia de dibujado, cars/peds: habitantes, pfar: distancia a la que se ven personas, lod: detalle de coches
 const QUALITY = {
-  alta: { pr: 2, sh: 2048, far: 900, cars: 18, peds: 46, pfar: 150, lod: 70, hud: .08 },
-  media: { pr: 1.4, sh: 1024, far: 560, cars: 13, peds: 30, pfar: 100, lod: 45, hud: .1 },
-  baja: { pr: 1, sh: 0, far: 320, cars: 9, peds: 17, pfar: 62, lod: 26, hud: .16, flat: true },
-  minima: { pr: .7, sh: 0, far: 190, cars: 5, peds: 8, pfar: 42, lod: 14, hud: .25, flat: true },
+  alta: { pr: 2, sh: 2048, far: 900, cars: 95, peds: 46, pfar: 150, lod: 70, hud: .08 },
+  media: { pr: 1.4, sh: 1024, far: 560, cars: 75, peds: 30, pfar: 100, lod: 45, hud: .1 },
+  baja: { pr: 1, sh: 0, far: 320, cars: 56, peds: 17, pfar: 62, lod: 26, hud: .16, flat: true },
+  minima: { pr: .7, sh: 0, far: 190, cars: 32, peds: 8, pfar: 42, lod: 14, hud: .25, flat: true },
 };
 const Q = () => QUALITY[gfx.quality];
 // primer arranque: los móviles modestos empiezan en baja
