@@ -137,7 +137,7 @@ function moveCar(c, dt) {
   if (c.det !== det) { c.det = det; for (const d of c.mesh.userData.detail) d.visible = det; }
   if (!show || c.lejano) return;
   { const u = c.mesh.userData, vivo = c.driver || c.ai || c === P.car; if (u.atras) { const n = !vivo || c.dead ? 0 : c.ac < -3 || Math.abs(c.v) < .3 ? 2 : gfx.night > .05 ? 1 : 0; if (u.nivel !== n) { u.nivel = n; u.atras.material = MAT_PILOTO[n]; } } }
-  const steer = -(c.st || 0) * (c.type === 'moto' ? .5 / (1 + Math.abs(c.v) * .25) : .45);
+  const steer = -(c.st || 0) * (c.type === 'moto' ? .5 / (1 + Math.abs(c.v) * .25) : .68 - .26 * Math.min(1, Math.abs(c.v) / 22));      // parado se giran a tope; con velocidad, menos
   c.mesh.userData.wheels.forEach((w, i) => { w.rotation.x += c.v * dt / w.userData.r; if (i < c.mesh.userData.wheels.length / 2) w.rotation.y += (steer - w.rotation.y) * Math.min(1, dt * 10); });
   if (c.type === 'poli' && c.mesh.userData.red) { const f = wanted && c.driver && Math.floor(T * 5) % 2; c.mesh.userData.red.visible = !wanted || !!f; c.mesh.userData.blue.visible = !wanted || !f; }
 }
