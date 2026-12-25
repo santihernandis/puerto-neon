@@ -10,7 +10,7 @@ import { buildCity, curbAt } from '../mundo/madrid.js';
 import { PARKED2 } from '../mundo/mapa2.js';
 import { indexSolids } from '../motor/colisiones.js';
 import { updateFx } from '../motor/efectos.js';
-import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
+import { poseRider, removeCar, spawnCar } from '../vehiculos/vehiculos.js';
 import { spawnTraffic, trafficAI } from '../vehiculos/trafico.js';
 import { moveCar } from '../vehiculos/conduccion.js';
 import { gentio, ponOUT, spawnPed, updatePeds } from '../personajes/peatones.js';
@@ -35,6 +35,8 @@ function update(dt) {
   cambia.T(T + (dt)); updateBubbles(dt);
   updatePlayer(dt); ponOUT(outdoors());
   for (const c of [...cars]) { if (c.ai && !c.dead) trafficAI(c, dt); moveCar(c, dt); }
+  // el jugador va donde ha quedado su coche en este fotograma; si no, la cámara lo sigue con uno de retraso y el coche tiembla
+  if (P.car) { const c = P.car; P.x = c.x; P.z = c.z; P.y = c.y; P.a = c.a; if (c.type === 'moto') poseRider(P.mesh, c); }
   for (const c of [...cars]) if ((c.driver === 'npc' && !c.keep && dist(c, P) > 230) || (c.traffic && !c.driver && !c.used && !P.inside && dist(c, P) > 130)) removeCar(c);
   if (cars.filter(c => c.ai).length < Q().cars && Math.random() < dt * 2) spawnTraffic(true);
   if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 60) { scene.remove(peds[i].mesh); peds.splice(i, 1); }

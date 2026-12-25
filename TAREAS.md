@@ -49,3 +49,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [ ] Más barrios
 
 - **Dinámica de cuerpos** (hecha): `src/vehiculos/dinamica.js` (inercia de giro, derrape, balanceo, dos ruedas y vuelco; las cifras de cada vehículo están en `APOYO`) y `src/personajes/cuerpo.js` (peso, golpes, agarre y desenfundado; las armas, en `AGARRE`). La vigila `casos/dinamica.js`. La prueba `huella` ya no exige que la simulación sea idéntica a la antigua, solo que sea sana.
+- **Tirones al conducir** (hecho): en `bucle.js` la posición del jugador se copia del coche después de `moveCar`, no antes; así la cámara no va un fotograma por detrás.
