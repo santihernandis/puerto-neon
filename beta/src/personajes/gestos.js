@@ -1,11 +1,13 @@
 /* Trato con la gente: hablar, provocar y atracar; carácter, emociones y lenguaje corporal */
 import { $, angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
 import { avisa, crime, earn, hurt, maybeCrime, primera, toast } from '../nucleo/eventos.js';
+import { DICHOS, HABITANTES } from '../contenido/habitantes.js';
 import { P, S, T, armed, melee_, mission, peds, taxi } from '../nucleo/estado.js';
 import { camera } from '../motor/escena.js';
 import { bx } from '../motor/gfx.js';
 import { barrioAt } from '../mundo/madrid.js';
 import { walkTo } from './peatones.js';
+import { guia, motivoDe, tapado } from './vida_calle.js';
 /* ---------- posturas: giros de cada articulación [x, z]; se mezclan con suavidad sobre la animación base ---------- */
 const s_ = Math.sin, wob = (t, n) => s_(t * 1.9 + n) * .6 + s_(t * 3.1 + n * 2.3) * .4;
 const POSES = {
@@ -62,72 +64,85 @@ const dice = (p, k, cls) => bubble(p, pick(DICE[k]), cls), yo = () => ({ get mes
 function act(p, k, t, o) { p.act = Object.assign({ k, t, t0: t }, o); p.hold = 0; p.flee = 0; p.poseK = 0; }
 const gesto = (pose, t) => { P.pose = pose; P.poseT = t; P.a = P.trato ? Math.atan2(P.trato.x - P.x, P.trato.z - P.z) : P.a; };
 function sentir(p, miedo, ira) { const g = genio(p); p.miedo = clamp(p.miedo + (miedo > 0 ? miedo + g.f * .5 : miedo), 0, 1); p.ira = clamp(p.ira + (ira > 0 ? ira + g.e * .5 : ira), 0, 1); }
-// los de alrededor también reaccionan
-function mirones(p, r, susto) { for (const o of peds) if (o !== p && !o.thug && !o.act && !(o.flee > 0) && !o.keep && dist(o, p) < r) { genio(o); if (susto && Math.random() < .55 + GENIO[o.gen].f) huir(o, Math.random() < .3); else act(o, Math.random() < .4 ? 'graba' : 'mira', rand(3, 7), { at: p, back: Math.random() < .5 }); if (Math.random() < .25) dice(o, 'mirones'); } }
+// los de alrededor también reaccionan, cada cual en su medida (percepcion.js)
+const mirones = (p, tipo) => avisa('suceso', tipo, p.x, p.z, { victima: p });
 function huir(p, grito) { act(p, 'huye', rand(5, 9)); if (grito) dice(p, 'huye', 'miedo'); }
-function pelear(p) { p.act = null; p.thug = true; p.riña = 18; p.gun = false; p.hp = Math.max(p.hp, p.gen === 'chulo' ? 85 : 70); p.cool = .6; dice(p, 'pelea', 'ira'); }
+function pelear(p) { if (p.agente) { dice(p, 'encara', 'ira'); return crime(12); } p.act = null; p.thug = true; p.riña = 18; p.gun = false; p.hp = Math.max(p.hp, p.gen === 'chulo' ? 85 : 70); p.cool = .6; dice(p, 'pelea', 'ira'); }
 
 const NAMES = [['Paco', 'Manolo', 'Iker', 'Adrián', 'Omar', 'Luis', 'Fermín', 'Chen', 'Mateo', 'Yeray'], ['Carmen', 'Pilar', 'Noa', 'Fátima', 'Rocío', 'Inés', 'Lola', 'Wei', 'Marta', 'Abril']];
-const JOBS = [['turista', 'Llevo una hora buscando el centro. ¿Es esto? ¿Todo?'], ['camarero/camarera', 'Doce mesas, dos manos y una terraza al sol. Haz cuentas.'], ['opositor/opositora', 'Me sé la Constitución entera. Pregúntame lo que quieras. Bueno, no.'], ['taxista', 'Por la M-30 se llegaba antes, cuando había M-30.'], ['jubilado/jubilada', 'Esa obra la empezaron mal. La miro todos los días y te lo digo.'], ['músico/música', 'Toco en tres grupos y vivo en un cuarto. En un cuarto de cuarto.'], ['repartidor/repartidora', 'Tercero sin ascensor. Siempre es tercero sin ascensor.'], ['informático/informática', 'He dejado de contestar «¿lo has reiniciado?». Ahora solo miro.'], ['portero/portera', 'Yo no cotilleo. Yo documento.'], ['estudiante', 'El examen era ayer, ¿verdad? Lo sabía.'], ['cocinero/cocinera', 'La tortilla, con cebolla. Y no hay más que hablar.'], ['paseador de perros/paseadora de perros', 'Hoy traía cuatro. Ahora no quiero pensar en cuántos traigo.']];
 const HELLO = ['¡Buenas!', '¿Qué pasa, majo?', 'Hombre, por fin alguien que saluda.', 'Hola, hola. Con prisa, pero hola.', '¿Nos conocemos?', 'De Madrid al cielo, y yo aquí en la acera.'];
-function persona(p) { if (!p.who) { const w = p.mesh.userData.woman ? 1 : 0; const [j, say] = pick(JOBS), f = j.split('/'); p.who = { name: pick(NAMES[w]), job: [f[w] || f[0], say], mood: (Math.random() * 3 | 0) - 1 }; } return p.who; }
+function persona(p) { if (!p.who) { const w = p.mesh.userData.woman ? 1 : 0; const o = HABITANTES[p.oficio || pick(Object.keys(HABITANTES).filter(k => !HABITANTES[k].agente))]; p.who = { name: pick(NAMES[w]), job: [o.nombre[w], o.di], mood: (Math.random() * 3 | 0) - 1 }; } return p.who; }
 function nearPed() { if (P.car || (P.inside && !P.inside.gente) || P.y > 1) return null; let b = null, d = 2.3; for (const p of peds) if (!p.thug && !(p.flee > 0) && !p.boss && !p.fijo && !(p.act && /huye|cubre|llama/.test(p.act.k))) { const k = dist(p, P); if (k < d) { d = k; b = p; } } return b; }
 
 function hablar(p) {
   const w = persona(p), g = genio(p); P.trato = p; gesto('habla', 1.6); bubble(YO, pick(DICE.tu), 'yo'); P.aimT = 0;
+  const mo = motivoDe(p); if (p.sabe && T - p.sabe.t < 600 && !p.agente) { dice(p, 'frio', 'miedo'); return act(p, 'aleja', 5, { de: { x: P.x, z: P.z } }); }
+  if (mo && p.vida.m === 'prisa' && p.gen !== 'simpatico') { bubble(p, mo.cuenta); p.mirada = { x: P.x, z: P.z, t: 1.5 }; return; }      // tiene prisa: contesta sin pararse
   if (p.ira > .55 || w.mood < -1) { act(p, 'molesto', 2.5); p.dirá = ['frio']; return; }
   if (armed() && !melee_(S.weapon) && p.gen !== 'valiente') { sentir(p, .22, 0); act(p, p.miedo > .7 ? 'miedo' : 'charla', 3.5, { tenso: true }); setTimeout(() => p.act && dice(p, 'arma', 'miedo'), 600); if (p.miedo > .9) huir(p, true); return; }
   // cada vez que insistes, la conversación avanza
-  const n = w.n = (w.n || 0) + 1, listo = [() => pick(HELLO), () => w.job[1], () => primera('rumor'), () => { p.act.ríe = 1.6; return pick(DICE.risa) + ' ' + pick(['Me alegras la mañana.', 'Cuéntame otro.']); }, () => pick([`Aquí en ${barrioAt(P.x, P.z)} nos conocemos todos.`, S.time > 21 || S.time < 6 ? 'A estas horas solo quedamos los buenos y tú.' : 'Con este sol, terraza o terraza.', S.mission > 5 ? 'Dicen que a El Marqués le han plantado cara. Ya era hora.' : 'Un tal Marqués está comprando media calle. No me gusta.'])];
+  const n = w.n = (w.n || 0) + 1, listo = [() => pick(HELLO), () => mo && !w.contó ? (w.contó = true, mo.cuenta) : w.job[1], ...(mo ? [() => w.job[1]] : []), () => primera('rumor'), () => { p.act.ríe = 1.6; return pick(DICE.risa) + ' ' + pick(['Me alegras la mañana.', 'Cuéntame otro.']); }, () => pick([`Aquí en ${barrioAt(P.x, P.z)} nos conocemos todos.`, S.time > 21 || S.time < 6 ? 'A estas horas solo quedamos los buenos y tú.' : 'Con este sol, terraza o terraza.', S.mission > 5 ? 'Dicen que a El Marqués le han plantado cara. Ya era hora.' : 'Un tal Marqués está comprando media calle. No me gusta.'])];
   w.mood = clamp(w.mood + .5, -2, 2); sentir(p, -.2, -.2); act(p, 'charla', 5.5); if (n === 1) S.rep = Math.min(100, S.rep + 1);
   if (n === 4 && !mission && !taxi && w.mood > 0 && !w.asked) { w.asked = true; return avisa('favor', p, w); }
   const text = listo[(n - 1) % listo.length](); p.act.di = { t: .9, text: `${n === 1 ? w.name + ': ' : ''}${text}` };
 }
 function provocar(p) {
-  genio(p); P.trato = p; gesto('encara', 1.5); bubble(YO, pick(DICE.pulla), 'yo'); S.rep = Math.max(-50, S.rep - 1); const w = persona(p); w.mood = clamp(w.mood - 1, -2, 2);
+  genio(p); P.trato = p; gesto('encara', 1.5); if (p.agente) { bubble(YO, pick(DICE.pulla), 'yo'); setTimeout(() => peds.includes(p) && bubble(p, pick(DICHOS.circulen), 'ira'), 700); act(p, 'cruza', 2.6); p.aviso = (p.aviso || 0) + 1; if (p.aviso > 2) crime(12); return; } bubble(YO, pick(DICE.pulla), 'yo'); S.rep = Math.max(-50, S.rep - 1); const w = persona(p); w.mood = clamp(w.mood - 1, -2, 2);
   sentir(p, armed() ? .38 : .12, .3); act(p, 'aguanta', .55, { luego: () => {
     if (p.miedo > .62 && p.miedo > p.ira) { if (p.miedo > .8 || Math.random() < .5) return huir(p, true); dice(p, 'susto', 'miedo'); return act(p, 'miedo', 3.2, { luego: () => huir(p) }); }
     if (p.ira > .85) { act(p, 'empuja', .45, { luego: () => { if (dist(p, P) < 2.6 && !P.car) { hurt(4); P.stunT = 0; } pelear(p); } }); return; }
     if (p.ira > .4) { dice(p, 'encara', 'ira'); return act(p, 'encara', 5, { luego: () => { p.ira -= .15; dice(p, 'paz'); } }); }
     dice(p, 'molesto'); act(p, 'molesto', 2.4);
-  } }); mirones(p, 7, false);
+  } }); mirones(p, 'bronca');
 }
 function atracar(p) {
-  const g = genio(p), gun = armed() && !melee_(S.weapon); P.trato = p; bubble(YO, pick(DICE.dame), 'yo'); if (gun) P.aimT = 2.2; else gesto('encara', 2); S.rep = Math.max(-50, S.rep - 4); sentir(p, gun ? .6 : .3, .15);
+  genio(p); if (p.agente) { bubble(p, pick(DICHOS.agente), 'ira'); return crime(14); } const gun = armed() && !melee_(S.weapon); P.trato = p; bubble(YO, pick(DICE.dame), 'yo'); if (gun) P.aimT = 2.2; else gesto('encara', 2); S.rep = Math.max(-50, S.rep - 4); sentir(p, gun ? .6 : .3, .15);
   if (p.robado) { dice(p, 'susto', 'miedo'); return act(p, 'miedo', 2, { luego: () => huir(p, true) }); }
   const planta = { miedoso: .02, simpatico: .08, borde: .2, chulo: .4, valiente: .55 }[p.gen] * (gun ? .5 : 1.4);
-  if (Math.random() < planta) { act(p, 'aguanta', .5, { luego: () => { dice(p, 'no', 'ira'); act(p, 'encara', .9, { luego: () => pelear(p) }); } }); return mirones(p, 9, gun); }
-  act(p, 'manos', 1.3, { cerca: true, luego: () => { dice(p, 'da', 'miedo'); act(p, 'cartera', 1.5, { cerca: true, luego: () => { const n = (p.woman ? 0 : 0) + rand(15, 95) | 0; p.robado = true; earn(n); toast(`+${n} €`); p.denuncia = Math.random() < .55; huir(p, Math.random() < .5); } }); } }); setTimeout(() => p.act && p.act.k === 'manos' && dice(p, 'manos', 'miedo'), 350); mirones(p, 10, gun); maybeCrime(14, .04);
+  if (Math.random() < planta) { act(p, 'aguanta', .5, { luego: () => { dice(p, 'no', 'ira'); act(p, 'encara', .9, { luego: () => pelear(p) }); } }); return mirones(p, 'robo'); }
+  act(p, 'manos', 1.3, { cerca: true, luego: () => { dice(p, 'da', 'miedo'); act(p, 'cartera', 1.5, { cerca: true, luego: () => { const n = (p.woman ? 0 : 0) + rand(15, 95) | 0; p.robado = true; earn(n); toast(`+${n} €`); p.denuncia = Math.random() < .55; huir(p, Math.random() < .5); } }); } }); setTimeout(() => p.act && p.act.k === 'manos' && dice(p, 'manos', 'miedo'), 350); mirones(p, 'robo'); maybeCrime(14, .04);
+}
+// alejarse de un punto por donde haya salida, no contra la pared; se decide de nuevo cada poco
+function escapa(p, de, sp, dt) {
+  if (p.room) return walkTo(p, p.x * 2 - de.x, p.z * 2 - de.z, sp, dt);
+  if (!p.fuga || p.fuga.t < T || p.atasco > 0) { const lejos = Math.atan2(p.x - de.x, p.z - de.z); let best = lejos, nota = -9; for (let i = 0; i < 9; i++) { const h = lejos + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .42; let l = 1; while (l < 10 && !tapado(p.x + Math.sin(h) * l, p.z + Math.cos(h) * l, .45)) l += 1.5; const n = Math.cos(h - lejos) * 1.2 + Math.min(l, 10) * .2 + (p.fuga && Math.abs(angDiff(h, p.fuga.h)) < .3 ? .4 : 0); if (n > nota) { nota = n; best = h; } } p.fuga = { h: best, t: T + .7 + Math.random() * .4 }; p.atasco = 0; }
+  guia(p, p.x + Math.sin(p.fuga.h) * 9, p.z + Math.cos(p.fuga.h) * 9, sp, dt);
 }
 /* ---------- qué hace cada cual mientras dura su reacción ---------- */
 function updateAct(p, dt) {
   const a = p.act, at = a.at || P, d = dist(p, P), face = o => { p.a += angDiff(Math.atan2(o.x - p.x, o.z - p.z), p.a) * Math.min(1, dt * 8); }; a.t -= dt; p.speed = 0; let pose = a.k;
   switch (a.k) {
     case 'aguanta': face(P); pose = 'cruzados'; break;
-    case 'charla': face(P); if (a.di && (a.di.t -= dt) <= 0) { bubble(p, a.di.text); a.habla = 1 + a.di.text.length * .05; a.di = null; } a.habla = (a.habla || 0) - dt; a.ríe = (a.ríe || 0) - dt; pose = a.tenso ? 'miedo' : a.ríe > 0 ? 'risa' : a.habla > 0 ? 'habla' : ['jarras', 'cruzados', 'relajado'][(p.phase * 7 | 0) % 3]; if (d > 5) a.t = 0; break;
+    case 'charla': face(P); if (a.di && (a.di.t -= dt) <= 0) { bubble(p, a.di.text); a.habla = 1 + a.di.text.length * .05; a.di = null; } a.habla = (a.habla || 0) - dt; a.ríe = (a.ríe || 0) - dt; pose = a.tenso ? 'miedo' : a.ríe > 0 ? 'risa' : a.habla > 0 ? 'habla' : ['jarras', 'cruzados', 'relajado'][(p.phase * 7 | 0) % 3]; if (d > 3.6 || P.speed > 6) a.t = 0; break;
     case 'molesto': if (p.dirá) { dice(p, p.dirá[0]); p.dirá = null; } face(P); break;
     case 'encara': face(P); if (d > 1.35 && d < 8) walkTo(p, P.x, P.z, 1.5, dt); if (d > 9) a.t = 0; if (Math.random() < dt * .35) dice(p, 'encara', 'ira'); break;
     case 'miedo': face(P); if (d < 3.2) { p.x -= Math.sin(p.a) * 1.1 * dt; p.z -= Math.cos(p.a) * 1.1 * dt; p.speed = .5; } break;
     case 'manos': case 'cartera': face(P); p.poseK = 1 - a.t / a.t0; if (d > 7) { p.act = null; return huir(p, true); } break;
     case 'mira': case 'graba': face(at); if (a.back && dist(p, at) < 6) { p.x -= Math.sin(p.a) * .7 * dt; p.z -= Math.cos(p.a) * .7 * dt; p.speed = .4; } if (a.k === 'mira') pose = (p.phase * 5 | 0) % 2 ? 'cruzados' : 'miedo'; break;
-    case 'huye': { pose = 'huye'; const far = p.x * 2 - P.x, fz = p.z * 2 - P.z; walkTo(p, far + s_(T * 2 + p.phase) * 3, fz, p.hp < 35 ? 3 : 6.4, dt); if (a.t <= 0 && d < 14) a.t = 1; break; }
+    case 'huye': pose = 'huye'; escapa(p, a.de || P, p.hp < 35 ? 3 : 6.4, dt); if (a.t <= 0 && dist(p, a.de || P) < 14 && (a.más = (a.más || 0) + 1) < 5) a.t = 1; break;
+    case 'aleja': pose = null; escapa(p, a.de || P, 2.9, dt); p.mirada = Math.sin(T * 1.6 + p.phase) > .5 ? { x: (a.de || P).x, z: (a.de || P).z, t: .3 } : null; if (dist(p, a.de || P) > 26) a.t = 0; break;
+    case 'sobresalto': face(at); pose = 'aparta'; break;
+    case 'senala': face(at); break;
+    case 'cruza': face(P); pose = 'cruzados'; break;
+    case 'acude': pose = null; if (guia(p, at.x + 1, at.z, 4.2, dt) < .9 || p.atasco > 1) a.t = 0; break;
+    case 'socorre': face(at); break;
     case 'cubre': if (d > 25) a.t = 0; break;
-    case 'llama': if (d < 5.5) { dice(p, 'cuelga', 'miedo'); p.denuncia = false; return huir(p); } if (a.t < a.t0 - .5 && !a.dicho) { a.dicho = true; dice(p, 'llama', 'miedo'); } break;
+    case 'llama': if (!a.testigo && d < 5.5) { dice(p, 'cuelga', 'miedo'); p.denuncia = false; return huir(p); } if (a.t < a.t0 - .5 && !a.dicho) { a.dicho = true; a.testigo ? bubble(p, pick(DICHOS.testigo), 'miedo') : dice(p, 'llama', 'miedo'); } break;
   }
   p.pose = pose;
   if (a.t > 0) return; p.act = null; p.pose = null;
   if (a.luego) return a.luego();
-  if (a.k === 'huye' && p.denuncia) return act(p, 'llama', 5); if (a.k === 'llama') { p.denuncia = false; crime(14); toast('Tu víctima ha llamado a la policía'); }
+  if (a.k === 'huye' && p.denuncia) return act(p, 'llama', 5); if (a.k === 'huye' && p.testigo) { p.testigo = false; return act(p, 'llama', 5, { testigo: true }); } if (a.k === 'llama' && !a.testigo) { p.denuncia = false; crime(14); toast('Tu víctima ha llamado a la policía'); }
 }
 // llamado para cada peatón en cada fotograma, antes de colocarlo
 function sentidos(p, dt) {
   if (p.miedo) p.miedo = Math.max(0, p.miedo - dt * .02); if (p.ira) p.ira = Math.max(0, p.ira - dt * .015);
   if (p.thug) { if (!p.gun) { p.pose = 'pelea'; p.jab = (p.jab || 0) - dt; p.poseK = p.jab > 0 ? 1 : 0; if (p.riña && ((p.riña -= dt) <= 0 || dist(p, P) > 24 || p.hp < 28)) { p.thug = false; p.riña = 0; p.pose = null; p.hp < 28 ? huir(p, true) : dice(p, 'paz'); } } return; }
-  if (p.act || (P.inside && P.inside !== p.room)) return; const d = dist(p, P); if (d > 9) return;
+  if (p.act || (P.inside && P.inside !== p.room) || p.agente && P.aimT > 0) return; const d = dist(p, P); if (d > 9) return;
   // encañonar a alguien basta para que levante las manos; chocar con alguien, para que proteste
   if (P.aimT > 0 && armed() && !melee_(S.weapon) && !P.car && d < 7 && Math.abs(angDiff(Math.atan2(p.x - P.x, p.z - P.z), P.a)) < .35) { genio(p); return act(p, p.gen === 'miedoso' ? 'cubre' : 'manos', 2.2, { luego: () => huir(p, true) }); }
-  if (!P.car && d < 1.05 && P.speed > 6 && !p.keep) { genio(p); sentir(p, 0, .3); dice(p, 'choque', 'ira'); act(p, p.ira > .6 ? 'encara' : 'molesto', 2.4); }
+  if (!P.car && d < 1.05 && P.speed > 6 && !p.keep) { genio(p); sentir(p, 0, .3); dice(p, 'choque', 'ira'); if (p.agente) return act(p, 'cruza', 2); act(p, p.ira > .6 ? 'encara' : 'molesto', 2.4); }
 }
 function updatePlayerPose(dt) { if ((P.poseT = (P.poseT || 0) - dt) <= 0 || P.speed > .3 || P.aimT > 0) P.pose = null; P.phase = 1; applyPose(P.mesh, P, dt); }
 
-export { GENIO, POSES, YO, act, applyPose, atracar, bubble, bubbles, dice, dropBubble, genio, hablar, huir, nearPed, pelear, provocar, s_, sentidos, sentir, updateAct, updateBubbles, updatePlayerPose };
+export { GENIO, POSES, YO, act, applyPose, atracar, bubble, bubbles, dice, dropBubble, escapa, genio, hablar, huir, nearPed, pelear, provocar, s_, sentidos, sentir, updateAct, updateBubbles, updatePlayerPose };

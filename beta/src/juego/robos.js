@@ -1,6 +1,6 @@
 /* Dependientes y atracos: cualquier negocio con caja se puede atracar */
 import { $, dist, rand } from '../nucleo/utiles.js';
-import { crime, hurt, openShop, save, toast } from '../nucleo/eventos.js';
+import { avisa, crime, hurt, openShop, save, toast } from '../nucleo/eventos.js';
 import { LOOT } from '../contenido/locales.js';
 import { P, S, T, armed, mission } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
@@ -14,6 +14,7 @@ import { flinch, shotImp } from '../personajes/peatones.js';
 import { weaponModel } from './armas.js';
 import { updateHead } from '../personajes/rostro.js';
 import { applyPose } from '../personajes/gestos.js';
+import { apunta, localRecuerda } from '../personajes/memoria.js';
 const clerks = [];
 let rob = null;
 
@@ -32,7 +33,7 @@ function robbable() { const c = nearClerk(); return c && !rob && !P.dead && !(mi
 function startRob(c) {
   const [lo, hi, secs, sev, brave] = LOOT[c.id];
   rob = { c, t: 0, secs: secs * (S.hero ? 1 : .8), total: Math.round(rand(lo, hi)), got: 0 };
-  P.noFire = true; c.scared = true; c.robbed = T + 240;
+  P.noFire = true; c.scared = true; c.robbed = T + 240; apunta('atraco', 3, c.room ? P.back.x : c.x, c.room ? P.back.z : c.z, c.id); if (!P.inside) avisa('suceso', 'atraco', c.x, c.z); else apunta('atraco', 3, P.back.x, P.back.z);
   if (!c.down && Math.random() < brave) c.fight = 1.6;
   crime(Math.round(sev * .8)); Snd.alarm(); Radio.event('atraco'); toast(c.down ? 'Vaciando la caja…' : c.id === 'prado' ? '«¡El cuadro no, por favor!»\nNo te alejes del mostrador' : '«¡Esto es un atraco!»\nNo te alejes del mostrador');
 }
@@ -76,6 +77,7 @@ function talk(pl) {
   const c = roomClerk();
   if (c && c.down) return toast('No queda nadie para atender');
   if (c && (c.scared || T < c.robbed)) return toast('«¡Fuera de aquí o llamo a la policía!»');
+  const r = c && localRecuerda(c.id); if (r) { c.scared = false; return toast(T - r.t < 420 ? '«Tu cara no se me olvida.\nFuera, o llamo a la policía.»' : '«Creo que te he visto antes…\nCámbiate de ropa y vuelve, anda.»'); }
   openShop(pl);
 }
 function ponRob(v) { return rob = v; }

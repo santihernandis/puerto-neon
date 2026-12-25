@@ -1,6 +1,6 @@
 /* Choques: masas, chapa que se abolla donde recibe el golpe, piezas sueltas y motores rotos */
 import { clamp, dist, pick, rand, sstep } from '../nucleo/utiles.js';
-import { crime, dropMoney, getOut, hurt, toast } from '../nucleo/eventos.js';
+import { avisa, crime, dropMoney, getOut, hurt, toast } from '../nucleo/eventos.js';
 import { P, T, mission, peds } from '../nucleo/estado.js';
 import { M, gfx, glassMat } from '../motor/gfx.js';
 import { Radio } from '../motor/radio.js';
@@ -50,7 +50,7 @@ function dropDents(c) { const g = c.mesh.userData.golpes; if (g) for (const [o] 
 /* los golpes rompen el motor, pero no hacen estallar el coche: eso queda para balas, fuego y explosivos */
 function golpe(c, n, byPlayer) {
   if (c.dead || c.burn || c.ko) return; c.hp -= n; if (c.hp > 0) return; c.hp = 1; c.ko = true; if (c.type === 'blindado' && !c.saqueado) { c.saqueado = true; for (let i = 0; i < 6; i++) dropMoney(c.x + rand(-4, 4), c.z + rand(-4, 4), rand(120, 320) | 0); } if (mission && mission.d.wreck && !c.contado) { c.contado = true; mission.d.wreck(mission); }
-  if (c === P.car) toast('Motor roto\nBusca otro coche'); if (c.driver === 'cop' && c.chase && !c.flat) getOut(c); else if (c.driver === 'npc') { c.driver = null; c.ai = null; if (!c.rider && !c.flat) { const X = c.x + Math.cos(c.a) * 2.3, Z = c.z - Math.sin(c.a) * 2.3, k = makeNPC(X, Z, pick(PED_COLORS), '#333'); collide(k, .5, 0); k.loop = [{ x: k.x, z: k.z }, { x: k.x + 6, z: k.z }]; k.k = 0; k.walk = 2; peds.push(k); genio(k); if (byPlayer && dist(k, P) < 14) { sentir(k, .1, .5); dice(k, 'encara', 'ira'); act(k, 'encara', 5); } else huir(k, true); } }
+  if (c === P.car) toast('Motor roto\nBusca otro coche'); if (c.driver === 'cop' && c.chase && !c.flat) getOut(c); else if (c.driver === 'npc') { c.driver = null; c.ai = null; if (!c.rider && !c.flat) { const X = c.x + Math.cos(c.a) * 2.3, Z = c.z - Math.sin(c.a) * 2.3, k = makeNPC(X, Z, pick(PED_COLORS), '#333'); collide(k, .5, 0); peds.push(k); genio(k); if (byPlayer && dist(k, P) < 14) { sentir(k, .1, .5); dice(k, 'encara', 'ira'); act(k, 'encara', 5); } else huir(k, true); } }
 }
 /* choque entre dos vehículos: c llega contra o; devuelve true si ha sido fuerte */
 function choque(c, o, dx, dz, d) {
@@ -61,7 +61,7 @@ function choque(c, o, dx, dz, d) {
   if (mo < 10) { o.kx = (o.kx || 0) - nx * jo * .5; o.kz = (o.kz || 0) - nz * jo * .5; o.giro = clamp((o.giro || 0) + (nx * Math.cos(o.a) - nz * Math.sin(o.a)) * jo * .06 * Math.sign(-po || 1), -2, 2); }
   if (cierre < 5) return; if (T - (c.golT || -9) < .25 && T - (o.golT || -9) < .25) return; c.golT = o.golT = T;
   const X = (c.x + o.x) / 2, Z = (c.z + o.z) / 2, near = dist(c, P) < 60; dent(c, X, Z, nx, nz, cierre * Math.min(1.5, 2 * mo / (mc + mo))); dent(o, X, Z, -nx, -nz, cierre * Math.min(1.5, 2 * mc / (mc + mo)));
-  const mine = c === P.car || o === P.car; if (near) { Snd.crash(cierre / 34 * clamp(1 - dist(c, P) / 60, .15, 1)); burst(X, c.y + .8, Z, ['#ffd166', '#fff', '#c9d6da'], Math.min(12, cierre / 2 | 0), 6, .16); }
+  const mine = c === P.car || o === P.car; if (near) { avisa('suceso', cierre > 14 ? 'choqueFuerte' : 'choque', X, Z, { autor: mine }); Snd.crash(cierre / 34 * clamp(1 - dist(c, P) / 60, .15, 1)); burst(X, c.y + .8, Z, ['#ffd166', '#fff', '#c9d6da'], Math.min(12, cierre / 2 | 0), 6, .16); }
   if (!mine) { if (cierre > 9) { golpe(c, (cierre - 8) * .6 * mo / (mc + mo)); golpe(o, (cierre - 8) * .6 * mc / (mc + mo)); } return true; }
   const other = c === P.car ? o : c, me = P.car, culpa = me.v * Math.cos(Math.atan2(other.x - me.x, other.z - me.z) - me.a) > other.v * Math.cos(Math.atan2(me.x - other.x, me.z - other.z) - other.a);
   if (cierre > 7) { golpe(c, (cierre - 6) * 1.5 * mo / (mc + mo), o === P.car); golpe(o, (cierre - 6) * 1.5 * mc / (mc + mo), c === P.car); if (cierre > 12) Radio.event('choque'); if (other.type === 'poli' && other.driver && culpa && cierre > 9) crime(5); }

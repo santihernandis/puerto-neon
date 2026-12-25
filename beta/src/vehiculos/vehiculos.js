@@ -1,6 +1,6 @@
 /* Crear y quitar vehículos, motoristas y caídas. */
 import { pick, rand } from '../nucleo/utiles.js';
-import { crime, dropMoney, exitCar, hurt, toast } from '../nucleo/eventos.js';
+import { avisa, crime, dropMoney, exitCar, hurt, toast } from '../nucleo/eventos.js';
 import { CAR_TYPES, PAINT } from '../contenido/vehiculos.js';
 import { P, cars } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
@@ -9,7 +9,7 @@ import { animatePerson, makePerson } from '../personajes/persona.js';
 import { makeCar } from './modelos.js';
 import { Snd } from '../motor/audio.js';
 import { dropDents } from './choques.js';
-import { PED_COLORS, panic } from '../personajes/peatones.js';
+import { PED_COLORS } from '../personajes/peatones.js';
 import { startRag } from '../personajes/ragdoll.js';
 /* ---------- vehículos ---------- */
 function spawnCar(type, x, z, a, color) {
@@ -34,7 +34,7 @@ function throwRider(c, imp, byPlayer) {
   const m = c.rider; if (!m) return;
   c.rider = null; c.driver = null; c.ai = null;
   startRag(m, imp, { vx: Math.sin(c.a) * c.v, vz: Math.cos(c.a) * c.v }); Snd.punch();
-  if (byPlayer) { crime(13); dropMoney(c.x, c.z, rand(10, 60) | 0); panic(c.x, c.z, 25); }
+  if (byPlayer) { crime(13); dropMoney(c.x, c.z, rand(10, 60) | 0); avisa('suceso', 'explosion', c.x, c.z); }
 }
 // caída del jugador yendo en moto
 function fallOff(sp) { exitCar(true); hurt(sp * .9, { x: Math.sin(P.a) * sp * .6, y: 3, z: Math.cos(P.a) * sp * .6, kind: 'blast' }); if (!P.dead) { P.stun = 1.3; toast('¡Menuda caída!'); } }

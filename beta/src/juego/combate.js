@@ -1,6 +1,6 @@
 /* Armas en mano, disparos, golpes, granadas y cohetes. */
 import { angDiff, clamp, dist, rand } from '../nucleo/utiles.js';
-import { crime, hurt, netHit, netSend, save, toast } from '../nucleo/eventos.js';
+import { avisa, crime, hurt, netHit, netSend, save, toast } from '../nucleo/eventos.js';
 import { GUN_SPOTS, WEAPONS } from '../contenido/armas.js';
 import { P, S, T, camYaw, cambia, cars, cops, heat, input, mission, peds } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
@@ -13,7 +13,7 @@ import { blockedLine } from '../motor/colisiones.js';
 import { burst, tracer } from '../motor/efectos.js';
 import { throwRider } from '../vehiculos/vehiculos.js';
 import { damageCar } from '../vehiculos/danos.js';
-import { blastImp, knock, panic, shotImp } from '../personajes/peatones.js';
+import { blastImp, knock, shotImp } from '../personajes/peatones.js';
 import { outdoors } from './bucle.js';
 import { clerks } from './robos.js';
 import { lockOn, shell } from './militar.js';
@@ -32,7 +32,7 @@ function boom(x, y, z, R) {
   for (const p of outdoors()) if (!p.remote && y < 6 && Math.hypot(p.x - x, p.z - z) < R) knock(p, 250, true, blastImp({ x, z }, p));
   for (const c of cars) if (!c.dead && Math.hypot(c.x - x, c.z - z) < R - 1 && Math.abs(c.y + 1 - y) < 5) damageCar(c, 250, true);
   if (!P.inside && !P.car && Math.hypot(P.x - x, P.y - y, P.z - z) < 5) hurt(40, blastImp({ x, z }, P));
-  panic(x, z, 45); crime(12);
+  avisa('suceso', 'explosion', x, z); crime(12);
 }
 function fireRocket() {
   const t = lockOn(P.x, P.y, P.z, P.a, 70, .2, null), d = t ? dist(t, P) : 60; if (t) P.a = Math.atan2(t.x - P.x, t.z - P.z);
@@ -96,7 +96,7 @@ function attack() {
   else tracer(mz || { x: P.x + Math.sin(P.a), y: P.y + 1.4, z: P.z + Math.cos(P.a) }, end);
   netSend({ k: 'shot', x: P.x, y: P.y + 1.4, z: P.z, X: end.x, Y: end.y, Z: end.z });
   if (best) { if (best.remote) netHit(best, w.dmg, shotImp(P, best, 2.8)); else if (best.rider) throwRider(best, shotImp(P, best, 3), true); else if (best.t) damageCar(best, w.dmg * .45, true); else knock(best, w.dmg, true, shotImp(P, best, S.weapon === 'escopeta' ? 6.5 : 2.8)); }
-  panic(P.x, P.z, 30); crime(best && !best.thug ? 2 : 1);
+  avisa('suceso', 'disparo', P.x, P.z); crime(best && !best.thug ? 2 : 1);
   if (mission && mission.thugs) cambia.heat(Math.min(heat, 10));
 }
 

@@ -1,7 +1,8 @@
 /* Gente de la calle: aparición, paseo, heridas y pánico. */
-import { clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
 import { avisa, crime, dropMoney, hurt, netHit } from '../nucleo/eventos.js';
-import { P, S, T, cops, melee_, peds } from '../nucleo/estado.js';
+import { TELAS } from '../contenido/habitantes.js';
+import { P, S, T, camYaw, cops, melee_, peds } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
 import { Q } from '../motor/gfx.js';
 import { PLAZAS } from '../mundo/alumbrado.js';
@@ -14,33 +15,36 @@ import { particle, tracer } from '../motor/efectos.js';
 import { damageCar } from '../vehiculos/danos.js';
 import { startRag } from './ragdoll.js';
 import { updateHead } from './rostro.js';
-import { GENIO, act, applyPose, dice, genio, huir, pelear, sentidos, updateAct } from './gestos.js';
+import { GENIO, applyPose, dice, escapa, genio, pelear, sentidos, updateAct } from './gestos.js';
+import { corrillos, eligeOficio, enCalzada, esquiva, guia, nace, retoma, separa, tapado, vestir, vive } from './vida_calle.js';
+import { atiende } from './percepcion.js';
 /* ---------- peatones ---------- */
-const PED_COLORS = ['#a8545c', '#6f9bb0', '#d6cba6', '#74967a', '#85759f', '#b97342', '#e6e2d8', '#3f5687', '#2e323a', '#2e6f78', '#8c3f35', '#c9a13f'];
+const PED_COLORS = TELAS;
 function makeNPC(x, z, shirt, pants, look) {
   const mesh = makePerson(shirt, pants, null, look); scene.add(mesh); mesh.position.set(x, 0, z);
   return { x, z, a: 0, mesh, hp: 60, down: 0, flee: 0, cool: rand(.5, 1.5), speed: 0, phase: rand(0, 9) };
 }
+// cuánta gente hay en la calle según la hora
+const gentio = () => Q().peds * (S.time > 1 && S.time < 6 ? .4 : S.time >= 22.5 || S.time <= 1 || S.time < 7.5 ? .65 : 1);
+const aLaVista = (x, z, d) => d < 95 && Math.abs(angDiff(Math.atan2(x - P.x, z - P.z), camYaw)) < .85 && !blockedLine({ x, z }, P);
 function spawnPed(far) {
   for (let tries = 0; tries < 50; tries++) {
-    let loop; const plz = Math.random() < .3 && pick(PLAZAS);
-    if (plz) loop = [0, 1, 2, 3].map(() => ({ x: plz[0] + rand(-plz[2], plz[2]), z: plz[1] + rand(-plz[3], plz[3]) }));
-    else { const e = pick(EDGES), s = Math.random() < .5 ? 1 : -1, g = e.ped ? rand(-3, 3) : s * (e.hw + 1.9), a = e.a.rb || 9, b = e.len - (e.b.rb || 9); if (b - a < 8) continue; loop = [edgePt(e, a, g), edgePt(e, b, g)]; if (s < 0) loop.reverse(); }
-    const k = (Math.random() * loop.length) | 0, a = loop[k], b = loop[(k + 1) % loop.length], t = Math.random(), x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, d = Math.hypot(x - P.x, z - P.z);
-    if ((far && d < 34) || d > Q().pfar + 40) continue;
-    const p = makeNPC(x, z, pick(PED_COLORS), pick(['#2c2d31', '#2b3f5c', '#5c5a4a', '#b8b0a0', '#4a3b33']));
-    p.loop = loop; p.k = (k + 1) % loop.length; p.walk = rand(1.4, 2.4); peds.push(p); return;
+    let sitio, x, z; const plz = Math.random() < .3 && pick(PLAZAS);
+    if (plz) { x = plz[0] + rand(-plz[2], plz[2]); z = plz[1] + rand(-plz[3], plz[3]); if (enCalzada(x, z)) continue; sitio = { plz }; }
+    else { const e = pick(EDGES), a = e.a.rb || 9, b = e.len - (e.b.rb || 9); if (b - a < 8) continue; const s = e.ped ? 1 : Math.random() < .5 ? 1 : -1, l = e.ped ? rand(-3, 3) : rand(-1, 1), q = edgePt(e, rand(a, b), e.ped ? l : s * (e.hw + 1.9 + l * .22)); x = q.x; z = q.z; sitio = { e, s, l, dir: Math.random() < .5 ? 1 : -1 }; }
+    const d = Math.hypot(x - P.x, z - P.z); if ((far && (d < 34 || (tries < 40 && aLaVista(x, z, d)))) || d > Q().pfar + 40 || tapado(x, z, .6)) continue;
+    const of = eligeOficio(), p = makeNPC(x, z, ...vestir(of)); nace(p, of, sitio); p.a = sitio.e ? Math.atan2(sitio.e.dx * sitio.dir, sitio.e.dz * sitio.dir) : rand(0, 6.28); peds.push(p); return;
   }
 }
 function walkTo(p, tx, tz, sp, dt) {
   if (p.room && p.room.rumbo) [tx, tz] = p.room.rumbo(p, tx, tz);
-  p.a = Math.atan2(tx - p.x, tz - p.z); p.speed = sp;
-  p.x += Math.sin(p.a) * sp * dt; p.z += Math.cos(p.a) * sp * dt;
+  const h = Math.atan2(tx - p.x, tz - p.z); p.a += clamp(angDiff(h, p.a), -13 * dt, 13 * dt); p.speed = sp;
+  p.x += Math.sin(h) * sp * dt; p.z += Math.cos(h) * sp * dt;
 }
 function placeNPC(p, dt) {
   const vis = p.mesh.visible = dist(p, P) < Q().pfar; if (!vis) return;
   p.mesh.position.set(p.x, p.room ? pisoDe(p.room, p.x, p.z) : groundH(p.x, p.z), p.z); p.mesh.rotation.set(0, p.a, 0, 'YXZ');
-  animatePerson(p.mesh, T + p.phase, p.speed, p.aim); applyPose(p.mesh, p, dt || 0); flinch(p, dt || 0); updateHead(p.mesh, dist(p, P), p.aim || p.thug || p.pose === 'encara' || p.pose === 'molesto' ? 'enfado' : p.pose === 'risa' || p.pose === 'habla' ? 'alegre' : p.pose === 'huye' || p.pose === 'manos' || p.pose === 'miedo' || p.pose === 'cartera' || p.flee > 0 || p.scared || p.hitT > 0 ? 'miedo' : 'neutro', p.flee > 0 ? null : P, dt);
+  animatePerson(p.mesh, T + p.phase, p.speed, p.aim); applyPose(p.mesh, p, dt || 0); flinch(p, dt || 0); updateHead(p.mesh, dist(p, P), p.aim || p.thug || p.pose === 'encara' || p.pose === 'molesto' ? 'enfado' : p.pose === 'risa' || p.pose === 'habla' ? 'alegre' : p.pose === 'huye' || p.pose === 'manos' || p.pose === 'miedo' || p.pose === 'cartera' || p.flee > 0 || p.scared || p.hitT > 0 ? 'miedo' : 'neutro', p.flee > 0 ? null : p.mirada ? p.mirada : P, dt);
 }
 // encogerse al recibir un golpe sin caer
 function flinch(p, dt) {
@@ -50,7 +54,8 @@ function flinch(p, dt) {
 }
 function updatePeds(dt) {
   for (let i = peds.length - 1; i >= 0; i--) {
-    const p = peds[i]; if (!p.thug && !p.act) p.pose = null; sentidos(p, dt);
+    const p = peds[i], x0 = p.x, z0 = p.z; if (!p.thug && !p.act) p.pose = null; sentidos(p, dt); if (p.mirada && (p.mirada.t -= dt) <= 0) p.mirada = null;
+    if (p.act || p.flee > 0 || p.thug) p.vuelve = true; else if (p.vuelve) { p.vuelve = false; retoma(p); }
     if (p.thug) {
       const d = dist(p, P);
       if (p.gun) {      // pistoleros
@@ -61,20 +66,22 @@ function updatePeds(dt) {
         if (d > 1.8) walkTo(p, P.x, P.z, 4.4, dt);
         else { p.speed = 0; p.a = Math.atan2(P.x - p.x, P.z - p.z); p.cool -= dt; if (p.cool <= 0 && !P.car) { p.cool = 1.1; p.jab = .22; hurt(p.riña ? 6 : 9); Snd.punch(); } }
       } else p.speed = 0;
+    } else if (!p.room && !p.thug && esquiva(p, dt)) { if (p.act && /mira|graba|charla|senala/.test(p.act.k)) p.act = null;
     } else if (p.act) { updateAct(p, dt); if (!peds.includes(p)) continue;
     } else if (p.flee > 0) {
-      p.flee -= dt; p.pose = 'huye'; walkTo(p, p.x * 2 - P.x, p.z * 2 - P.z, p.hp < 35 ? 3 : 6.5, dt);
+      p.flee -= dt; p.pose = 'huye'; escapa(p, P, p.hp < 35 ? 3 : 6.4, dt);
     } else if (p.hold > 0) { p.speed = 0; }
     else if (p.room) p.room.viajero(p, dt);
-    else {
-      const t = p.loop[p.k];
-      walkTo(p, t.x, t.z, p.walk, dt);
-      if (Math.hypot(t.x - p.x, t.z - p.z) < .8) p.k = (p.k + 1) % p.loop.length;
-    }
-    if (p.room) p.room.paso(p); else collide(p, .5, 0); if (!p.room && isWater(p.x, p.z)) { p.x -= Math.sin(p.a); p.z -= Math.cos(p.a); p.flee = 0; }
+    else if (p.loop) {      // recorrido fijo: gente de misiones, del parque o de una escena
+      const t = p.loop[p.k], d = Math.hypot(t.x - p.x, t.z - p.z); if (p.loop.length === 1 && d < .4) p.speed = 0;
+      else { guia(p, t.x, t.z, p.walk, dt); if (d < .8 && p.loop.length > 1 || p.atasco > 4) { p.k = (p.k + 1) % p.loop.length; p.atasco = 0; } }
+    } else { if (!p.vida) nace(p, eligeOficio(), null); if (vive(p, dt) === 'fuera') { scene.remove(p.mesh); peds.splice(i, 1); continue; } }
+    if (p.room) p.room.paso(p); else collide(p, .5, 0); if (!p.room && isWater(p.x, p.z)) { p.x = x0; p.z = z0; p.sonda = 0; } separa(p, dt);
     placeNPC(p, dt);
   }
+  atiende(dt); if ((turno -= dt) <= 0) { turno = 1.5; corrillos(); }
 }
+let turno = 0;
 let OUT = [];      // gente en la calle, recalculada una vez por fotograma
 const shotImp = (a, b, f) => { const d = dist(a, b) || 1; return { x: (b.x - a.x) / d * f, y: f * .18, z: (b.z - a.z) / d * f, kind: 'shot' }; };
 const blastImp = (a, b) => { const d = Math.max(.6, dist(a, b)), f = 11 - Math.min(7, d); return { x: (b.x - a.x) / d * f, y: 4 + f * .45, z: (b.z - a.z) / d * f, kind: 'blast' }; };
@@ -89,10 +96,9 @@ function knock(p, dmg, byPlayer, imp) {
     startRag(p.mesh, imp, { vx: Math.sin(p.a) * p.speed || 0, vz: Math.cos(p.a) * p.speed || 0, room: p.room });
     for (const l of [peds, cops]) if (l.includes(p)) l.splice(l.indexOf(p), 1);
     if (!p.cop && !p.clerk && byPlayer) dropMoney(p.x + 1, p.z, p.thug ? 60 : rand(8, 45) | 0);
-    if (byPlayer && !p.thug) crime(p.cop ? 18 : 13);
-  } else if (byPlayer && !p.cop && !p.thug) { genio(p); if (melee_(S.weapon) && !P.car && !p.clerk && Math.random() < .3 - GENIO[p.gen].f * .5) pelear(p); else { p.act = null; p.flee = 6; if (!p.clerk) dice(p, 'huye', 'miedo'); } p.scared = true; crime(4); }
+    if (byPlayer && !p.thug) crime(p.cop || p.agente ? 18 : 13); if (!p.thug && !p.cop) avisa('cae', p, !!byPlayer, imp);
+  } else if (byPlayer && !p.cop && !p.thug) { genio(p); if (melee_(S.weapon) && !P.car && !p.clerk && Math.random() < .3 - GENIO[p.gen].f * .5) pelear(p); else { p.act = null; p.flee = 6; if (!p.clerk) dice(p, 'huye', 'miedo'); } p.scared = true; crime(4); avisa('suceso', 'pelea', p.x, p.z, { victima: p }); }
 }
-function panic(x, z, r) { avisa('susto', x, z, r); for (const p of peds) if (!p.thug && Math.hypot(p.x - x, p.z - z) < r) { if (!p.keep && Math.random() < .22) act(p, 'cubre', rand(3, 6), { luego: () => huir(p) }); else { p.act = null; p.flee = rand(4, 8); } } }
 function ponOUT(v) { return OUT = v; }
 
-export { OUT, PED_COLORS, blastImp, flinch, knock, makeNPC, panic, placeNPC, ponOUT, shotImp, spawnPed, updatePeds, walkTo };
+export { OUT, PED_COLORS, blastImp, flinch, gentio, knock, makeNPC, placeNPC, ponOUT, shotImp, spawnPed, updatePeds, walkTo };
