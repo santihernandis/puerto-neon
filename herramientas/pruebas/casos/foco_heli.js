@@ -1,6 +1,7 @@
 /* Foco del helicóptero: sigue con retraso, alumbra por dónde da, hace sombra, lo para un edificio y de día está apagado. */
 'use strict';
 (async () => {
+  const todos = [];
   for (const cal of ['media', 'minima']) {
     const { b, p, errs } = await require('../navegador').abrir(cal, { width: 320, height: 320 });
     const r = await p.evaluate(`(() => { paused = true; autoQ = false; window.requestAnimationFrame = () => 0; const R = [], ok = (n, v, d) => R.push((v ? 'OK    ' : 'FALLA ') + '${cal} ' + n + ' ' + (d === undefined ? '' : d));
@@ -18,6 +19,7 @@
       c = pon(casa[0], casa[1], 23); for (let i = 0; i < 120; i++) { c.x = casa[0] + 26; c.z = casa[1]; c.y = 22; c.a = -Math.PI / 2; cambia.T(T + 1 / 30); apuntaFoco(c, P, 1 / 30); } const todo = Math.hypot(FH.o.x - FH.x, c.y, FH.o.z - FH.z);
       ok('Un edificio corta el haz', !FH.libre && FH.L < todo * .95 && LZ.foco.l.value < todo, FH.L.toFixed(0) + ' de ' + todo.toFixed(0) + ' m');
       c = pon(q.x, q.z, 13); anda(20); ok('De día está apagado', !FH.on && LZ.foco.p.value.w === 0); c = pon(q.x, q.z, 23); anda(20); clearWanted(); anda(2); ok('Se apaga al dejar de buscarte', !FH.on && LZ.foco.p.value.w === 0); return R.join('\\n'); })()`);
-    console.log(r); if (errs.length) console.log('FALLA errores', [...new Set(errs)].slice(0, 2).join(' | ')); await b.close();
+    console.log(r); todos.push(...errs); await b.close();
   }
+  console.log('ERR', JSON.stringify([...new Set(todos)].slice(0, 3)));
 })().catch(e => { console.log('FALLA', e.message.slice(0, 600)); process.exit(1); });

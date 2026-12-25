@@ -2,6 +2,7 @@
    Lo que alumbra lo calculan los materiales (LZ.foco, en src/motor/luces.js); aquí se decide adónde apunta, dónde lo para un edificio,
    quién hace sombra dentro y cómo se ve el aire que atraviesa. */
 import { clamp, dist } from '../nucleo/utiles.js';
+import { escucha } from '../nucleo/eventos.js';
 import { P, T, hidden } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
 import { alturaDe } from '../motor/relieve.js';
@@ -29,7 +30,7 @@ function apagaFoco() { FH.on = false; FH.k = 0; LZ.foco.p.value.w = 0; if (FH.ha
 
 // c: helicóptero; W: a quién busca; ve: si lo tiene a la vista
 function apuntaFoco(c, W, dt) {
-  if (gfx.night < .15 || dist(c, W) > 90) return apagaFoco(); if (!FH.haz) montaHaz();
+  if (gfx.night < .15 || dist(c, W) > 90) return apagaFoco();
   if (!FH.on) { FH.on = true; FH.x = c.x; FH.z = c.z; FH.vx = FH.vz = 0; }
   // lo mueve una persona: llega tarde, se pasa un poco y, si te pierde, barre la zona
   const duda = Math.min(8, .5 + (P.inside ? 4 : hidden * 1.1)), qx = W.x + Math.sin(T * .9) * duda + Math.sin(T * 2.3) * .25, qz = W.z + Math.cos(T * .63) * duda + Math.cos(T * 2.7) * .25;
@@ -45,5 +46,7 @@ function apuntaFoco(c, W, dt) {
   else { F.a.value.set(o.x, h + .3, o.z); F.b.value.set(o.x, h + 1.62, o.z); F.r.value = .27; }
   const q = FH.haz, R = L * RADIO / 30; q.visible = true; q.position.copy(FH.o); q.scale.set(R, L, R); q.quaternion.setFromUnitVectors(ARRIBA, fhV.copy(FH.d).negate()); q.material.uniforms.i.value = w * .62; q.material.uniforms.L.value = L; q.material.uniforms.t.value = T;
 }
+
+escucha('montar', montaHaz);
 
 export { FH, apagaFoco, apuntaFoco };
