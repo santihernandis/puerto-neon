@@ -51,6 +51,9 @@ function makePerson(shirt, pants, hair, look) {
   if (!film) { u.neck = joint(0, 1.7, torso); u.neck.position.z = -.012; u.face = id; u.hat = cop ? 'policia' : soldier ? 'casco' : ''; u.head = new THREE.Mesh(headGeo(id, true, 'neutro', u.hat), skinMat); u.head.castShadow = true; u.neck.add(u.head); }
   g.scale.setScalar(woman ? .89 : .945); return g;
 }
+// el tronco gira desde la cadera, no desde los pies: se llama después de inclinarlo a mano
+const giro = new THREE.Vector3();
+function desdeCadera(u) { const t = u.torso; t.updateMatrix(); giro.set(0, .98, 0).applyQuaternion(t.quaternion); t.position.set(-giro.x, t.position.y + .98 - giro.y, -giro.z); }
 /* anda, corre o espera. La fase avanza con el tiempo que pasa, así que cambiar de velocidad no da saltos en las piernas */
 function animatePerson(g, t, speed, aiming) {
   aiming = aiming && !g.userData.hand.children.some(h => h.userData.muz);      // con un arma en la mano, los brazos los coloca cuerpo.js
@@ -68,4 +71,4 @@ function animatePerson(g, t, speed, aiming) {
   if (q0 && !aiming && !u.hand.children.length) { const q = Math.max(-1, Math.min(1, Math.sin(t * .37) * 3)), i = q0 * Math.max(0, q), k = q0 * Math.max(0, -q); u.kneeL.rotation.x += .14 * i; u.legL.rotation.x -= .07 * i; u.kneeR.rotation.x += .14 * k; u.legR.rotation.x -= .07 * k; }
 }
 
-export { animatePerson, bustAt, makePerson, personGeos };
+export { animatePerson, bustAt, desdeCadera, makePerson, personGeos };

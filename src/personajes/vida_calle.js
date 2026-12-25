@@ -96,7 +96,7 @@ function separa(p, dt) {      // nadie ocupa el sitio de otro
   if (Math.hypot(p.x - P.x, p.z - P.z) > 60) return; for (const o of peds) { if (o === p || o.room !== p.room) continue; const dx = p.x - o.x, dz = p.z - o.z; if (Math.abs(dx) > .75 || Math.abs(dz) > .75) continue; const d = Math.hypot(dx, dz); if (d > .75) continue; const k = (.75 - d) * Math.min(1, dt * 7), a = d > .01 ? Math.atan2(dx, dz) : p.phase; p.x += Math.sin(a) * k; p.z += Math.cos(a) * k; }
 }
 
-/* ---------- apartarse: del coche que viene, siempre que dé tiempo; de quien corre, con un paso al lado ---------- */
+/* ---------- apartarse: del coche que viene, siempre que dé tiempo. De quien corre no: el choque se resuelve en equilibrio.js ---------- */
 function esquiva(p, dt) {
   if (p.salto > 0) { p.salto -= dt; p.x += p.sx * dt; p.z += p.sz * dt; p.speed = Math.max(p.speed || 0, 4); p.pose = p.saltoF ? 'aparta' : null; return true; }
   if (p.keep && !P.car || p.room || (p.ojo = (p.ojo || 0) - dt) > 0) return false; p.ojo = .12; const r = rasgos(p);
@@ -105,9 +105,6 @@ function esquiva(p, dt) {
     const v = Math.abs(c.v); if (v < 6 || c.y > 1.5) continue; const dx = p.x - c.x, dz = p.z - c.z; if (Math.abs(dx) > 26 || Math.abs(dz) > 26) continue;
     const s = Math.sign(c.v), fx = Math.sin(c.a) * s, fz = Math.cos(c.a) * s, f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (f < 0 || f > v * (.45 + r.reflejos * .55) || Math.abs(l) > (c.t.big ? 3 : 2.1)) continue;
     let k = l < 0 ? -1 : 1; if (tapado(p.x + fz * k * 2, p.z - fx * k * 2, .4)) k = -k; const q = 6.2; p.sx = fz * k * q; p.sz = -fx * k * q; p.salto = .42; p.saltoF = true; p.a = Math.atan2(-dx, -dz); if (c === P.car && Math.random() < .35) bubble(p, pick(DICHOS[v > 14 ? 'coche' : 'aparta']), 'ira'); p.casi = c === P.car ? T : 0; return true;
-  }
-  if (!P.car && !P.inside && P.speed > 5) {
-    const dx = p.x - P.x, dz = p.z - P.z, fx = Math.sin(P.a), fz = Math.cos(P.a), f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (f > .2 && f < 3.6 && Math.abs(l) < .85) { let k = l < 0 ? -1 : 1; if (tapado(p.x + fz * k, p.z - fx * k, .4)) k = -k; p.sx = fz * k * 3.4; p.sz = -fx * k * 3.4; p.salto = .32; p.saltoF = false; if (Math.random() < .12) bubble(p, pick(DICHOS.aparta)); return true; }
   }
   return false;
 }

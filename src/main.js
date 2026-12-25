@@ -102,6 +102,7 @@ import './juego/ambiente.js';
 import './juego/bucle.js';
 import './personajes/ragdoll.js';
 import './personajes/caida.js';
+import './personajes/equilibrio.js';
 import './juego/robos.js';
 import './juego/foco_heli.js';
 import './juego/militar.js';

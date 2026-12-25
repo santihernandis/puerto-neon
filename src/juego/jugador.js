@@ -23,6 +23,7 @@ import { attack, holdWeapon } from './combate.js';
 import { failMission } from './encargos.js';
 import { rumboPalanca } from './camara_sigue.js';
 import { dropRag, rags, startRag } from '../personajes/ragdoll.js';
+import { choqueGente } from '../personajes/equilibrio.js';
 import { handsUp, robbable, startRob } from './robos.js';
 import { chute, skydive } from './militar.js';
 import { updateHead } from '../personajes/rostro.js';
@@ -154,7 +155,7 @@ function updatePlayer(dt) {
     P.x = clamp(P.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); P.z = clamp(P.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5);
     collide(P, .5, 0, r.boxes);
   } else {
-    collide(P, .55, P.y);
+    choqueGente(); collide(P, .55, P.y);
     for (const c of cars) if (c.y < 1.5 && dist(c, P) < 2) { const d = dist(c, P) || 1; P.x += (P.x - c.x) / d * (2 - d); P.z += (P.z - c.z) / d * (2 - d); if (Math.abs(c.v) > 6 && c.driver) hurt(Math.abs(c.v) * .8, { x: Math.sin(c.a) * c.v * .75, y: 2.5, z: Math.cos(c.a) * c.v * .75, kind: 'car' }), c.v *= .3; if (P.dead) return; }
     P.x = clamp(P.x, WORLD.x0, WORLD.x1); P.z = clamp(P.z, WORLD.z0, WORLD.z1); pisaTerreno(P, x0, z0, dt);
   }

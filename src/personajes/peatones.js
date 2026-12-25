@@ -19,6 +19,7 @@ import { damageCar } from '../vehiculos/danos.js';
 import { remata, sacude, tambaleo } from './cuerpo.js';
 import { startRag } from './ragdoll.js';
 import { caida, sueltaCaida } from './caida.js';
+import { sinEquilibrio } from './equilibrio.js';
 import { updateHead } from './rostro.js';
 import { GENIO, applyPose, dice, escapa, genio, pelear, sentidos, updateAct } from './gestos.js';
 import { corrillos, eligeOficio, enCalzada, esquiva, guia, nace, retoma, separa, tapado, vestir, vive } from './vida_calle.js';
@@ -67,7 +68,7 @@ function placeNPC(p, dt) {
 }
 function updatePeds(dt) {
   for (let i = peds.length - 1; i >= 0; i--) {
-    const p = peds[i], x0 = p.x, z0 = p.z; if (caida(p, dt)) continue; if (!p.thug && !p.act) p.pose = null; sentidos(p, dt); if (p.mirada && (p.mirada.t -= dt) <= 0) p.mirada = null;
+    const p = peds[i], x0 = p.x, z0 = p.z; if (caida(p, dt) || sinEquilibrio(p, dt)) continue; if (!p.thug && !p.act) p.pose = null; sentidos(p, dt); if (p.mirada && (p.mirada.t -= dt) <= 0) p.mirada = null;
     if (p.act || p.flee > 0 || p.thug) p.vuelve = true; else if (p.vuelve) { p.vuelve = false; retoma(p); }
     if (p.thug) {
       const d = dist(p, P);
