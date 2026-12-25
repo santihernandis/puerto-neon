@@ -18,6 +18,7 @@ import { damageCar } from '../vehiculos/danos.js';
 import { makeNPC, placeNPC, shotImp, walkTo } from '../personajes/peatones.js';
 import { busted } from './jugador.js';
 import { caida } from '../personajes/caida.js';
+import { sinEquilibrio } from '../personajes/equilibrio.js';
 import { rob } from './robos.js';
 import { muzzle, weaponModel } from './armas.js';
 import { bubble } from '../personajes/gestos.js';
@@ -116,7 +117,7 @@ function updatePolice(dt) {
     }
   }
   for (const k of [...cops]) {
-    if (!cops.includes(k) || caida(k, dt)) continue;
+    if (!cops.includes(k) || caida(k, dt) || sinEquilibrio(k, dt)) continue;
     if (k.wait > 0) { k.wait -= dt; k.mesh.visible = k.wait <= 0; continue; }
     const same = (k.room || null) === (P.inside || null), aimAt = same ? P : W, d = dist(k, aimAt); nearest = Math.min(nearest, k.room ? 3 : d);
     if (d > (k.soldier ? 130 : 90)) { if (k.soldier) { cops.splice(cops.indexOf(k), 1); continue; } scene.remove(k.mesh); cops.splice(cops.indexOf(k), 1); continue; }

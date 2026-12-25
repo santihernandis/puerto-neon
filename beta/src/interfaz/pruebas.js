@@ -19,7 +19,7 @@ import { enter, leave } from '../juego/acciones.js';
 import { MISSIONS, START, failMission, finishMission, startMission, target } from '../juego/encargos.js';
 import { rags } from '../personajes/ragdoll.js';
 import { ponRob, rob } from '../juego/robos.js';
-import { chute } from '../juego/militar.js';
+import { chute } from '../juego/paracaidas.js';
 import { bar, hoop, place, ring } from '../historia/ayudas.js';
 import { clearBags, newHeist } from '../historia/golpe.js';
 import { VECINOS, talkVecino } from '../historia/vecinos.js';

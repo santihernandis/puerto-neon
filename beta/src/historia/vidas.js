@@ -20,7 +20,7 @@ import { clearWanted } from '../juego/policia.js';
 import { dressPlayer, enterCar, heroMesh } from '../juego/jugador.js';
 import { enter, leave } from '../juego/acciones.js';
 import { rob } from '../juego/robos.js';
-import { chute } from '../juego/militar.js';
+import { chute } from '../juego/paracaidas.js';
 import { updateHead } from '../personajes/rostro.js';
 import { POSES, YO, act, applyPose, bubble, bubbles, dropBubble, genio, huir, s_ } from '../personajes/gestos.js';
 import { dressMate, hasMate, sub } from './historia.js';

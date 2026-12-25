@@ -5,7 +5,7 @@ import { avisa, crime, escucha, exitCar, hurt, maybeCrime, toast } from '../nucl
 import { P, T, armed, cars, input, peds } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
 import { groundH } from '../mundo/world.js';
-import { animatePerson } from '../personajes/persona.js';
+import { animatePerson, desdeCadera } from '../personajes/persona.js';
 import { Snd } from '../motor/audio.js';
 import { dentroCoche, medidas } from '../vehiculos/cajas.js';
 import { abre, cierra, conPuertas, delCoche, vano } from '../vehiculos/puertas.js';
@@ -123,12 +123,12 @@ escucha('ha saltado', (c, l, vel) => {
       const frena = Math.max(0, v - (t < .28 ? 2 : 11) * dt); vx *= frena / (v || 1); vz *= frena / (v || 1); P.x += vx * dt; P.z += vz * dt; const antes = { x: P.x, z: P.z }; collide(P, .45, P.y); if (Math.hypot(P.x - antes.x, P.z - antes.z) > .05) { if (v > 7) { hurt(Math.round(v)); Snd.crash(.25); } vx *= .2; vz *= .2; }
       giro += frena * dt * 1.7; const vuelo = Math.max(0, 1 - t / .28), a = rumbo + Math.PI / 2 * lado, y = groundH(P.x, P.z) + .2 + .55 * vuelo;
       m.position.set(P.x + Math.sin(a) * .85, y, P.z + Math.cos(a) * .85); m.rotation.set(-Math.PI / 2 * (1 - vuelo * .7), a, 0, 'YXZ'); m.rotateY(-giro * lado); animatePerson(m, T, 0, false);
-      const s = Math.sin(t * 17) * Math.min(1, frena / 8); u.armL.rotation.x = -1.6 + s; u.armR.rotation.x = -.6 - s; u.elbL.rotation.x = u.elbR.rotation.x = -.9; u.legL.rotation.x = -.6 + s * .5; u.legR.rotation.x = .2 - s * .5; u.kneeL.rotation.x = 1.1; u.kneeR.rotation.x = .7; u.torso.rotation.x = .3;
+      const s = Math.sin(t * 17) * Math.min(1, frena / 8); u.armL.rotation.x = -1.6 + s; u.armR.rotation.x = -.6 - s; u.elbL.rotation.x = u.elbR.rotation.x = -.9; u.legL.rotation.x = -.6 + s * .5; u.legR.rotation.x = .2 - s * .5; u.kneeL.rotation.x = 1.1; u.kneeR.rotation.x = .7; u.torso.rotation.x = .3; desdeCadera(u);
       if ((roce -= dt) <= 0 && frena > 3 && t > .25) { roce = .07; particle(P.x, groundH(P.x, P.z) + .15, P.z, '#8f8a80', rand(.12, .24), rand(-1, 1), rand(.4, 1.4), rand(-1, 1), .5, 0); }
       if (t > .5 && frena < .4) { arriba = t; P.a = rumbo; } P.speed = 0; return true;
     }
     const q = 1 - suaviza((t - arriba) / 1.25), d = Math.sin(Math.min(1, q * 1.3) * Math.PI); m.position.set(P.x, groundH(P.x, P.z) + .16 * q, P.z); m.rotation.set(-Math.PI / 2 * q, P.a, 0, 'YXZ'); animatePerson(m, T, 0, false);
-    u.legL.rotation.x = -1.1 * d; u.kneeL.rotation.x = 1.7 * d; u.legR.rotation.x = -.5 * d; u.kneeR.rotation.x = 1.1 * d; u.armR.rotation.x = .9 * d; u.armL.rotation.x = -.7 * d; u.elbL.rotation.x = -1.1 * d; u.torso.rotation.x = .35 * d; P.speed = 0;
+    u.legL.rotation.x = -1.1 * d; u.kneeL.rotation.x = 1.7 * d; u.legR.rotation.x = -.5 * d; u.kneeR.rotation.x = 1.1 * d; u.armR.rotation.x = .9 * d; u.armL.rotation.x = -.7 * d; u.elbL.rotation.x = -1.1 * d; u.torso.rotation.x = .35 * d; desdeCadera(u); P.speed = 0;
     if (q > .001) return true; if (P.gun) P.gun.visible = true; m.rotation.set(0, P.a, 0); return false;
   };
 });
