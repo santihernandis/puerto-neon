@@ -19,6 +19,19 @@ function updateSky(dt) {
   }
 }
 let camCerca = 0;      // cuánto se acerca la cámara a una situación
+let camSala = 0;       // a qué distancia ha quedado del jugador
+// dentro de un local: la misma cámara libre que en la calle, sin atravesar paredes, techo ni muebles altos
+function camaraSala(r, dt) {
+  const ty = P.y + 1.62, cp = Math.cos(camPitch), D = camera.aspect < 1 ? 5.8 : 5, altos = r.boxes.filter(b => b.h === undefined || b.h > 1.5), M = .3;
+  const largo = (dx, dy, dz, m) => { let d = .2; for (; d < m; d += .1) { const x = P.x + dx * d, y = ty + dy * d, z = P.z + dz * d; if (Math.abs(x - r.ox) > r.W / 2 - M || Math.abs(z - r.oz) > r.D / 2 - M || y > 4.2 || y < .3 || altos.some(b => (b.h || 0) > y && x > b.x0 - .12 && x < b.x1 + .12 && z > b.z0 - .12 && z < b.z1 + .12)) break; } return Math.max(.2, d - .1); };
+  const dx = -Math.sin(camYaw) * cp, dz = -Math.cos(camYaw) * cp, dy = Math.sin(camPitch) * .8, q = largo(dx, dy, dz, D), d = camSala = q < camSala ? q : Math.min(q, camSala + dt * 5);
+  let cx = P.x + dx * d, cy = ty + dy * d, cz = P.z + dz * d, tx = P.x - dx * 2, y2 = ty - dy * 1.2, tz = P.z - dz * 2;
+  // al llegar con una ocurrencia, plano cercano de frente hasta que te muevas
+  const v = primera('situación'), k = camCerca = clamp(camCerca + (v && v.pose && P.pose === v.pose ? 9 : -dt * 1.6), 0, 1);
+  if (k) { const e = k * k * (3 - 2 * k), a = v && v.cam !== undefined ? v.cam : P.a + .45, L = camera.aspect < 1 ? 5.2 : 3.9, m = (p, w) => p + (w - p) * e; cx = m(cx, clamp(P.x + Math.sin(a) * L, r.ox - r.W / 2 + .4, r.ox + r.W / 2 - .4)); cz = m(cz, clamp(P.z + Math.cos(a) * L, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5)); cy = m(cy, 2.1); tx = m(tx, P.x); y2 = m(y2, .95); tz = m(tz, P.z); }
+  camera.position.set(cx, cy, cz); camera.lookAt(tx, y2, tz); if (P.mesh && !P.dead) P.mesh.visible = k > .3 || d > .7;
+  const n = d < 1.7 ? .12 : .25; if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); }
+}
 function updateCamera(dt) {
   if (input.camDrag || input.pitchDrag) cambia.camIdle(0); else cambia.camIdle(camIdle + (dt));
   cambia.camYaw(camYaw - (input.camDrag * .008)); cambia.camPitch(clamp(camPitch + input.pitchDrag * .004, .08, 1.1));
@@ -27,15 +40,7 @@ function updateCamera(dt) {
   if (P.zoom) { camera.position.set(P.x + Math.sin(camYaw) * .6 - Math.cos(camYaw) * .5, P.y + 1.95 + groundH(P.x, P.z), P.z + Math.cos(camYaw) * .6 + Math.sin(camYaw) * .5); camera.lookAt(P.x + Math.sin(camYaw) * 40, P.y + 1.5 - (camPitch - .3) * 26, P.z + Math.cos(camYaw) * 40); alzaCamara(camera, P.x, P.z); return; }
   if (P.inside && P.inside.camara) return P.inside.camara();
   if (camera.near !== .5) { camera.near = .5; camera.updateProjectionMatrix(); }
-  if (P.inside) {
-    const r = P.inside, portrait = camera.aspect < 1;
-    const f = r.W > 18 ? .75 : .3, x = r.ox + (P.x - r.ox) * f, z = r.oz + (P.z - r.oz) * (r.D > 14 ? .7 : 0); let cx = x, cy = portrait ? 19 : 13, cz = z + (portrait ? 17 : 13), tx = x, ty = 0, tz = z;
-    // al llegar con una ocurrencia, plano cercano de frente hasta que te muevas
-    const v = primera('situación'), k = camCerca = clamp(camCerca + (v && v.pose && P.pose === v.pose ? 9 : -dt * 1.6), 0, 1);
-    if (k) { const e = k * k * (3 - 2 * k), a = v && v.cam !== undefined ? v.cam : P.a + .45, D = portrait ? 5.2 : 3.9, m = (p, q) => p + (q - p) * e; cx = m(cx, clamp(P.x + Math.sin(a) * D, r.ox - r.W / 2 + .4, r.ox + r.W / 2 - .4)); cz = m(cz, Math.max(P.z + Math.cos(a) * D, r.oz - r.D / 2 + .5)); cy = m(cy, 2.1); tx = m(tx, P.x); ty = m(ty, .95); tz = m(tz, P.z); }
-    camera.position.set(cx, cy, cz); camera.lookAt(tx, ty, tz);
-    return;
-  }
+  if (P.inside) return camaraSala(P.inside, dt);
   if (c && camIdle > 1.2 && Math.abs(c.v) > 1) cambia.camYaw(camYaw + (angDiff(c.a + (c.v < -3 ? Math.PI : 0), camYaw) * Math.min(1, dt * (c.t.plane ? 5 : c.t.big ? .8 : 3))));
   let d = c ? (c.t.plane ? 19 + c.v * .05 : c.t.heli ? 18 : c.t.big ? 14 : 11 + Math.abs(c.v) * .08) : 7.5;
   if (camera.aspect < 1) d *= 1.4;

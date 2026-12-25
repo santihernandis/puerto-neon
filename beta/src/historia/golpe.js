@@ -1,13 +1,12 @@
 /* El golpe al banco: planes, equipo, pizarra y minijuegos. */
 import { pick } from '../nucleo/utiles.js';
-import { crime, save, toast } from '../nucleo/eventos.js';
+import { save } from '../nucleo/eventos.js';
 import { CAST } from '../contenido/personajes.js';
 import { S } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
 import { interiors } from '../juego/interiores.js';
 import { Snd } from '../motor/audio.js';
 import { back, closePanel, openPanel } from '../motor/paneles.js';
-import { makeCop } from '../juego/policia.js';
 import { S_, bags } from './ayudas.js';
 /* ---------- el atraco: elección y minijuegos ---------- */
 const PLANS = {
@@ -33,7 +32,7 @@ function memoryGame(len, rounds, done) {
 }
 const INTEL = [['la supervisora de limpieza', 'Remedios', ['Encarna', 'Dolores', 'Remedios']], ['la clave de hoy', 'Azotea 12', ['Azotea 12', 'Verbena 7', 'Retiro 20']], ['la planta que toca', 'Sótano 2', ['Planta 3', 'Sótano 2', 'Entresuelo']]];
 function quiz(i, done) { if (i >= INTEL.length) { closePanel(); return done(true); } openPanel('El vigilante os para', `«A ver, ¿cuál es ${INTEL[i][0]}?»`, INTEL[i][2].map(t => ({ t, f: () => { if (t !== INTEL[i][1]) { closePanel(); done(false); } else quiz(i + 1, done); } }))); }
-function heistAlarm(m, why) { if (m.alarm) return; m.alarm = true; Snd.alarm(); toast('¡ALARMA!\n' + why, 3); crime(75); const r = interiors.banco; for (let k = 0; k < 2 + (S.heist.plan === 'bruto' ? 1 : 0); k++) { const g = makeCop(r.ox - 6 + k * 6, r.oz + 7.5, null); g.room = r; g.cool = 1.5 + k * .5; } }
+function heistAlarm(m, why) { if (m.alarm) return; m.alarm = true; interiors.banco.suena(why, 75); }
 
 const HEIST_EXIT = S_('CIB NEP', .55, 1, -2);
 function clearBags() { for (const b of bags) scene.remove(b); bags.length = 0; }

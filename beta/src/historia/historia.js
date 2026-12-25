@@ -87,9 +87,9 @@ function shootMate(dt, car) {
   mate.cool -= dt; mate.aim = false; if (P.dead) return;
   let best = null, bd = car ? 24 : 28;
   for (const t of (P.inside ? cops.filter(k => k.room === P.inside) : peds.filter(p => p.thug).concat(wanted > 1 ? cops.filter(k => !k.room && k.mesh) : []))) { const d = dist(t, mate); if (!t.down && d < bd && (!mission || !mission.d.quietMate)) { bd = d; best = t; } }
-  if (!best || (!P.inside && blockedLine(mate, best))) return;
+  if (!best || blockedLine(mate, best)) return;
   mate.aim = true; mate.a = Math.atan2(best.x - mate.x, best.z - mate.z);
-  if (mate.cool <= 0) { mate.cool = rand(.55, .95); Snd.shot('pistola', 3); tracer(muzzle(mate.gun, mate, 'pistola') || { x: mate.x, y: 1.4, z: mate.z }, { x: best.x, y: 1.2, z: best.z }); if (Math.random() < .7) knock(best, best.cop ? 20 : 26, false, shotImp(mate, best, 2.6)); }
+  if (mate.cool <= 0) { mate.cool = rand(.55, .95); Snd.shot('pistola', 3); tracer(muzzle(mate.gun, mate, 'pistola') || { x: mate.x, y: 1.4 + pisoDe(mate.room, mate.x, mate.z), z: mate.z }, { x: best.x, y: 1.2 + pisoDe(mate.room, best.x, best.z), z: best.z }); if (Math.random() < .7) knock(best, best.cop ? 20 : 26, false, shotImp(mate, best, 2.6)); }
 }
 
 // escena en la taberna: La Chata comenta cómo va la historia

@@ -1,8 +1,9 @@
 /* Interiores de los locales. */
-import { bx, canvasTex, glow, mat, seeded, std } from '../motor/gfx.js';
+import { bx, canvasTex, glow, lin, mat, seeded, std } from '../motor/gfx.js';
 import { floorTex } from '../mundo/world.js';
 import { makePerson } from '../personajes/persona.js';
 import { makeCar } from '../vehiculos/modelos.js';
+import { preparaBanco } from './banco.js';
 /* ---------- interiores ---------- */
 // cuadros inventados: manchas, horizontes y figuras geométricas
 function abstractArt(n) {
@@ -11,12 +12,14 @@ function abstractArt(n) {
 }
 
 const interiors = {};
+const oscuro = c => '#' + new THREE.Color(c).lerp(new THREE.Color('#d8d2c6'), .45).multiplyScalar(.8).getHexString();
 function buildInterior(id, idx, scene) {
-  const ox = 2000 + idx * 100, oz = 0, [W, D] = { banco: [26, 20], prado: [32, 16], palacio: [30, 18], catedral: [18, 26], atocha: [34, 18], mercado: [26, 16], tablao: [20, 16] }[id] || [18, 14];
+  if (id === 'banco') return interiors[id] = preparaBanco(scene, makePerson('#2f6b4f', '#333'));
+  const ox = 2000 + idx * 100, oz = 0, [W, D] = { prado: [32, 16], palacio: [30, 18], catedral: [18, 26], atocha: [34, 18], mercado: [26, 16], tablao: [20, 16] }[id] || [18, 14];
   const g = new THREE.Group(); g.position.set(ox, 0, oz); scene.add(g);
   const theme = {
     casa: ['#a9794f', '#d9cbb8'], armas: ['#6a5a4a', '#6b3a34'], burger: ['#d8d0c2', '#c98a1c'], ropa: ['#b99c7c', '#8d7a9c'],
-    banco: ['#cfd8d2', '#2f6b4f'], casino: ['#7a1f3d', '#2b1035'], disco: ['#1a1230', '#3b1a55'], hospital: ['#e8f4f8', '#9fd0d8'],
+    casino: ['#7a1f3d', '#2b1035'], disco: ['#1a1230', '#3b1a55'], hospital: ['#e8f4f8', '#9fd0d8'],
     poli: ['#8b93a5', '#2f4a80'], coches: ['#cfd6d8', '#3c7a74'], taberna: ['#8a5a3a', '#7a2f2a'], churros: ['#e9e2d2', '#2f5d50'], mercado: ['#b9b2a4', '#23382f'], prado: ['#8a6a48', '#6b2f33'],
     palacio: ['#d8cbb0', '#8c6d2f'], catedral: ['#cfcabd', '#b8b0a0'], atocha: ['#c9c2b4', '#a5523c'], tablao: ['#6b3f2a', '#5a1f28'],
   }[id];
@@ -29,9 +32,12 @@ function buildInterior(id, idx, scene) {
     m.position.set(x, 2.25, z); m.rotation.y = ry; m.receiveShadow = true; g.add(m);
   };
   wall(0, -D / 2, 0, W); wall(0, D / 2, Math.PI, W); wall(-W / 2, 0, Math.PI / 2, D); wall(W / 2, 0, -Math.PI / 2, D);
+  const techo = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({ color: lin(oscuro(theme[1])) })); techo.position.y = 4.5; techo.rotation.x = Math.PI / 2; g.add(techo);
+  for (let i = 0, n = Math.max(2, Math.round(W / 6)); i < n; i++) for (const z of D > 15 ? [-D / 4, D / 4] : [0]) bx(g, -W / 2 + W * (i + .5) / n, 4.46, z, 1.5, .05, .5, glow(id === 'disco' ? '#c77dff' : '#fff1cf'));
+  { const p = glow(id === 'disco' ? '#1a1230' : '#cfe6f5'); bx(g, 0, 1.25, D / 2 - .04, 2.6, 2.5, .06, '#3a2a20'); for (const s of [-1, 1]) bx(g, s * .6, 1.3, D / 2 - .09, 1.05, 2.1, .04, p); }
   bx(g, 0, .03, D / 2 - .6, 3, .05, 1.2, '#2b3a40'); bx(g, 0, .04, D / 2 - .1, 3, .06, .12, glow('#3ee6e0'));
   const boxes = [];
-  const furn = (x, z, w, h, d, c, y) => { bx(g, x, y === undefined ? h / 2 : y, z, w, h, d, c); if (y === undefined) boxes.push({ x0: ox + x - w / 2, x1: ox + x + w / 2, z0: z - d / 2, z1: z + d / 2 }); };
+  const furn = (x, z, w, h, d, c, y) => { bx(g, x, y === undefined ? h / 2 : y, z, w, h, d, c); if (y === undefined) boxes.push({ x0: ox + x - w / 2, x1: ox + x + w / 2, z0: z - d / 2, z1: z + d / 2, h }); };
   const person = (x, z, shirt, ry, who) => { const p = makePerson(shirt, '#333', null, who && { id: who }); p.position.set(x, 0, z); p.rotation.y = ry || 0; g.add(p); return p; };
   const extra = { dancers: [] };
   if (!['casa', 'disco', 'palacio', 'catedral'].includes(id)) { furn(0, -3.6, 7, 1.15, 1.2, '#5a3d2b'); bx(g, 0, 1.19, -3.6, 7.3, .09, 1.4, '#d8d2c6'); for (let k = -3; k <= 3; k++) bx(g, k * 1.05, .6, -2.98, .9, .8, .04, '#6d4b36'); extra.clerk = person(0, -5.2, id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : theme[1], 0, { taberna: 'chata', poli: 'robles' }[id]); }
@@ -76,9 +82,6 @@ function buildInterior(id, idx, scene) {
   } else if (id === 'ropa') {
     for (const x of [-6, 6]) for (let z = -3; z <= 3; z += 1) furn(x, z, 1.6, 1.4, .4, ['#ff4fa3', '#3ee6e0', '#ffd166', '#fff'][(z + 3) % 4], 1.4);
     furn(-6, 0, .3, 2.3, 7, '#555'); furn(6, 0, .3, 2.3, 7, '#555');
-  } else if (id === 'banco') {
-    for (const x of [-6, 6]) for (const z of [-2, 2.5]) furn(x, z, 1, 4.5, 1, '#eef');
-    bx(g, 9, 2, -9.7, 4.4, 4, .4, '#7d8790'); const vd = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, .3, 24), mat('#aab4bb')); vd.rotation.x = Math.PI / 2; vd.position.set(9, 1.9, -9.4); g.add(vd); bx(g, 9, 1.9, -9.2, 1.4, .14, .14, '#ffd166'); bx(g, 9, 1.9, -9.2, .14, 1.4, .14, '#ffd166'); for (let k = 0; k < 6; k++) bx(g, 5.6 - k * 1.1, 1.2, -9.7, .95, 2.2, .3, '#8f9aa2'); extra.vault = { x: ox + 9, z: -7.6 };
   } else if (id === 'casino') {
     for (let z = -3; z <= 3; z += 2) { furn(-7.5, z, 1.2, 2.2, 1.4, '#ffd166'); bx(g, -6.85, 1.6, z, .1, .7, .9, glow('#3ee6e0')); }
     furn(5, 1, 5, 1, 3, '#14804a'); person(5, -1.4, '#111');
