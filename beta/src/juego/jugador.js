@@ -113,6 +113,7 @@ function updatePlayer(dt) {
     Snd.engine(Math.abs(c.v), c.type);
     return;
   }
+  if (P.ocio) { if (P.ocio(dt)) return; P.ocio = null; }      // sentado en un banco o remando (ocio.js)
   if (P.stun > 0) {   // en el suelo; se levanta al final
     P.stun -= dt; P.speed = 0; const k = clamp(P.stun / .5, 0, 1);
     P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) + .16 * k, P.z); P.mesh.rotation.set(-Math.PI / 2 * k, P.a, 0, 'YXZ'); animatePerson(P.mesh, 0, 0, false);
