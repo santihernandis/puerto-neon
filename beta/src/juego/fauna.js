@@ -146,6 +146,6 @@ escucha('susto', (x, z, r) => { FAUNA.susto = { x, z, r: Math.max(r, 12), t: FAU
 escucha('luces', (cam, t, dentro) => {
   const dt = Math.min(.1, Math.max(0, t - FAUNA.t)), c = cam.position, lim = Math.min(Q().far, gfx.low ? 55 : 90), fuera = !dentro && c.x > 200, noche = gfx.night > .75; FAUNA.t = t;
   const ver = (o, l) => fuera && Math.hypot(c.x - o.x, c.z - o.z) < (l || lim);
-  for (const f of FAUNA.bandadas) mueveBandada(f, t, dt, !noche && ver(f, lim + 20)); for (const k of FAUNA.patos) muevePato(k, t, dt, ver({ x: CHARCAS[k.g][0], z: CHARCAS[k.g][1] })); for (const k of FAUNA.ardillas) mueveArdilla(k, t, dt, !noche && ver(k, lim * .7)); for (const k of FAUNA.pavos) muevePavo(k, t, dt, ver(k));
+  for (const f of FAUNA.bandadas) mueveBandada(f, t, dt, !noche && ver(f, gfx.low ? lim : 70)); for (const k of FAUNA.patos) { const q = { x: CHARCAS[k.g][0], z: CHARCAS[k.g][1] }; muevePato(k, t, dt, ver(q, gfx.low ? lim : 60)); k.m.castShadow = ver(q, 28); } for (const k of FAUNA.ardillas) mueveArdilla(k, t, dt, !noche && ver(k, lim * .7)); for (const k of FAUNA.pavos) muevePavo(k, t, dt, ver(k));
   const zona = !P.inside && P.x > 270 && P.x < 418 && P.z > -115 && P.z < 235; for (const k of FAUNA.perros) muevePerro(k, t, dt, ver(k), zona);
 });

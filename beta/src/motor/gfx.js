@@ -162,7 +162,7 @@ const cloudTex = (() => {
 const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunCol: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 }, t: { value: 0 }, clouds: { value: cloudTex } };
 const skyDome = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
-  vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position.z = gl_Position.w * .9999999; }',
   fragmentShader: `uniform vec3 top,hor,sunCol,sunDir; uniform float night,t; uniform sampler2D clouds; varying vec3 d;
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
     void main(){ vec3 v = normalize(d); float y = max(v.y,0.), s = max(dot(v,sunDir),0.);
@@ -179,7 +179,8 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 20), new THREE.
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }` }));
-skyDome.renderOrder = -10; skyDome.frustumCulled = false;
+skyDome.renderOrder = 90;      // lo último de lo opaco y en el fondo del todo: solo se pinta el cielo que se ve
+ skyDome.frustumCulled = false;
 
 //        hora, cenit, horizonte, color del sol, intensidad del sol, ambiente
 const SKY = [
@@ -278,4 +279,4 @@ scene.add(hemi, sun, sun.target, skyDome);
 scene.background = new THREE.Color(0x05040a);
 scene.fog = new THREE.Fog(0x8fd8ff, 90, 560);
 
-export { Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowSeg, mat, paint, partsMat, radialTex, seeded, setQuality, skinMat, skyDome, skyU, smooth, softMat, std, sv, unitBox, updateGfx, waterNormal };
+export { Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowSeg, mat, paint, partsMat, radialTex, seeded, setQuality, skinMat, skyDome, skyU, smooth, softMat, std, sun, sv, unitBox, updateGfx, waterNormal };

@@ -26,6 +26,7 @@ import './mundo/palacio.js';
 import './mundo/jardin.js';
 import './mundo/arboleda.js';
 import './mundo/aire.js';
+import './mundo/sombras.js';
 import './mundo/mapa2.js';
 import './vehiculos/modelos_militares.js';
 import './motor/radio.js';

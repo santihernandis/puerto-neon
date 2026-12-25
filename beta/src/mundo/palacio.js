@@ -96,7 +96,7 @@ function construyePalacio(city, addSolid, piedraMapa, arena) {
   losa(X, s1 + 3.4, 17, 6.4, .06, '#d3c6ab'); for (const [w, z, c] of [[14, 6.8, '#c4b799'], [12, 7.3, '#d3c6ab'], [10, 7.8, '#bfb196']]) losa(X, s1 + z, w, .6, .11, c); for (const s of [-1, 1]) { losa(X + s * 8.2, s1 + 3.4, .5, 5.6, .5, '#d8cfbb'); for (const z of [.9, 5.9]) { pi.cyl(X + s * 8.2, .55, s1 + z, .42, .34, 1.1, '#d3c6ab', 10).cyl(X + s * 8.2, 1.35, s1 + z, .3, .62, .6, '#c4b799', 10); } addSolid(X + s * 8.2 - .4, X + s * 8.2 + .4, s1 + .5, s1 + 6.3, 1.2); }
   for (const [x, z] of JARDINERAS) { pi.cyl(x, .3, z, .8, .95, .6, '#a65a3e', 10).cyl(x, .58, z, .82, .82, .1, '#4a382c', 10); addSolid(x - .7, x + .7, z - .7, z + .7, 1.4); }
   construyeLaguna(city, pi, arena); construyeSurtidor(city);
-  const pon = (b, m, som, o) => { const q = b.mesh(m, som); q.matrixAutoUpdate = false; q.renderOrder = o || 0; city.add(q); return q; };
+  const pon = (b, m, som, o) => { const q = b.chunks(m, som, o, o ? 96 : 20); city.add(q); return q; };
   pon(pi, new THREE.MeshLambertMaterial({ map: piedraMapa, vertexColors: true, side: THREE.DoubleSide }), false); pon(fe, M(std({ vertexColors: true, roughness: .45, metalness: .25 }, .9)), true);
   const vm = std({ map: vidriera(), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: .08, metalness: .2, emissive: lin('#ff9d45'), emissiveIntensity: 0 }, 1.5); lampMats.push([vm, .55, 1]); pon(vi, M(vm), false, 2);
 }
