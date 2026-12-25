@@ -23,7 +23,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Templo de Debod, plaza de España y teatro
    - [x] San Francisco, banco, plaza de toros y Cuatro Torres
    - [x] Neptuno, Colón y Puerta de Toledo
-   - [ ] Repaso de fluidez de los monumentos (Cibeles cuesta aún un 18 % más en mínima; el mercado, entre un 13 y un 20 %; la estación, entre un 17 y un 21 %; San Francisco, entre un 11 y un 35 %; el ruedo, entre un 8 y un 15 %; la Puerta de Toledo, entre un 10 y un 18 %; el palacio, un 24 % en alta; medir siempre comprobando que la cámara mira al monumento) en las cuatro calidades
+   - [x] Repaso de fluidez de los monumentos (Cibeles cuesta aún un 18 % más en mínima; el mercado, entre un 13 y un 20 %; la estación, entre un 17 y un 21 %; San Francisco, entre un 11 y un 35 %; el ruedo, entre un 8 y un 15 %; la Puerta de Toledo, entre un 10 y un 18 %; el palacio, un 24 % en alta; medir siempre comprobando que la cámara mira al monumento) en las cuatro calidades
 
 ## Para decidir contigo
 
@@ -37,3 +37,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - `game.js` dividido en piezas; estado y utilidades en `src/nucleo`.
 - Cada variable compartida la cambia solo su dueño; bus de eventos.
 - Archivos en su capa y órdenes hacia arriba por eventos: ninguna capa depende ya de una superior.
+
+## Habitantes (pedido el 25 de diciembre)
+- [ ] Repaso de fallos de la gente de la calle
+- [ ] Comportamiento con motivo visible, reacción proporcional, rasgos propios y memoria breve, sin estorbar al jugador

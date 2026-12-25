@@ -93,12 +93,14 @@ const blobMat = new THREE.MeshBasicMaterial({ color: 0, map: radialTex, transpar
 
 /* ---------- geometría ---------- */
 const lowSeg = n => gfx.low ? Math.max(4, Math.round(n * .55)) : n;
+const CERRADAS = new Set(['BoxGeometry', 'SphereGeometry', 'CylinderGeometry', 'ExtrudeGeometry']);
 class Batch {
-  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.macizos = []; }
   add(geo, color, m) {
     const g = geo.index ? geo.toNonIndexed() : geo;
     if (m) g.applyMatrix4(m);
     const c = color && lin(color), a = g.attributes, n = a.position.count;
+    if (CERRADAS.has(geo.type) && !(geo.parameters && geo.parameters.openEnded) && !(m && m.determinant() < 0)) this.macizos.push([this.p.length / 3, this.p.length / 3 + n]);
     for (const [k, t] of [['position', this.p], ['normal', this.n], ['uv', this.u]]) { const s = a[k].array; for (let i = 0; i < s.length; i++) t.push(s[i]); }
     if (c) for (let i = 0; i < n; i++) this.c.push(c.r, c.g, c.b); else for (const v of a.color.array) this.c.push(v);
     return this;
@@ -127,6 +129,11 @@ class Batch {
     return g;
   }
   // igual que mesh(), pero troceado en cuadros para que solo se dibuje lo que se ve
+  // separa las piezas cerradas, cuya cara de dentro nunca se ve, de las láminas abiertas
+  separa() {
+    const dentro = new Batch(), fuera = new Batch(), pasa = (d, a, e) => { for (const [k, s] of [['p', 3], ['n', 3], ['c', 3], ['u', 2]]) for (let i = a * s; i < e * s; i++) d[k].push(this[k][i]); };
+    let v = 0; for (const [a, e] of this.macizos) { pasa(fuera, v, a); pasa(dentro, a, e); v = e; } pasa(fuera, v, this.p.length / 3); return [dentro, fuera];
+  }
   chunks(material, cast, order, lado) {
     const parts = {}, p = this.p, G = new THREE.Group(), S = lado || 96;
     for (let i = 0; i < p.length; i += 9) {
