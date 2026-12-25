@@ -276,9 +276,9 @@ function buildCity() {
 
   const flat = (map, o) => new THREE.MeshLambertMaterial(Object.assign({ map, vertexColors: true }, o));
   construyeCalzada(B);
-  for (const [b, m] of [[grass, flat(groundTex('#5f7f3c', .35, .7))], [sand, flat(groundTex('#dcc59a', .13, .22))]]) { const g = b.chunks(m, false, 5); g.name = 'terreno'; city.add(g); }      // después de lo que tienen encima: menos píxeles pintados dos veces
+  for (const [b, m] of [[grass, flat(groundTex('#5f7f3c', .35, .7))], [sand, flat(groundTex('#dcc59a', .13, .22))]]) { const g = b.chunks(m, false, 5, gfx.low ? 0 : 280); g.name = 'terreno'; city.add(g); }      // después de lo que tienen encima: menos píxeles pintados dos veces
   city.add(marks.chunks(flat(null, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
-  city.add(props.chunks(flat(null), true), wood.mesh(flat(null), true), leaves.chunks(flat(null, { side: THREE.DoubleSide }), true), shops.chunks(shopMat(), true));
+  city.add(props.chunks(flat(null), true, 0, gfx.low ? 0 : 48), wood.mesh(flat(null), true), leaves.chunks(flat(null, { side: THREE.DoubleSide }), true), shops.chunks(shopMat(), true));
   facades.forEach((b, i) => { const m = b.chunks(facadeMat(i, 11 + i * 7), true, 0); if (i === 0) ponWindowMat(m.material); city.add(m); });
   city.add(shade.chunks(new THREE.MeshBasicMaterial({ color: 0, map: radialTex, transparent: true, opacity: .5, depthWrite: false }), false, 1));
   // agua

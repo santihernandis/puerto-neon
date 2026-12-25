@@ -2,7 +2,7 @@
    La planta viene de datos abiertos; huecos, balcones, portales, tiendas y rótulos son diseño propio con las reglas del barrio. */
 import { escucha } from '../nucleo/eventos.js';
 import { LATINA_CALLES, LATINA_EDIFICIOS, LATINA_ZONAS } from '../contenido/barrio_latina.js';
-import { Batch, M, canvasTex, gfx, groundTex, lampMats, seeded, std } from '../motor/gfx.js';
+import { Batch, M, canvasTex, gfx, groundTex, lampMats, matMate, seeded, std } from '../motor/gfx.js';
 import { lampSpots } from '../motor/luces.js';
 import { PIEZAS, matSuelo } from '../motor/pavimentos.js';
 import { city } from './world.js';
@@ -49,6 +49,7 @@ function lamina(luz) {
     /* barandillas de forja, con fondo transparente */
     const reja = rica => { if (luz) return; const c = '#17181a'; const nb = gfx.low ? 5 : 9; for (let i = 0; i < nb; i++) R(c, i * w / (nb - 1) - 2, 0, 4 + !gfx.low, h); for (const y of [0, h - 16, h * .12]) R(c, 0, y, w, 9); if (rica && !gfx.low) { g.strokeStyle = c; g.lineWidth = 5; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(16 + i * 32, h * .5, 12, 0, 7); g.stroke(); g.beginPath(); g.arc(16 + i * 32, h * .5 - 30, 7, 0, 7); g.arc(16 + i * 32, h * .5 + 30, 7, 0, 7); g.stroke(); } } };
     cel(16, () => reja(false)); cel(17, () => reja(true));
+    cel(20, () => R(luz ? '#000' : '#fff', 0, 0, w, h));      // blanco liso, para piezas sin dibujo
     cel(18, () => { hoja(0, 0, w, h * .72, '#f2eee4', [.24]); R(luz ? '#000' : '#f2eee4', 0, h * .72, w, h * .28); if (!luz) { R('rgba(0,0,0,.16)', 12, h * .77, w - 24, h * .18); R('#f7f4ec', 16, h * .79, w - 32, h * .14); } });
   }, true, true);
 }
@@ -134,7 +135,7 @@ function construyeLatina() {
     /* tejado, chimeneas y buhardillas */
     const P3 = []; for (let i = 0; i < techo.length; i += 9) { const q = [0, 3, 6].map(o => [techo[i + o], H + .02 + techo[i + o + 2], techo[i + o + 1]]); let [a, b, c] = q; const ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]); if (ny < 0) [b, c] = [c, b]; const A2 = Math.abs(ny), U = p => { const gx = pend(a, b, c); return [(p[0] * -gx[1] + p[2] * gx[0]) / 2.2, (p[0] * gx[0] + p[2] * gx[1]) / 2.2]; }; B.teja.quad(a, b, c, c, [U(a), U(b), U(c), U(c)], ['#ffffff', '#f3e6dc', '#e8d8cc'][num % 3]); if (A2 > 3) P3.push([a, b, c, A2]); }
     P3.sort((a, b) => b[3] - a[3]); for (let k = 0; k < Math.min(bajo ? 1 : 3, P3.length); k++) { const [a, b, c] = P3[k], x = (a[0] + b[0] + c[0]) / 3, y = (a[1] + b[1] + c[1]) / 3, z = (a[2] + b[2] + c[2]) / 3, g = seeded(num + k * 7)() * 3; const m4 = new THREE.Matrix4().makeRotationY(g).setPosition(x, y, z); if (k < 2) { B.menudo.add(new THREE.BoxGeometry(.7, 2, .5), '#c39a7c', m4); if (!bajo) for (const s of [-.18, .18]) B.menudo.cyl(x + s, y + 1.16, z, .1, .12, .36, '#a65f3e', 6); } else { B.menudo.cyl(x, y + 1.5, z, .02, .03, 3, '#8a8d90', 4); for (let q = 0; q < 3; q++) B.menudo.box(x, y + 2 + q * .35, z, 1 - q * .22, .03, .03, '#8a8d90'); } }
-    for (const [cx, cz, hw, hd, c, s] of choques) { const X = Math.abs(hw * c) + Math.abs(hd * s), Z = Math.abs(hw * s) + Math.abs(hd * c); solids.push({ x0: cx - X, x1: cx + X, z0: cz - Z, z1: cz + Z, h: H, r: { cx, cz, hw, hd, c, s }, big: true, opaco: H, lote: { x: choques[0][0], z: choques[0][1] } }); }
+    for (const [cx, cz, hw, hd, c, s] of choques) { const X = Math.abs(hw * c) + Math.abs(hd * s), Z = Math.abs(hw * s) + Math.abs(hd * c); solids.push({ x0: cx - X, x1: cx + X, z0: cz - Z, z1: cz + Z, h: H, r: { cx, cz, hw, hd, c, s }, big: true, opaco: H, planta: anillos, lote: { x: choques[0][0], z: choques[0][1] } }); }
   });
   /* suelo de adoquín y arquitectura menuda de la calle */
   LATINA_ZONAS.forEach(Z => { const s = new THREE.Shape(Z.map(p => new THREE.Vector2(p[0], -p[1]))), g = new THREE.ShapeGeometry(s), uv = g.attributes.uv, p = g.attributes.position; g.rotateX(-Math.PI / 2); for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 5, p.getZ(i) / 5); g.translate(0, .045, 0); B.suelo.add(g, '#ffffff'); });
@@ -165,13 +166,15 @@ function plazuela(B) {
   }
 }
 const pend = (a, b, c) => { const n = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])], l = Math.hypot(...n); return l < 1e-3 ? [0, 1] : [n[0] / l, n[1] / l]; };
+const celdaLisa = () => { const i = 20 % COL, j = 20 / COL | 0; return [[i / COL, 1 - (j + 1) / FIL], , [(i + 1) / COL, 1 - j / FIL]]; };
 function pinta(B) {
-  const plano_ = gfx.flat; if (plano_) for (const k of ['p', 'n', 'c', 'u']) for (const v of B.carpN[k]) B.hierro[k].push(v);      // en mínima, ventanas apagadas y rejas van juntas
+  const plano_ = gfx.flat; if (plano_) for (const k of ['p', 'n', 'c', 'u']) for (const v of B.carpN[k]) B.hierro[k].push(v);
+  if (plano_) { const m = B.menudo, h = B.hierro, [[u0, v0], , [u1, v1]] = celdaLisa(); for (const k of ['p', 'n', 'c']) for (const v of m[k]) h[k].push(v); for (let q = 0; q < m.u.length; q += 2) h.u.push((u0 + u1) / 2, (v0 + v1) / 2); m.p.length = 0; }      // en mínima, ventanas apagadas y rejas van juntas
   const map = lamina(false), luz = lamina(true), S = THREE, carp = std({ map, emissiveMap: luz, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, roughness: .42, metalness: .1 }, 1.2), carpN = std({ map, vertexColors: true, roughness: .42, metalness: .1 }, 1.2); lampMats.push([carp, 1, true]);
   const rot = std({ map: laminaMuestras(), vertexColors: true, roughness: .7, emissive: 0xffffff, emissiveIntensity: 0 }, .6); rot.emissiveMap = rot.map; lampMats.push([rot, .35, true]);
-  const media = gfx.flat ? 42 : gfx.low ? 60 : 95, fina = gfx.low ? 12 : gfx.quality === 'alta' ? 30 : 20, pon = (b, m, som, cerca) => { if (!b.p.length || gfx.flat && cerca === fina) return; const g = b.chunks(M(m), som, 0, cerca === fina ? 22 : 36); g.name = 'latina_' + Object.keys(B).find(k => B[k] === b); city.add(g); for (const x of g.children) { x.geometry.computeBoundingSphere(); x.userData.cerca = cerca; CERCA.push(x); } }; CERCA.length = 0;
-  const revoco = std({ map: groundTex('#f4f1ea', .06, .2), vertexColors: true, roughness: .93 }, .7), menudo = std({ vertexColors: true, roughness: .75, side: S.DoubleSide }, .7); pon(B.pared, revoco, true); pon(B.moldura, revoco, false, fina); pon(B.fino, menudo, false, fina); pon(B.carp, carp, false); if (!plano_) pon(B.carpN, carpN, false); pon(B.teja, std({ map: tejaTex(), vertexColors: true, roughness: .9, side: S.DoubleSide }, .6), true); pon(B.menudo, menudo, !gfx.low, media);
-  pon(B.hierro, std({ map, vertexColors: true, roughness: .6, alphaTest: gfx.low ? .5 : .35, side: S.DoubleSide }, .5), false, plano_ ? 0 : media); pon(B.rot, rot, false);
+  const media = gfx.flat ? 42 : gfx.low ? 60 : 95, fina = gfx.low ? 12 : gfx.quality === 'alta' ? 30 : 20, pon = (b, m, som, cerca) => { if (!b.p.length || gfx.flat && cerca === fina) return; const g = b.chunks(M(m), som, 0, cerca === fina ? 22 : b === B.suelo ? 200 : b === B.teja || b === B.rot || b === B.carpN ? 72 : 36); g.name = 'latina_' + Object.keys(B).find(k => B[k] === b); city.add(g); for (const x of g.children) { x.geometry.computeBoundingSphere(); x.userData.cerca = cerca; CERCA.push(x); } }; CERCA.length = 0;
+  const revoco = matMate({ map: groundTex('#f4f1ea', .06, .2), vertexColors: true, roughness: .93 }, .7), menudo = matMate({ vertexColors: true, roughness: .75, side: S.DoubleSide }, .7); pon(B.pared, revoco, true); pon(B.moldura, revoco, false, fina); pon(B.fino, menudo, false, fina); pon(B.carp, carp, false); if (!plano_) pon(B.carpN, carpN, false); pon(B.teja, matMate({ map: tejaTex(), vertexColors: true, roughness: .9, side: S.DoubleSide }, .6), true); pon(B.menudo, menudo, !gfx.low, media);
+  pon(B.hierro, matMate({ map, vertexColors: true, roughness: .6, alphaTest: gfx.low ? .5 : .35, side: S.DoubleSide }, .5), false, plano_ ? 0 : media); pon(B.rot, rot, false);
   { const u = B.suelo.u, k = 5 / PIEZAS.adoquin.m; for (let q = 0; q < u.length; q++) u[q] *= k; pon(B.suelo, matSuelo('adoquin', { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false); }
 }
 // lo menudo solo se dibuja de cerca; y se pinta de delante hacia atrás, para no calcular la luz de lo que queda tapado
