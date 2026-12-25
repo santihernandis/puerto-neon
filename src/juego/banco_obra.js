@@ -4,7 +4,7 @@ import { Batch, M, bx, canvasTex, gfx, glow, lin, mat, seeded, std } from '../mo
 import { floorTex } from '../mundo/world.js';
 import { OX_B, PUE, SAL, altoPuerta, alturaB } from './banco_plano.js';
 // cada planta tiene sus lotes, para no dibujar la que no se ve
-const OB = { mats: {}, base: [], plantas: [{}, {}], grupos: [], luces: [] };
+const OB = { mats: {}, focos: [], plantas: [{}, {}], grupos: [], luces: [] };
 const lote = (n, k) => OB.plantas[n][k] || (OB.plantas[n][k] = new Batch());
 const plantaDe = s => s.y < -1 || s.id === 'escalera' ? 1 : 0;
 
@@ -23,9 +23,8 @@ function materiales() {
   Object.assign(OB.mats, {
     noble: l({ map: T.noble }), oficina: l({ map: T.oficina }), hormigon: l({ map: T.hormigon }), acero: M(std({ map: T.acero, vertexColors: true, roughness: .38, metalness: .35 }, .8)),
     marmol: pul(marmol(), .22), loseta: pul(floorTex('tile', '#9aa5a3'), .5), madera: pul(floorTex('wood', '#8a5f3e'), .45), moqueta: l({ map: floorTex('carpet', '#5a2030') }), cemento: pul(floorTex('tile', '#74797b'), .6),
-    liso: M(std({ vertexColors: true, roughness: .55 }, .7)), metal: M(std({ vertexColors: true, roughness: .3, metalness: .6 }, 1)), techo: new THREE.MeshBasicMaterial({ vertexColors: true }), luz: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+    liso: M(std({ vertexColors: true, roughness: .55 }, .7)), metal: M(std({ vertexColors: true, roughness: .3, metalness: .6 }, 1)), techo: l(), luz: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
   });
-  OB.base = Object.entries(OB.mats).filter(([k]) => k !== 'luz').map(([, m]) => [m, m.color.clone()]);
 }
 const marmol = () => canvasTex(512, 512, (g, w) => {
   const r = seeded(23); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.save(); g.beginPath(); g.rect(i * 256, j * 256, 256, 256); g.clip(); g.fillStyle = (i + j) % 2 ? '#3a4a44' : '#c9c2b2'; g.fillRect(i * 256, j * 256, 256, 256); for (let k = 0; k < 9; k++) { g.strokeStyle = (i + j) % 2 ? 'rgba(210,225,215,.16)' : 'rgba(110,95,75,.2)'; g.lineWidth = 1 + r() * 3; g.beginPath(); let x = i * 256 + r() * 256, y = j * 256; g.moveTo(x, y); for (let q = 0; q < 6; q++) { x += r() * 90 - 45; y += 50; g.lineTo(x, y); } g.stroke(); } g.restore(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.strokeRect(i * 256, j * 256, 256, 256); }
@@ -33,6 +32,8 @@ const marmol = () => canvasTex(512, 512, (g, w) => {
 const ACABADO = { zaguan: ['noble', 'marmol', 2.4], hall: ['noble', 'marmol', 2], gestion: ['noble', 'madera', 3], reunion: ['noble', 'moqueta', 4], direccion: ['noble', 'madera', 3], camara: ['acero', 'cemento', 3], antesala: ['acero', 'cemento', 3], laser: ['acero', 'cemento', 3] };
 const acabado = s => ACABADO[s.id] || (s.y < -1 || s.id === 'escalera' || s.id === 'rellano' ? ['hormigon', 'cemento', 3] : ['oficina', 'loseta', 3.4]);
 
+// [intensidad, separación, color, uno de cada cuántos está fundido]
+const LUZ_SALA = { zaguan: [13, 6, '#ffe6b8', 0], pasillo: [5, 8, '#f2f4e6', 0], control: [5, 6, '#bcd8ff', 0], archivo: [7, 5, '#d6e6df', 3], antecamara: [10, 5.5, '#cfe9f5', 0], laser: [4.5, 8, '#b8d4e6', 0], antesala: [11, 7, '#e2f0f6', 0], camara: [17, 7, '#ffe2a8', 0], direccion: [15, 7, '#ffdca4', 0], rellano: [7, 8, '#dfe9ea', 0], descanso: [11, 6, '#ffe9c4', 0] };
 function paredes(s) {
   const n = plantaDe(s), [mp] = acabado(s), B = lote(n, mp), G = .15, y0 = s.y, y1 = s.y + s.alto, largo = mp === 'noble' || mp === 'oficina' ? 1.5 : 2;
   // cada lado: puntos de izquierda a derecha según se mira la pared desde dentro
@@ -47,8 +48,9 @@ function sueloYTecho(s) {
   lote(n, ms).floor(s.x0, s.x1, s.z0, s.z1, s.y, e);
   lote(n, 'techo').quad([s.x0, y1, s.z1], [s.x0, y1, s.z0], [s.x1, y1, s.z0], [s.x1, y1, s.z1], [[0, 0], [0, 1], [1, 1], [1, 0]], claro);
   if (s.id === 'hall') return;
-  const w = s.x1 - s.x0, d = s.z1 - s.z0, nx = Math.max(1, Math.round(w / 5)), nz = Math.max(1, Math.round(d / 5));      // plafones
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = s.x0 + w * (i + .5) / nx, z = s.z0 + d * (j + .5) / nz; pl.box(x, y1 - .04, z, 1.5, .1, .62, '#8a8d8c'); luz.box(x, y1 - .1, z, 1.36, .04, .48, s.y < -1 ? '#cfe6ee' : '#fff4d8'); }
+  // plafones: los apagados se ven, pero no alumbran
+  const [i_, sep, tono, off] = LUZ_SALA[s.id] || [12, 5.5, s.y < -1 ? '#cfe9f5' : '#fff0d2', 0], w = s.x1 - s.x0, d = s.z1 - s.z0, nx = Math.max(1, Math.round(w / sep)), nz = Math.max(1, Math.round(d / sep));
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = s.x0 + w * (i + .5) / nx, z = s.z0 + d * (j + .5) / nz, si = !off || (i * 3 + j * 2) % off; pl.box(x, y1 - .04, z, 1.5, .1, .62, '#8a8d8c'); (si ? luz : pl).box(x, y1 - .1, z, 1.36, .04, .48, si ? tono : '#6c7478'); if (si) OB.focos.push({ x, y: y1 - .35, z, c: tono, i: i_ }); }
 }
 function escaleraB() {
   const s = SAL.find(q => q.id === 'escalera'), B = lote(1, 'hormigon'), L = lote(1, 'liso'), H = 3.1, G = .15, N = 20;
@@ -57,7 +59,7 @@ function escaleraB() {
   for (const [x, a, b] of [[s.x0 + G, -4, -14], [s.x1 - G, -14, -4]]) { const y = z => alturaB(4, Math.min(z, -4.001)); B.quad([x, y(a) - .3, a], [x, y(b) - .3, b], [x, y(b) + H, b], [x, y(a) + H, a], [uv(a, y(a)), uv(b, y(b)), uv(b, y(b) + H), uv(a, y(a) + H)], '#ffffff', [.75, .75, .95, .95]); }
   lote(1, 'techo').quad([s.x0, H, -4], [s.x0, SOTANO + H, -14], [s.x1, SOTANO + H, -14], [s.x1, H, -4], [[0, 0], [0, 1], [1, 1], [1, 0]], '#62676a');
   for (const x of [2.3, 5.7]) { const g = new THREE.CylinderGeometry(.035, .035, Math.hypot(10, 6), 6); g.rotateX(Math.PI / 2 - Math.atan2(6, 10)); g.translate(x, -3 + 1, -9); lote(1, 'metal').add(g, '#d9a92f'); }
-  for (const z of [-6.5, -11.5]) lote(1, 'luz').box(2.2, alturaB(4, z) + 2.2, z, .08, .3, .9, '#cfe6ee');
+  for (const z of [-6.5, -11.5]) { lote(1, 'luz').box(2.2, alturaB(4, z) + 2.2, z, .08, .3, .9, '#cfe6ee'); OB.focos.push({ x: 2.7, y: alturaB(4, z) + 2.2, z, c: '#cfe9f5', i: 4 }); }
 }
 /* ---------- puertas, arco, láseres y cámaras: lo que se mueve ---------- */
 function puertas(g) {
@@ -94,7 +96,7 @@ function vigilancia() {
   OB.camaras = CAMARAS_B.map(([x, z, y, a, ba, al]) => { const h = alturaB(x, z), n = h < -1 ? 1 : 0, g = new THREE.Group(); g.position.set(x, h + y, z); OB.grupos[n].add(g); bx(g, 0, .12, 0, .1, .3, .1, '#d7dbdc'); const c = new THREE.Group(); c.rotation.order = 'YXZ'; g.add(c); bx(c, 0, 0, .12, .16, .16, .42, '#e8ebeb'); bx(c, 0, 0, .34, .11, .11, .04, '#101418'); const luz = new THREE.MeshBasicMaterial({ color: lin('#ff4b4b'), toneMapped: false }); bx(c, .06, .1, .2, .04, .04, .04, luz);
     const geo = new THREE.CircleGeometry(al, 14, Math.PI / 2 - .42, .84); geo.rotateX(-Math.PI / 2); geo.rotateY(Math.PI); const m = new THREE.MeshBasicMaterial({ color: lin('#ff5a4a'), transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide }), v = new THREE.Mesh(geo, m); v.position.set(x, h + .05, z); v.rotation.y = a; OB.grupos[n].add(v); return { x: x + OX_B, z, a, a0: a, ba, al, c, v, m, luz }; });
 }
-function sirenas() { OB.sirenas = [[-14.6, 5.6, 16], [14.6, 5.6, 16], [0, 2.9, 4.7], [-10, 2.9, 4.7], [12, 2.9, 1.3], [4, SOTANO + 3.3, -14.4], [4, SOTANO + 3, -41.6], [4, SOTANO + 3.9, -42.4], [-5.6, SOTANO + 3.7, -57]].map(([x, y, z]) => { const m = new THREE.MeshBasicMaterial({ color: lin('#5a1518'), toneMapped: false }); const s = bx(OB.grupos[y < 0 ? 1 : 0], x, y, z, .34, .26, .34, m); s.castShadow = false; return m; }); }
+function sirenas() { OB.sirenas = [[-14.6, 5.6, 16], [14.6, 5.6, 16], [0, 2.9, 4.7], [-10, 2.9, 4.7], [12, 2.9, 1.3], [4, SOTANO + 3.3, -14.4], [4, SOTANO + 3, -41.6], [4, SOTANO + 3.9, -42.4], [-5.6, SOTANO + 3.7, -57]].map(([x, y, z]) => { OB.focos.push({ x, y: y - .1, z, i: 24, al: 13, sirena: true }); const m = new THREE.MeshBasicMaterial({ color: lin('#5a1518'), toneMapped: false }); const s = bx(OB.grupos[y < 0 ? 1 : 0], x, y, z, .34, .26, .34, m); s.castShadow = false; return m; }); }
 function cierraObra(g) {
   OB.plantas.forEach((l, n) => { for (const k in l) { const m = new THREE.Mesh(l[k].geo(), OB.mats[k]); m.matrixAutoUpdate = false; OB.grupos[n].add(m); } }); OB.plantas = [{}, {}];
   g.traverse(o => { o.castShadow = o.receiveShadow = false; if (!gfx.flat && o.isMesh) o.receiveShadow = false; });

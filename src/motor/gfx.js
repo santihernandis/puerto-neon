@@ -1,7 +1,9 @@
 /* Motor visual: materiales, texturas generadas, cielo, sol, sombras, agua y luces de noche */
 import { avisa } from '../nucleo/eventos.js';
+import { P } from '../nucleo/estado.js';
 import { camera, scene } from './escena.js';
 import { REL } from './relieve.js';
+import { enciendeSala } from './luz_sala.js';
 const lin = c => new THREE.Color(c).convertSRGBToLinear();
 // quality: nivel actual; flat: materiales baratos sin reflejos; low: geometría y texturas reducidas (se decide al cargar)
 const gfx = { night: 0, envMats: [], renderer: null, quality: 'alta', flat: false, low: false, scale: 1 };
@@ -286,10 +288,10 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
   const n = gfx.night, hor = skyU.hor.value;
   skyDome.visible = !inside; skyDome.position.copy(camera.position);
   scene.environment = gfx.flat ? null : inside || (h > 7.4 && h < 18.3) ? envs.day : (h > 5.9 && h <= 7.4) || (h >= 18.3 && h < 20.5) ? envs.dusk : envs.night;
-  const e = inside ? .45 : 1 - n * .25;
+  const deSala = enciendeSala(inside && P.inside, n, skyU.sunDir.value), e = deSala ? .1 : inside ? .45 : 1 - n * .25;
   if (!gfx.flat) { const a = scene.environment === envs.day ? AMBIENTE.day : scene.environment === envs.dusk ? AMBIENTE.dusk : AMBIENTE.night; if (a) for (const q of ['luz', 'lado', 'bajo']) AMBIENTE[q].value.copy(a[q]).multiplyScalar(.55 * e); }
   if (!gfx.flat) for (const m of gfx.envMats) m.envMapIntensity = m.userData.env * e;
-  if (inside) { sun.color.set(0xfff0dc); sun.intensity = 1.5; hemi.color.set(0xffffff); hemi.groundColor.set(0x776655); hemi.intensity = .75; sv.set(.35, 1, .3).normalize(); scene.fog.color.set(0x05040a); }
+  if (inside) { sun.color.set(0xfff0dc); sun.intensity = 1.5; hemi.color.set(0xffffff); hemi.groundColor.set(0x776655); hemi.intensity = .75; sv.set(.35, 1, .3).normalize(); scene.fog.color.set(0x05040a); if (deSala) { sun.intensity = 0; hemi.intensity = .1; } }
   else {
     sun.color.copy(skyU.sunCol.value); hemi.color.copy(skyU.top.value).lerp(hor, .5); 
     const m = Math.max(hemi.color.r, hemi.color.g, hemi.color.b); hemi.color.multiplyScalar(1 / (m || 1)).lerp(WHITE, .55); hemi.groundColor.setRGB(.28, .25, .22);

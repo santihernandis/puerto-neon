@@ -6,6 +6,7 @@ import { BOTIN_B, CONTROLES, GENTE_B, SOTANO } from '../contenido/banco.js';
 import { P, S, T, armed, camPitch, camYaw, cambia, cops, mission, peds, wanted } from '../nucleo/estado.js';
 import { camera, scene } from '../motor/escena.js';
 import { lin } from '../motor/gfx.js';
+import { LS } from '../motor/luz_sala.js';
 import { curbAt } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
 import { back, closePanel, openPanel } from '../motor/paneles.js';
@@ -14,7 +15,7 @@ import { dropRag, rags } from '../personajes/ragdoll.js';
 import { clerks, talk } from './robos.js';
 import { weaponModel } from './armas.js';
 import { bubble, genio, hablar, nearPed } from '../personajes/gestos.js';
-import { OX_B, PUE, SAL, alturaB, hastaDonde, pasoBanco, puertaB, rumboBanco, salaDe, seguroAqui, tapado_ } from './banco_plano.js';
+import { OX_B, PUE, SAL, alturaB, hastaDonde, pasoBanco, puertaB, rumboBanco, salaDe, seVe, seguroAqui, tapado_ } from './banco_plano.js';
 import { OB, levantaBanco } from './banco_obra.js';
 import { MUE, amuebla, pintaMonitores } from './banco_muebles.js';
 const BK = { id: 'banco', ox: OX_B, oz: 0, W: 56, D: 60, boxes: [], fijas: [], dancers: [], gente: true, vault: { x: OX_B + 4, z: -48.4 }, vivo: false, sus: 0, alarma: false, tomado: {}, golpe: null };
@@ -24,7 +25,7 @@ BK.piso = (x, z) => alturaB(x - OX_B, z); BK.paso = o => pasoBanco(BK, o); BK.ru
 /* ---------- entrar y salir ---------- */
 function preparaBanco(sc, dependiente) { BK.g = new THREE.Group(); BK.g.position.set(OX_B, 0, 0); BK.g.visible = false; sc.add(BK.g); BK.clerk = dependiente; BK.clerkShirt = '#2f6b4f'; dependiente.position.set(OX_B - 4, 0, 7.6); sc.add(dependiente); return BK; }
 BK.alEntrar = () => {
-  if (!OB.grupos.length) { levantaBanco(BK.g, amuebla); BK.boxes = BK.fijas = MUE.cajas; }
+  if (!OB.grupos.length) { levantaBanco(BK.g, amuebla); BK.boxes = BK.fijas = MUE.cajas; BK.focos = OB.focos; BK.luzZ = [-64.5, 30.5]; BK.claraboya = [-8.75, 13.3, 8.75, 19.9, 7.4]; BK.tapaLuz = (a, b) => { const p = salaDe(a.x - OX_B, a.z), q = salaDe(b.x - OX_B, b.z); if (!q) return true; if (p === q) return false; return !p || !p.px.some(d => (d.a === q || d.b === q) && seVe(d)) || tapado_(a, b); }; }
   vaciaBanco(); BK.g.visible = BK.vivo = true; Object.assign(BK, { sus: 0, alarma: false, tarjeta: false, clave: null, uniforme: false, autoriza: false, camOff: 0, laserOff: 0, fuerza: null, golpe: null, visto: 0, arcoT: 0, pt: 0, cd: undefined, codigo: String(1000 + Math.random() * 9000 | 0) }); P.mx = undefined; cambia.camPitch(.24);
   for (const p of PUE) { p.abierta = false; p.probada = false; if (p.hoja || p.eje3) p.k = 0; } if (BK.vaciada && T - BK.vaciada > 600) BK.vaciada = 0;
   for (const f of GENTE_B) empleaB(f);
@@ -64,7 +65,8 @@ function panelVig(on) {
   let e = $('vig'); if (!on) { if (e) e.style.display = 'none'; return; } if (!e) { e = document.createElement('div'); e.id = 'vig'; e.append(document.createElement('b'), document.createElement('i')); $('rob').after(e); }
   const z = zonaB(P), oculto = !BK.alarma && !BK.sus && !z; e.style.display = oculto ? 'none' : 'block'; if (oculto) return; const t = BK.alarma ? 'ALARMA' : BK.sus > .3 ? 'SOSPECHAN' : z ? 'ZONA RESTRINGIDA' : 'TRANQUILO'; if (e.firstChild.textContent !== t) e.firstChild.textContent = t; e.lastChild.style.width = BK.sus * 100 + '%'; e.className = BK.alarma ? 'mal' : BK.sus > .3 ? 'ojo' : '';
 }
-function tiñe(k) { if (BK.k0 === k) return; BK.k0 = k; for (const [m, c] of OB.base) m.color.setRGB(c.r * (1 + k * .25), c.g * (1 - k * .55), c.b * (1 - k * .55)); if (OB.sirenas) for (const m of OB.sirenas) m.color.copy(lin(k > .5 ? '#ff3040' : BK.alarma ? '#a01c26' : '#5a1518')); }
+// con la alarma, las lámparas bajan y mandan las sirenas, que giran
+function tiñe(k) { LS.sirena = k * 1.5; LS.corte = BK.alarma ? .5 : 1; if (OB.sirenas) for (const m of OB.sirenas) m.color.copy(lin(k > .5 ? '#ff3040' : BK.alarma ? '#a01c26' : '#5a1518')); }
 
 /* ---------- gente ---------- */
 BK.viajero = (p, dt) => {
@@ -134,7 +136,7 @@ function updateBanco(dt) {
   const corta = T < BK.laserOff || BK.golpe && BK.golpe.plan !== 'bruto'; OB.haces.forEach((h, i) => { h.visible = !corta && (T + i * .8) % 3 < 1.75; if (h.visible && !P.dead && Math.abs(z - h.z) < .3 && Math.abs(x - 4) < 3 && !(BK.lt > T)) { BK.lt = T + 1.2; S.hp = Math.max(1, S.hp - 8); Snd.metro('cierra'); suenaAlarma('Has cortado un haz láser'); } });
   // arco detector: pita si llevas armas de fuego o de golpe
   const lado = z > 24 ? 1 : 0, arco = puertaB('arco'); if (BK.lado !== undefined && lado !== BK.lado && !lado && Object.keys(S.ammo).some(k => S.ammo[k] > 0) && !(BK.golpe && BK.golpe.plan !== 'bruto')) { BK.arcoT = T + 2.5; Snd.metro('cierra'); const g = peds.find(p => p.room === BK && p.agente && p.f.r.length === 1); if (g && !BK.alarma) { bubble(g, pick(['Pita usted más que un tren. Las manos donde las vea.', 'Eso no son las llaves. No lo saque y tan amigos.', 'Pase, pero le tengo fichado.']), 'ira'); BK.sus = Math.max(BK.sus, .28); } } BK.lado = lado; if (arco.luz) arco.luz.material.color.copy(lin(T < BK.arcoT ? '#ff3040' : '#5fe08a'));
-  if (BK.alarma) { BK.at += dt; if (BK.at % 1.1 < dt) Snd.alarm(); tiñe(.5 + .5 * Math.sin(BK.at * 5.5) > .5 ? 1 : .25); if (!wanted && BK.at > 3) { BK.alarma = false; BK.sus = 0; } } else { tiñe(0); sospecha(dt); }
+  if (BK.alarma) { BK.at += dt; if (BK.at % 1.1 < dt) Snd.alarm(); tiñe(.12 + .88 * Math.pow(.5 + .5 * Math.sin(BK.at * 5.5), 2)); if (!wanted && BK.at > 3) { BK.alarma = false; BK.sus = 0; } } else { tiñe(0); sospecha(dt); }
   for (const p of peds) if (p.room === BK && p.agente && (p.act && /huye|manos|cubre/.test(p.act.k) || p.flee > 0 || p.hp < p.hp0)) { suenaAlarma('Un vigilante ha dado el aviso'); if (peds.includes(p)) alerta(p); break; }
   panelVig(true); if ((BK.pt -= dt) < 0) { BK.pt = .4; if (z < 6 && x > 10 && z > -10) pintaMonitores(monitores); }
 }

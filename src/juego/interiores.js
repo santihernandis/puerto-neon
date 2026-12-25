@@ -1,5 +1,6 @@
 /* Interiores de los locales. */
 import { bx, canvasTex, glow, lin, mat, seeded, std } from '../motor/gfx.js';
+import { cristalCalle } from '../motor/luz_sala.js';
 import { floorTex } from '../mundo/world.js';
 import { makePerson } from '../personajes/persona.js';
 import { makeCar } from '../vehiculos/modelos.js';
@@ -12,6 +13,10 @@ function abstractArt(n) {
 }
 
 const interiors = {};
+// color y fuerza de las lámparas de cada local
+const LUZ_LOCAL = { casa: ['#ffdca8', .85], taberna: ['#ffd29c', 1.4], tablao: ['#ff9d6a', 1.1], casino: ['#ffcf8a', .8], disco: ['#b06cff', .55], catedral: ['#ffdfae', .7], prado: ['#fff0d6', 1], hospital: ['#e6f6ff', 1.25], poli: ['#e2efff', 1.05], armas: ['#ffe2b8', .85], palacio: ['#ffd99a', 1] };
+// luces propias de algunos locales: vidrieras, pista, pantallas, rótulos
+const LUZ_EXTRA = { disco: [-4, 0, 4].map((x, i) => ({ x, y: 1, z: 0, c: ['#ff4fa3', '#3ee6e0', '#ffd166'][i], i: 5 })), casa: [{ x: 4.4, y: 1.9, z: -5.8, c: '#3ee6e0', i: 1.8 }], catedral: [0, 1, 2, 3].flatMap(i => [-1, 1].map(s => ({ x: s * 8.3, y: 2.8, z: -7 + i * 4.6, c: ['#4d8dff', '#ff5964', '#ffd166', '#7dd87d'][i], i: 2.2 }))), churros: [{ x: 0, y: 3.2, z: -6.2, c: '#ffcf8a', i: 5 }], casino: [-3, 0, 3].map(z => ({ x: -6.4, y: 1.6, z, c: '#3ee6e0', i: 1.6 })), hospital: [{ x: 0, y: 3, z: -6.2, c: '#ff6b6b', i: 1.6 }] };
 const oscuro = c => '#' + new THREE.Color(c).lerp(new THREE.Color('#d8d2c6'), .45).multiplyScalar(.8).getHexString();
 function buildInterior(id, idx, scene) {
   if (id === 'banco') return interiors[id] = preparaBanco(scene, makePerson('#2f6b4f', '#333'));
@@ -32,13 +37,15 @@ function buildInterior(id, idx, scene) {
     m.position.set(x, 2.25, z); m.rotation.y = ry; m.receiveShadow = true; g.add(m);
   };
   wall(0, -D / 2, 0, W); wall(0, D / 2, Math.PI, W); wall(-W / 2, 0, Math.PI / 2, D); wall(W / 2, 0, -Math.PI / 2, D);
-  const techo = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({ color: lin(oscuro(theme[1])) })); techo.position.y = 4.5; techo.rotation.x = Math.PI / 2; g.add(techo);
-  for (let i = 0, n = Math.max(2, Math.round(W / 6)); i < n; i++) for (const z of D > 15 ? [-D / 4, D / 4] : [0]) bx(g, -W / 2 + W * (i + .5) / n, 4.46, z, 1.5, .05, .5, glow(id === 'disco' ? '#c77dff' : '#fff1cf'));
-  { const p = glow(id === 'disco' ? '#1a1230' : '#cfe6f5'); bx(g, 0, 1.25, D / 2 - .04, 2.6, 2.5, .06, '#3a2a20'); for (const s of [-1, 1]) bx(g, s * .6, 1.3, D / 2 - .09, 1.05, 2.1, .04, p); }
+  const techo = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshLambertMaterial({ color: lin(oscuro(theme[1])) })); techo.position.y = 4.5; techo.rotation.x = Math.PI / 2; g.add(techo);
+  // plafones del techo y claridad que entra por la puerta: de ahí sale toda la luz de la sala
+  const focos = [{ x: 0, y: 1.6, z: D / 2 - .3, i: 5, dia: true, al: 11 }], [tono, fuerza] = LUZ_LOCAL[id] || ['#ffe9c4', 1]; const nl = Math.max(2, Math.round(W / 7));
+  for (let i = 0; i < nl; i++) for (const z of D > 15 ? [-D / 4, D / 4] : [-.6]) { const x = -W / 2 + W * (i + .5) / nl; bx(g, x, 4.44, z, 1.5, .1, .56, '#8a8d8c'); bx(g, x, 4.38, z, 1.36, .05, .44, glow(tono)); focos.push({ x, y: 4.1, z, c: tono, i: 16 * fuerza }); }
+  { const p = cristalCalle(); bx(g, 0, 1.25, D / 2 - .04, 2.6, 2.5, .06, '#3a2a20'); for (const s of [-1, 1]) bx(g, s * .6, 1.3, D / 2 - .09, 1.05, 2.1, .04, p); }
   bx(g, 0, .03, D / 2 - .6, 3, .05, 1.2, '#2b3a40'); bx(g, 0, .04, D / 2 - .1, 3, .06, .12, glow('#3ee6e0'));
   const boxes = [];
   const furn = (x, z, w, h, d, c, y) => { bx(g, x, y === undefined ? h / 2 : y, z, w, h, d, c); if (y === undefined) boxes.push({ x0: ox + x - w / 2, x1: ox + x + w / 2, z0: z - d / 2, z1: z + d / 2, h }); };
-  const person = (x, z, shirt, ry, who) => { const p = makePerson(shirt, '#333', null, who && { id: who }); p.position.set(x, 0, z); p.rotation.y = ry || 0; g.add(p); return p; };
+  const gente = [], person = (x, z, shirt, ry, who) => { const p = makePerson(shirt, '#333', null, who && { id: who }); p.position.set(x, 0, z); p.rotation.y = ry || 0; g.add(p); gente.push({ x: ox + x, z, room: true, fija: true }); return p; };
   const extra = { dancers: [] };
   if (!['casa', 'disco', 'palacio', 'catedral'].includes(id)) { furn(0, -3.6, 7, 1.15, 1.2, '#5a3d2b'); bx(g, 0, 1.19, -3.6, 7.3, .09, 1.4, '#d8d2c6'); for (let k = -3; k <= 3; k++) bx(g, k * 1.05, .6, -2.98, .9, .8, .04, '#6d4b36'); extra.clerk = person(0, -5.2, id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : theme[1], 0, { taberna: 'chata', poli: 'robles' }[id]); }
 
@@ -100,7 +107,8 @@ function buildInterior(id, idx, scene) {
     for (const [x, c] of [[-5.5, '#e63946'], [5.5, '#ffd166']]) { const car = makeCar('deportivo', c); car.position.set(x, 0, 1); car.rotation.y = x < 0 ? .6 : -.6; g.add(car); boxes.push({ x0: ox + x - 2, x1: ox + x + 2, z0: -1.5, z1: 3.5 }); }
   }
   extra.clerkShirt = id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : id === 'disco' ? '#3ee6e0' : theme[1];
-  return interiors[id] = Object.assign({ id, g, ox, oz, W, D, boxes }, extra);
+  return interiors[id] = Object.assign({ id, g, ox, oz, W, D, boxes, focos: focos.concat(LUZ_EXTRA[id] || []), quietos: gente }, extra);
+
 }
 
 export { buildInterior, interiors };

@@ -69,4 +69,4 @@ function hastaDonde(x, y, z, dx, dy, dz, max, bultos) {      // cuánto se puede
   return Math.max(.2, d - .12);
 }
 
-export { OX_B, PUE, SAL, altoPuerta, alturaB, hastaDonde, pasoBanco, puertaB, rumboBanco, salaDe, seguroAqui, tapado_ };
+export { OX_B, PUE, SAL, altoPuerta, alturaB, hastaDonde, pasoBanco, puertaB, rumboBanco, salaDe, seVe, seguroAqui, tapado_ };

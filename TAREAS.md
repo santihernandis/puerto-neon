@@ -55,3 +55,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - **Fluidez** (hecho): no se dibuja lo tapado por edificios, suelo de media sin reflejos y sombras alternas a pie en media.
 - **La Latina más ligera** (hecho): casas pegadas tratadas como bloque al ocultar, materiales mates sin reflejos en media, terreno y mobiliario mejor agrupados.
 - **Banco de la Villa por dentro** (hecho): 19 salas en dos plantas con sótano, cinco controles, sospecha, alarma, vigilantes, láseres y montacargas. La ficha es `src/contenido/banco.js` (salas, puertas, cámaras, rutinas y botín); el plano, la obra, los muebles y la lógica, `src/juego/banco*.js`. En todos los locales la cámara es libre y los mandos van hacia donde mira.
+- **Luz de interiores** (hecho): cada local declara sus `focos` (lámparas, ventanas, pantallas, sirenas) y `src/motor/luz_sala.js` calcula al entrar un mapa con la luz que llega de cada uno, tapada por paredes y muebles. El sol no alumbra dentro salvo por la claraboya del banco. El metro conserva su luz anterior.
+
+## En cola
+- [ ] **Real Conservatorio Superior de Música de Madrid**, en la calle Doctor Mata 2, junto al Museo Reina Sofía. Primera planta: aula 102, clase de trombón, en la esquina más al oeste del edificio. Tercera planta: sala Tomás Luis de Victoria, donde ensaya la Orquesta Sinfónica. Nada más dentro.
