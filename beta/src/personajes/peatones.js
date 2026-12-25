@@ -26,25 +26,30 @@ import { atiende } from './percepcion.js';
 /* ---------- peatones ---------- */
 const PED_COLORS = TELAS;
 function makeNPC(x, z, shirt, pants, look) {
-  const mesh = makePerson(shirt, pants, null, look); scene.add(mesh); mesh.position.set(x, 0, z);
+  const mesh = makePerson(shirt, pants, null, look); mesh.ropa = [shirt, pants]; scene.add(mesh); mesh.position.set(x, 0, z);
   return { x, z, a: 0, mesh, hp: 60, down: 0, flee: 0, cool: rand(.5, 1.5), speed: 0, phase: rand(0, 9) };
 }
 // cuánta gente hay en la calle según la hora
 const gentio = () => Q().peds * (S.time > 1 && S.time < 6 ? .4 : S.time >= 22.5 || S.time <= 1 || S.time < 7.5 ? .65 : 1);
-const aLaVista = (x, z, d) => d < 95 && Math.abs(angDiff(Math.atan2(x - P.x, z - P.z), camYaw)) < .85 && !blockedLine({ x, z }, P);
+// ¿lo tiene el jugador en pantalla? Nadie aparece ni se quita mientras sea que sí
+const enPantalla = (x, z) => !P.inside && (Math.hypot(x - P.x, z - P.z) < 9 || Math.abs(angDiff(Math.atan2(x - P.x, z - P.z), camYaw)) < 1.15 && !escondido(x, alturaDe(x, z), z, 1.5, 3));
 // la gente aparece donde se la ve: sobre todo en las calles y plazas que rodean al jugador
 const ALREDEDOR = { x: 1e9, z: 0, calles: [], plazas: [] };
 function alrededor() {
   if (Math.hypot(ALREDEDOR.x - P.x, ALREDEDOR.z - P.z) < 12) return ALREDEDOR; Object.assign(ALREDEDOR, { x: P.x, z: P.z, calles: [], plazas: PLAZAS.filter(q => Math.hypot(q[0] - P.x, q[1] - P.z) < Q().pfar + Math.max(q[2], q[3])) });
-  for (const e of EDGES) { const t = Math.min(e.len, Math.max(0, (P.x - e.a.x) * e.dx + (P.z - e.a.z) * e.dz)), d = Math.hypot(e.a.x + e.dx * t - P.x, e.a.z + e.dz * t - P.z), R = Q().pfar + 10; if (d < R) { const m = Math.sqrt(R * R - d * d); ALREDEDOR.calles.push([e, Math.max(0, t - m), Math.min(e.len, t + m)]); for (let k = d < 15 ? 3 : d < 45 ? 1 : 0; k > 0; k--) ALREDEDOR.calles.push(ALREDEDOR.calles[ALREDEDOR.calles.length - 1]); } }
-  return ALREDEDOR;
+  ALREDEDOR.calles = tramosCerca(Q().pfar + 10); return ALREDEDOR;
+}
+// trozos de calle a menos de R metros; los más próximos salen repetidos para que toquen más
+function tramosCerca(R) {
+  const L = []; for (const e of EDGES) { const t = Math.min(e.len, Math.max(0, (P.x - e.a.x) * e.dx + (P.z - e.a.z) * e.dz)), d = Math.hypot(e.a.x + e.dx * t - P.x, e.a.z + e.dz * t - P.z); if (d < R) { const m = Math.sqrt(R * R - d * d), q = [e, Math.max(0, t - m), Math.min(e.len, t + m)]; for (let k = d < 15 ? 4 : d < 45 ? 2 : 1; k > 0; k--) L.push(q); } }
+  return L;
 }
 function spawnPed(far) {
   for (let tries = 0; tries < 50; tries++) {
     let sitio, x, z; const aqui = alrededor(), plz = Math.random() < .3 && aqui.plazas.length && pick(aqui.plazas);
     if (plz) { x = plz[0] + rand(-plz[2], plz[2]); z = plz[1] + rand(-plz[3], plz[3]); if (enCalzada(x, z)) continue; sitio = { plz }; }
     else { const c = aqui.calles.length && pick(aqui.calles); if (!c) return; const e = c[0], a = Math.max(c[1], e.a.cl || 5), b = Math.min(c[2], e.len - (e.b.cl || 5)); if (b - a < 8) continue; const s = e.ped ? 1 : Math.random() < .5 ? 1 : -1, l = rand(-1, 1), q = edgePt(e, rand(a, b), s * andaPor(e, l)); x = q.x; z = q.z; sitio = { e, s, l, dir: Math.random() < .5 ? 1 : -1 }; }
-    const d = Math.hypot(x - P.x, z - P.z); if ((far && (d < 34 || (tries < 40 && aLaVista(x, z, d)))) || d > Q().pfar + 20 || tapado(x, z, .6)) continue;
+    const d = Math.hypot(x - P.x, z - P.z); if ((far && (d < 34 || enPantalla(x, z))) || d > Q().pfar + 20 || tapado(x, z, .6)) continue;
     const of = eligeOficio(), p = makeNPC(x, z, ...vestir(of)); nace(p, of, sitio); p.a = sitio.e ? Math.atan2(sitio.e.dx * sitio.dir, sitio.e.dz * sitio.dir) : rand(0, 6.28); peds.push(p); return;
   }
 }
@@ -55,7 +60,7 @@ function walkTo(p, tx, tz, sp, dt) {
   p.x += Math.sin(h) * v * dt; p.z += Math.cos(h) * v * dt;
 }
 function placeNPC(p, dt) {
-  const vis = p.mesh.visible = dist(p, P) < Q().pfar && !(!p.room && escondido(p.x, alturaDe(p.x, p.z), p.z, 1.5, 3)); if (!vis) return;
+  const vis = p.mesh.visible = dist(p, P) < Q().pfar + 35 && !(!p.room && escondido(p.x, alturaDe(p.x, p.z), p.z, 1.5, 3)); if (!vis) return;
   p.mesh.position.set(p.x, p.room ? pisoDe(p.room, p.x, p.z) : groundH(p.x, p.z), p.z); p.mesh.rotation.set(0, p.a, 0, 'YXZ');
   const tr = tambaleo(p, dt || 0); if (tr) p.mesh.position.x = p.x, p.mesh.position.z = p.z; if (p.hitT > 0) p.hitT -= dt || 0; if (p.golpeo > 0) p.golpeo -= dt || 0; if (p.kick) p.kick = p.mesh.kick = Math.max(0, p.kick - (dt || 0) * 2.6);
   animatePerson(p.mesh, T + p.phase, Math.max(p.speed, tr * 1.3), p.aim); applyPose(p.mesh, p, dt || 0); updateHead(p.mesh, dist(p, P), p.aim || p.thug || p.pose === 'encara' || p.pose === 'molesto' ? 'enfado' : p.pose === 'risa' || p.pose === 'habla' ? 'alegre' : p.pose === 'huye' || p.pose === 'manos' || p.pose === 'miedo' || p.pose === 'cartera' || p.flee > 0 || p.scared || p.hitT > 0 ? 'miedo' : 'neutro', p.flee > 0 ? null : p.mirada ? p.mirada : P, dt); remata(p.mesh, dt || 0, p, p.aim);
@@ -109,4 +114,4 @@ function knock(p, dmg, byPlayer, imp) {
 }
 function ponOUT(v) { return OUT = v; }
 
-export { OUT, PED_COLORS, alrededor, blastImp, gentio, knock, makeNPC, placeNPC, ponOUT, shotImp, spawnPed, updatePeds, walkTo };
+export { OUT, PED_COLORS, blastImp, enPantalla, gentio, knock, makeNPC, placeNPC, ponOUT, shotImp, spawnPed, tramosCerca, updatePeds, walkTo };

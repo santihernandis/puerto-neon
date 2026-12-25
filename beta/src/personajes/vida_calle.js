@@ -5,6 +5,7 @@ import { BAJOS, DICHOS, HABITANTES, MOTIVOS, TELAS } from '../contenido/habitant
 import { P, S, T, cars, peds, wanted } from '../nucleo/estado.js';
 import { bx } from '../motor/gfx.js';
 import { PLAZAS } from '../mundo/alumbrado.js';
+import { pasoAbierto, pidePaso } from '../mundo/semaforos.js';
 import { places } from '../mundo/world.js';
 import { EDGES, METRO, andaPor, edgePt, isWater } from '../mundo/madrid.js';
 import { inSolid, near } from '../motor/colisiones.js';
@@ -41,13 +42,22 @@ function suelta(p) { const v = p.vida; if (v && v.lleva) { if (v.lleva.m.parent)
 
 /* ---------- camino ---------- */
 // al llegar a un cruce se dobla la esquina por la misma acera; cruzar la calle es la excepción y se mira antes
+// extremos del paso de cebra de la calle g junto al cruce n, saliendo del lado s; cada uno por su sitio (l)
+const cebra = (g, n, s, l) => [s, -s].map(k => { const t = n.cl + 1.1 + clamp(l, -1, 1) * .9; return edgePt(g, g.b === n ? g.len - t : t, k * (g.hw + 1.5)); });
+const pisable = q => !enCalzada(q.x, q.z) && !tapado(q.x, q.z, .4);
 function doblar(v) {
   const { e, s, dir, l } = v.sitio, n = dir > 0 ? e.b : e.a, de = acera(e, s, dir > 0 ? e.len - ini(n, e) : ini(n, e), l), op = [];
   for (const f of n.adj) for (const s2 of f.ped ? [1] : [1, -1]) { if (f === e) continue; const d2 = f.a === n ? 1 : -1, a = acera(f, s2, d2 > 0 ? ini(n, f) : f.len - ini(n, f), l); op.push({ f, s2, d2, a, d: Math.hypot(a.x - de.x, a.z - de.z) }); }
-  op.sort((a, b) => a.d - b.d); let o = op[0]; if (op.length > 1 && Math.random() < .22) o = op[1];
+  op.sort((a, b) => a.d - b.d); const cruzaria = op.length > 1 && Math.random() < .3; let o = op[cruzaria ? 1 : 0];
   if (!o) { v.sitio = { e, s, dir: -dir, l }; return; }
-  const cruza = !viaLibre(de, o.a, false); if (n.rb) { const R = Math.max(n.rb + 1.5, Math.hypot(de.x - n.x, de.z - n.z)), a0 = Math.atan2(de.z - n.z, de.x - n.x), da = angDiff(Math.atan2(o.a.z - n.z, o.a.x - n.x), a0), k = Math.ceil(Math.abs(da) / .5); if (Math.abs(da) > 2.2) { v.sitio = { e, s, dir: -dir, l }; return; } for (let i = 1; i < k; i++) v.ruta.push({ x: n.x + Math.cos(a0 + da * i / k) * R, z: n.z + Math.sin(a0 + da * i / k) * R, cruce: cruza }); }
-  v.ruta.push({ x: o.a.x, z: o.a.z, cruce: cruza }); v.sitio = { e: o.f, s: o.f.ped ? 1 : o.s2, dir: o.d2, l };
+  if (n.rb) {
+    const cruza = !viaLibre(de, o.a, false), R = Math.max(n.rb + 1.5, Math.hypot(de.x - n.x, de.z - n.z)), a0 = Math.atan2(de.z - n.z, de.x - n.x), da = angDiff(Math.atan2(o.a.z - n.z, o.a.x - n.x), a0), k = Math.ceil(Math.abs(da) / .5); if (Math.abs(da) > 2.2) { v.sitio = { e, s, dir: -dir, l }; return; }
+    for (let i = 1; i < k; i++) v.ruta.push({ x: n.x + Math.cos(a0 + da * i / k) * R, z: n.z + Math.sin(a0 + da * i / k) * R, cruce: cruza }); v.ruta.push({ x: o.a.x, z: o.a.z, cruce: cruza });
+  } else {      // primera salida a la que se llega por la acera, o cruzando por el paso de la calle en que se está o por el de la calle a la que se va; si no hay, media vuelta
+    let par = null; o = op.slice(cruzaria ? 1 : 0).find(c => viaLibre(de, c.a, false) || (par = [!e.ped && cebra(e, n, s, l), !c.f.ped && cebra(c.f, n, -c.s2, l)].find(q => q && pisable(q[0]) && pisable(q[1]) && viaLibre(de, q[0], false) && viaLibre(q[1], c.a, false)))); if (!o) { v.sitio = { e, s, dir: -dir, l }; return; }
+    if (par) v.ruta.push({ ...par[0], borde: true }, { ...par[1], cruce: true, sem: n.sem || null }); v.ruta.push(o.a);
+  }
+  v.sitio = { e: o.f, s: o.f.ped ? 1 : o.s2, dir: o.d2, l };
 }
 function traza(p) {      // próximo tramo: unas calles y, al final, una parada con motivo
   const v = p.vida, M = MOTIVOS[v.m]; v.ruta = []; v.i = 0; v.para = null; if (!PORTALES) montaPuertas();
@@ -113,9 +123,11 @@ function vive(p, dt) {
   if (!v.ruta.length && !v.para) { traza(p); if (!v.ruta.length && !v.para) { v.sitio = null; p.speed = 0; return; } }
   const q = v.ruta[v.i];
   if (!q) { const k = v.para ? v.para.k : 'movil'; if (k === 'entra') return 'fuera'; if (peds.some(o => o !== p && dist(o, p) < 1.1 && !(o.speed > .3))) { v.ruta = []; v.i = 0; v.para = null; return; } v.t = v.t0 = rand(...M.dura); v.k = k; v.gira = v.para && v.para.dentro ? Math.atan2(-v.para.e.dz * v.para.s, v.para.e.dx * v.para.s) + (/apoyado|come|movil/.test(k) ? Math.PI : 0) : null; if (k === 'come') coge(p, 'bocadillo'); if (k === 'mapa') coge(p, 'mapa'); return; }
-  if (q.cruce && !v.pasa) { if (cars.some(c => Math.abs(c.v) > 3 && Math.hypot(c.x - p.x, c.z - p.z) < 8 + Math.abs(c.v)) || (wanted && Math.hypot(P.x - p.x, P.z - p.z) < 30)) { p.speed = 0; v.espera = (v.espera || 0) + dt; if (v.espera < 7) { p.pose = 'relajado'; return; } } v.pasa = true; v.espera = 0; }
-  const d = guia(p, q.x, q.z, v.ritmo * (q.cruce ? 1.25 : 1), dt); p.pose = v.lleva && v.lleva.k === 'caja' ? 'caja' : v.m === 'prisa' && Math.sin(T * .35 + p.phase * 3) > .93 ? 'reloj' : v.m === 'aburrimiento' && p.phase % 1 < .4 ? 'movil' : null;
-  if (d < (q.puerta ? 1.3 : .85)) { v.i++; v.pasa = false; } else if (p.atasco > 2) { p.atasco = 0; v.ruta = []; v.para = null; if (v.sitio && v.sitio.e) v.sitio.dir *= -1; v.sitio = Math.random() < .5 ? sitioDe(p) : v.sitio; }
+  if (q.sem && !v.pasa) {      // hay semáforo: se espera en la acera, mirando enfrente, hasta que se pone en verde
+    pidePaso(q.sem); if (!pasoAbierto(q.sem)) { p.speed = 0; p.a += angDiff(Math.atan2(q.x - p.x, q.z - p.z), p.a) * Math.min(1, dt * 4); p.pose = v.m === 'prisa' && Math.sin(T * .7 + p.phase * 3) > .5 ? 'reloj' : p.phase % 1 < .35 ? 'movil' : 'relajado'; return; } v.pasa = true; v.cruza = q.sem;
+  } else if (q.cruce && !v.pasa) { if (cars.some(c => Math.abs(c.v) > 3 && Math.hypot(c.x - p.x, c.z - p.z) < 8 + Math.abs(c.v)) || (wanted && Math.hypot(P.x - p.x, P.z - p.z) < 30)) { p.speed = 0; v.espera = (v.espera || 0) + dt; if (v.espera < 7) { p.pose = 'relajado'; return; } } v.pasa = true; v.espera = 0; }
+  const d = guia(p, q.x, q.z, v.ritmo * (q.sem ? 1.4 : q.cruce ? 1.25 : 1), dt); p.pose = v.lleva && v.lleva.k === 'caja' ? 'caja' : v.m === 'prisa' && Math.sin(T * .35 + p.phase * 3) > .93 ? 'reloj' : v.m === 'aburrimiento' && p.phase % 1 < .4 ? 'movil' : null;
+  if (d < (q.puerta ? 1.3 : q.borde ? .45 : .85)) { v.i++; v.pasa = false; v.cruza = null; } else if (p.atasco > 2) { p.atasco = 0; v.cruza = null; v.pasa = false; v.ruta = []; v.para = null; if (v.sitio && v.sitio.e) v.sitio.dir *= -1; v.sitio = Math.random() < .5 ? sitioDe(p) : v.sitio; }
 }
 function parado(p, dt) {
   const v = p.vida; v.t -= dt; p.speed = 0; if (v.gira !== null && v.gira !== undefined) p.a += angDiff(v.gira, p.a) * Math.min(1, dt * 5); else if (v.k === 'vigila') p.a += Math.sin(T * .4 + p.phase) * .5 * dt;
@@ -130,7 +142,7 @@ function corrillos() {
   for (const p of peds) { const v = p.vida; if (!v || !v.sitio || v.t > 0 || p.act || p.flee > 0 || p.keep || !MOTIVOS[v.m].charla || v.charlado > T) continue; const o = peds.find(o => o !== p && o.vida && !(o.vida.t > 0) && !o.act && !(o.flee > 0) && !o.keep && !o.agente && MOTIVOS[o.vida.m].charla && !(o.vida.charlado > T) && dist(o, p) < 2.6 && dist(o, p) > .9 && !enCalzada(o.x, o.z)); if (!o || enCalzada(p.x, p.z)) continue;
     const t = rand(9, 17); for (const [a, b, n] of [[p, o, 0], [o, p, Math.PI]]) Object.assign(a.vida, { t, t0: t, k: 'charla', con: b, turno: n, dicho: T + rand(.3, 4), gira: null, charlado: T + 90 }); return; }
 }
-function retoma(p) { const v = p.vida; if (!v) return; v.ruta = []; v.i = 0; v.para = null; v.t = 0; v.con = null; v.sitio = null; v.pasa = false; }
+function retoma(p) { const v = p.vida; if (!v) return; v.ruta = []; v.i = 0; v.para = null; v.t = 0; v.con = null; v.sitio = null; v.pasa = false; v.cruza = null; }
 const motivoDe = p => p.vida && MOTIVOS[p.vida.m];
 
 /* ---------- posturas propias ---------- */

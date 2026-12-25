@@ -17,7 +17,7 @@ import { preparaOclusion } from '../motor/oclusion.js';
 import { poseRider, spawnCar } from '../vehiculos/vehiculos.js';
 import { renuevaTrafico, spawnTraffic, trafficAI } from '../vehiculos/trafico.js';
 import { moveCar } from '../vehiculos/conduccion.js';
-import { gentio, ponOUT, spawnPed, updatePeds } from '../personajes/peatones.js';
+import { enPantalla, gentio, ponOUT, spawnPed, updatePeds } from '../personajes/peatones.js';
 import { buildPackages, updatePickups } from './objetos.js';
 import { updatePolice } from './policia.js';
 import { buildGunSpots, updateGuns } from './combate.js';
@@ -44,7 +44,7 @@ function update(dt) {
   // el jugador va donde ha quedado su coche en este fotograma; si no, la cámara lo sigue con uno de retraso y el coche tiembla
   if (P.car) { const c = P.car; P.x = c.x; P.z = c.z; P.y = c.y; P.a = c.a; if (c.type === 'moto') poseRider(P.mesh, c); }
   renuevaTrafico(dt);
-  if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 30) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
+  if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 30 && (dist(peds[i], P) > Q().pfar + 60 || !enPantalla(peds[i].x, peds[i].z))) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
   if (peds.length < gentio() && Math.random() < dt * (P.car ? 9 : 4)) spawnPed(true);
   updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); avisa('compañía', dt); updateMetro(dt); updateBanco(dt); updateConserva(dt); avisa('vida', dt); avisa('vecinos', dt); updateFx(dt);
   updateCamera(dt); updateSky(dt);
