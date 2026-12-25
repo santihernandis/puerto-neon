@@ -1,6 +1,8 @@
 /* Modelos de los vehículos (sus características, en src/contenido/vehiculos.js). */
 import { CAR_TYPES } from '../contenido/vehiculos.js';
 import { Batch, M, blobMat, bx, glassMat, paint, partsMat, smooth } from '../motor/gfx.js';
+import { CROMO_C, Malla, NEGRO_C, POR_DEFECTO, chapa, detalles, habitaculo, parche, superficie } from './carroceria.js';
+import { ruedaCoche } from './ruedas.js';
 import { jeepParts, jetParts, propParts, tankParts } from './modelos_militares.js';
 /* ---------- vehículos ---------- */
 
@@ -22,63 +24,34 @@ function sidePart(draw, width, bevel, shape) {
   return smooth(g, 38);
 }
 const poly = (s, pts) => { pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); s.closePath(); };
-const BODIES = {
-  // morro, belt = línea de cintura, [parabrisas abajo, arriba, luneta arriba, abajo], techo
-  sedan: { w: 1.96, nose: .86, hood: 1.02, belt: 1.06, tail: 1.05, glass: [1.02, .22, -.98, -1.72], roof: 1.6, gy: .32 },
-  deportivo: { w: 2.04, nose: .66, hood: .84, belt: .92, tail: 1.0, glass: [.95, -.05, -.8, -1.75], roof: 1.3, gy: .24 },
-  furgo: { w: 2.08, nose: 1.0, hood: 1.18, belt: 1.25, tail: 2.3, glass: [1.75, 1.05, 0, 0], roof: 2.3, gy: .34 },
-};
 const partCache = {};
+/* coche de calle: la ficha (src/contenido/coches.js) pasa por el taller y sale repartida en pintura, cristal, piezas y luces */
 function carParts(type) {
   if (partCache[type]) return partCache[type];
-  const kind = BODIES[type] ? type : type === 'blindado' ? 'furgo' : 'sedan', b = BODIES[kind], van = kind === 'furgo', L = 2.32, wz = 1.42, [g0, g1, g2, g3] = b.glass, W = b.w;
-  const taper = (y, z) => (y > b.belt ? 1 - (y - b.belt) * (van ? .07 : .3) : y < .55 ? .965 : 1) * (1 - .13 * Math.pow(Math.abs(z) / L, 5));
-  const arch = (s, z) => { s.lineTo(z - .5, b.gy); s.absarc(z, .42, .5, Math.PI, 0, true); s.lineTo(z + .5, b.gy); };
-  const body = sidePart(s => {
-    s.moveTo(-L + .06, b.gy + .06); arch(s, -wz); arch(s, wz); s.lineTo(L - .1, b.gy); s.quadraticCurveTo(L + .03, b.gy + .05, L + .02, .58); s.lineTo(L - .02, b.nose - .1); s.quadraticCurveTo(L - .06, b.nose + .02, L - .3, b.nose + .05);
-    if (van) { s.lineTo(g0, b.hood); s.lineTo(g1, b.roof - .1); s.quadraticCurveTo(g1 - .1, b.roof, g1 - .3, b.roof); s.lineTo(-L + .2, b.roof); s.quadraticCurveTo(-L, b.roof, -L, b.roof - .2); }
-    else { s.quadraticCurveTo(1.6, b.hood, g0, b.belt); s.lineTo(g3, b.belt + .02); s.lineTo(-L + .22, b.tail); s.quadraticCurveTo(-L - .02, b.tail - .02, -L, b.tail - .22); }
-    s.lineTo(-L - .02, .6); s.closePath();
-  }, W, .11, taper);
-  const paintB = new Batch().add(body, '#fff'), glass = new Batch(), d = new Batch(), lights = new Batch();
-  const roofLine = [[g1, b.roof], [g2, b.roof - .02]];
-  if (!van) {
-    glass.add(sidePart(s => poly(s, [[g0 + .02, b.belt - .06], [g1, b.roof - .05], [g2, b.roof - .07], [g3, b.belt - .04]]), W - .14, .06, taper), '#fff');
-    // techo y marcos laterales
-    paintB.add(sidePart(s => { s.moveTo(g1 + .08, b.roof - .07); s.quadraticCurveTo((g1 + g2) / 2, b.roof + .09, g2 - .1, b.roof - .09); s.lineTo(g2, b.roof - .1); s.lineTo(g1, b.roof - .1); s.closePath(); }, W - .1, .05, taper), '#fff');
-    for (const sd of [-1, 1]) {
-      const frame = sidePart(s => {
-        poly(s, [[g0 + .06, b.belt - .02], [g1 + .06, b.roof - .03], [g2 - .06, b.roof - .05], [g3 - .04, b.belt]]);
-        const y0 = b.belt + .06, y1 = b.roof - .13, k = y => (y - b.belt) / (b.roof - b.belt), F = y => g0 + (g1 - g0) * k(y) - .13, R = y => g3 + (g2 - g3) * k(y) + .22, m = (g1 + g2) / 2 + .05;
-        const h1 = new THREE.Path(), h2 = new THREE.Path(); poly(h1, [[m + .05, y0], [F(y0), y0], [F(y1), y1], [m + .05, y1]]); poly(h2, [[m - .05, y0], [m - .05, y1], [R(y1), y1], [R(y0), y0]]); s.holes.push(h1, h2);
-      }, .05, 0, () => 1);
-      const p = frame.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, (sd * (W / 2 - .045) + p.getX(i)) * taper(p.getY(i), p.getZ(i))); paintB.add(frame, '#fff');
-    }
-  } else {
-    const n = .02; glass.quad([-W / 2 + .2, b.hood + .1, g0 - .02 + n], [W / 2 - .2, b.hood + .1, g0 - .02 + n], [W / 2 - .28, b.roof - .22, g1 + .1 + n], [-W / 2 + .28, b.roof - .22, g1 + .1 + n], [[0, 0], [1, 0], [1, 1], [0, 1]], '#fff');
-    for (const s of [-1, 1]) { const X = y => s * (W / 2 * taper(y, .8) + .012), a = [X(1.35), 1.35, 1.45], c = [X(1.35), 1.35, .35], e = [X(2), 2, .35], f = [X(2), 2, 1.02], uv = [[0, 0], [1, 0], [1, 1], [0, 1]]; s > 0 ? glass.quad(a, c, e, f, uv, '#fff') : glass.quad(c, a, f, e, uv, '#fff'); }
-    glass.box(0, 1.75, -L - .01, 1.5, .55, .03, '#fff');
-  }
-  const X = W / 2 + .004, xs = [-1, 1];
-  // bajos, pasos de rueda, parachoques, parrilla, matrículas, juntas de puertas, tiradores y retrovisores
-  d.box(0, b.gy + .06, 0, W * .86, .16, L * 2 - .5, '#0e0e10');
-  for (const s of xs) for (const z of [-wz, wz]) d.cyl(s * (W / 2 - .2), .43, z, .49, .49, .3, '#08080a', 18, 'x');
-  d.box(0, .45, L - .01, W * .78, .17, .1, '#141416'); d.box(0, .47, -L + .01, W * .78, .2, .1, '#141416');
-  d.box(0, (b.nose + .5) / 2 + .05, L - .005, W * .42, .13, .06, '#1a1b1d'); for (let k = -3; k <= 3; k++) d.box(k * .11, (b.nose + .5) / 2 + .05, L + .03, .02, .12, .02, '#9da1a5');
-  d.box(0, .47, L + .045, .46, .11, .02, '#e9e6dc'); d.box(0, .68, -L - .03, .46, .11, .02, '#e9e6dc');
-  for (const s of xs) {
-    for (const z of van ? [1.5, .3, -.9] : [.95, g1 / 2 + g2 / 2 + .05, -1.0]) d.box(s * (X - .012), (b.belt + .4) / 2, z, .025, b.belt - .46, .018, '#0c0c0e');
-    for (const z of van ? [.5] : [.2, -.75]) d.box(s * X, b.belt - .14, z - .02, .035, .035, .17, '#aeb2b6');
-    d.box(s * X * .985, b.gy + .1, 0, .06, .1, 1.7, '#141416');
-    d.ball(s * (W / 2 + .09), b.belt + .08, g0 - .2, .1, .07, .07, '#17181a', 8);
-    const hy = b.nose - .1; d.box(s * (W / 2 - .33), hy, L - .06, .46, .17, .16, '#c9cdd0');
-    lights.box(s * (W / 2 - .32), hy, L + .025, .36, .1, .02, '#fff4d8'); lights.box(s * (W / 2 - .33), b.tail > 2 ? 1.05 : b.tail - .16, -L - .035, .42, .12, .03, '#e01020');
-    d.cyl(s * .55, b.gy + .05, -L, .05, .05, .16, '#8b8f93', 8, 'z');
-  }
-  if (type === 'deportivo') { paintB.box(0, 1.25, -2.12, 1.9, .05, .36, '#fff'); for (const s of xs) d.box(s * .7, 1.12, -2.1, .05, .24, .2, '#141416'); d.box(0, .3, L, 1.7, .04, .3, '#141416'); }
-  if (type === 'taxi') { d.box(0, b.roof + .09, -.35, .7, .05, .3, '#1a1a1a'); lights.box(0, b.roof + .2, -.35, .62, .18, .22, '#fff0b0'); for (const s of xs) for (let k = 0; k < 14; k++) d.box(s * (X + .004), b.belt - .3 + (k % 2) * .08, -.95 + k * .14, .012, .08, .14, '#16161a'); }
-  if (type === 'poli') { for (const s of xs) { const g = new THREE.BoxGeometry(.02, .5, 1.8); g.translate(s * (X + .003), .76, -.05); d.add(g, '#e8e8e6'); d.box(s * (X + .016), .82, -.05, .012, .12, 1.5, '#2d4f9a'); } d.box(0, b.roof + .09, -.35, 1.3, .06, .3, '#1a1a1a'); }
-  return partCache[type] = { paint: paintB.geo(), glass: glass.geo(), parts: d.geo(), lights: lights.geo(), wheels: [[-.86, wz], [.86, wz], [-.86, -wz], [.86, -wz]] };
+  const e = { ...POR_DEFECTO, ...(CAR_TYPES[type].m || CAR_TYPES.sedan.m) }, S_ = superficie(e), B = { pintura: new Batch(), cristal: new Batch(), piezas: new Batch(), luces: new Batch() }, ma = new Malla(), d = B.piezas, xs = [-1, 1];
+  chapa(S_, ma); habitaculo(S_, ma);
+  ma.reparte({ chapa: [B.pintura, '#fff'], dos: [d, e.dos || '#f1eee4'], cristal: [B.cristal, '#fff'], goma: [d, NEGRO_C], cromo: [d, CROMO_C] }, 34);
+  detalles(S_, B); const { L, W, roof, gy } = e;
+  if (e.franjas) for (const [z0, z1, y0, y1, c] of e.franjas) for (const s of xs) parche(d, (z, y) => S_.costado(s, z, y, .003 + (c === '#e8e8e6' ? 0 : .003)), Object.assign([[z0, y0], [z1, y0], [z1, y1], [z0, y1]], { fuera: [0, .45, 0] }), c, 8);
+  if (e.letrero) { d.box(0, roof + .045, -.3, .56, .03, .24, '#1a1a1a'); B.luces.box(0, roof + .13, -.3, .5, .14, .17, '#fff0b0'); for (const s of xs) for (let k = 0; k < 14; k++) { const p = S_.costado(s, -.92 + k * .13, .7 + (k % 2) * .065, .006); d.box(p[0], p[1], p[2], .012, .065, .13, '#16161a'); } }
+  if (e.puente) d.box(0, roof + .04, -.3, 1.2, .05, .26, '#1a1a1a');
+  if (e.hoyo) cajaAbierta(e, S_, B);
+  if (e.portones) { const z = -L - .012; d.box(0, (roof + gy) / 2 + .1, z + .03, .012, roof - gy - .5, .03, NEGRO_C); for (const s of xs) { B.cristal.box(s * W * .22, e.belt + (roof - e.belt) * .5, S_.casa(0, .5, e.z[3])[2] + .02, W * .3, (roof - e.belt) * .42, .05, '#fff'); } d.box(.09, e.belt - .06, z, .05, .14, .04, '#22252a'); }
+  if (e.repuesto) { const g = ruedaCoche('acero', e.r * .92, .22, 1).clone(); g.rotateY(Math.PI / 2); g.translate(0, 1.0, -L - .12); mete(d, g); }
+  if (e.portaequipajes) { for (const x of [-.55, 0, .55]) d.box(x, roof + .11, -.6, .05, .03, 1.7, '#a98455'); for (const z of [.2, -.6, -1.4]) d.box(0, roof + .08, z, 1.3, .03, .04, CROMO_C); d.box(-.25, roof + .24, -.75, .6, .24, .8, '#8a3f2c'); d.box(.38, roof + .2, -.4, .4, .16, .6, '#c9b27a'); }
+  if (e.barrotes) for (const s of xs) for (let k = 0; k < 4; k++) d.box(s * (W / 2 - .1), 1.72, .75 + k * .2, .1, .5, .02, '#2a2d30');
+  return partCache[type] = { paint: B.pintura.geo(), glass: B.cristal.geo(), parts: d.geo(), lights: B.luces.geo(), rueda: [e.llanta, e.r, e.rw], ancho: W, largo: L, wheels: [1, -1].flatMap(q => xs.map(s => [s * (W / 2 - e.rw / 2 - .015), q * e.wz])) };
+}
+// copia una geometría ya coloreada dentro de un lote
+function mete(b, g) { const a = g.index ? g.toNonIndexed() : g, q = a.attributes; b.p.push(...q.position.array); b.n.push(...q.normal.array); b.c.push(...q.color.array); for (let i = 0; i < q.position.count; i++) b.u.push(0, 0); }
+// lo que se ve por el hueco del techo: la caja de carga o los asientos
+function cajaAbierta(e, S_, B) {
+  const d = B.piezas, [z0, z1] = e.hoyo, zm = (z0 + z1) / 2, l = z0 - z1, w = S_.media(zm) * 2 - (e.canto || .075) * 2.4, y = S_.lomo(zm), suelo = e.caja ? e.gy + .4 : e.gy + .1, c = e.caja ? '#2a2d30' : '#2b201b';
+  d.box(0, suelo, zm, w + .06, .04, l, c); for (const s of [-1, 1]) { d.box(s * (w / 2 + .01), (suelo + y) / 2, zm, .05, y - suelo + .02, l, c); d.box(s * (w / 2 + .01), y + .012, zm, .09, .03, l, '#17191b'); } for (const z of [z0, z1]) d.box(0, (suelo + y) / 2, z, w + .06, y - suelo + .02, .04, c);
+  if (e.caja) { for (let k = 0; k < 7; k++) d.box((k - 3) * w / 7.4, suelo + .03, zm, .05, .02, l, '#3a3e42'); for (const s of [-1, 1]) { d.box(s * (w / 2 - .1), suelo + .16, -e.wz, .2, .3, .8, c); d.cyl(s * (w / 2 - .06), y + .3, z0 + .06, .028, .028, .62, '#1b1d1f', 8); } d.cyl(0, y + .6, z0 + .06, .028, .028, w - .1, '#1b1d1f', 8, 'x'); return; }
+  const piel = '#7a3f28'; d.box(0, y - .06, z0 - .1, w, .13, .26, '#1c1917');
+  for (const s of [-1, 1]) { const x = s * .36; d.box(x, suelo + .2, zm - .16, .5, .2, .52, piel); const g = new THREE.BoxGeometry(.46, .5, .13); g.rotateX(-.25); g.translate(x, suelo + .47, zm - .46); d.add(g, piel); d.box(x, suelo + .8, zm - .55, .25, .13, .08, piel); const a = new THREE.TorusGeometry(.17, .022, 6, 16, Math.PI); a.translate(x, y + .06, z1 + .06); d.add(a, CROMO_C); d.cyl(x - .17, y, z1 + .06, .022, .022, .14, CROMO_C, 6); d.cyl(x + .17, y, z1 + .06, .022, .022, .14, CROMO_C, 6); }
+  const v = new THREE.TorusGeometry(.17, .018, 6, 18); v.rotateX(-.35); v.translate(.36, y + .02, z0 - .3); d.add(v, '#111214'); d.box(0, suelo + .14, zm, .16, .2, l * .8, '#1c1917');
 }
 const lightMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 const blobGeo = new THREE.PlaneGeometry(1, 1); blobGeo.rotateX(-Math.PI / 2);
@@ -122,18 +95,19 @@ function makeCar(type, color) {
   const g = new THREE.Group(), u = g.userData, P = type === 'moto' ? bikeParts() : type === 'lancha' ? boatParts() : CAR_TYPES[type].heli ? heliParts() : type === 'tanque' ? tankParts() : type === 'caza' ? jetParts() : type === 'avioneta' ? propParts() : type === 'jeep' ? jeepParts() : carParts(type);
   const add = (geo, m, cast) => { const o = new THREE.Mesh(geo, m); o.castShadow = !!cast; o.receiveShadow = !!cast; g.add(o); return o; };
   u.paint = add(P.paint, paint(color), true); add(P.glass, M(glassMat), true); u.detail = [add(P.parts, M(partsMat), true)]; u.fx = [add(P.lights, lightMat)];
-  u.wheels = P.wheels.map(([x, z]) => { const w = add(P.bike ? bikeWheel : carWheel, M(partsMat), P.bike); w.position.set(x, P.bike ? .4 : .42, z); w.rotation.order = 'YXZ'; u.detail.push(w); return w; });
+  const rr = P.rueda ? P.rueda[1] : P.bike ? .4 : .42, gr = x => P.bike ? bikeWheel : P.rueda ? ruedaCoche(...P.rueda, Math.sign(x)) : carWheel;
+  u.wheels = P.wheels.map(([x, z]) => { const w = add(gr(x), M(partsMat), P.bike); w.userData.r = rr; w.position.set(x, rr, z); w.rotation.order = 'YXZ'; u.detail.push(w); return w; });
   if (P.turret) { const t = u.turret = new THREE.Group(); t.position.set(0, 1.7, -.1); const m = new THREE.Mesh(P.turret, paint(color)); m.castShadow = m.receiveShadow = true; t.add(m); g.add(t); }
   if (P.burner) { u.burner = add(P.burner, lightMat); u.burner.visible = false; }
   if (P.prop) { const r = u.rotor = new THREE.Group(); r.position.set(0, 1.4, 3.05); bx(r, 0, 0, 0, 2.6, .2, .05, '#26282b'); bx(r, 0, 0, 0, .2, 2.6, .05, '#26282b'); g.add(r); }
   if (type !== 'lancha' && !CAR_TYPES[type].air) {
-    const b = add(blobGeo, blobMat); b.scale.set(P.bike ? 1.5 : P.turret ? 6 : 3.3, 1, P.bike ? 3.4 : P.turret ? 9.5 : 6.4); b.position.y = .035; b.renderOrder = 1;
+    const b = add(blobGeo, blobMat); b.scale.set(P.bike ? 1.5 : P.turret ? 6 : P.ancho ? P.ancho * 1.68 : 3.3, 1, P.bike ? 3.4 : P.turret ? 9.5 : P.largo ? P.largo * 2.76 : 6.4); b.position.y = .035; b.renderOrder = 1;
   }
-  if (type === 'poli') { const y = 1.75; u.red = bx(g, -.36, y, -.35, .55, .14, .26, new THREE.MeshBasicMaterial({ color: 0xff1020, toneMapped: false })); u.blue = bx(g, .36, y, -.35, .55, .14, .26, new THREE.MeshBasicMaterial({ color: 0x1040ff, toneMapped: false })); u.fx.push(u.red, u.blue); u.red.castShadow = u.blue.castShadow = false; }
+  if (type === 'poli') { const y = CAR_TYPES.poli.m.roof + .12; u.red = bx(g, -.33, y, -.3, .5, .12, .22, new THREE.MeshBasicMaterial({ color: 0xff1020, toneMapped: false })); u.blue = bx(g, .33, y, -.3, .5, .12, .22, new THREE.MeshBasicMaterial({ color: 0x1040ff, toneMapped: false })); u.fx.push(u.red, u.blue); u.red.castShadow = u.blue.castShadow = false; }
   if (CAR_TYPES[type].heli) { const r = new THREE.Group(); r.position.set(0, 3.25, -.3); for (let k = 0; k < 2; k++) { const b = bx(r, 0, 0, 0, 9.4, .04, .3, '#26282b'); b.rotation.y = k * Math.PI / 2; } bx(r, 0, 0, 0, .5, .14, .5, '#55585c'); g.add(r); u.rotor = r; }
   return g;
 }
 
 const isAir = c => !!(c && c.t.air);
 
-export { BODIES, blobGeo, isAir, lightMat, makeCar, partCache, poly, sidePart };
+export { blobGeo, isAir, lightMat, makeCar, partCache, poly, sidePart };

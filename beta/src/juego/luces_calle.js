@@ -6,7 +6,7 @@ import { alturaDe, pendiente } from '../motor/relieve.js';
 import { gfx } from '../motor/gfx.js';
 import { ANCHO, LUZ_MAX, LZ, RAYOS, destello, lampSpots, lzFin, lzMalla, lzMat, lzVer, mancha, medidaLuces, montaDestellos, montaFarolillos, portales } from '../motor/luces.js';
 import { farolasPlaza } from '../mundo/alumbrado.js';
-import { BODIES, lightMat } from '../vehiculos/modelos.js';
+import { lightMat } from '../vehiculos/modelos.js';
 import { blockedLine, inSolid, near } from '../motor/colisiones.js';
 import { spot } from './militar.js';
 function montaLuces() {
@@ -29,7 +29,7 @@ function montaLuces() {
 /* ---------- cada fotograma ---------- */
 const lzV = new THREE.Vector3(), lzM = new THREE.Vector3(); let lzT = 0, lzK = 0;
 const conFaros = c => (c.driver || c.ai || c === P.car) && !c.dead && !c.flat && !c.t.air && c.type !== 'lancha' && (c.mesh.visible || c.tapado);
-const alturaFaro = c => c.type === 'moto' ? .95 : BODIES[c.type] ? BODIES[c.type].nose - .1 : c.t.big ? 1.2 : .9;
+const alturaFaro = c => c.type === 'moto' ? .95 : c.t.m ? c.t.m.yn - .1 : c.t.big ? 1.2 : .9;
 function rayosDe(c, fx, fz) {      // hasta dónde llega cada rayo antes de dar con una pared u otro coche
   const R = c.rayos || (c.rayos = new Float32Array(RAYOS).fill(30)), max = 46;
   for (let i = 0; i < RAYOS; i++) { const a = c.a + (i / (RAYOS - 1) - .5) * 2 * ANCHO, X = Math.sin(a), Z = Math.cos(a); let d = 1.5; for (; d < max; d += d < 14 ? 1.2 : 2.2) { const x = fx + X * d, z = fz + Z * d; if (near(x, z).some(s => s.h > 1.2 && inSolid(s, x, z))) break; if (cars.some(o => o !== c && o.y < 2 && Math.abs(o.x - x) < 2.4 && Math.abs(o.z - z) < 2.4 && dist(o, { x, z }) < 1.3 && Math.abs(o.x - fx) + Math.abs(o.z - fz) > 2.6)) { d += 1.4; break; } } R[i] = Math.min(max, d + .9); }
@@ -47,7 +47,7 @@ function updateLuces(cam, t, inside) {
   for (const c of lista) {
     i++; const poli = c.type === 'poli' && wanted && c.driver && !c.dead; if (c.burn) mancha(S_, c.x, c.z, 13, [0, 0, 0, .7 + Math.random() * .4]);
     const on = conFaros(c); if (!on && !poli) continue;
-    const s = Math.sin(c.a), q = Math.cos(c.a), moto = c.type === 'moto', z0 = moto ? 1.02 : 2.3, fx = c.x + s * z0, fz = c.z + q * z0, al0 = alturaDe(c.x, c.z), y = al0 + c.mesh.position.y + alturaFaro(c) + (c.sp || 0) * z0, pit = (c.sp || 0) - Math.min(0, c.tilt || 0) + Math.atan(pendiente(c.x, c.z, s, q, 1.5)), cerca = dentro(c.x, c.z, 30);
+    const s = Math.sin(c.a), q = Math.cos(c.a), moto = c.type === 'moto', z0 = moto ? 1.02 : c.t.m ? c.t.m.L : 2.3, fx = c.x + s * z0, fz = c.z + q * z0, al0 = alturaDe(c.x, c.z), y = al0 + c.mesh.position.y + alturaFaro(c) + (c.sp || 0) * z0, pit = (c.sp || 0) - Math.min(0, c.tilt || 0) + Math.atan(pendiente(c.x, c.z, s, q, 1.5)), cerca = dentro(c.x, c.z, 30);
     if (on && cerca && C.n / ((RAYOS - 1) * 3) < LUZ_MAX - 1) {
       if (!c.rayos || (lzK + i) % 5 === 0) rayosDe(c, fx, fz);
       // con el morro arriba el haz llega más lejos y se aclara; al frenar se acorta

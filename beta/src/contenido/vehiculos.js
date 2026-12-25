@@ -16,6 +16,6 @@ const CAR_TYPES = {
   blindado: { max: 24, acc: 9, turn: 1.9, hp: 420, name: 'Furgón blindado', pintura: '#46544c' },
 };
 // colores del tráfico
-const PAINT = ['#e63946', '#3a86ff', '#8338ec', '#06d6a0', '#f4a261', '#ffffff', '#2b2d42', '#ff70a6'];
+const PAINT = ['#f2f2ef', '#c9ccce', '#8d9296', '#3a3e43', '#16181b', '#1f3f6e', '#a81e28', '#2f6f63', '#d08a3a'];
 
 export { CAR_TYPES, PAINT };

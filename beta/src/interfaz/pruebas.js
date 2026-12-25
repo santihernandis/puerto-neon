@@ -1,17 +1,20 @@
 /* Navegador de pruebas: empieza cualquier misión, vecino, ocurrencia o lugar sin tocar la partida guardada */
-import { $ } from '../nucleo/utiles.js';
+import { $, dist } from '../nucleo/utiles.js';
 import { escucha, exitCar, releaseAll, save, toast } from '../nucleo/eventos.js';
 import { WEAPONS } from '../contenido/armas.js';
+import { CAR_TYPES } from '../contenido/vehiculos.js';
+import { COCHES } from '../contenido/coches.js';
 import { CAST } from '../contenido/personajes.js';
 import { NET, P, S, TEST, cambia, cars, mate, mission, paused, peds, started, taxi, wanted } from '../nucleo/estado.js';
 import { places } from '../mundo/world.js';
 import { interiors } from '../juego/interiores.js';
-import { METRO, isWater } from '../mundo/madrid.js';
+import { METRO, edgeBy, edgePt, isWater } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
 import { back, closePanel, openPanel } from '../motor/paneles.js';
 import { collide } from '../motor/colisiones.js';
+import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
 import { clearWanted } from '../juego/policia.js';
-import { dressPlayer } from '../juego/jugador.js';
+import { dressPlayer, enterCar } from '../juego/jugador.js';
 import { enter, leave } from '../juego/acciones.js';
 import { MISSIONS, START, failMission, finishMission, startMission, target } from '../juego/encargos.js';
 import { rags } from '../personajes/ragdoll.js';
@@ -53,6 +56,7 @@ function pruebaVida(id) {
   S.vera = true; S.hero = v.who ? 0 : 1; dressPlayer(); swapHero(v); marca('o' + id);
 }
 function pruebaLugar(n, x, z, id) { if (!preparaPrueba(n, 'l', () => pruebaLugar(n, x, z, id))) return; dressPlayer(); if (id) enter(place(id)); else { P.x = x; P.z = z; collide(P, .55, 0); } }
+function pruebaCoche(k) { if (!preparaPrueba(CAR_TYPES[k].name, 'c' + k, () => pruebaCoche(k))) return; dressPlayer(); const e = edgeBy('RNE', 'RTE'), p = edgePt(e, e.len * .3, e.hw * -.5); for (const c of [...cars]) if (dist(c, p) < 14) removeCar(c); P.x = p.x; P.z = p.z; const c = spawnCar(k, p.x, p.z, Math.atan2(-e.dx, -e.dz)); cambia.camYaw(c.a); enterCar(c); }
 function pruebaMetro(m) { if (!preparaPrueba('Metro · ' + m.name, 'l', () => pruebaMetro(m))) return; dressPlayer(); entraMetro(m); }
 // junto al objetivo actual, con el vehículo si vas en uno
 function irAlObjetivo() {
@@ -83,6 +87,7 @@ function openNav() {
   });
   else if (TEST.tab === 'vecinos') VECINOS.forEach((v, i) => ficha(['v' + i + 0, 'v' + i + 1, 'v' + i + 2].every(k => hechas[k]) && (hechas['V' + i] = 1) && 'V' + i, CAST[v.id][0], [0, 1, 2].filter(n => hechas['v' + i + n]).length + ' de 3 capítulos probados', [0, 1, 2].map(n => ['Capítulo ' + (n + 1), () => pruebaVecino(i, n)])));
   else if (TEST.tab === 'vidas') for (const h of [0, 1]) { el('h2', 'Al cambiar a ' + HERO[h]); for (const v of VIDAS.filter(k => k.who === h)) ficha('o' + v.id, v.n, '«' + v.di + '»', [['Ver', () => pruebaVida(v.id)]]); }
+  else if (TEST.tab === 'coches') for (const k of Object.keys(CAR_TYPES).filter(q => CAR_TYPES[q].m && CAR_TYPES[q].clase || q === 'deportivo')) { const t = CAR_TYPES[k]; ficha('c' + k, t.name, (t.clase || 'Deportivo') + ' · ' + Math.round(t.max * 3.6) + ' km/h' + (t.price ? ' · ' + t.price + ' € en Autos Goya' : ''), [['Conducir', () => pruebaCoche(k)]]); }
   else { ficha('', 'Bajar al metro', '', METRO.map(m => [m.name, () => pruebaMetro(m)])); ficha('', 'Aparecer en la calle', '', LUGARES.map(([n, x, z]) => [n, () => pruebaLugar(n, x, z)])); ficha('', 'Aparecer dentro', '', places.filter(p => interiors[p.id]).map(p => [p.name, () => pruebaLugar(p.name, 0, 0, p.id)])); }
   $('navEsc').style.display = TEST.tab === 'historia' ? '' : 'none'; box.scrollTop = 0;
 }
@@ -92,7 +97,8 @@ $('navClose').onclick = closeNav; $('testBtn').onclick = () => { if (!paused) op
 $('playTest').onclick = openNav;
 // enlaces directos: #pruebas, #mision-7, #vida-trono, #metro-1
 function rutaPrueba() {
-  const [, k, id] = location.hash.match(/^#(pruebas|mision|vida|metro)(?:-([a-z0-9-]+))?$/) || []; if (!k) return; if (k === 'pruebas') return openNav(); if (k === 'metro') { const m = METRO[(id || 1) - 1] || METRO[0], b = $('playTest'); b.textContent = '🧪 PROBAR: metro de ' + m.name; b.classList.add('main'); $('play').classList.remove('main'); b.onclick = () => pruebaMetro(m); return; }
+  const [, k, id] = location.hash.match(/^#(pruebas|mision|vida|metro|coche)(?:-([a-z0-9-]+))?$/) || []; if (!k) return; if (k === 'pruebas') return openNav(); if (k === 'metro') { const m = METRO[(id || 1) - 1] || METRO[0], b = $('playTest'); b.textContent = '🧪 PROBAR: metro de ' + m.name; b.classList.add('main'); $('play').classList.remove('main'); b.onclick = () => pruebaMetro(m); return; }
+  if (k === 'coche') { if (!COCHES[id]) { TEST.tab = 'coches'; return openNav(); } const b = $('playTest'); b.textContent = '🧪 PROBAR: ' + COCHES[id].name; b.classList.add('main'); $('play').classList.remove('main'); b.onclick = () => pruebaCoche(id); return; }
   const v = k === 'vida' && VIDAS.find(q => q.id === id), n = id - 1; if (!v && !(k === 'mision' && MISSIONS[n])) return openNav();
   const b = $('playTest'); b.textContent = '🧪 PROBAR: ' + (v ? v.n : MISSIONS[n].name); b.classList.add('main'); $('play').classList.remove('main'); b.onclick = () => v ? pruebaVida(id) : pruebaMision(n);
 }

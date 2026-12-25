@@ -11,7 +11,7 @@ import { burst, particle } from '../motor/efectos.js';
 import { throwRider } from './vehiculos.js';
 import { PED_COLORS, blastImp, makeNPC } from '../personajes/peatones.js';
 import { act, dice, genio, huir, sentir } from '../personajes/gestos.js';
-const MASA = { moto: .3, deportivo: .9, furgo: 1.8, blindado: 2.6, jeep: 1.7, tanque: 25, heli: 1.5, helimil: 3, caza: 4 }, masa = c => MASA[c.type] || 1;
+const MASA = { moto: .3, deportivo: .9, furgo: 1.8, blindado: 2.6, jeep: 1.7, tanque: 25, heli: 1.5, helimil: 3, caza: 4 }, masa = c => MASA[c.type] || c.t.masa || 1;
 const fina = new WeakMap(), dv = new THREE.Vector3();
 // parte los triángulos grandes para que la chapa pueda doblarse; el criterio por arista evita grietas
 function tessel(geo, max) {
@@ -29,7 +29,7 @@ function dent(c, x, z, nx, nz, sp) {
   if (sp < 5 || c.type === 'tanque' || c.type === 'lancha' || !c.mesh.visible || c.dead || T - (c.dentT || -9) < .12) return; c.dentT = T;
   const u = c.mesh.userData, s = Math.sin(c.a), k = Math.cos(c.a), rx = x - c.x, rz = z - c.z, lx = rx * k - rz * s, lz = rx * s + rz * k, ax = nx * k - nz * s, az = nx * s + nz * k, big = Math.min(1, (sp - 4) / 24), depth = (.1 + big * .5) * (c.type === 'moto' ? .3 : c.t.gun || c.type === 'blindado' ? .5 : 1), R = .8 + big * 1.1, low = gfx.low || gfx.flat;
   // el centro del golpe se pega a la carrocería
-  const hw = c.type === 'moto' ? .35 : 1, hl = c.type === 'moto' ? 1 : 2.25, cx = clamp(lx, -hw, hw), cz = clamp(lz, -hl, hl), cy = .75;
+  const hw = c.type === 'moto' ? .35 : c.t.m ? c.t.m.W / 2 : 1, hl = c.type === 'moto' ? 1 : c.t.m ? c.t.m.L : 2.25, cx = clamp(lx, -hw, hw), cz = clamp(lz, -hl, hl), cy = .75;
   if (!u.golpes) u.golpes = { orig: [], n: 0 }; const G = u.golpes; if (G.n++ > 14) return;
   const parts = c.mesh.children.filter(o => o.isMesh && o.geometry && [u.paint, u.detail[0], u.fx[0]].includes(o) || (o.isMesh && o.material === M(glassMat)));
   for (const o of parts) {

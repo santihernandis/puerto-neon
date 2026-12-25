@@ -13,7 +13,7 @@ import { PED_COLORS } from '../personajes/peatones.js';
 import { startRag } from '../personajes/ragdoll.js';
 /* ---------- vehículos ---------- */
 function spawnCar(type, x, z, a, color) {
-  const mesh = makeCar(type, color || CAR_TYPES[type].pintura || pick(PAINT));
+  const mesh = makeCar(type, color || CAR_TYPES[type].pintura || pick(CAR_TYPES[type].colores || PAINT));
   mesh.rotation.order = 'YXZ';
   scene.add(mesh);
   const c = { type, t: CAR_TYPES[type], x, z, y: 0, a, v: 0, hp: CAR_TYPES[type].hp, mesh, driver: null, ai: null, burn: 0, dead: 0, vy: 0, airT: 0, color: '#' + mesh.userData.paint.material.color.clone().convertLinearToSRGB().getHexString() };

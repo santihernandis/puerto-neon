@@ -1,6 +1,7 @@
 /* Bucle principal, arranque de la ciudad y de la partida. */
 import { clamp, dist } from '../nucleo/utiles.js';
 import { aporta, avisa, reune, toast } from '../nucleo/eventos.js';
+import { CAR_TYPES } from '../contenido/vehiculos.js';
 import { P, S, T, cambia, cars, cops, peds, waypoint } from '../nucleo/estado.js';
 import { ponRenderer, scene } from '../motor/escena.js';
 import { Q, gfx, initGfx } from '../motor/gfx.js';
@@ -60,7 +61,7 @@ function parkedCars() {
   put('sedan', 'SBE TRI', .7, -1, '#3a86ff'); put('moto', 'SBE TRI', .6, -1, '#ff4fa3'); put('taxi', 'SOL CAN', .5, 1); put('deportivo', 'COL VEL', .6, -1, '#ffd166'); put('poli', 'TRI QUE', .62, 1); put('furgo', 'TIR LAV', .3, -1); put('moto', 'LAT PTO', .4, 1, '#06d6a0'); put('sedan', 'ATO RSE', .3, 1); put('moto', 'ALC RNE', .6, 1, '#ff8c42');
   spawnCar('lancha', 67, 312, 0, '#ffffff'); { const b = { x: 212, z: -330 }; spawnCar('heli', b.x + 40, b.z + 12, 0); }
   for (const [t, x, z, a, col] of PARKED2) spawnCar(t, x, z, a, col).keep = true;
-  S.garage.forEach((type, i) => spawnCar(type, ...GARAGE(i), '#c77dff'));
+  S.garage.forEach((type, i) => spawnCar(type, ...GARAGE(i), CAR_TYPES[type].colores ? CAR_TYPES[type].colores[0] : '#c77dff'));
 }
 function initGame(canvas) {
   initGfx(canvas); ponRenderer(gfx.renderer);

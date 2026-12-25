@@ -124,7 +124,7 @@ function moveCar(c, dt) {
   if (c.det !== det) { c.det = det; for (const d of c.mesh.userData.detail) d.visible = det; }
   if (!show) return;
   const steer = -(c.st || 0) * .45;
-  c.mesh.userData.wheels.forEach((w, i) => { w.rotation.x += c.v * dt / .42; if (i < c.mesh.userData.wheels.length / 2) w.rotation.y += (steer - w.rotation.y) * Math.min(1, dt * 10); });
+  c.mesh.userData.wheels.forEach((w, i) => { w.rotation.x += c.v * dt / w.userData.r; if (i < c.mesh.userData.wheels.length / 2) w.rotation.y += (steer - w.rotation.y) * Math.min(1, dt * 10); });
   if (c.type === 'poli' && c.mesh.userData.red) { const f = wanted && c.driver && Math.floor(T * 5) % 2; c.mesh.userData.red.visible = !wanted || !!f; c.mesh.userData.blue.visible = !wanted || !f; }
 }
 

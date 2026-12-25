@@ -12,7 +12,9 @@ const APOYO = {
   poli: { b: .9, h: .62, m0: .72, m1: 1.05, par: 9 }, furgo: { b: .85, h: 1.05, m0: .9, m1: 1.16, par: 5 }, blindado: { b: .95, h: 1.15, m0: .9, m1: 1.1, par: 4 }, jeep: { b: .9, h: .95, m0: .8, m1: 1.16, par: 7 },
   moto: { b: .85, h: .65, m0: .85, m1: .95, par: 12 }, lancha: { b: 1.5, h: .5, m0: .14, m1: .2, par: 3.2 }, tanque: { b: 1.6, h: .9, m0: .5, m1: .6, par: 6 },
 };
-const G = 20, CAJA = { b: .95, h: .72, k2: 1.9 }, VIA = .8, apoyo = c => APOYO[c.type] || APOYO.sedan, inercia = q => (q.b * q.b + q.h * q.h) * 2.1;
+// los coches con ficha solo dicen media vía y altura del peso: cuanto más alto, más agarra para lo que haría falta para volcar
+const deFicha = ({ ap: [b, h] }) => { const k = clamp((h / b - .5) / .7, 0, 1); return { b, h, m0: .66 + .22 * k, m1: .9 + .26 * k, par: 10 - 5 * k }; };
+const G = 20, CAJA = { b: .95, h: .72, k2: 1.9 }, VIA = .8, apoyo = c => APOYO[c.type] || (c.t.ap ? APOYO[c.type] = deFicha(c.t) : APOYO.sedan), inercia = q => (q.b * q.b + q.h * q.h) * 2.1;
 const vuelca = c => !c.t.air && !c.t.big && c.type !== 'moto' && c.type !== 'lancha' && !c.flat;
 /* aceleración lateral máxima. A dos ruedas queda poca goma en el suelo: solo un poco más de la justa para seguir levantándose, y así da tiempo a corregir */
 const agarre = c => {
