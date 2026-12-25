@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.BETA='ccfcc7f';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
+<script>window.BETA='972310b';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
 <title>BETA · Madrid Neón</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="stylesheet" href="estilos/juego.css?v=ccfcc7f">
+<link rel="stylesheet" href="estilos/juego.css?v=972310b">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -40,31 +40,49 @@
 <div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
 <script src="librerias/three.min.js"></script>
-<script src="src/motor/gfx.js?v=ccfcc7f"></script>
-<script src="src/motor/luces.js?v=ccfcc7f"></script>
-<script src="src/mundo/fachadas.js?v=ccfcc7f"></script>
-<script src="src/mundo/world.js?v=ccfcc7f"></script>
-<script src="src/mundo/madrid.js?v=ccfcc7f"></script>
-<script src="src/mundo/mapa2.js?v=ccfcc7f"></script>
-<script src="src/interfaz/radio.js?v=ccfcc7f"></script>
-<script src="src/motor/audio.js?v=ccfcc7f"></script>
-<script src="src/vehiculos/choques.js?v=ccfcc7f"></script>
-<script src="src/juego/game.js?v=ccfcc7f"></script>
-<script src="src/personajes/ragdoll.js?v=ccfcc7f"></script>
-<script src="src/juego/robos.js?v=ccfcc7f"></script>
-<script src="src/vehiculos/militar.js?v=ccfcc7f"></script>
-<script src="src/juego/contenido.js?v=ccfcc7f"></script>
-<script src="src/juego/armas.js?v=ccfcc7f"></script>
-<script src="src/personajes/rostro.js?v=ccfcc7f"></script>
-<script src="src/historia/cine.js?v=ccfcc7f"></script>
-<script src="src/personajes/gestos.js?v=ccfcc7f"></script>
-<script src="src/historia/historia.js?v=ccfcc7f"></script>
-<script src="src/online/online.js?v=ccfcc7f"></script>
-<script src="src/personajes/vecinos.js?v=ccfcc7f"></script>
-<script src="src/mundo/metro.js?v=ccfcc7f"></script>
-<script src="src/personajes/vidas.js?v=ccfcc7f"></script>
-<script src="src/interfaz/pruebas.js?v=ccfcc7f"></script>
-<script src="src/interfaz/ui.js?v=ccfcc7f"></script>
-<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA ccfcc7f</div>
+<script src="src/nucleo/utiles.js?v=972310b"></script>
+<script src="src/nucleo/estado.js?v=972310b"></script>
+<script src="src/motor/escena.js?v=972310b"></script>
+<script src="src/motor/gfx.js?v=972310b"></script>
+<script src="src/motor/luces.js?v=972310b"></script>
+<script src="src/mundo/fachadas.js?v=972310b"></script>
+<script src="src/mundo/world.js?v=972310b"></script>
+<script src="src/mundo/madrid.js?v=972310b"></script>
+<script src="src/mundo/mapa2.js?v=972310b"></script>
+<script src="src/interfaz/radio.js?v=972310b"></script>
+<script src="src/motor/audio.js?v=972310b"></script>
+<script src="src/vehiculos/choques.js?v=972310b"></script>
+<script src="src/juego/guardado.js?v=972310b"></script>
+<script src="src/motor/colisiones.js?v=972310b"></script>
+<script src="src/motor/efectos.js?v=972310b"></script>
+<script src="src/vehiculos/vehiculos.js?v=972310b"></script>
+<script src="src/vehiculos/trafico.js?v=972310b"></script>
+<script src="src/vehiculos/danos.js?v=972310b"></script>
+<script src="src/vehiculos/conduccion.js?v=972310b"></script>
+<script src="src/personajes/peatones.js?v=972310b"></script>
+<script src="src/juego/objetos.js?v=972310b"></script>
+<script src="src/juego/policia.js?v=972310b"></script>
+<script src="src/juego/combate.js?v=972310b"></script>
+<script src="src/juego/jugador.js?v=972310b"></script>
+<script src="src/juego/acciones.js?v=972310b"></script>
+<script src="src/juego/encargos.js?v=972310b"></script>
+<script src="src/juego/camara.js?v=972310b"></script>
+<script src="src/juego/bucle.js?v=972310b"></script>
+<script src="src/personajes/ragdoll.js?v=972310b"></script>
+<script src="src/juego/robos.js?v=972310b"></script>
+<script src="src/vehiculos/militar.js?v=972310b"></script>
+<script src="src/juego/contenido.js?v=972310b"></script>
+<script src="src/juego/armas.js?v=972310b"></script>
+<script src="src/personajes/rostro.js?v=972310b"></script>
+<script src="src/historia/cine.js?v=972310b"></script>
+<script src="src/personajes/gestos.js?v=972310b"></script>
+<script src="src/historia/historia.js?v=972310b"></script>
+<script src="src/online/online.js?v=972310b"></script>
+<script src="src/personajes/vecinos.js?v=972310b"></script>
+<script src="src/mundo/metro.js?v=972310b"></script>
+<script src="src/personajes/vidas.js?v=972310b"></script>
+<script src="src/interfaz/pruebas.js?v=972310b"></script>
+<script src="src/interfaz/ui.js?v=972310b"></script>
+<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA 972310b</div>
 </body>
 </html>
