@@ -1,8 +1,8 @@
 /* Navegador de pruebas: empieza cualquier misión, vecino, ocurrencia o lugar sin tocar la partida guardada */
 'use strict';
-const TEST = { on: false, back: null, tab: 'historia', que: '', otra: null };
 const probadas = () => { try { return JSON.parse(localStorage.getItem('madridNeonPruebas')) || {}; } catch (e) { return {}; } };
 function marca(id) { const m = probadas(); m[id] = 1; try { localStorage.setItem('madridNeonPruebas', JSON.stringify(m)); } catch (e) { /* sin almacenamiento */ } }
+escucha('probada', marca);
 const clon = o => JSON.parse(JSON.stringify(o));
 // deja el mundo limpio y una copia de la partida lista para la prueba
 function preparaPrueba(que, id, otra) {

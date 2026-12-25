@@ -26,13 +26,12 @@ function tuneItems(c, item) {
 }
 
 /* ---------- trucos ---------- */
-let moon = false;
 function openCheats() {
   const go = f => () => { closePanel(); f(); }, off = NET.on, drop = t => () => { const a = P.a; if (P.car || P.inside) return toast('Hazlo a pie y en la calle'); spawnCar(t, P.x + Math.sin(a) * 9, P.z + Math.cos(a) * 9, a + Math.PI / 2); };
   openPanel('Trucos', off ? 'Los trucos se desactivan en el modo online.' : 'Sin remordimientos.', [
     { t: '🔫 Todas las armas', off, f: go(() => { for (const k in WEAPONS) if (k !== 'punos') giveWeapon(k); S.weapon = 'metra'; toast('Arsenal completo'); }) }, { t: '❤️ Salud y chaleco', off, f: go(() => { S.hp = S.armor = 100; }) }, { t: '👮 Quitar a la policía', off, f: go(clearWanted) },
-    { t: '⭐ Cinco estrellas', off, f: go(() => crime(100)) }, { t: '🏎️ Deportivo', off, f: go(drop('deportivo')) }, { t: '🛡️ Tanque', off, f: go(drop('tanque')) }, { t: '🚁 Helicóptero', off, f: go(drop('heli')) }, { t: `🌙 Gravedad lunar: ${moon ? 'sí' : 'no'}`, off, f: go(() => { moon = !moon; }) }, { t: '🌅 Avanzar 6 horas', off, f: go(() => { S.time = (S.time + 6) % 24; }) }, back('Volver')]);
+    { t: '⭐ Cinco estrellas', off, f: go(() => crime(100)) }, { t: '🏎️ Deportivo', off, f: go(drop('deportivo')) }, { t: '🛡️ Tanque', off, f: go(drop('tanque')) }, { t: '🚁 Helicóptero', off, f: go(drop('heli')) }, { t: `🌙 Gravedad lunar: ${moon ? 'sí' : 'no'}`, off, f: go(() => { cambia.moon(!moon); }) }, { t: '🌅 Avanzar 6 horas', off, f: go(() => { S.time = (S.time + 6) % 24; }) }, back('Volver')]);
 }
 
 /* ---------- salto acrobático ---------- */
-function stunt(c, t) { if (c !== P.car || t < .75) return; const n = Math.round(t * 120); earn(n); S.bestJump = Math.max(S.bestJump || 0, t); toast(`¡Salto acrobático!\n${t.toFixed(1)} s en el aire · +${n} €`); }
+escucha('salto', function stunt(c, t) { if (c !== P.car || t < .75) return; const n = Math.round(t * 120); earn(n); S.bestJump = Math.max(S.bestJump || 0, t); toast(`¡Salto acrobático!\n${t.toFixed(1)} s en el aire · +${n} €`); });

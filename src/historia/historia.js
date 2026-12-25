@@ -1,6 +1,5 @@
 /* Historia: diálogos, compañera, misiones por actos y el atraco planificado */
 'use strict';
-const VERA_LOOK = { id: 'vera' };
 const CAST = {
   nico: ['Nico Salcedo', '#ff8fc0'], vera: ['Vera Montoya', '#8dff9a'], chata: ['La Chata', '#ffd166'], cangrejo: ['El Cangrejo', '#ff8c42'], marques: ['El Marqués', '#ff5964'], robles: ['Inspectora Robles', '#7db4ff'],
   wifi: ['Tito Wifi', '#3ee6e0'], maruja: ['Maruja', '#e3b8ff'], bruno: ['Bruno Motores', '#c9c4b8'], paca: ['Paca, la castañera', '#e0a060'], julian: ['Julián, el guitarrista', '#7dd87d'], samira: ['Samira, la repartidora', '#ffb84a'], anselmo: ['Don Anselmo', '#cfe0ff'], vecino: ['Vecino', '#ffffff'],
@@ -8,9 +7,9 @@ const CAST = {
 /* ---------- diálogos ---------- */
 let scene_ = null;
 // lines: [quién, texto] o {choice:[[texto, función]]}
-function talkScene(lines, done) {
-  if (P.car) P.car.v *= .2; scene_ = { lines, i: -1, done }; cambia.paused(true); releaseAll(); Radio.frame(0, true); Snd.engine(-1); Snd.siren(0); $('dlg').classList.add('on'); cineStart(lines); nextLine();
-}
+escucha('escena', function talkScene(lines, done) {
+  if (P.car) P.car.v *= .2; scene_ = { lines, i: -1, done }; cambia.paused(true); releaseAll(); Radio.frame(0, true, true); Snd.engine(-1); Snd.siren(0); $('dlg').classList.add('on'); cineStart(lines); nextLine();
+});
 function nextLine() {
   const s = scene_; if (!s) return; const l = s.lines[++s.i];
   cineLine(l); if (!l) { scene_ = null; cineEnd(); $('dlg').classList.remove('on'); cambia.paused(false); if (s.done) s.done(); return; }
@@ -29,7 +28,6 @@ function sub(who, text) { const c = CAST[who]; $('sub').innerHTML = ''; const b 
 /* ---------- compañera ---------- */
 const mate = { x: 0, z: 0, a: 0, mesh: null, speed: 0, cool: 0, phase: 3, ride: false, hero: -1, hitT: 0, wait: 0, adios: 0 };
 const hasMate = () => S.vera && !S.veraGone;
-function heroMesh(h) { const o = OUTFITS[S.outfit]; return h ? makePerson('#3f5a43', '#2b2b33', '#d9c08a', VERA_LOOK) : makePerson(o.shirt, o.pants, '#2b1b12'); }
 function dressMate() {
   if (mate.mesh) scene.remove(mate.mesh); mate.hero = S.hero ? 0 : 1; mate.mesh = heroMesh(mate.hero); scene.add(mate.mesh);
   const g = weaponModel('pistola'); g.scale.setScalar(.72); g.visible = false; mate.gun = g; mate.mesh.userData.hand.add(g);
@@ -221,3 +219,6 @@ function clearBags() { for (const b of bags) scene.remove(b); bags.length = 0; }
 // escena en la taberna: La Chata comenta cómo va la historia
 const CHATA = ['El que trabaja aquí come aquí. Lo del paquete sigue en pie.', 'Cuentan que hay un coche rojo muy mal aparcado.', 'Esa chica conduce como si la persiguiera alguien. Y suele perseguirla alguien.', 'En el Rastro andan revueltos con Los Cangrejos.', 'El Marqués… Ese no compra casas, compra miedos.', 'Mañana abro a las siete. Pase lo que pase.', 'Para pelear con uno así hace falta dinero. Mucho.', 'Vera tiene algo dentro que no cuenta. Dale tiempo.', 'Las cosas grandes, en la pizarra. Que luego se olvidan.', 'Comed algo antes. Los golpes, con el estómago lleno.', 'Ya falta poco, hijos.', 'Míralos. Y yo que no daba un duro por vosotros.', 'Cuarenta y un años abriendo a las siete. Y los que queden.'];
 function ponSubT(v) { return subT = v; }
+
+escucha('montar', () => scene.add(hoop, ring));
+escucha('compañía', updateMate);

@@ -62,7 +62,6 @@ function updatePeds(dt) {
   }
 }
 let OUT = [];      // gente en la calle, recalculada una vez por fotograma
-const outdoors = () => peds.concat(cops.filter(k => !k.room), guards.filter(g => g.mesh && !g.down && !cops.includes(g)), netPlayers(), clerks.filter(c => !c.room && !c.down));
 const shotImp = (a, b, f) => { const d = dist(a, b) || 1; return { x: (b.x - a.x) / d * f, y: f * .18, z: (b.z - a.z) / d * f, kind: 'shot' }; };
 const blastImp = (a, b) => { const d = Math.max(.6, dist(a, b)), f = 11 - Math.min(7, d); return { x: (b.x - a.x) / d * f, y: 4 + f * .45, z: (b.z - a.z) / d * f, kind: 'blast' }; };
 function knock(p, dmg, byPlayer, imp) {

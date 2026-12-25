@@ -10,6 +10,10 @@ for (const f of F) for (const r of info[f].through) { const n = r.identifier.nam
 // capas de docs/ARQUITECTURA.md: cada una solo debería usar las de su nivel o inferiores
 const NIVEL = { nucleo: -1, motor: 0, mundo: 1, vehiculos: 2, personajes: 2, juego: 3, historia: 4, online: 5, interfaz: 5 }, capa = f => f.split('/')[1], sube = (f, d) => NIVEL[capa(d)] > NIVEL[capa(f)];
 let atras = 0; const pares = new Set(); for (const f in usos) for (const d in usos[f]) if (sube(f, d)) { atras += usos[f][d].size; pares.add(capa(f) + ' → ' + capa(d)); }
+// nombres que nadie define: fallarían al jugar
+const NAVEGADOR = new Set('document THREE window localStorage innerHeight innerWidth speechSynthesis SpeechSynthesisUtterance OfflineAudioContext Peer requestAnimationFrame location addEventListener matchMedia'.split(' ')), sueltos = [];
+for (const f of F) for (const r of info[f].through) { const n = r.identifier.name; if (!def[n] && !NAVEGADOR.has(n) && !(n in globalThis)) sueltos.push(n + ' en ' + f); }
+if (sueltos.length) { console.log('FALLA: sin definir', [...new Set(sueltos)]); process.exit(1); }
 const largo = Math.max(...F.map(f => fs.readFileSync(path.join(RAIZ, f), 'utf8').split('\n').length));
 const x = { globales: Object.keys(def).length, llamadasHaciaArriba: atras, capasInvertidas: pares.size, escritasDesdeOtraCapa: Object.keys(ajenas).filter(n => [...ajenas[n]].some(f => capa(f) !== capa(def[n]))).length, lineasDelMayor: largo };
 if (process.argv.includes('--detalle')) { for (const f of F) for (const d in usos[f] || {}) console.log(sube(f, d) ? '↑' : ' ', f, '→', d, [...usos[f][d]].join(' ')); for (const n in ajenas) console.log('escrita desde fuera', n, '(' + def[n] + ') ←', [...ajenas[n]].join(' ')); }

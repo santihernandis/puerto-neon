@@ -46,6 +46,6 @@ function finishMission() {
     cambia.mission(null); if (d.side) { S.favors++; if (d.win) d.win(); } else S.mission++;
     earn(pay); Snd.win(); S.rep = Math.min(100, S.rep + 1);
     const msg = `${d.side ? 'ENCARGO COMPLETADO' : 'MISIÓN SUPERADA'}${pay ? `\n+${pay} €` : ''}` + (!d.side && S.mission === MISSIONS.length ? '\n¡La isla de Madrid es vuestra!' : ''), out = typeof d.outro === 'function' ? d.outro(m) : d.outro;
-    const fin = () => { toast(msg, 4); save(); }; if (TEST.on && !m.forzada) marca(TEST.id); out ? talkScene(out, fin) : fin();
+    const fin = () => { toast(msg, 4); save(); }; if (TEST.on && !m.forzada) avisa('probada', TEST.id); out ? talkScene(out, fin) : fin();
 }
 function target() { return mission ? mission.target : taxi ? taxi.target : waypoint; }

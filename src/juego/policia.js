@@ -3,17 +3,17 @@
 /* ---------- policía ---------- */
 const STARS = [12, 30, 52, 74, 94];      // delitos acumulados que hacen falta para cada estrella
 let report = null;
-function crime(n) {
+escucha('delito', function crime(n) {
   cambia.heat(Math.min(100, heat + n)); cambia.hidden(0);
   let w = 0; while (w < 5 && heat >= STARS[w]) w++;
   if (w > wanted) { cambia.wanted(w); toast('★ Te busca la policía'); Radio.event(w > 2 ? 'muchas' : 'estrellas'); }
-}
+});
 // delitos menores: solo cuentan si alguien los ve y se decide a llamar
-function maybeCrime(n, base) {
+escucha('sospecha', function maybeCrime(n, base) {
   const law = cops.some(k => dist(k, P) < 45) || cars.some(c => c.type === 'poli' && c.driver && c !== P.car && dist(c, P) < 45 && !blockedLine(c, P)), eyes = peds.filter(p => !p.thug && dist(p, P) < 22).length;
   const chance = law ? .85 : clamp(base + eyes * .05 - (S.time > 22 || S.time < 6 ? .1 : 0), .08, .55);
   if (Math.random() < chance && !report) report = { n, t: law ? .3 : rand(2.5, 6), law };
-}
+});
 function clearWanted() {
   cambia.wanted(0); cambia.heat(0); cambia.hidden(0); report = null;
   for (const c of cops) if (!c.soldier) scene.remove(c.mesh); cambia.cops([]);
@@ -25,12 +25,12 @@ function makeCop(x, z, car) {
   const g = weaponModel('pistola'); g.scale.setScalar(.72); k.mesh.userData.hand.add(g); cops.push(k); return k;
 }
 // los agentes bajan por los lados del coche patrulla
-function getOut(c) {
+escucha('agente', function getOut(c) {
   c.chase.out = true; c.driver = null; c.v = 0;
   for (const s of wanted > 1 ? [1, -1] : [1]) {
     const k = makeCop(c.x + Math.cos(c.a) * 2 * s, c.z - Math.sin(c.a) * 2 * s, c); collide(k, .5, 0); k.cool = rand(.8, 1.6);
   }
-}
+});
 // un agente abre la puerta y saca al jugador del vehículo
 function dragOut(k) {
   const c = P.car; c.v = 0; exitCar(true);

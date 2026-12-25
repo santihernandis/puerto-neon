@@ -101,7 +101,7 @@ const Radio = (() => {
   function sintonia(M, t, style) { const base = { dembow: 67, neon: 64, techno: 48, patio: 65 }[style]; [0, 4, 7, 12].forEach((n, i) => { M.pluck(t + i * .11, base + n, .3, .16, style === 'techno' ? 'sawtooth' : 'triangle', 4000); }); M.clap(t + .5, .3); M.voice(t + .55, base + 12, .6, .24, 'a', base + 5); return 1.3; }
 
   /* ---------- programación en directo ---------- */
-  let M = null, st = 1, on = false, cur = null, next = 0, i = 0, count = 0, talk = null, line = '', lineT = 0, cola = null, cool = 0, volver = null, tocadas = {};
+  let escena = false, M = null, st = 1, on = false, cur = null, next = 0, i = 0, count = 0, talk = null, line = '', lineT = 0, cola = null, cool = 0, volver = null, tocadas = {};
   let voices = localStorage.getItem('neonVoces') !== '0'; const duckTo = v => { if (M && M.bus) M.bus.gain.setTargetAtTime(v, M.ac.currentTime, .12); };
   const can = () => voices && window.speechSynthesis && window.SpeechSynthesisUtterance;
   function calla() { talk = null; line = ''; if (window.speechSynthesis) speechSynthesis.cancel(); duckTo(.6); }
@@ -122,11 +122,12 @@ const Radio = (() => {
     event(k) { if (on && !ST[st].off && cool <= 0 && NOTICIA[k]) { cola = k; cool = 45; volver = 1.5; } },
     // se llama varias veces por segundo desde el audio
     tick(ac, out) {
-      if (!on || ST[st].off || scene_) return; if (!M || M.ac !== ac) { M = mesa(ac, out); M.bus.gain.value = .6; } if (!cur) pincha();
+      if (!on || ST[st].off || escena) return; if (!M || M.ac !== ac) { M = mesa(ac, out); M.bus.gain.value = .6; } if (!cur) pincha();
       const now = ac.currentTime, sp = 60 / cur.song[3] / 4; if (next < now) next = now + .05;
       while (next < now + .25) { paso(M, ST[st].style, cur.song, cur.mot, i, next, sp); i++; next += sp; if (i >= BARS * 16 || (ST[st].habla && i >= 16 * 16)) { siguiente(); break; } }
     },
-    frame(dt, quiet) {
+    frame(dt, quiet, enEscena) {
+      escena = !!enEscena;
       cool -= dt; if (!on) return; if (quiet) { if (talk) calla(); return; }
       if (cola && (volver -= dt) <= 0) { const hs = Object.keys(ST[st].hosts || {}); calla(); dilo([[hs[0], rnd(NOTICIA[cola])]]); cola = null; } if (talk && (talk.k < 0 || (talk.t -= dt) <= 0)) frase();
       if (M && Math.random() < dt * 2) M.bus.gain.setTargetAtTime(talk ? .2 : .6, M.ac.currentTime, .15);

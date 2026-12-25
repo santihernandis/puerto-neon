@@ -1,5 +1,10 @@
 /* Choques con el mundo: rejilla de obstáculos, empujes y líneas de visión. */
 'use strict';
+const solids = [];      // {x0,x1,z0,z1,h,r}: r es la caja girada, si lo está
+function inSolid(s, x, z, pad) {
+  pad = pad || 0; if (x < s.x0 - pad || x > s.x1 + pad || z < s.z0 - pad || z > s.z1 + pad) return false;
+  if (!s.r) return true; const r = s.r, dx = x - r.cx, dz = z - r.cz; return Math.abs(dx * r.c + dz * r.s) < r.hw + pad && Math.abs(-dx * r.s + dz * r.c) < r.hd + pad;
+}
 /* ---------- colisiones ---------- */
 let grid = [];
 const cellKey = (i, j) => (i + 64) * 256 + j + 64, EMPTY = [];

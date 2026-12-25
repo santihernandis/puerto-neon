@@ -1,10 +1,10 @@
 /* Dinero, paquetes escondidos y otros objetos que se recogen. */
 'use strict';
 /* ---------- objetos ---------- */
-function dropMoney(x, z, amount) {
+escucha('botín', function dropMoney(x, z, amount) {
   const m = new THREE.Mesh(unitBox, glow('#4ade80')); m.scale.set(.8, .35, .5); m.position.set(x, .8, z); scene.add(m);
   pickups.push({ x, z, m, amount, life: 25 });
-}
+});
 const PKG_SPOTS = [[-272, -160], [-90, 58], [344, 188], [60, 318], [306, -240], [165, -306], [-60, 190], [344, 95], [-500, 40], [-230, -30]];
 let pkgs = [];
 function buildPackages() {
@@ -30,4 +30,4 @@ function updatePickups(dt) {
     }
   }
 }
-function earn(n) { S.money += n; if (n > 0) Snd.coin(); }
+escucha('cobro', function earn(n) { S.money += n; if (n > 0) Snd.coin(); });
