@@ -272,3 +272,7 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
   waterNormal.offset.set(t * .012, t * .02);
   if (!inside) { hemi.intensity *= 1 - n * .3; sun.intensity *= 1 - n * .35; } updateLuces(camera, t, inside);
 }
+
+scene.add(hemi, sun, sun.target, skyDome);
+scene.background = new THREE.Color(0x05040a);
+scene.fog = new THREE.Fog(0x8fd8ff, 90, 560);

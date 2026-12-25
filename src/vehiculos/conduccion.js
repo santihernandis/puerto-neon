@@ -1,0 +1,107 @@
+/* Conducir y mover cualquier vehículo, con sus choques. */
+'use strict';
+function driveCar(c, dt) {
+  const t = c.t, sick = c.ko ? .22 : c.burn ? .55 : 1;
+  if (canFire(c)) vehicleFire(c, dt);
+  if (t.plane) drivePlane(c, dt);
+  else if (t.heli) {
+    const up = input.a ? 1 : input.b ? -1 : 0;
+    c.y = clamp(c.y + up * 14 * dt, 0, 130);
+    const air = c.y > .5;
+    c.v += clamp((air ? -input.y * t.max : 0) - c.v, -t.acc * dt, t.acc * dt);
+    if (air) c.a -= input.x * t.turn * dt;
+    c.mesh.userData.rotor.rotation.y += dt * 30;
+    c.mesh.rotation.x = c.v * .006;
+  } else if (c.airT > .12) {
+    c.a -= input.x * .8 * dt;     // en pleno salto apenas se gobierna
+  } else {
+    const gas = input.a ? 1 : input.y < -.55 ? 1 : 0, brake = input.b ? 1 : input.y > .6 ? 1 : 0;
+    if (gas) c.v += (c.v < 0 ? 30 : t.acc * (S.hero ? 1.2 : 1) * (1 - Math.max(0, c.v) / (t.max * sick) * .75)) * dt;
+    else if (brake) c.v -= (c.v > 0 ? 34 : t.acc * .7) * dt;
+    else c.v -= c.v * .7 * dt;
+    c.v = c.v > t.max * sick ? Math.max(t.max * sick, c.v - 26 * dt) : Math.max(c.v, -10);
+    const hand = input.c && c.type !== 'lancha';
+    if (hand) c.v -= c.v * 1.3 * dt;
+    const grip = t.big ? .55 : clamp(Math.abs(c.v) / 9, 0, 1) * (1 - Math.abs(c.v) / t.max * .35);
+    c.a -= input.x * t.turn * (S.hero ? 1.12 : 1) * grip * Math.sign(c.v || 1) * (hand ? 1.7 : 1) * dt;
+    if (hand && Math.abs(c.v) > 12) particle(c.x - Math.sin(c.a) * 2, .2, c.z - Math.cos(c.a) * 2, '#ddd', .5, 0, 1, 0, .5);
+    if (c.type === 'moto') c.mesh.rotation.z = input.x * grip * .4;
+    if (c.type === 'lancha') {
+      c.mesh.rotation.x = -Math.abs(c.v) * .004;
+      if (Math.abs(c.v) > 6) particle(c.x - Math.sin(c.a) * 3.5, .1, c.z - Math.cos(c.a) * 3.5, '#eaffff', .6, rand(-2, 2), 2, rand(-2, 2), .5, 6);
+    }
+  }
+}
+
+function moveCar(c, dt) {
+  if (c.dead) { c.dead -= dt; if (c.dead <= 0) removeCar(c); else if (Math.random() < .15) particle(c.x, 2, c.z, '#444', rand(.5, 1.1), 0, 3, 0, 1.2); return; }
+  if (c.burn) { c.burn -= dt; particle(c.x + rand(-.8, .8), c.y + 1.6, c.z + rand(-.8, .8), pick(['#ff5400', '#ffbd00', '#444']), rand(.3, .8), 0, 4, 0, .5); if (c.burn <= 0) { explode(c); return; } }
+  else if (c.hp < c.t.hp * .4 && Math.random() < (c.ko ? .35 : .15)) particle(c.x + Math.sin(c.a) * 1.8, c.y + 1.5, c.z + Math.cos(c.a) * 1.8, '#888', rand(.3, .7), 0, 3, 0, .8);
+  if (!c.driver && !c.ai) { c.v -= c.v * 2 * dt; if (isAir(c) && c.y > 0) { const hi = c.y > 5; c.vy = Math.max(-26, (c.vy || 0) - 12 * dt); c.y = Math.max(0, c.y + c.vy * dt); if (c.y <= 0) { if (hi || c.vy < -9) wreck(c); c.vy = 0; } } }
+  const ox = c.x, oz = c.z;
+  if (c.kx || c.kz) { c.x += c.kx * dt; c.z += c.kz * dt; const q = Math.exp(-4 * dt); c.kx *= q; c.kz *= q; if (Math.abs(c.kx) + Math.abs(c.kz) < .1) c.kx = c.kz = 0; } if (c.giro) { c.a += c.giro * dt; c.giro *= Math.exp(-5 * dt); if (Math.abs(c.giro) < .02) c.giro = 0; }
+  const hv = c.t.plane ? c.v * Math.cos(c.pitch || 0) : c.v; c.x += Math.sin(c.a) * hv * dt; c.z += Math.cos(c.a) * hv * dt;
+  let hit = false;
+  if (c.type === 'lancha') {
+    c.x = clamp(c.x, WORLD.x0, WORLD.x1); c.z = clamp(c.z, WORLD.z0, WORLD.z1);
+    if (!isWater(c.x + Math.sin(c.a) * 2.5 * Math.sign(c.v || 1), c.z + Math.cos(c.a) * 2.5 * Math.sign(c.v || 1)) || !isWater(c.x, c.z)) { c.x = ox; c.z = oz; hit = true; }
+  } else {
+    const rad = c.type === 'moto' ? .8 : c.t.air ? 2 : c.t.big ? 1.9 : 1.35, f = c.type === 'moto' ? .8 : c.t.big ? 1.8 : 1.4;
+    for (const off of [f, -f]) {
+      const p = { x: c.x + Math.sin(c.a) * off, z: c.z + Math.cos(c.a) * off }, px = p.x, pz = p.z;
+      if (collide(p, rad, c.y + .3)) { const ex = p.x - px, ez = p.z - pz, el = Math.hypot(ex, ez) || 1; c.x += ex; c.z += ez; hit = [px - ex / el * rad, pz - ez / el * rad, ex / el, ez / el]; }
+    }
+    c.x = clamp(c.x, WORLD.x0, WORLD.x1); c.z = clamp(c.z, WORLD.z0, WORLD.z1);
+    if (!c.t.air && isWater(c.x, c.z)) { c.x = ox; c.z = oz; hit = true; }
+    if (c.t.heli && c.y <= 0 && isWater(c.x, c.z)) { wreck(c); }
+    if (!c.t.air) {      // rampas y saltos
+      const f = rampH(c.x, c.z);
+      if (f - c.y > 1.1) { c.x = ox; c.z = oz; c.v *= -.3; }
+      else if (c.y > f + .06) { c.vy -= (moon ? 7 : 20) * dt; c.y += c.vy * dt; c.airT += dt; if (c.y <= f) { c.y = f; stunt(c, c.airT); if (c.vy < -13 && c === P.car) { Snd.crash(.3); damageCar(c, (-c.vy - 13) * 2); } c.vy = 0; c.airT = 0; } }
+      else { c.vy = clamp((f - (c.fl || 0)) / dt, 0, 15); c.y = f; c.airT = 0; }
+      c.fl = f; const tilt = c.airT || f ? -Math.atan2(c.vy, Math.max(6, Math.abs(c.v))) * Math.sign(c.v || 1) : 0; c.tilt = (c.tilt || 0) + (tilt - (c.tilt || 0)) * Math.min(1, dt * 9); muelles(c, dt); c.mesh.rotation.x = c.tilt - c.sp;
+    }
+  }
+  if (hit && c.t.plane && Math.abs(c.v) > 14) { wreck(c); return; }
+  if (hit) {
+    // solo cuenta la velocidad con la que se entra en la pared; de refilón apenas frena
+    const al = hit === true ? 1 : Math.abs(hit[2] * Math.sin(c.a) + hit[3] * Math.cos(c.a)), sp = Math.abs(c.v) * al;
+    if (hit !== true && !c.t.air) dent(c, hit[0], hit[1], hit[2], hit[3], sp);
+    if (sp > 9 && T - (c.golT || -9) > .25) { c.golT = T; Snd.crash(sp / 40 * clamp(1 - dist(c, P) / 60, 0, 1)); if (!c.ai) c.t.air ? damageCar(c, (sp - 9) * 1.1) : golpe(c, (sp - 9) * (c.t.big ? .2 : c === P.car ? .9 : .4)); burst(c.x, c.y + 1, c.z, ['#ffd166', '#fff'], 6, 5, .2); }
+    if (c === P.car && c.type === 'moto' && sp > 17) { c.v *= -.1; fallOff(sp); }
+    else if (c.t.air) c.v *= .5; else if (al > .5) c.v *= sp > 4 ? -.22 : -.05; else c.v *= 1 - al * 1.6 * Math.min(1, dt * 8);
+  }
+  // choques entre vehículos
+  for (const o of cars) {
+    if (o === c || Math.abs(o.y - c.y) > 2.5) continue;
+    const dx = c.x - o.x, dz = c.z - o.z, d = Math.hypot(dx, dz), min = c.type === 'moto' || o.type === 'moto' ? 2.2 : c.t.big || o.t.big ? 3.7 : 3;
+    if (d >= min || d < .001) continue;
+    if (c.t.big && o.flat || o.t.big && c.flat) { const q = c.flat ? o : c; q.alza = .45; continue; }      // las orugas pasan por encima de la chatarra
+    const push = (min - d) / 2, kc = c.t.big && !o.t.big ? .15 : o.t.big && !c.t.big ? 1.85 : 1;
+    c.x += dx / d * push * kc; c.z += dz / d * push * kc; o.x -= dx / d * push * (2 - kc); o.z -= dz / d * push * (2 - kc);
+    if (c.t.big !== o.t.big) aplasta(c.t.big ? c : o, c.t.big ? o : c);
+    if (o.flat || c.flat) continue; const v0 = Math.abs(c.v - o.v * Math.cos(c.a - o.a)), cv = c.v, ov = o.v;
+    if (choque(c, o, dx, dz, d)) {
+      for (const m of [c, o]) if (m.rider && v0 > 9) { const w = m === c ? o : c, v = w === c ? cv : ov; throwRider(m, { x: Math.sin(w.a) * v * .7, y: 3.2, z: Math.cos(w.a) * v * .7, kind: 'car' }, true); }
+      if (o.ai) o.ai.stuck = 0; const mine = P.car; if (mine && (mine === c || mine === o) && mine.type === 'moto' && v0 > 17) fallOff(v0);
+    }
+  }
+  // atropellos
+  if (Math.abs(c.v) > 6 && c.y < 1.5) for (const p of OUT) {
+    if (!p.down && dist(c, p) < (c.t.big ? 2.6 : 1.9)) {
+      if (c === P.car) { knock(p, Math.abs(c.v) * 5, true, { x: Math.sin(c.a) * c.v * .75, y: 1.6 + Math.abs(c.v) * .13, z: Math.cos(c.a) * c.v * .75, kind: 'car' }); c.v *= .85; Snd.punch(); }
+      else if (c.ai || c.driver) c.v = 0;
+    }
+  }
+  c.mesh.position.set(c.x, c.type === 'lancha' ? Math.sin(T * 2 + c.x) * .08 - .35 : c.y + (c.t.air ? Math.max(0, groundH(c.x, c.z)) : 0), c.z);
+  if (c.alzaY || c.alza) { c.alzaY = (c.alzaY || 0) + ((c.alza || 0) - (c.alzaY || 0)) * Math.min(1, dt * 8); c.mesh.position.y += c.alzaY; c.alza = 0; if (c.alzaY < .01) c.alzaY = 0; }
+  if (c.sy) c.mesh.position.y += Math.max(-.05, c.sy);
+  c.mesh.rotation.y = c.a;
+  const far = dist(c, P), show = c.mesh.visible = far < Q().far, det = far < Q().lod;
+  if (c.rider) { c.rider.visible = far < Q().pfar; if (c.rider.visible) poseRider(c.rider, c); }
+  if (c.det !== det) { c.det = det; for (const d of c.mesh.userData.detail) d.visible = det; }
+  if (!show) return;
+  const steer = c === P.car ? -input.x * .45 : 0;
+  c.mesh.userData.wheels.forEach((w, i) => { w.rotation.x += c.v * dt / .42; if (i < c.mesh.userData.wheels.length / 2) w.rotation.y += (steer - w.rotation.y) * Math.min(1, dt * 10); });
+  if (c.type === 'poli' && c.mesh.userData.red) { const f = wanted && c.driver && Math.floor(T * 5) % 2; c.mesh.userData.red.visible = !wanted || !!f; c.mesh.userData.blue.visible = !wanted || !f; }
+}

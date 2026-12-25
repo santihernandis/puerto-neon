@@ -1,7 +1,7 @@
 {
   "globales": 756,
-  "haciaArriba": 59,
-  "parejasMutuas": 42,
-  "escritasDesdeFuera": 16,
-  "lineasDelMayor": 963
+  "llamadasHaciaArriba": 160,
+  "capasInvertidas": 20,
+  "escritasDesdeOtraCapa": 19,
+  "lineasDelMayor": 418
 }

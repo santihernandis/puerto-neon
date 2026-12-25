@@ -1,0 +1,43 @@
+/* Hora del día y cámara. */
+'use strict';
+/* ---------- tiempo y cámara ---------- */
+function updateSky(dt) {
+  S.time = (S.time + dt / 25) % 24;       // un día dura 10 minutos
+  const f = P.inside ? 0 : 26;
+  updateGfx(scene, camera, S.time, T, P.x + Math.sin(camYaw) * f, P.z + Math.cos(camYaw) * f, !!P.inside);
+  city.userData.foam.material.opacity = .32 + Math.sin(T * .8) * .12;
+  if (P.inside && P.inside.dancers.length) {
+    if (P.inside.tiles) P.inside.tiles.forEach((t, n) => t.material.color.setHSL(((n * .13 + Math.floor(T * 2) * .21) % 1), .8, .5));
+    P.inside.dancers.forEach((d, n) => { d.rotation.y = Math.sin(T * 3 + n) * 1.5; d.position.y = (d.userData.y0 || 0) + Math.abs(Math.sin(T * 6 + n)) * (d.userData.y0 ? .06 : .25); const u = d.userData; u.armL.rotation.x = -2 + Math.sin(T * 7 + n); u.armR.rotation.x = -2 - Math.sin(T * 7 + n); });
+  }
+}
+function updateCamera(dt) {
+  if (input.camDrag || input.pitchDrag) camIdle = 0; else camIdle += dt;
+  camYaw -= input.camDrag * .008; camPitch = clamp(camPitch + input.pitchDrag * .004, .08, 1.1);
+  input.camDrag = input.pitchDrag = 0;
+  const c = P.car, fov = P.zoom ? 18 : camera.aspect < 1 ? 74 : 62; if (Math.abs(camera.fov - fov) > .5) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 10); camera.updateProjectionMatrix(); }
+  if (P.zoom) { camera.position.set(P.x + Math.sin(camYaw) * .6 - Math.cos(camYaw) * .5, P.y + 1.95 + groundH(P.x, P.z), P.z + Math.cos(camYaw) * .6 + Math.sin(camYaw) * .5); camera.lookAt(P.x + Math.sin(camYaw) * 40, P.y + 1.5 - (camPitch - .3) * 26, P.z + Math.cos(camYaw) * 40); return; }
+  if (P.inside && P.inside.camara) return P.inside.camara();
+  if (camera.near !== .5) { camera.near = .5; camera.updateProjectionMatrix(); }
+  if (P.inside) {
+    const r = P.inside, portrait = camera.aspect < 1;
+    const f = r.W > 18 ? .75 : .3, x = r.ox + (P.x - r.ox) * f, z = r.oz + (P.z - r.oz) * (r.D > 14 ? .7 : 0); let cx = x, cy = portrait ? 19 : 13, cz = z + (portrait ? 17 : 13), tx = x, ty = 0, tz = z;
+    // al llegar con una ocurrencia, plano cercano de frente hasta que te muevas
+    const k = VIDA.cerca = clamp((VIDA.cerca || 0) + (VIDA.v && VIDA.v.pose && P.pose === VIDA.v.pose ? 9 : -dt * 1.6), 0, 1);
+    if (k) { const e = k * k * (3 - 2 * k), a = VIDA.v && VIDA.v.cam !== undefined ? VIDA.v.cam : P.a + .45, D = portrait ? 5.2 : 3.9, m = (p, q) => p + (q - p) * e; cx = m(cx, clamp(P.x + Math.sin(a) * D, r.ox - r.W / 2 + .4, r.ox + r.W / 2 - .4)); cz = m(cz, Math.max(P.z + Math.cos(a) * D, r.oz - r.D / 2 + .5)); cy = m(cy, 2.1); tx = m(tx, P.x); ty = m(ty, .95); tz = m(tz, P.z); }
+    camera.position.set(cx, cy, cz); camera.lookAt(tx, ty, tz);
+    return;
+  }
+  if (c && camIdle > 1.2 && Math.abs(c.v) > 1) camYaw += angDiff(c.a + (c.v < -3 ? Math.PI : 0), camYaw) * Math.min(1, dt * (c.t.plane ? 5 : c.t.big ? .8 : 3));
+  let d = c ? (c.t.plane ? 19 + c.v * .05 : c.t.heli ? 18 : c.t.big ? 14 : 11 + Math.abs(c.v) * .08) : 7.5;
+  if (camera.aspect < 1) d *= 1.4;
+  const ty = P.y + (c ? 2 : 1.8);
+  const dx = -Math.sin(camYaw) * Math.cos(camPitch), dz = -Math.cos(camYaw) * Math.cos(camPitch), dy = Math.sin(camPitch);
+  // acercar la cámara si hay un edificio en medio
+  for (let s = 1.5; s <= d; s += .5) {
+    const x = P.x + dx * s, z = P.z + dz * s, y = ty + dy * s;
+    if (near(x, z).some(o => y < o.h && o.big && inSolid(o, x, z, 1.3))) { d = Math.max(2, s - .6); break; }
+  }
+  camera.position.set(P.x + dx * d, Math.max(.6 + Math.max(0, groundH(P.x + dx * d, P.z + dz * d)), ty + dy * d), P.z + dz * d);
+  camera.lookAt(P.x, ty, P.z);
+}

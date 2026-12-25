@@ -18,6 +18,7 @@ Lo que funciona y se conserva: mundo procedural sin descargas, cuatro calidades,
 
 Cada capa solo puede usar las que tiene encima en esta lista:
 
+0. `src/nucleo` estado de la partida y utilidades. No usa nada más.
 1. `src/motor` gráficos, luces, sonido, entrada, guardado. No sabe qué es una misión.
 2. `src/mundo` calles, edificios, monumentos, interiores, metro.
 3. `src/vehiculos`, `src/personajes` física, modelos y comportamiento.
@@ -34,9 +35,9 @@ Cada paso es pequeño, pasa todas las pruebas y se guarda por separado. Si algo 
 
 - [x] 0. Copia `estable-1`, rama, pruebas en el repositorio, huella exacta, beta
 - [x] 1. Carpetas por capas, estilos y librerías aparte
-- [ ] 2. Dividir `game.js`: estado, guardado, entrada, cámara, conducción, peatones, policía, combate, bucle
-- [ ] 3. Bus de eventos y estado con dueño: `escritasDesdeFuera` a 0
-- [ ] 4. Romper las dependencias hacia arriba: `haciaArriba` y `parejasMutuas` a 0
+- [x] 2. Dividir `game.js` en 19 piezas (estado, guardado, colisiones, tráfico, conducción, peatones, policía, combate, cámara, bucle…)
+- [ ] 3. Bus de eventos y estado con dueño: `escritasDesdeOtraCapa` a 0. Hoy cada archivo cambia a mano `wanted`, `paused`, `mission`, `camYaw`…
+- [ ] 4. Romper las dependencias hacia arriba: `llamadasHaciaArriba` y `capasInvertidas` a 0
 - [ ] 5. Fichas de contenido y guía «cómo añadir una pieza»
 - [ ] 6. Pasar a módulos de JavaScript (`import`/`export`), posible solo cuando no quedan ciclos
 
@@ -46,5 +47,5 @@ El orden importa: con ciclos, los módulos se cargarían en otro orden y el jueg
 
 - `npm run probar`: 16 pruebas en unos dos minutos (necesita Playwright; `NODE_PATH=$(npm root -g)` si es global).
 - `npm run huella`: con el mismo azar, mundo, simulación e imágenes deben ser idénticos a `estable-1`. Durante la reestructuración no se aceptan diferencias. Tras un cambio visual aprobado, se crea otra etiqueta y se usa con `REF=`.
-- `npm run dependencias`: las cifras de arriba solo pueden bajar. Detalle con `-- --detalle`; tras mejorar, `-- --fijar`.
+- `npm run dependencias`: las cifras de `limites.json` solo pueden bajar. Se miden por capas, no por archivos, para que dividir un archivo no cuente como empeorar. En `estable-1` había 269 llamadas de una capa a otra superior. Detalle con `-- --detalle`; tras mejorar, `-- --fijar`.
 - `herramientas/publicar-beta.sh "qué cambia"`: publica en `/beta/`, con partida y salas propias.

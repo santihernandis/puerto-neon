@@ -1,0 +1,30 @@
+/* Crear y quitar vehículos, motoristas y caídas. */
+'use strict';
+/* ---------- vehículos ---------- */
+const PAINT = ['#e63946', '#3a86ff', '#8338ec', '#06d6a0', '#f4a261', '#ffffff', '#2b2d42', '#ff70a6'];
+function spawnCar(type, x, z, a, color) {
+  const mesh = makeCar(type, color || (type === 'taxi' ? '#ffcc00' : type === 'poli' ? '#1d2b53' : type === 'heli' ? '#e63946' : type === 'blindado' ? '#46544c' : pick(PAINT)));
+  mesh.rotation.order = 'YXZ';
+  scene.add(mesh);
+  const c = { type, t: CAR_TYPES[type], x, z, y: 0, a, v: 0, hp: CAR_TYPES[type].hp, mesh, driver: null, ai: null, burn: 0, dead: 0, vy: 0, airT: 0, color: '#' + mesh.userData.paint.material.color.clone().convertLinearToSRGB().getHexString() };
+  mesh.position.set(x, 0, z); mesh.rotation.y = a; cars.push(c); return c;
+}
+function removeCar(c) { dropDents(c); scene.remove(c.mesh); if (c.rider) scene.remove(c.rider); cars.splice(cars.indexOf(c), 1); }
+function poseRider(m, c) {
+  m.position.set(c.x - Math.sin(c.a) * .38, c.y + .1, c.z - Math.cos(c.a) * .38); m.rotation.set(.22, c.a, c.mesh.rotation.z, 'YXZ'); animatePerson(m, 0, 0, true);
+  const u = m.userData; u.legL.rotation.x = u.legR.rotation.x = -1.25; u.kneeL.rotation.x = u.kneeR.rotation.x = 1.5; u.armL.rotation.x = u.armR.rotation.x = -1.25; u.armL.rotation.z = .12; u.elbL.rotation.x = u.elbR.rotation.x = -.2;
+}
+function addRider(c) {
+  const m = c.rider = makePerson(pick(PED_COLORS), pick(['#333', '#1d3557', '#4a4038'])), h = new THREE.Mesh(helmetGeo, paint(pick(PAINT)));
+  h.position.set(0, 1.92, 0); m.userData.torso.add(h); const v = new THREE.Mesh(visorGeo, M(glassMat)); v.position.set(0, 1.92, .03); m.userData.torso.add(v); scene.add(m);
+}
+const helmetGeo = new THREE.SphereGeometry(.185, 16, 12), visorGeo = new THREE.SphereGeometry(.17, 14, 8, 0, 6.29, 1.15, .75);
+// el motorista sale despedido
+function throwRider(c, imp, byPlayer) {
+  const m = c.rider; if (!m) return;
+  c.rider = null; c.driver = null; c.ai = null;
+  startRag(m, imp, { vx: Math.sin(c.a) * c.v, vz: Math.cos(c.a) * c.v }); Snd.punch();
+  if (byPlayer) { crime(13); dropMoney(c.x, c.z, rand(10, 60) | 0); panic(c.x, c.z, 25); }
+}
+// caída del jugador yendo en moto
+function fallOff(sp) { exitCar(true); hurt(sp * .9, { x: Math.sin(P.a) * sp * .6, y: 3, z: Math.cos(P.a) * sp * .6, kind: 'blast' }); if (!P.dead) { P.stun = 1.3; toast('¡Menuda caída!'); } }
