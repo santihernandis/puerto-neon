@@ -1,5 +1,13 @@
 /* Centro de Madrid en miniatura: plano de calles, monumentos, manzanas y agua alrededor */
-'use strict';
+import { clamp } from '../nucleo/utiles.js';
+import { SHOPS } from '../contenido/locales.js';
+import { Batch, M, canvasTex, clamp01, cloudField, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
+import { portales } from '../motor/luces.js';
+import { farola, pintaBaches } from './alumbrado.js';
+import { LOCALES, MEZCLA, TONES, facadeMat, shopMat, zonaDe } from './fachadas.js';
+import { addSign, addSolid, city, groundH, places, ponWindowMat, rng } from './world.js';
+import { buildOutskirts, onIsland } from './mapa2.js';
+import { solids } from '../motor/colisiones.js';
 const WORLD = { x0: -690, x1: 840, z0: -430, z1: 520 };
 // tierra firme: rectángulos de esquinas redondeadas {centro, medias, radio}
 const CITY = { x: 57.5, z: -27, hw: 402, hd: 318, r: 110 };
@@ -335,3 +343,5 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   /* El Rastro: puestos en la Ribera de Curtidores */
   { const e = edgeBy('CAS', 'RTO'), f = frame(NODES.CAS.x, NODES.CAS.z, 0); statue(f, 0, 0, 3, '#5a5f55'); f.solid(0, 0, 2.2, 2.2, 5); for (let t = 14, k = 0; t < e.len - 12; t += 7, k++) { const p = edgePt(e, t, k % 2 ? 2.8 : -2.8), s = frame(p.x, p.z, Math.atan2(e.dx, -e.dz) + (k % 2 ? Math.PI : 0)); s.box(0, .8, 0, 3, .1, 1.5, '#a07a52'); for (const u of [-1.4, 1.4]) s.cyl(u, 1.3, -.7, .05, .05, 2.6, '#777', 5).cyl(u, 1.2, .7, .05, .05, 2.4, '#777', 5); s.box(0, 2.6, 0, 3.4, .08, 2, ['#b3392f', '#e0b44a', '#3f6f8a', '#5f7f3c'][k % 4]); for (let j = 0; j < 5; j++) s.box(-1.1 + j * .55, 1, (j % 2) * .4 - .2, .35, .3 + (j % 3) * .15, .35, ['#c94f5d', '#d8d2c4', '#4d7a9a', '#c79a3a'][(j + k) % 4]); s.solid(0, 0, 3, 1.4, 1.4); } }
 }
+
+export { BRIDGES, EDGES, LAKE, LANDS, METRO, NODES, PIER, WORLD, barrioAt, buildCity, curbAt, edgeBy, edgePt, findRoute, inCity, isWater, nearestEdge };

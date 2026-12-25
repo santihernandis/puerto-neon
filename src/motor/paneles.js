@@ -1,5 +1,8 @@
 /* Ventanas con título, texto y botones; las usan tiendas, misiones y menús. */
-'use strict';
+import { $ } from '../nucleo/utiles.js';
+import { releaseAll, save } from '../nucleo/eventos.js';
+import { cambia } from '../nucleo/estado.js';
+import { Snd } from './audio.js';
 function openPanel(title, text, buttons) {
   cambia.paused(true); releaseAll(); Snd.engine(-1); Snd.siren(0);
   const p = $('panel'); p.textContent = '';
@@ -14,3 +17,5 @@ function openPanel(title, text, buttons) {
 }
 function closePanel() { $('panel').classList.remove('on'); cambia.paused(false); save(); }
 const back = (t) => ({ t: t || 'Volver al juego', f: closePanel, main: true });
+
+export { back, closePanel, openPanel };

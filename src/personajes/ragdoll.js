@@ -1,5 +1,12 @@
 /* Física de cuerpos: al caer, cada persona pasa a ser un muñeco articulado (integración de Verlet) */
-'use strict';
+import { clamp, dist, rand } from '../nucleo/utiles.js';
+import { P } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { canvasTex, lin, seeded } from '../motor/gfx.js';
+import { groundH } from '../mundo/world.js';
+import { blobGeo } from '../vehiculos/modelos.js';
+import { isWater } from '../mundo/madrid.js';
+import { collide, pisoDe } from '../motor/colisiones.js';
 const rags = [], DOWN = new THREE.Vector3(0, -1, 0);
 const bloodMat = new THREE.MeshBasicMaterial({
   color: lin('#3d0505'), transparent: true, opacity: .82, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
@@ -92,3 +99,5 @@ function updateRags(dt) {
     if (r.pool && r.t < 11) { const s = 1.5 * (1 - Math.exp(-(r.t - 1.1) * .4)) + .01; r.pool.scale.set(s, 1, s * .85); }
   }
 }
+
+export { _a, dropRag, rags, startRag, updateRags };

@@ -1,5 +1,38 @@
 /* Controles táctiles, HUD, mapa, menús y tiendas */
-'use strict';
+import { $, angDiff, clamp } from '../nucleo/utiles.js';
+import { aporta, escucha, exitCar, releaseAll, resize, save, toast } from '../nucleo/eventos.js';
+import { WEAPONS } from '../contenido/armas.js';
+import { CAST } from '../contenido/personajes.js';
+import { NET, P, S, camYaw, cambia, cars, cops, hidden, input, melee_, mission, paused, peds, started, taxi, wanted } from '../nucleo/estado.js';
+import { camera, renderer, scene } from '../motor/escena.js';
+import { Q, QUALITY, applyPixelRatio, gfx, guessQuality, setQuality, updateGfx } from '../motor/gfx.js';
+import { LZ } from '../motor/luces.js';
+import { places } from '../mundo/world.js';
+import { isAir } from '../vehiculos/modelos.js';
+import { BRIDGES, EDGES, LAKE, LANDS, METRO, NODES, PIER, barrioAt, findRoute, inCity, isWater, nearestEdge } from '../mundo/madrid.js';
+import { BASE, ISLAND, RAMPS } from '../mundo/mapa2.js';
+import { Radio } from '../motor/radio.js';
+import { Snd } from '../motor/audio.js';
+import { back, closePanel, openPanel } from '../motor/paneles.js';
+import { KEY, load } from '../juego/guardado.js';
+import { solids } from '../motor/colisiones.js';
+import { removeCar } from '../vehiculos/vehiculos.js';
+import { guns } from '../juego/combate.js';
+import { enterCar, nearestCar } from '../juego/jugador.js';
+import { context } from '../juego/acciones.js';
+import { MISSIONS, START, failMission, startMission, target } from '../juego/encargos.js';
+import { initGame, startGame, update } from '../juego/bucle.js';
+import { robbable } from '../juego/robos.js';
+import { canFire } from '../juego/militar.js';
+import { DEALS, openCheats } from '../juego/negocios.js';
+import { weaponIcon } from '../juego/armas.js';
+import { CINE, cineFrame } from '../historia/cine.js';
+import { atracar, hablar, provocar } from '../personajes/gestos.js';
+import { hasMate, scene_, tapTalk } from '../historia/historia.js';
+import { netFrame, netPlayers, openChat, openOnline } from '../online/online.js';
+import { VECINOS } from '../historia/vecinos.js';
+import { VIDA, swapHero } from '../historia/vidas.js';
+import { closeNav, openNav, rutaPrueba } from './pruebas.js';
 let toastT = 0, redT = 0;
 escucha('toast', (msg, secs) => { $('toast').textContent = msg; toastT = secs || 2; });
 escucha('daño', () => { redT = .25; });
@@ -296,7 +329,10 @@ function boot(data) {
   window.claude?.hot?.snapshot(() => ({ S, playing: started }));
   requestAnimationFrame(loop);
 }
-window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+// lo pide src/main.js cuando ya están cargados todos los archivos
+escucha('arrancar', () => { window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {}); });
 escucha('redibuja', () => { drawT = 9; });
 
 aporta('plano', () => ({ MAP, mapBase }));
+
+export { begin };

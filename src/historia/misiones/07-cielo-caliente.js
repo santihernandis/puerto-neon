@@ -1,4 +1,8 @@
-'use strict';
+import { P, cars } from '../../nucleo/estado.js';
+import { Snd } from '../../motor/audio.js';
+import { spawnCar } from '../../vehiculos/vehiculos.js';
+import { mision } from '../../juego/encargos.js';
+import { hoop } from '../ayudas.js';
 const jetHome = () => cars.find(c => c.type === 'caza' && !c.dead);
 mision({ name: '7 · Cielo caliente', duo: true, pay: 8000, brief: 'Una compradora paga una fortuna por un caza de la Base Fuerte Manzanares. Con eso se financia lo que viene. Con velocidad, joystick arriba para despegar.',
   intro: [['vera', 'Ambulancias, furgonetas, motos… Un caza no será tan distinto.'], ['nico', 'Es completamente distinto.', 'miedo'], ['vera', 'Pues sujétate completamente.', 'alegre']],

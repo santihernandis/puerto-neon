@@ -1,7 +1,6 @@
 /* Bus de eventos. Una capa baja avisa de lo que pasa sin saber quién escucha; las altas se apuntan.
    avisa('toast', 'Hola')   ·   escucha('toast', (texto, segundos) => …)
    Se entrega en el momento y por orden de apunte. Lista de eventos en docs/ARQUITECTURA.md */
-'use strict';
 const OYENTES = {};
 function escucha(evento, f) { (OYENTES[evento] = OYENTES[evento] || []).push(f); }
 function avisa(evento, ...datos) { for (const f of OYENTES[evento] || []) f(...datos); }
@@ -35,3 +34,5 @@ function aporta(que, f) { (FUENTES[que] = FUENTES[que] || []).push(f); }
 const reune = que => (FUENTES[que] || []).flatMap(f => f());
 // la primera respuesta que no esté vacía
 function primera(que, ...datos) { for (const f of FUENTES[que] || []) { const r = f(...datos); if (r) return r; } return null; }
+
+export { aporta, avisa, crime, dropMoney, earn, escucha, exitCar, flashRed, getOut, hurt, maybeCrime, netDied, netHit, netSend, offerMission, openShop, primera, releaseAll, resize, reune, save, stunt, talkScene, toast };

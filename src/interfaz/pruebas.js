@@ -1,5 +1,28 @@
 /* Navegador de pruebas: empieza cualquier misión, vecino, ocurrencia o lugar sin tocar la partida guardada */
-'use strict';
+import { $ } from '../nucleo/utiles.js';
+import { escucha, exitCar, releaseAll, save, toast } from '../nucleo/eventos.js';
+import { WEAPONS } from '../contenido/armas.js';
+import { CAST } from '../contenido/personajes.js';
+import { NET, P, S, TEST, cambia, cars, mate, mission, paused, peds, started, taxi, wanted } from '../nucleo/estado.js';
+import { places } from '../mundo/world.js';
+import { interiors } from '../juego/interiores.js';
+import { METRO, isWater } from '../mundo/madrid.js';
+import { Snd } from '../motor/audio.js';
+import { back, closePanel, openPanel } from '../motor/paneles.js';
+import { collide } from '../motor/colisiones.js';
+import { clearWanted } from '../juego/policia.js';
+import { dressPlayer } from '../juego/jugador.js';
+import { enter, leave } from '../juego/acciones.js';
+import { MISSIONS, START, failMission, finishMission, startMission, target } from '../juego/encargos.js';
+import { rags } from '../personajes/ragdoll.js';
+import { ponRob, rob } from '../juego/robos.js';
+import { chute } from '../juego/militar.js';
+import { bar, hoop, place, ring } from '../historia/ayudas.js';
+import { clearBags, newHeist } from '../historia/golpe.js';
+import { VECINOS, talkVecino } from '../historia/vecinos.js';
+import { entraMetro } from '../juego/metro.js';
+import { HERO, VIDAS, limpiaVida, swapHero } from '../historia/vidas.js';
+import { begin } from './ui.js';
 const probadas = () => { try { return JSON.parse(localStorage.getItem('madridNeonPruebas')) || {}; } catch (e) { return {}; } };
 function marca(id) { const m = probadas(); m[id] = 1; try { localStorage.setItem('madridNeonPruebas', JSON.stringify(m)); } catch (e) { /* sin almacenamiento */ } }
 escucha('probada', marca);
@@ -73,3 +96,5 @@ function rutaPrueba() {
   const v = k === 'vida' && VIDAS.find(q => q.id === id), n = id - 1; if (!v && !(k === 'mision' && MISSIONS[n])) return openNav();
   const b = $('playTest'); b.textContent = '🧪 PROBAR: ' + (v ? v.n : MISSIONS[n].name); b.classList.add('main'); $('play').classList.remove('main'); b.onclick = () => v ? pruebaVida(id) : pruebaMision(n);
 }
+
+export { closeNav, openNav, rutaPrueba };

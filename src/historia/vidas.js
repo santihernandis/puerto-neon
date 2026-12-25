@@ -1,5 +1,30 @@
 /* Vidas separadas: Nico y Vera van cada uno por su lado. Al cambiar, el otro está en casa o en plena ocurrencia. */
-'use strict';
+import { $, dist, pick, rand } from '../nucleo/utiles.js';
+import { aporta, crime, escucha, exitCar, primera, releaseAll, save, toast } from '../nucleo/eventos.js';
+import { CAST } from '../contenido/personajes.js';
+import { P, S, T, cambia, cars, mate, mission, peds, wanted } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { bx, gfx } from '../motor/gfx.js';
+import { groundH } from '../mundo/world.js';
+import { animatePerson } from '../personajes/persona.js';
+import { isAir } from '../vehiculos/modelos.js';
+import { LAKE, NODES, barrioAt, curbAt, edgeBy, edgePt, isWater } from '../mundo/madrid.js';
+import { Snd } from '../motor/audio.js';
+import { dent } from '../vehiculos/choques.js';
+import { collide } from '../motor/colisiones.js';
+import { burst } from '../motor/efectos.js';
+import { spawnCar } from '../vehiculos/vehiculos.js';
+import { laneAt } from '../vehiculos/trafico.js';
+import { PED_COLORS, knock, makeNPC } from '../personajes/peatones.js';
+import { clearWanted } from '../juego/policia.js';
+import { dressPlayer, enterCar, heroMesh } from '../juego/jugador.js';
+import { enter, leave } from '../juego/acciones.js';
+import { rob } from '../juego/robos.js';
+import { chute } from '../juego/militar.js';
+import { updateHead } from '../personajes/rostro.js';
+import { POSES, YO, act, applyPose, bubble, bubbles, dropBubble, genio, huir, s_ } from '../personajes/gestos.js';
+import { dressMate, hasMate, sub } from './historia.js';
+import { place } from './ayudas.js';
 Object.assign(POSES, {
   sentado: (t, n) => ({ aR: [-.75, .12], eR: [-.8 - .05 * s_(t * 9)], aL: [-.75, -.12], eL: [-.8 - .05 * s_(t * 8 + n)], lL: -1.5, lR: -1.42, kL: .25, kR: .12, down: .82, nod: .06 * s_(t * 1.3) }),
   trono: (t) => ({ aR: s_(t * .8) > .2 ? [-1.9, .5] : [-.6, .4], eR: s_(t * .8) > .2 ? [-.6 - .3 * s_(t * 5)] : [-.9], aL: [-.6, -.4], eL: [-.9], lL: -1.5, lR: -1.5, kL: 1.5, kR: 1.45, down: .3, nod: -.1, tilt: .1 * s_(t * .8) }),
@@ -141,3 +166,5 @@ function planoCambio(de, h, llega, fin) {
 }
 
 escucha('vida', updateVida); aporta('situación', () => VIDA.v);
+
+export { HERO, VIDA, VIDAS, conmigo, limpiaVida, misionDeDos, nearOtro, swapHero };

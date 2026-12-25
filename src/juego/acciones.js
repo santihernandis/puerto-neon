@@ -1,5 +1,16 @@
 /* Botón de acción según el sitio, y entrar y salir de locales. */
-'use strict';
+import { dist, rand } from '../nucleo/utiles.js';
+import { exitCar, openShop, primera, save, toast } from '../nucleo/eventos.js';
+import { P, T, cambia, cops, mission, taxi, wanted } from '../nucleo/estado.js';
+import { places } from '../mundo/world.js';
+import { interiors } from './interiores.js';
+import { isAir } from '../vehiculos/modelos.js';
+import { Snd } from '../motor/audio.js';
+import { enterCar, nearestCar } from './jugador.js';
+import { startTaxi } from './encargos.js';
+import { clerks, rob, talk } from './robos.js';
+import { nearDeal, offerDeal } from './negocios.js';
+import { hablar, nearPed } from '../personajes/gestos.js';
 /* ---------- acción contextual ---------- */
 function context() {
   if (P.dead) return null;
@@ -39,3 +50,5 @@ function leave() {
   for (const k of cops) if (k.room) { k.room = null; k.wait = rand(.8, 2); k.x = P.back.x + rand(-1, 1); k.z = P.back.z; }
   P.inside = null; P.x = P.back.x; P.z = P.back.z; P.a = cambia.camYaw(P.back.a); Snd.music(false);
 }
+
+export { context, enter, leave };

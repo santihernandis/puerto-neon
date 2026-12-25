@@ -1,5 +1,5 @@
 /* Lo que vende cada local: [artículo, precio, efecto, frase, tope]. Efectos: salud, chaleco, fama (se suman, hasta 100). tope: no se vende si eso ya está a 100. */
-'use strict';
+import { S } from '../nucleo/estado.js';
 const CARTAS = {
   armas: { carta: [['Chaleco antibalas', 400, { chaleco: 100 }, 'Chaleco puesto.', 'chaleco']] },
   burger: { texto: '«¿Lo de siempre?»', carta: [['Refresco (+25 salud)', 8, { salud: 25 }], ['Bocadillo de calamares (salud completa)', 25, { salud: 100 }, '¡Qué rico!']] },
@@ -14,3 +14,5 @@ const CARTAS = {
     carta: [['Pedir un vino y ver el espectáculo', 15, { salud: 25 }, '¡Olé!'], ['Echar unas monedas al guitarrista', 5, { fama: 1 }, 'Te dedica la siguiente.']] },
   atocha: { texto: 'Panel de salidas. El jardín tropical está a los lados.' },
 };
+
+export { CARTAS };

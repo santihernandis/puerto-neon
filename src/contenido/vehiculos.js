@@ -1,5 +1,4 @@
 /* Vehículos. max: velocidad (m/s), acc: aceleración, turn: giro, hp: resistencia, price: se vende en Autos Goya, pintura: color fijo. El modelo se dibuja en src/vehiculos/modelos.js. */
-'use strict';
 const CAR_TYPES = {
   sedan: { max: 27, acc: 13, turn: 2.3, hp: 100, name: 'Sedán', price: 1500 },
   deportivo: { max: 42, acc: 22, turn: 2.6, hp: 90, name: 'Rayo GT', price: 6000 },
@@ -18,3 +17,5 @@ const CAR_TYPES = {
 };
 // colores del tráfico
 const PAINT = ['#e63946', '#3a86ff', '#8338ec', '#06d6a0', '#f4a261', '#ffffff', '#2b2d42', '#ff70a6'];
+
+export { CAR_TYPES, PAINT };

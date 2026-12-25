@@ -1,5 +1,4 @@
 /* Locales en edificios corrientes, botines y trenes. Lo que vende cada uno está en cartas.js; el interior, en src/juego/interiores.js. */
-'use strict';
 // locales en edificios corrientes: calle, fracción, lado
 const SHOPS = [
   { id: 'casa', name: 'Tu piso', icon: 'C', color: '#3ee6e0', at: 'SBE TRI', f: .5, side: 1 }, { id: 'taberna', name: 'Taberna La Chata', icon: 'V', color: '#ff5964', at: 'TIR LAV', f: .5, side: 1 },
@@ -18,3 +17,5 @@ const LOOT = {
 };
 // destinos desde Atocha: [nombre, precio, x, z, orientación]
 const TRAINS = [['Aeródromo de la Casa de Campo', 6, -420, 118, -1.57], ['Puerta de la Base Fuerte Manzanares', 8, 508, 57, 1.57], ['Embarcadero', 4, 60, 284, 0]];
+
+export { LOOT, SHOPS, TRAINS };

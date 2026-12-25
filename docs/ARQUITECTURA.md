@@ -39,9 +39,15 @@ Cada paso es pequeño, pasa todas las pruebas y se guarda por separado. Si algo 
 - [x] 3. Estado con dueño y bus de eventos: `escritasDesdeOtraCapa` a 0
 - [x] 4. Romper las dependencias hacia arriba: `llamadasHaciaArriba` y `capasInvertidas` a 0 (eran 269 y 21)
 - [x] 5. Fichas en `src/contenido/`, una misión y un vecino por archivo, y guía [cómo añadir una pieza](ANADIR.md)
-- [ ] 6. Pasar a módulos de JavaScript (`import`/`export`), posible solo cuando no quedan ciclos
+- [x] 6. Módulos de JavaScript: cada archivo declara qué usa de los demás y qué ofrece
 
-El orden importa: con ciclos, los módulos se cargarían en otro orden y el juego no arrancaría.
+## Módulos
+
+- `src/main.js` es la lista de archivos y termina con `avisa('arrancar')`. Al cargarse, un archivo solo define cosas y se apunta a eventos; lo que necesite a los demás ya cargados va en «arrancar» o «montar».
+- `npm run importes` escribe los `import`/`export` y el mapa de versiones de `index.html`. La versión sale del contenido: el móvil solo vuelve a bajar lo que ha cambiado y no mezcla versiones. Publicar la beta falla si no está al día.
+- Quedan ciclos dentro de una misma capa (el mayor, 9 archivos de `juego`). No molestan mientras nada se use al cargar.
+- El juego ya no se abre con doble clic: los módulos necesitan un servidor (`python3 -m http.server`).
+- Las pruebas ven los nombres internos porque su servidor los asoma a `window`; el juego publicado, no. El caso `publicado` prueba la versión sin asomar.
 
 ## Reglas del código
 
@@ -56,7 +62,7 @@ Las salas especiales, como el metro, se describen con funciones propias: `piso` 
 
 ## Red de seguridad
 
-- `npm run probar`: 16 pruebas en unos dos minutos (necesita Playwright; `NODE_PATH=$(npm root -g)` si es global).
+- `npm run probar`: 18 pruebas en unos dos minutos (necesita Playwright; `NODE_PATH=$(npm root -g)` si es global).
 - `npm run huella`: con el mismo azar, mundo, simulación e imágenes deben ser idénticos a `estable-1`. Durante la reestructuración no se aceptan diferencias. Tras un cambio visual aprobado, se crea otra etiqueta y se usa con `REF=`.
 - `npm run dependencias`: las cifras de `limites.json` solo pueden bajar. Se miden por capas, no por archivos, para que dividir un archivo no cuente como empeorar. En `estable-1` había 269 llamadas de una capa a otra superior. Detalle con `-- --detalle`; tras mejorar, `-- --fijar`.
 - `herramientas/publicar-beta.sh "qué cambia"`: publica en `/beta/`, con partida y salas propias.

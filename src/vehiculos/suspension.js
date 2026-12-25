@@ -1,5 +1,9 @@
 /* Suspensión: cabeceo al frenar, acelerar y pisar baches. */
-'use strict';
+import { clamp } from '../nucleo/utiles.js';
+import { P, T } from '../nucleo/estado.js';
+import { LZ } from '../motor/luces.js';
+import { BACHES } from '../mundo/alumbrado.js';
+import { Snd } from '../motor/audio.js';
 function muelles(c, dt) {
   const M2 = c.type === 'moto', w = M2 ? 1 : 1.42; if (c.sp === undefined) { c.sp = c.sw = c.sy = c.syv = 0; c.pv = c.v; }
   if (Math.abs(c.v) > 2 && c.y < .3) for (const b of BACHES) {
@@ -10,3 +14,5 @@ function muelles(c, dt) {
   const ac = clamp((c.v - c.pv) / (dt || 1), -30, 14); c.pv = c.v; c.ac = (c.ac || 0) + (ac - (c.ac || 0)) * Math.min(1, dt * 7);
   const n = dt > .02 ? 2 : 1, h = dt / n; for (let i = 0; i < n; i++) { c.sw += ((c.ac * .0021 - c.sp) * 95 - c.sw * 4.4) * h; c.sp += c.sw * h; c.syv += (-c.sy * 120 - c.syv * 6) * h; c.sy += c.syv * h; } c.sp = clamp(c.sp, -.09, .11);
 }
+
+export { muelles };

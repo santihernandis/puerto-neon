@@ -1,5 +1,11 @@
 /* Dinero, paquetes escondidos y otros objetos que se recogen. */
-'use strict';
+import { dist } from '../nucleo/utiles.js';
+import { earn, escucha, save, toast } from '../nucleo/eventos.js';
+import { PKG_SPOTS } from '../contenido/coleccion.js';
+import { P, S, pickups } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { glow, unitBox } from '../motor/gfx.js';
+import { Snd } from '../motor/audio.js';
 /* ---------- objetos ---------- */
 escucha('botín', function dropMoney(x, z, amount) {
   const m = new THREE.Mesh(unitBox, glow('#4ade80')); m.scale.set(.8, .35, .5); m.position.set(x, .8, z); scene.add(m);
@@ -30,3 +36,5 @@ function updatePickups(dt) {
   }
 }
 escucha('cobro', function earn(n) { S.money += n; if (n > 0) Snd.coin(); });
+
+export { buildPackages, pkgs, updatePickups };

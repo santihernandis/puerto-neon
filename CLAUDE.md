@@ -1,6 +1,6 @@
 # Madrid Neón
 
-Juego web original para móvil. JavaScript sin compilación: `index.html` carga los archivos de `src/` en orden. Se publica con GitHub Pages desde `main`.
+Juego web original para móvil. JavaScript sin compilación, en módulos: `src/main.js` lista los archivos de `src/`. Tras tocar código, pasa `npm run importes` (escribe los `import`/`export` y las versiones). Se publica con GitHub Pages desde `main`.
 
 **Reestructuración en curso** en la rama `reestructura`: lee `docs/ARQUITECTURA.md` y `TAREAS.md` antes de tocar nada. Se publica en `/beta/` con `herramientas/publicar-beta.sh`; `main` no recibe nada más hasta que se apruebe. Antes de confirmar: `npm run probar` y `npm run dependencias`.
 

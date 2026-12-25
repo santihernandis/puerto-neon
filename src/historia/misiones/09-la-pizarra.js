@@ -1,4 +1,14 @@
-'use strict';
+import { dist } from '../../nucleo/utiles.js';
+import { exitCar, save, talkScene, toast } from '../../nucleo/eventos.js';
+import { P, S, cars } from '../../nucleo/estado.js';
+import { interiors } from '../../juego/interiores.js';
+import { ISLAND } from '../../mundo/mapa2.js';
+import { Snd } from '../../motor/audio.js';
+import { removeCar, spawnCar } from '../../vehiculos/vehiculos.js';
+import { clearWanted } from '../../juego/policia.js';
+import { mision } from '../../juego/encargos.js';
+import { S_, place, ring } from '../ayudas.js';
+import { HEIST_EXIT, PLANS, newHeist } from '../golpe.js';
 mision({ act: 'ACTO III · El golpe', name: '9 · La pizarra', duo: m => !!(S.heist && S.heist.driver && S.heist.recon.length < 3), pay: 1000, brief: 'El Marqués guarda su fortuna en el Banco de la Villa. Tú eliges el plan, el equipo y los preparativos. Las decisiones cambian el golpe.',
   intro: [['chata', 'El Banco de la Villa, junto a Cibeles. Todo lo que ha robado al barrio está en esa cámara.'], ['vera', 'Hay una pizarra al fondo de la taberna. Se acabó improvisar.'], ['nico', 'Con lo bien que se nos da.', 'ironia']],
   start(m) { if (!S.heist || S.heist.done) S.heist = newHeist(); m.seen = false; },

@@ -1,4 +1,9 @@
-'use strict';
+import { dist } from '../../nucleo/utiles.js';
+import { P, S } from '../../nucleo/estado.js';
+import { isAir } from '../../vehiculos/modelos.js';
+import { NODES } from '../../mundo/madrid.js';
+import { Snd } from '../../motor/audio.js';
+import { mision } from '../../juego/encargos.js';
 mision({ name: '3 · La vuelta al centro', duo: true, pay: 1200, brief: 'Vera quiere saber si puede fiarse de tus manos. Diez puntos de control por todo el centro.',
   intro: [['vera', 'Callao, Cibeles, Neptuno, Atocha, las rondas y vuelta por Bailén. Dos minutos.'], ['nico', '¿Y si gano?'], ['vera', 'Te dejo elegir la emisora.', 'alegre']],
   start(m) { m.pts = ['CAL', 'GAL', 'CIB', 'NEP', 'ATO', 'EMB', 'PTO', 'SFR', 'ALM', 'ESP'].map(k => NODES[k]); m.i = 0; m.time = 125; m.target = m.pts[0]; }, text: m => m.i === 0 ? 'Sube a un vehículo y ve a Callao' : `Control ${m.i}/${m.pts.length} · ${Math.ceil(m.time)} s`,

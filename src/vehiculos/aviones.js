@@ -1,5 +1,7 @@
 /* Vuelo de los aviones. */
-'use strict';
+import { angDiff, clamp, rand } from '../nucleo/utiles.js';
+import { input } from '../nucleo/estado.js';
+import { WORLD, isWater } from '../mundo/madrid.js';
 function drivePlane(c, dt) {
   const t = c.t, m = c.mesh; c.pitch = c.pitch || 0; c.roll = c.roll || 0;
   const gas = input.a, brake = input.b, air = c.y > .3;
@@ -20,3 +22,5 @@ function drivePlane(c, dt) {
   if (m.userData.burner) { m.userData.burner.visible = gas; m.userData.burner.scale.z = rand(.85, 1.1); }
 }
 function wreck(c) { c.hp = 0; c.burn = .02; }
+
+export { drivePlane, wreck };

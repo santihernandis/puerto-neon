@@ -4,9 +4,8 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 
 ## En orden
 
-1. **Reestructurar el código** sin perder nada. Pasos en `docs/ARQUITECTURA.md`. Hechos: del 0 al 5.
-2. **El Retiro**: versión reducida con todo, y que sea una preciosidad. Agua en movimiento, animales, árboles, edificios. Buscar fotos en internet como referencia de formas y proporciones; modelos y texturas propios. Buen equilibrio entre realismo y fluidez.
-3. **Monumentos**: rehacer el modelado de todos con el mismo espíritu.
+1. **El Retiro**: versión reducida con todo, y que sea una preciosidad. Agua en movimiento, animales, árboles, edificios. Buscar fotos en internet como referencia de formas y proporciones; modelos y texturas propios. Buen equilibrio entre realismo y fluidez.
+2. **Monumentos**: rehacer el modelado de todos con el mismo espíritu.
 
 ## Para decidir contigo
 
@@ -14,6 +13,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 
 ## Hecho
 
+- **Reestructuración completa** (pasos 0 a 6 de `docs/ARQUITECTURA.md`): fichas de contenido, módulos y guía `docs/ANADIR.md`.
 - Red de seguridad y carpetas por capas.
 - `game.js` dividido en piezas; estado y utilidades en `src/nucleo`.
 - Cada variable compartida la cambia solo su dueño; bus de eventos.

@@ -1,5 +1,5 @@
 /* Zonas fuera de la ciudad: base militar (este), aeródromo con rampas (oeste) e isla (sur), desplazados al nuevo mapa */
-'use strict';
+import { gfx, lowSeg, seeded } from '../motor/gfx.js';
 const BX = 90, BZ = -132, AX = -342, AZ = -62;      // desplazamiento de la base y del aeródromo
 const BASE = { x0: 522, x1: 794, z0: -96, z1: 194, gate: 60 };
 const ISLAND = { x: 60, z: 430, r: 58 };
@@ -102,3 +102,4 @@ function zoneIsland(b, h, q) {
   for (let k = 0; k < 14; k++) { const a = q() * 6.28, g = new THREE.IcosahedronGeometry(1 + q() * 1.6, 0); g.translate(ISLAND.x + Math.cos(a) * (ISLAND.r - 3), -.1, ISLAND.z + Math.sin(a) * (ISLAND.r - 3)); props.add(g, '#77736b'); }
 }
 
+export { BASE, GUARDS, ISLAND, PARKED2, RAMPS, buildOutskirts, inBase, islandH, onIsland, rampH };

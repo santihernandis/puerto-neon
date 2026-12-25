@@ -39,85 +39,95 @@
 <div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
 <script src="librerias/three.min.js"></script>
-<script src="src/nucleo/utiles.js?v=16"></script>
-<script src="src/nucleo/eventos.js?v=16"></script>
-<script src="src/contenido/armas.js?v=16"></script>
-<script src="src/contenido/ropa.js?v=16"></script>
-<script src="src/contenido/vehiculos.js?v=16"></script>
-<script src="src/contenido/personajes.js?v=16"></script>
-<script src="src/contenido/locales.js?v=16"></script>
-<script src="src/contenido/cartas.js?v=16"></script>
-<script src="src/contenido/negocios.js?v=16"></script>
-<script src="src/contenido/coleccion.js?v=16"></script>
-<script src="src/nucleo/estado.js?v=16"></script>
-<script src="src/motor/escena.js?v=16"></script>
-<script src="src/motor/gfx.js?v=16"></script>
-<script src="src/motor/luces.js?v=16"></script>
-<script src="src/mundo/alumbrado.js?v=16"></script>
-<script src="src/mundo/fachadas.js?v=16"></script>
-<script src="src/mundo/world.js?v=16"></script>
-<script src="src/juego/interiores.js?v=16"></script>
-<script src="src/personajes/persona.js?v=16"></script>
-<script src="src/vehiculos/modelos.js?v=16"></script>
-<script src="src/mundo/madrid.js?v=16"></script>
-<script src="src/mundo/mapa2.js?v=16"></script>
-<script src="src/vehiculos/modelos_militares.js?v=16"></script>
-<script src="src/motor/radio.js?v=16"></script>
-<script src="src/motor/audio.js?v=16"></script>
-<script src="src/motor/paneles.js?v=16"></script>
-<script src="src/vehiculos/choques.js?v=16"></script>
-<script src="src/vehiculos/suspension.js?v=16"></script>
-<script src="src/juego/guardado.js?v=16"></script>
-<script src="src/motor/colisiones.js?v=16"></script>
-<script src="src/motor/efectos.js?v=16"></script>
-<script src="src/vehiculos/vehiculos.js?v=16"></script>
-<script src="src/vehiculos/trafico.js?v=16"></script>
-<script src="src/vehiculos/danos.js?v=16"></script>
-<script src="src/vehiculos/conduccion.js?v=16"></script>
-<script src="src/vehiculos/aviones.js?v=16"></script>
-<script src="src/personajes/peatones.js?v=16"></script>
-<script src="src/juego/objetos.js?v=16"></script>
-<script src="src/juego/policia.js?v=16"></script>
-<script src="src/juego/combate.js?v=16"></script>
-<script src="src/juego/jugador.js?v=16"></script>
-<script src="src/juego/acciones.js?v=16"></script>
-<script src="src/juego/encargos.js?v=16"></script>
-<script src="src/juego/camara.js?v=16"></script>
-<script src="src/juego/luces_calle.js?v=16"></script>
-<script src="src/juego/bucle.js?v=16"></script>
-<script src="src/personajes/ragdoll.js?v=16"></script>
-<script src="src/juego/robos.js?v=16"></script>
-<script src="src/juego/militar.js?v=16"></script>
-<script src="src/juego/negocios.js?v=16"></script>
-<script src="src/juego/armas.js?v=16"></script>
-<script src="src/personajes/rostro.js?v=16"></script>
-<script src="src/historia/cine.js?v=16"></script>
-<script src="src/personajes/gestos.js?v=16"></script>
-<script src="src/historia/historia.js?v=16"></script>
-<script src="src/historia/ayudas.js?v=16"></script>
-<script src="src/historia/golpe.js?v=16"></script>
-<script src="src/historia/misiones/01-el-paquete.js?v=16"></script>
-<script src="src/historia/misiones/02-dos-ladrones.js?v=16"></script>
-<script src="src/historia/misiones/03-la-vuelta.js?v=16"></script>
-<script src="src/historia/misiones/04-cuentas-pendientes.js?v=16"></script>
-<script src="src/historia/misiones/05-papeles-mojados.js?v=16"></script>
-<script src="src/historia/misiones/06-el-desahucio.js?v=16"></script>
-<script src="src/historia/misiones/07-cielo-caliente.js?v=16"></script>
-<script src="src/historia/misiones/08-la-gata.js?v=16"></script>
-<script src="src/historia/misiones/09-la-pizarra.js?v=16"></script>
-<script src="src/historia/misiones/10-el-golpe.js?v=16"></script>
-<script src="src/historia/misiones/11-el-marques.js?v=16"></script>
-<script src="src/historia/misiones/12-mano-dura.js?v=16"></script>
-<script src="src/online/online.js?v=16"></script>
-<script src="src/historia/vecinos.js?v=16"></script>
-<script src="src/historia/vecinos/paca.js?v=16"></script>
-<script src="src/historia/vecinos/julian.js?v=16"></script>
-<script src="src/historia/vecinos/samira.js?v=16"></script>
-<script src="src/historia/vecinos/anselmo.js?v=16"></script>
-<script src="src/juego/metro.js?v=16"></script>
-<script src="src/historia/vidas.js?v=16"></script>
-<script src="src/interfaz/pruebas.js?v=16"></script>
-<script src="src/interfaz/ui.js?v=16"></script>
-<script src="src/interfaz/tiendas.js?v=16"></script>
+<!-- módulos: lo escribe «npm run importes» -->
+<script type="importmap">{"imports":{
+"./src/nucleo/utiles.js":"./src/nucleo/utiles.js?v=87915429",
+"./src/nucleo/eventos.js":"./src/nucleo/eventos.js?v=0db4f2a3",
+"./src/contenido/armas.js":"./src/contenido/armas.js?v=3a287e5a",
+"./src/contenido/ropa.js":"./src/contenido/ropa.js?v=0cabe015",
+"./src/contenido/vehiculos.js":"./src/contenido/vehiculos.js?v=62dc30c3",
+"./src/contenido/personajes.js":"./src/contenido/personajes.js?v=9c09c84a",
+"./src/contenido/locales.js":"./src/contenido/locales.js?v=e278d983",
+"./src/contenido/cartas.js":"./src/contenido/cartas.js?v=5b4d6f93",
+"./src/contenido/negocios.js":"./src/contenido/negocios.js?v=6aca2db4",
+"./src/contenido/coleccion.js":"./src/contenido/coleccion.js?v=4ebb02ec",
+"./src/nucleo/estado.js":"./src/nucleo/estado.js?v=926f5cbc",
+"./src/motor/escena.js":"./src/motor/escena.js?v=136b67bd",
+"./src/motor/gfx.js":"./src/motor/gfx.js?v=3e5ed1c1",
+"./src/motor/luces.js":"./src/motor/luces.js?v=a58933e3",
+"./src/mundo/alumbrado.js":"./src/mundo/alumbrado.js?v=09b2eb61",
+"./src/mundo/fachadas.js":"./src/mundo/fachadas.js?v=ce04acee",
+"./src/mundo/world.js":"./src/mundo/world.js?v=31dd7ac9",
+"./src/juego/interiores.js":"./src/juego/interiores.js?v=bd263533",
+"./src/personajes/persona.js":"./src/personajes/persona.js?v=059b9990",
+"./src/vehiculos/modelos.js":"./src/vehiculos/modelos.js?v=8256a924",
+"./src/mundo/madrid.js":"./src/mundo/madrid.js?v=18a3aca7",
+"./src/mundo/mapa2.js":"./src/mundo/mapa2.js?v=edcd7747",
+"./src/vehiculos/modelos_militares.js":"./src/vehiculos/modelos_militares.js?v=3889ef70",
+"./src/motor/radio.js":"./src/motor/radio.js?v=08588ae4",
+"./src/motor/audio.js":"./src/motor/audio.js?v=69d0c0e1",
+"./src/motor/paneles.js":"./src/motor/paneles.js?v=49482ab3",
+"./src/vehiculos/choques.js":"./src/vehiculos/choques.js?v=38ea67ec",
+"./src/vehiculos/suspension.js":"./src/vehiculos/suspension.js?v=717ceb74",
+"./src/juego/guardado.js":"./src/juego/guardado.js?v=8ac33273",
+"./src/motor/colisiones.js":"./src/motor/colisiones.js?v=204f2512",
+"./src/motor/efectos.js":"./src/motor/efectos.js?v=964c92e8",
+"./src/vehiculos/vehiculos.js":"./src/vehiculos/vehiculos.js?v=4a70f593",
+"./src/vehiculos/trafico.js":"./src/vehiculos/trafico.js?v=e261a996",
+"./src/vehiculos/danos.js":"./src/vehiculos/danos.js?v=25c7197b",
+"./src/vehiculos/conduccion.js":"./src/vehiculos/conduccion.js?v=1fc70a68",
+"./src/vehiculos/aviones.js":"./src/vehiculos/aviones.js?v=c9bd8b4e",
+"./src/personajes/peatones.js":"./src/personajes/peatones.js?v=9cf7536f",
+"./src/juego/objetos.js":"./src/juego/objetos.js?v=0dc4ccf1",
+"./src/juego/policia.js":"./src/juego/policia.js?v=ad2c73dd",
+"./src/juego/combate.js":"./src/juego/combate.js?v=51005e79",
+"./src/juego/jugador.js":"./src/juego/jugador.js?v=7eb1adcc",
+"./src/juego/acciones.js":"./src/juego/acciones.js?v=e4e65120",
+"./src/juego/encargos.js":"./src/juego/encargos.js?v=8a6f478c",
+"./src/juego/camara.js":"./src/juego/camara.js?v=2f968e24",
+"./src/juego/luces_calle.js":"./src/juego/luces_calle.js?v=21474031",
+"./src/juego/bucle.js":"./src/juego/bucle.js?v=56d993ee",
+"./src/personajes/ragdoll.js":"./src/personajes/ragdoll.js?v=2ebe6240",
+"./src/juego/robos.js":"./src/juego/robos.js?v=2cec4823",
+"./src/juego/militar.js":"./src/juego/militar.js?v=605e4f1e",
+"./src/juego/negocios.js":"./src/juego/negocios.js?v=9095152e",
+"./src/juego/armas.js":"./src/juego/armas.js?v=145eb597",
+"./src/personajes/rostro.js":"./src/personajes/rostro.js?v=aa3db5fa",
+"./src/historia/cine.js":"./src/historia/cine.js?v=facb3192",
+"./src/personajes/gestos.js":"./src/personajes/gestos.js?v=cc31c539",
+"./src/historia/historia.js":"./src/historia/historia.js?v=8a29c75f",
+"./src/historia/ayudas.js":"./src/historia/ayudas.js?v=b91896e8",
+"./src/historia/golpe.js":"./src/historia/golpe.js?v=3d4a9b8f",
+"./src/historia/misiones/01-el-paquete.js":"./src/historia/misiones/01-el-paquete.js?v=1b65742e",
+"./src/historia/misiones/02-dos-ladrones.js":"./src/historia/misiones/02-dos-ladrones.js?v=1e5ba306",
+"./src/historia/misiones/03-la-vuelta.js":"./src/historia/misiones/03-la-vuelta.js?v=d504ee49",
+"./src/historia/misiones/04-cuentas-pendientes.js":"./src/historia/misiones/04-cuentas-pendientes.js?v=eb865412",
+"./src/historia/misiones/05-papeles-mojados.js":"./src/historia/misiones/05-papeles-mojados.js?v=29127a24",
+"./src/historia/misiones/06-el-desahucio.js":"./src/historia/misiones/06-el-desahucio.js?v=709defda",
+"./src/historia/misiones/07-cielo-caliente.js":"./src/historia/misiones/07-cielo-caliente.js?v=1dee2e9d",
+"./src/historia/misiones/08-la-gata.js":"./src/historia/misiones/08-la-gata.js?v=9e5efa48",
+"./src/historia/misiones/09-la-pizarra.js":"./src/historia/misiones/09-la-pizarra.js?v=9d977262",
+"./src/historia/misiones/10-el-golpe.js":"./src/historia/misiones/10-el-golpe.js?v=ef544a6c",
+"./src/historia/misiones/11-el-marques.js":"./src/historia/misiones/11-el-marques.js?v=64990351",
+"./src/historia/misiones/12-mano-dura.js":"./src/historia/misiones/12-mano-dura.js?v=aea42348",
+"./src/online/online.js":"./src/online/online.js?v=bbaa3e77",
+"./src/historia/vecinos.js":"./src/historia/vecinos.js?v=f186563d",
+"./src/historia/vecinos/paca.js":"./src/historia/vecinos/paca.js?v=b3a7239b",
+"./src/historia/vecinos/julian.js":"./src/historia/vecinos/julian.js?v=f51ff7a7",
+"./src/historia/vecinos/samira.js":"./src/historia/vecinos/samira.js?v=77de4219",
+"./src/historia/vecinos/anselmo.js":"./src/historia/vecinos/anselmo.js?v=3a7bfc43",
+"./src/juego/metro.js":"./src/juego/metro.js?v=47afae4c",
+"./src/historia/vidas.js":"./src/historia/vidas.js?v=ae5cf11b",
+"./src/interfaz/pruebas.js":"./src/interfaz/pruebas.js?v=1ca9dd53",
+"./src/interfaz/ui.js":"./src/interfaz/ui.js?v=dfde4f0b",
+"./src/interfaz/tiendas.js":"./src/interfaz/tiendas.js?v=333d6497",
+"./src/main.js":"./src/main.js?v=8a91bb26"
+}}</script>
+<script>
+// adelanta la descarga; los móviles sin mapa de módulos cargan los archivos sin versión y no deben bajarlos dos veces
+if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap')) for (const [k, u] of Object.entries(JSON.parse(document.querySelector('script[type=importmap]').textContent).imports)) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = u; document.head.append(l); }
+</script>
+<script type="module">import './src/main.js';</script>
+<!-- fin de módulos -->
 </body>
 </html>

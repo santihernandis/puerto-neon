@@ -1,5 +1,28 @@
 /* Vida en la calle: conversar con la gente, encargos, vecinos con historia, metro, trenes y combates en Las Ventas */
-'use strict';
+import { dist, pick } from '../nucleo/utiles.js';
+import { aporta, crime, escucha, save, talkScene, toast } from '../nucleo/eventos.js';
+import { WEAPONS } from '../contenido/armas.js';
+import { CAST } from '../contenido/personajes.js';
+import { ARCOS, P, S, T, cambia, heat, mate, mission, peds, wanted } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { Q, bx, mat } from '../motor/gfx.js';
+import { animatePerson, makePerson } from '../personajes/persona.js';
+import { METRO, NODES, curbAt, findRoute } from '../mundo/madrid.js';
+import { Snd } from '../motor/audio.js';
+import { back, closePanel, openPanel } from '../motor/paneles.js';
+import { collide } from '../motor/colisiones.js';
+import { nameTag } from '../motor/efectos.js';
+import { ROADS } from '../vehiculos/trafico.js';
+import { makeNPC } from '../personajes/peatones.js';
+import { pkgs } from '../juego/objetos.js';
+import { guns } from '../juego/combate.js';
+import { DEALS } from '../juego/negocios.js';
+import { updateHead } from '../personajes/rostro.js';
+import { applyPose } from '../personajes/gestos.js';
+import { S_, endGang, gang, place } from './ayudas.js';
+import { openBoard } from './golpe.js';
+import { entraMetro } from '../juego/metro.js';
+import { nearOtro } from './vidas.js';
 /* ---------- conversación con cualquiera ---------- */
 function tipoff() {      // un rumor útil: marca algo cercano en el mapa
   const list = pkgs.filter(k => !S.packages.includes(k.i)).map(k => ['Vi brillar un gato de cristal por allí. Te lo marco.', k]).concat(guns.filter(g => g.wait <= 0).map(g => [`Alguien ha escondido algo que pesa. ${WEAPONS[g.k].name}, diría yo.`, g]), DEALS.filter(d => !S.deals.includes(d.id)).map(d => [`Se vende ${d.name}. Un chollo, dicen.`, d]), VECINOS.filter(v => S.arcs[v.id] < 3).map(v => [`${CAST[v.id][0]} anda buscando ayuda.`, v]));
@@ -74,3 +97,5 @@ aporta('acción en la calle', () => {
 });
 aporta('acción en sala', roomAction); aporta('rumor', tipoff); escucha('favor', offerFavor); escucha('metro directo', openMetro);
 escucha('montar vecinos', buildVecinos); escucha('vecinos', updateVecinos);
+
+export { TASKS, VECINOS, talkVecino, travel, vecino };

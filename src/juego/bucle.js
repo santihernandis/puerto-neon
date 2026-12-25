@@ -1,5 +1,32 @@
 /* Bucle principal, arranque de la ciudad y de la partida. */
-'use strict';
+import { clamp, dist } from '../nucleo/utiles.js';
+import { aporta, avisa, reune, toast } from '../nucleo/eventos.js';
+import { P, S, T, cambia, cars, cops, peds, waypoint } from '../nucleo/estado.js';
+import { ponRenderer, scene } from '../motor/escena.js';
+import { Q, gfx, initGfx } from '../motor/gfx.js';
+import { city, places } from '../mundo/world.js';
+import { buildInterior } from './interiores.js';
+import { buildCity, curbAt } from '../mundo/madrid.js';
+import { PARKED2 } from '../mundo/mapa2.js';
+import { indexSolids } from '../motor/colisiones.js';
+import { updateFx } from '../motor/efectos.js';
+import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
+import { spawnTraffic, trafficAI } from '../vehiculos/trafico.js';
+import { moveCar } from '../vehiculos/conduccion.js';
+import { ponOUT, spawnPed, updatePeds } from '../personajes/peatones.js';
+import { buildPackages, updatePickups } from './objetos.js';
+import { updatePolice } from './policia.js';
+import { buildGunSpots, updateGuns } from './combate.js';
+import { dressPlayer, updatePlayer } from './jugador.js';
+import { beacon, target, updateMission, updateTaxi } from './encargos.js';
+import { updateCamera, updateSky } from './camara.js';
+import { montaLuces } from './luces_calle.js';
+import { updateRags } from '../personajes/ragdoll.js';
+import { buildClerks, clerks, updateRob } from './robos.js';
+import { chute, guards, spot, updateBase, updateCopter, updateRockets } from './militar.js';
+import { buildDeals, updateDeals } from './negocios.js';
+import { updateBubbles } from '../personajes/gestos.js';
+import { updateMetro } from './metro.js';
 // toda la gente que hay en la calle
 const outdoors = () => peds.concat(cops.filter(k => !k.room), guards.filter(g => g.mesh && !g.down && !cops.includes(g)), reune('remotos'), clerks.filter(c => !c.room && !c.down));
 aporta('gente', outdoors);
@@ -43,3 +70,5 @@ function startGame() {
   for (let i = 0; i < Q().peds; i++) spawnPed(false);
   cambia.started(true);
 }
+
+export { GARAGE, initGame, outdoors, startGame, update };

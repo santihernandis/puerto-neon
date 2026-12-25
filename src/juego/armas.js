@@ -1,5 +1,10 @@
 /* Armas: siluetas recortadas y biseladas, sin marcas ni modelos reales. Ejes: f = cañón, u = arriba, s = lado (metros) */
-'use strict';
+import { rand } from '../nucleo/utiles.js';
+import { fx } from '../nucleo/estado.js';
+import { renderer, scene } from '../motor/escena.js';
+import { Batch, M, envs, gfx, glow, lowSeg, softMat, std, unitBox } from '../motor/gfx.js';
+import { luzBreve } from '../motor/luces.js';
+import { particle } from '../motor/efectos.js';
 const gunMetal = std({ vertexColors: true, roughness: .36, metalness: .72 }, 1.1), gunMatte = std({ vertexColors: true, roughness: .74, metalness: .04 }, .7);
 const GUN = {
   steel: '#3b3e43', dark: '#1d1f22', black: '#121315', bright: '#a9adb3', brass: '#c79a4a', wood: '#6f4526', woodD: '#4b2d18', tan: '#7d6f55', green: '#4c5639',
@@ -85,3 +90,5 @@ function muzzle(gun, who, k) {
   if (k !== 'escopeta' && k !== 'franco' && fx.length < 60) { const c = new THREE.Mesh(unitBox, glow('#b98a3a')); c.position.set(p.x - Math.sin(a) * .5, p.y + .03, p.z - Math.cos(a) * .5); c.scale.set(.016, .016, .045); c.rotation.set(rand(0, 3), rand(0, 3), 0); scene.add(c); const r = rand(1.4, 2.4); fx.push({ m: c, vx: -Math.cos(a) * r, vy: rand(1.6, 2.6), vz: Math.sin(a) * r, life: .55, grav: 14 }); }
   who.kick = { pistola: .3, escopeta: .5, franco: .5, fusil: .13, metra: .1 }[k] || .2; return p;
 }
+
+export { muzzle, weaponIcon, weaponModel };

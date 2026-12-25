@@ -1,5 +1,28 @@
 /* El jugador: ropa, heridas, muerte, subir y bajar de vehículos, andar. */
-'use strict';
+import { angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { crime, escucha, exitCar, flashRed, hurt, maybeCrime, netDied, save, toast } from '../nucleo/eventos.js';
+import { WEAPONS } from '../contenido/armas.js';
+import { OUTFITS } from '../contenido/ropa.js';
+import { NET, P, S, T, camPitch, camYaw, cambia, cars, input, mission, moon, peds, taxi } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { groundH, places } from '../mundo/world.js';
+import { animatePerson, makePerson } from '../personajes/persona.js';
+import { isAir } from '../vehiculos/modelos.js';
+import { WORLD, isWater } from '../mundo/madrid.js';
+import { Radio } from '../motor/radio.js';
+import { Snd } from '../motor/audio.js';
+import { collide, pisoDe } from '../motor/colisiones.js';
+import { poseRider } from '../vehiculos/vehiculos.js';
+import { driveCar } from '../vehiculos/conduccion.js';
+import { PED_COLORS, makeNPC, panic } from '../personajes/peatones.js';
+import { clearWanted, makeCop } from './policia.js';
+import { attack, holdWeapon } from './combate.js';
+import { failMission } from './encargos.js';
+import { dropRag, rags, startRag } from '../personajes/ragdoll.js';
+import { handsUp, robbable, startRob } from './robos.js';
+import { chute, skydive } from './militar.js';
+import { updateHead } from '../personajes/rostro.js';
+import { updatePlayerPose } from '../personajes/gestos.js';
 const VERA_LOOK = { id: 'vera' };
 function heroMesh(h) { const o = OUTFITS[S.outfit]; return h ? makePerson('#3f5a43', '#2b2b33', '#d9c08a', VERA_LOOK) : makePerson(o.shirt, o.pants, '#2b1b12'); }
 function dressPlayer() {
@@ -143,3 +166,5 @@ function updatePlayer(dt) {
   P.punch = (P.punch || 0) - dt; if (P.punch > 0) { P.mesh.userData.armR.rotation.x = -1.6; P.mesh.userData.elbR.rotation.x = -.1; }
   if (P.inside && P.inside.id === 'disco' && !sp) { const u = P.mesh.userData; u.armL.rotation.x = -2.5 + Math.sin(T * 8); u.armR.rotation.x = -2.5 - Math.sin(T * 8); P.mesh.rotation.y = P.a + Math.sin(T * 4); }
 }
+
+export { busted, dressPlayer, enterCar, heroMesh, nearestCar, updatePlayer };

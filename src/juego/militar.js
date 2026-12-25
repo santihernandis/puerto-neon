@@ -1,5 +1,23 @@
 /* Aviones, tanque, armas de a bordo, paracaídas, guardias de la base y helicóptero policial */
-'use strict';
+import { angDiff, clamp, dist, rand } from '../nucleo/utiles.js';
+import { escucha, hurt, reune, toast } from '../nucleo/eventos.js';
+import { P, S, T, camYaw, cambia, cars, cops, heat, input, peds, wanted } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { Q, gfx, glow, lin, unitBox } from '../motor/gfx.js';
+import { groundH } from '../mundo/world.js';
+import { makePerson } from '../personajes/persona.js';
+import { isAir } from '../vehiculos/modelos.js';
+import { WORLD } from '../mundo/madrid.js';
+import { GUARDS, inBase } from '../mundo/mapa2.js';
+import { Snd } from '../motor/audio.js';
+import { inSolid, near } from '../motor/colisiones.js';
+import { burst, particle, tracer } from '../motor/efectos.js';
+import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
+import { damageCar } from '../vehiculos/danos.js';
+import { OUT, placeNPC, shotImp, walkTo } from '../personajes/peatones.js';
+import { attack, boom, rockets } from './combate.js';
+import { _a } from '../personajes/ragdoll.js';
+import { weaponModel } from './armas.js';
 
 /* ---------- armas de a bordo ---------- */
 const canFire = c => c && (c.t.gun || (!isAir(c) && c.type !== 'lancha' && S.weapon !== 'punos' && S.weapon !== 'bate' && S.weapon !== 'cohete' && S.weapon !== 'granada'));
@@ -95,3 +113,5 @@ function updateCopter(dt) {
 const UP = new THREE.Vector3(0, 1, 0);
 
 escucha('gatillo', (c, dt) => { if (canFire(c)) vehicleFire(c, dt); });
+
+export { canFire, chute, guards, lockOn, shell, skydive, spot, updateBase, updateCopter, updateRockets };

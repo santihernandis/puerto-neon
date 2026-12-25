@@ -2,7 +2,7 @@
 
 Los datos están en `src/contenido/`; cada misión y cada vecino, en su propio archivo. Al terminar, `npm run probar -- fichas` dice si falta algo (menos de un minuto) y `npm run probar` pasa todo.
 
-Un archivo nuevo hay que añadirlo a `index.html`, junto a los de su tipo.
+Un archivo nuevo hay que añadirlo a `src/main.js`, junto a los de su tipo. Los `import` y `export` no se escriben a mano: usa el nombre que necesites y pasa `npm run importes`, que pone las líneas y avisa si algo choca.
 
 | Quiero añadir… | Dónde | Además |
 |---|---|---|
@@ -14,7 +14,7 @@ Un archivo nuevo hay que añadirlo a `index.html`, junto a los de su tipo.
 | Negocio | `src/contenido/negocios.js` | Nada |
 | Personaje | `src/contenido/personajes.js` | Su cara en `src/personajes/rostro.js` |
 | Vecino con historia | `src/historia/vecinos/<nombre>.js` | El personaje, como arriba |
-| Misión | `src/historia/misiones/NN-nombre.js` | Las misiones van en el orden de `index.html` |
+| Misión | `src/historia/misiones/NN-nombre.js` | Las misiones van en el orden de `src/main.js` |
 | Botón de acción en la calle | `aporta('acción en la calle', …)` desde la pieza nueva | Nada |
 
 ## Una misión

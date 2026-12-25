@@ -1,4 +1,15 @@
-'use strict';
+import { dist } from '../../nucleo/utiles.js';
+import { crime, talkScene, toast } from '../../nucleo/eventos.js';
+import { P, S, T, cars, wanted } from '../../nucleo/estado.js';
+import { scene } from '../../motor/escena.js';
+import { bx } from '../../motor/gfx.js';
+import { interiors } from '../../juego/interiores.js';
+import { Snd } from '../../motor/audio.js';
+import { spawnCar } from '../../vehiculos/vehiculos.js';
+import { mision } from '../../juego/encargos.js';
+import { sub } from '../historia.js';
+import { bags, bar, place, ring } from '../ayudas.js';
+import { HEIST_EXIT, PLANS, clearBags, heistAlarm, heistCut, memoryGame, newHeist, quiz } from '../golpe.js';
 mision({ name: '10 · El golpe de la Villa', duo: true, pay: 0, bank: true, brief: 'Es el día. El plan, el equipo y la huida son los que elegisteis en la pizarra. Ve con un arma y chaleco si puedes.',
   intro: [['nico', '¿Miedo?'], ['vera', 'Hambre. El miedo me viene luego, cuando ya ha salido todo bien.', 'ironia']],
   start(m) { if (!S.heist || !S.heist.plan) S.heist = Object.assign(newHeist(), { plan: 'bruto', hacker: 'wifi', driver: 'nadie', recon: [0, 1, 2], gear: true, car: 'deportivo' }); m.step = 0; m.target = place('banco'); m.got = 0; const e = HEIST_EXIT; m.run = spawnCar(S.heist.driver === 'bruno' ? 'deportivo' : S.heist.car || 'deportivo', e.x, e.z, e.along, '#1d1b26'); m.run.keep = true; if (S.heist.driver === 'bruno') { m.run.t = Object.assign({}, m.run.t, { max: 50, acc: 27, hp: 320 }); m.run.hp = 320; } },

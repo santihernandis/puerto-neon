@@ -1,5 +1,12 @@
 /* Taxi, marcadores y ciclo de las misiones. */
-'use strict';
+import { dist, pick, rand } from '../nucleo/utiles.js';
+import { avisa, earn, offerMission, save, talkScene, toast } from '../nucleo/eventos.js';
+import { P, S, TEST, cambia, cars, mission, taxi, waypoint } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { curbAt } from '../mundo/madrid.js';
+import { Snd } from '../motor/audio.js';
+import { removeCar } from '../vehiculos/vehiculos.js';
+import { ROADS, laneAt } from '../vehiculos/trafico.js';
 /* ---------- trabajos y misiones ---------- */
 const beacon = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 30, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false }));
 beacon.visible = false; scene.add(beacon);
@@ -49,3 +56,5 @@ function finishMission() {
     const fin = () => { toast(msg, 4); save(); }; if (TEST.on && !m.forzada) avisa('probada', TEST.id); out ? talkScene(out, fin) : fin();
 }
 function target() { return mission ? mission.target : taxi ? taxi.target : waypoint; }
+
+export { MISSIONS, START, beacon, failMission, finishMission, mision, startMission, startTaxi, target, updateMission, updateTaxi };

@@ -1,5 +1,15 @@
 /* Choques: masas, chapa que se abolla donde recibe el golpe, piezas sueltas y motores rotos */
-'use strict';
+import { clamp, dist, pick, rand, sstep } from '../nucleo/utiles.js';
+import { crime, dropMoney, getOut, hurt, toast } from '../nucleo/eventos.js';
+import { P, T, mission, peds } from '../nucleo/estado.js';
+import { M, gfx, glassMat } from '../motor/gfx.js';
+import { Radio } from '../motor/radio.js';
+import { Snd } from '../motor/audio.js';
+import { collide } from '../motor/colisiones.js';
+import { burst, particle } from '../motor/efectos.js';
+import { throwRider } from './vehiculos.js';
+import { PED_COLORS, blastImp, makeNPC } from '../personajes/peatones.js';
+import { act, dice, genio, huir, sentir } from '../personajes/gestos.js';
 const MASA = { moto: .3, deportivo: .9, furgo: 1.8, blindado: 2.6, jeep: 1.7, tanque: 25, heli: 1.5, helimil: 3, caza: 4 }, masa = c => MASA[c.type] || 1;
 const fina = new WeakMap(), dv = new THREE.Vector3();
 // parte los triángulos grandes para que la chapa pueda doblarse; el criterio por arista evita grietas
@@ -62,3 +72,5 @@ function aplasta(t, q) {
   if (q.dead || q.flat || q.t.air || Math.abs(t.v) < 3 || Math.cos(Math.atan2(q.x - t.x, q.z - t.z) - t.a) * Math.sign(t.v) < .2) return; q.flat = true; q.mesh.scale.y = .42; q.v = 0; q.kx = q.kz = 0; if (dist(t, P) < 60) Snd.crash(.6); burst(q.x, q.y + .8, q.z, ['#ffd166', '#cfe4ea', q.color], 10, 6, .2);
   if (q.driver === 'cop' && q.chase) getOut(q); golpe(q, 9999, t === P.car); if (t === P.car) crime(q.type === 'poli' ? 8 : 5); if (q.rider) throwRider(q, blastImp(t, q), t === P.car);
 }
+
+export { aplasta, choque, dent, dropDents, golpe, repair };

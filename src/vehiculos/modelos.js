@@ -1,5 +1,7 @@
 /* Modelos de los vehículos (sus características, en src/contenido/vehiculos.js). */
-'use strict';
+import { CAR_TYPES } from '../contenido/vehiculos.js';
+import { Batch, M, blobMat, bx, glassMat, paint, partsMat, smooth } from '../motor/gfx.js';
+import { jeepParts, jetParts, propParts, tankParts } from './modelos_militares.js';
 /* ---------- vehículos ---------- */
 
 // rueda con neumático, llanta de radios y disco; el eje va en X
@@ -133,3 +135,5 @@ function makeCar(type, color) {
 }
 
 const isAir = c => !!(c && c.t.air);
+
+export { BODIES, blobGeo, isAir, lightMat, makeCar, partCache, poly, sidePart };

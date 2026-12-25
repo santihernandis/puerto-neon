@@ -1,5 +1,6 @@
 /* Cuerpo de las personas y su animación. */
-'use strict';
+import { Batch, gfx, lowSeg, skinMat } from '../motor/gfx.js';
+import { LOOKS, NPC_N, clothes, headGeo } from './rostro.js';
 /* ---------- personas ---------- */
 const personGeos = {};
 // look: {v, woman, style} fija el aspecto de los personajes con nombre
@@ -67,3 +68,5 @@ function animatePerson(g, t, speed, aiming) {
   u.legL.rotation.z = u.legR.rotation.z = 0; if (u.neck) { u.neck.rotation.x = u.neck.rotation.z = 0; }
   if (!A && !aiming && !gun) { const q = Math.sin(t * .37) > 0 ? 1 : -1; u.kneeL.rotation.x = q > 0 ? .14 : 0; u.kneeR.rotation.x = q > 0 ? 0 : .14; u.legL.rotation.x = q > 0 ? -.07 : 0; u.legR.rotation.x = q > 0 ? 0 : -.07; }
 }
+
+export { animatePerson, bustAt, makePerson, personGeos };

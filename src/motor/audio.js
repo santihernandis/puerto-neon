@@ -1,5 +1,5 @@
 /* Sonido sintetizado: efectos y salida de la radio (radio.js) */
-'use strict';
+import { Radio } from './radio.js';
 const Snd = (() => {
   let ac, master, engine, engineGain, siren, sirenGain, noiseBuf, timer;
   let on = true, musicOn = false;
@@ -74,3 +74,5 @@ const Snd = (() => {
     pause(p) { if (ac) p ? ac.suspend() : on && ac.resume(); },
   };
 })();
+
+export { Snd };

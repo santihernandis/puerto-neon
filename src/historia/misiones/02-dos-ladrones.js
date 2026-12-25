@@ -1,4 +1,10 @@
-'use strict';
+import { dist } from '../../nucleo/utiles.js';
+import { crime, exitCar, save, talkScene, toast } from '../../nucleo/eventos.js';
+import { P, S, mate } from '../../nucleo/estado.js';
+import { removeCar, spawnCar } from '../../vehiculos/vehiculos.js';
+import { clearWanted } from '../../juego/policia.js';
+import { mision } from '../../juego/encargos.js';
+import { S_, place } from '../ayudas.js';
 mision({ name: '2 · Dos ladrones y un coche', duo: true, pay: 800, brief: 'Hay un deportivo rojo aparcado frente a la Comisaría de Centro. Alguien paga por verlo en el taller.',
   intro: [['chata', 'Deportivo rojo, en la mismísima puerta de la comisaría.'], ['nico', '¿Quién aparca ahí un coche robado?'], ['chata', 'Alguien con más morro que tú. Al taller y sin rayones.', 'ironia']],
   start(m) { const p = S_('TRI QUE', .4, -1, -1.5); m.car = spawnCar('deportivo', p.x, p.z, p.along, '#ff1f3d'); m.car.keep = true; m.target = m.car; }, text: m => P.car === m.car ? 'Lleva el deportivo al taller (T)' : 'Roba el deportivo rojo',

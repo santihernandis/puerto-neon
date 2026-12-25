@@ -1,5 +1,26 @@
 /* Historia: diálogos, compañera, misiones por actos y el atraco planificado */
-'use strict';
+import { $, clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { escucha, releaseAll } from '../nucleo/eventos.js';
+import { CAST } from '../contenido/personajes.js';
+import { P, S, T, camYaw, cambia, cops, mate, mission, peds, wanted } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { Q } from '../motor/gfx.js';
+import { groundH } from '../mundo/world.js';
+import { animatePerson } from '../personajes/persona.js';
+import { isWater } from '../mundo/madrid.js';
+import { Radio } from '../motor/radio.js';
+import { Snd } from '../motor/audio.js';
+import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
+import { tracer } from '../motor/efectos.js';
+import { poseRider } from '../vehiculos/vehiculos.js';
+import { knock, shotImp, walkTo } from '../personajes/peatones.js';
+import { heroMesh } from '../juego/jugador.js';
+import { handsUp } from '../juego/robos.js';
+import { muzzle, weaponModel } from '../juego/armas.js';
+import { updateHead } from '../personajes/rostro.js';
+import { CINE, cineEnd, cineFinish, cineLine, cineStart, cineTyping } from './cine.js';
+import { hoop, ring } from './ayudas.js';
+import { conmigo, misionDeDos } from './vidas.js';
 /* ---------- diálogos ---------- */
 let scene_ = null;
 // lines: [quién, texto] o {choice:[[texto, función]]}
@@ -75,3 +96,5 @@ escucha('subtítulo', s => { subT = s; });
 
 escucha('montar', () => scene.add(hoop, ring));
 escucha('compañía', updateMate);
+
+export { CHATA, dressMate, hasMate, scene_, sub, tapTalk };

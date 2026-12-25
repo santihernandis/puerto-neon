@@ -1,6 +1,26 @@
 /* Modo online entre navegadores (WebRTC con PeerJS). Quien crea la sala hace de anfitrión y reenvía los mensajes.
    Cada jugador simula su propio tráfico y su propia policía; se comparten jugadores, vehículos, disparos, hora y marcador. */
-'use strict';
+import { $, angDiff, clamp, dist, rand } from '../nucleo/utiles.js';
+import { aporta, escucha, hurt, netHit, netSend, toast } from '../nucleo/eventos.js';
+import { WEAPONS } from '../contenido/armas.js';
+import { OUTFITS } from '../contenido/ropa.js';
+import { CAR_TYPES } from '../contenido/vehiculos.js';
+import { NET, P, S, T, started } from '../nucleo/estado.js';
+import { scene } from '../motor/escena.js';
+import { Q } from '../motor/gfx.js';
+import { groundH } from '../mundo/world.js';
+import { animatePerson, makePerson } from '../personajes/persona.js';
+import { makeCar } from '../vehiculos/modelos.js';
+import { isWater } from '../mundo/madrid.js';
+import { Snd } from '../motor/audio.js';
+import { back, closePanel, openPanel } from '../motor/paneles.js';
+import { nameTag, tracer } from '../motor/efectos.js';
+import { poseRider } from '../vehiculos/vehiculos.js';
+import { damageCar } from '../vehiculos/danos.js';
+import { blastImp, flinch } from '../personajes/peatones.js';
+import { blastFx } from '../juego/combate.js';
+import { startRag } from '../personajes/ragdoll.js';
+import { weaponModel } from '../juego/armas.js';
 const MAX_PLAYERS = 8, ROOM = (window.BETA ? 'beta-' : '') + 'puerto-neon-v2-', PHRASES = ['¡Hola!', '¡Vamos a la base!', '¡Necesito ayuda!', '¡Sígueme!', '¿Carrera?', '¡Buena!', 'Ja, ja, ja', '¡Revancha!'];
 const TINTS = ['#ff4fa3', '#3ee6e0', '#ffd166', '#8dff9a', '#c77dff', '#ff8c42', '#4d8dff', '#ff5964'];
 const netPlayers = () => NET.on ? [...NET.players.values()].filter(r => r.mesh && !r.dead) : [];
@@ -150,3 +170,5 @@ function openChat() {
 }
 
 aporta('remotos', netPlayers);
+
+export { netFrame, netPlayers, openChat, openOnline };

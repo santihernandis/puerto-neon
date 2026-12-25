@@ -1,5 +1,8 @@
 /* Partículas, trazadoras y fogonazos. */
-'use strict';
+import { pick, rand } from '../nucleo/utiles.js';
+import { fx } from '../nucleo/estado.js';
+import { scene } from './escena.js';
+import { gfx, glow, softMat, unitBox } from './gfx.js';
 /* ---------- efectos ---------- */
 function particle(x, y, z, color, size, vx, vy, vz, life, grav) {
   if (fx.length > (gfx.flat ? 45 : 140)) return;
@@ -31,3 +34,5 @@ function nameTag(name, tint) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d'); g.font = '700 30px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = '#000c'; g.strokeText(name, 128, 24); g.fillStyle = tint; g.fillText(name, 128, 24);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true, fog: false })); s.scale.set(3, .56, 1); s.renderOrder = 9; scene.add(s); return s;
 }
+
+export { burst, nameTag, particle, tracer, updateFx };

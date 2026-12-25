@@ -1,4 +1,4 @@
-'use strict';
+import { TASKS, vecino } from '../vecinos.js';
 vecino({ id: 'julian', donde: 'en el Retiro', x: 344, z: 10, shirt: '#4d6a4a', pants: '#2f3d55', hair: '#1d1816', look: { v: 2, woman: false, style: 'gorra' }, steps: [
   { say: [['julian', 'Tocaba aquí cada tarde hasta que un listo salió corriendo con la guitarra.']], task: () => TASKS.ladron(300, 'la guitarra', 344, 130), end: [['julian', '¡Está entera! Le falta una cuerda, como a mí.']] },
   { say: [['julian', 'En el Tablao La Candela hacen pruebas. Me tiemblan las manos solo de pensarlo. ¿Preguntas por mí?']], task: () => TASKS.ir(200, 'tablao', 'Habla con el Tablao La Candela (F)'), end: [['julian', '¿Que sí? ¿Que me escuchan el viernes? ¡Ay, madre!']] },

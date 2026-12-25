@@ -1,5 +1,6 @@
 {
-  "globales": 776,
+  "nombres": 776,
+  "compartidos": 411,
   "llamadasHaciaArriba": 0,
   "capasInvertidas": 0,
   "escritasDesdeOtraCapa": 0,
