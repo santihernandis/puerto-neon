@@ -21,9 +21,9 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Plaza Mayor y mercado de San Miguel
    - [x] Museo del Prado y estación de Atocha
    - [x] Templo de Debod, plaza de España y teatro
-   - [ ] San Francisco, banco, plaza de toros y Cuatro Torres
+   - [x] San Francisco, banco, plaza de toros y Cuatro Torres
    - [ ] Neptuno, Colón y Puerta de Toledo
-   - [ ] Repaso de fluidez de los monumentos (Cibeles cuesta aún un 18 % más en mínima; el mercado, entre un 13 y un 20 %; la estación, entre un 17 y un 21 %; el palacio, un 24 % en alta; medir siempre comprobando que la cámara mira al monumento) en las cuatro calidades
+   - [ ] Repaso de fluidez de los monumentos (Cibeles cuesta aún un 18 % más en mínima; el mercado, entre un 13 y un 20 %; la estación, entre un 17 y un 21 %; San Francisco, entre un 11 y un 35 %; el ruedo, entre un 8 y un 15 %; el palacio, un 24 % en alta; medir siempre comprobando que la cámara mira al monumento) en las cuatro calidades
 
 ## Para decidir contigo
 

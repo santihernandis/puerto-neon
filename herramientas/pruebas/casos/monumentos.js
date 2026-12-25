@@ -24,6 +24,9 @@
     ok('Museo, su estatua, nave y alas de la estación paran',[[240,80],[240,130],[222,114],[222,255],[195,255],[249,255]].every(q=>solids.some(s=>q[0]>s.x0&&q[0]<s.x1&&q[1]>s.z0&&q[1]<s.z1&&s.h>1)));
     // templo, plaza de la cometa y teatro
     const t1=anda(-272,-150,-272,-179),t2=anda(-160,-156,-160,-179),t3=anda(-184,-20,-154,-20);ok('Se cruza la puerta del templo, se entra en la plaza desde la calle y se pasa ante el teatro',t1<1.3&&t2<1.3&&t3<1.3,[t1,t2,t3].map(v=>v.toFixed(1)).join(' '));
-    ok('Templo, monumento, rascacielos y teatro paran',[[-272,-186],[-274.4,-173],[-160,-189],[-160,-231],[-168,-4]].every(q=>solids.some(s=>q[0]>s.x0&&q[0]<s.x1&&q[1]>s.z0&&q[1]<s.z1&&s.h>1)));return R})()`.replace('camYaw=P.a=c', 'cambia.camYaw(c);P.a=c'));
+    ok('Templo, monumento, rascacielos y teatro paran',[[-272,-186],[-274.4,-173],[-160,-189],[-160,-231],[-168,-4]].every(q=>solids.some(s=>q[0]>s.x0&&q[0]<s.x1&&q[1]>s.z0&&q[1]<s.z1&&s.h>1)));
+    // banco, basílica, ruedo y torres
+    const pb=places.find(q=>q.id==='banco'),b1=anda(158,-66,pb.x,pb.z),b2=anda(-188,177,-229,177),b3=anda(306,-206,306,-246);ok('Se llega al banco, a la basílica desde la calle y a la arena por la puerta grande',b1<1.5&&b2<1.5&&b3<1.5,[b1,b2,b3].map(v=>v.toFixed(1)).join(' '));
+    ok('Banco, basílica, gradas y las cuatro torres paran',[[158,-40],[-245,178],[332,-246],[280,-246],[125,-323],[151,-323],[177,-323],[203,-323]].every(q=>solids.some(s=>q[0]>s.x0&&q[0]<s.x1&&q[1]>s.z0&&q[1]<s.z1&&s.h>1)));return R})()`.replace('camYaw=P.a=c', 'cambia.camYaw(c);P.a=c'));
   console.log(r.join('\n')); console.log('ERR', JSON.stringify(errs)); await b.close(); process.exit(errs.length || r.some(l => l.startsWith('MAL')) ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
