@@ -1,8 +1,8 @@
 /* Huella del juego con azar fijo: mundo, simulación e imágenes. Sirve para demostrar que un cambio interno no altera nada.
-   node huella.js            compara esta versión con la etiqueta de referencia (por defecto antes-retiro; REF=<etiqueta> la cambia) */
+   node huella.js            compara esta versión con la de referencia (por defecto bd3fc36, la última antes del Retiro; REF=<commit o rama> la cambia) */
 'use strict';
 const { chromium } = require('playwright'), { servir, ARGS, RAIZ, SALIDA } = require('../navegador'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
-const REPO = path.resolve(__dirname, '../../..'), REF = process.env.REF || 'antes-retiro';
+const REPO = path.resolve(__dirname, '../../..'), REF = process.env.REF || 'bd3fc36';
 const FUERA = `(() => { let s = 12345; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; window.semilla = n => { s = n; }; let t = 1000; performance.now = () => t; Date.now = () => 1.7e12 + t; window.requestAnimationFrame = () => 0; window.setInterval = () => 0; })()`;
 // el Retiro se está rehaciendo a propósito: lo que cae dentro no cuenta; fuera, los vértices deben ser los mismos
 const ZONA = process.env.ZONA === '' ? null : [299.5, 388.5, -84.5, 202.5];

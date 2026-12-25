@@ -1,6 +1,6 @@
 # Arquitectura de Madrid Neón
 
-## Punto de partida (etiqueta `estable-1`)
+## Punto de partida (rama `copia-estable-1`, commit bda42b9)
 
 25 archivos sueltos y unas 5.000 líneas muy densas que comparten 756 variables globales.
 
@@ -63,6 +63,6 @@ Las salas especiales, como el metro, se describen con funciones propias: `piso` 
 ## Red de seguridad
 
 - `npm run probar`: 19 pruebas en unos dos minutos (necesita Playwright; `NODE_PATH=$(npm root -g)` si es global).
-- `npm run huella`: con el mismo azar, mundo, simulación e imágenes deben coincidir con la etiqueta `antes-retiro` **fuera del Retiro**, que se está rehaciendo a propósito. `ZONA=` (vacío) compara también el parque; `REF=` elige otra etiqueta.
+- `npm run huella`: con el mismo azar, mundo, simulación e imágenes deben coincidir con el commit `bd3fc36` **fuera del Retiro**, que se está rehaciendo a propósito. `ZONA=` (vacío) compara también el parque; `REF=` elige otro commit o rama.
 - `npm run dependencias`: las cifras de `limites.json` solo pueden bajar. Se miden por capas, no por archivos, para que dividir un archivo no cuente como empeorar. En `estable-1` había 269 llamadas de una capa a otra superior. Detalle con `-- --detalle`; tras mejorar, `-- --fijar`.
 - `herramientas/publicar-beta.sh "qué cambia"`: publica en `/beta/`, con partida y salas propias.
