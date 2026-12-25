@@ -7,6 +7,7 @@ import { alzaCamara } from '../motor/relieve.js';
 import { updateGfx } from '../motor/gfx.js';
 import { city, groundH } from '../mundo/world.js';
 import { inSolid, near } from '../motor/colisiones.js';
+import { sigueCamara } from './camara_sigue.js';
 /* ---------- tiempo y cámara ---------- */
 function updateSky(dt) {
   S.time = (S.time + dt / 25) % 24;       // un día dura 10 minutos
@@ -33,7 +34,8 @@ function camaraSala(r, dt) {
   const n = d < 1.7 ? .12 : .25; if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); }
 }
 function updateCamera(dt) {
-  if (input.camDrag || input.pitchDrag) cambia.camIdle(0); else cambia.camIdle(camIdle + (dt));
+  sigueCamara(dt);
+  if (input.camDrag || input.pitchDrag || input.camToca) cambia.camIdle(0); else cambia.camIdle(camIdle + (dt));
   cambia.camYaw(camYaw - (input.camDrag * .008)); cambia.camPitch(clamp(camPitch + input.pitchDrag * .004, .08, 1.1));
   input.camDrag = input.pitchDrag = 0;
   const c = P.car, fov = P.zoom ? 18 : camera.aspect < 1 ? 74 : 62; if (Math.abs(camera.fov - fov) > .5) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 10); camera.updateProjectionMatrix(); }

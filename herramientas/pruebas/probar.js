@@ -17,6 +17,7 @@ const CASOS = [
   { id: 'dinamica', t: 'Dinámica de cuerpos: inercia, dos ruedas, vuelco, derrape, agarre de las armas y golpes', a: ['dinamica'], pide: [t => n(/^OK /gm, t) === 21], veta: [/^MAL/m] },
   { id: 'banco', t: 'El banco por dentro: 19 salas, cinco controles, sospecha, alarma, láseres, cámara acorazada y montacargas; cámara libre y luz de cada foco en todos los locales', a: ['banco'], pide: [t => n(/^OK /gm, t) === 17], veta: [/^FALLA/m] },
   { id: 'conservatorio', t: 'El conservatorio: portal en la Calle del Doctor Mata, ascensor, aula 102 en la esquina oeste, sala Tomás Luis de Victoria, música y gestos a la vez', a: ['conservatorio'], pide: [t => n(/^OK /gm, t) === 19], veta: [/^FALLA/m] },
+  { id: 'camara', t: 'Cámara que sigue al caminar, mando del dedo y página que no se amplía', a: ['camara'], pide: [t => n(/^OK /gm, t) === 15], veta: [/^FALLA/m] },
   { id: 'historia1', t: 'Misiones 1 a 6', a: ['historia', 0, 5], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },
   { id: 'historia2', t: 'Misiones 7 a 12, golpe a lo bruto', a: ['historia', 6, 11], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },
   { id: 'sigilo', t: 'Golpe con sigilo', a: ['historia', 8, 9, 'sigilo'], pide: [/controles:.*tarjeta.*código.*código/, /alarma false/, t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA/] },
