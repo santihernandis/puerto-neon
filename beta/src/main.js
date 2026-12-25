@@ -30,6 +30,7 @@ import './mundo/sol.js';
 import './mundo/palacio_real.js';
 import './mundo/mayor.js';
 import './mundo/museo_estacion.js';
+import './mundo/templo_plaza.js';
 import './mundo/arboleda.js';
 import './mundo/aire.js';
 import './mundo/sombras.js';
