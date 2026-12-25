@@ -47,26 +47,25 @@ function makePerson(shirt, pants, hair, look) {
   };
   const [legL, kneeL] = leg(-1), [legR, kneeR] = leg(1), [armL, elbL] = arm(-1), [armR, elbR] = arm(1);
   armL.rotation.z = -.07; armR.rotation.z = .07;
-  const hand = joint(0, -.32, elbR), u = g.userData = { legL, legR, armL, armR, kneeL, kneeR, elbL, elbR, torso, hand, woman };
+  const hand = joint(0, -.32, elbR), u = g.userData = { legL, legR, armL, armR, kneeL, kneeR, elbL, elbR, torso, hand, woman, hombro: ch + .024 };
   if (!film) { u.neck = joint(0, 1.7, torso); u.neck.position.z = -.012; u.face = id; u.hat = cop ? 'policia' : soldier ? 'casco' : ''; u.head = new THREE.Mesh(headGeo(id, true, 'neutro', u.hat), skinMat); u.head.castShadow = true; u.neck.add(u.head); }
   g.scale.setScalar(woman ? 1.02 : 1.07); return g;
 }
+/* anda, corre o espera. La fase avanza con el tiempo que pasa, así que cambiar de velocidad no da saltos en las piernas */
 function animatePerson(g, t, speed, aiming) {
-  const u = g.userData, run = speed > 6, f = t * (run ? 11 : 4.2 + speed), A = speed > .3 ? (run ? .85 : .5) : 0, s = Math.sin(f) * A, c = Math.cos(f);
-  u.legL.rotation.x = s; u.legR.rotation.x = -s;
-  u.kneeL.rotation.x = A ? Math.max(0, c) * A * 1.5 + .08 : 0; u.kneeR.rotation.x = A ? Math.max(0, -c) * A * 1.5 + .08 : 0;
-  u.elbL.rotation.z = u.elbR.rotation.z = 0; const idle = A ? 0 : Math.sin(t * 1.7) * .03;
-  u.armL.rotation.x = -s * .9 + idle; u.elbL.rotation.x = run ? -1.4 : A ? -.35 : -.15;
-  u.armR.rotation.x = aiming ? -1.55 - (g.kick || 0) : s * .9 - idle; u.elbR.rotation.x = aiming ? 0 : run ? -1.4 : A ? -.35 : -.15;
-  if (aiming && u.hand.children.length) { u.armL.rotation.x = -1.35; u.elbL.rotation.x = -.25; u.armL.rotation.z = .5; } else u.armL.rotation.z = -.07;
-  const gun = u.hand.children[0]; u.armR.rotation.z = .07;
-  if (gun && gun.userData.long && gun.visible) {      // armas largas a dos manos: en guardia baja o encaradas
-    if (aiming) { u.armR.rotation.x = -1.2 - (g.kick || 0); u.elbR.rotation.x = -.35; u.armR.rotation.z = -.12; u.armL.rotation.x = -1.3; u.elbL.rotation.x = -.25; u.armL.rotation.z = .42; }
-    else { const w = Math.sin(f) * A * .12; u.armR.rotation.x = -.25 + w; u.elbR.rotation.x = -.95; u.armL.rotation.x = -.7 + w; u.elbL.rotation.x = -.75; u.armL.rotation.z = .4; }
-  }
-  u.torso.rotation.x = run ? .1 : 0; u.torso.position.y = A ? Math.abs(c) * .025 : Math.sin(t * 1.7) * .004; u.torso.rotation.y = A ? -s * .16 : Math.sin(t * .45) * .05; u.torso.rotation.z = A ? c * .02 : 0;
-  u.legL.rotation.z = u.legR.rotation.z = 0; if (u.neck) { u.neck.rotation.x = u.neck.rotation.z = 0; }
-  if (!A && !aiming && !gun) { const q = Math.sin(t * .37) > 0 ? 1 : -1; u.kneeL.rotation.x = q > 0 ? .14 : 0; u.kneeR.rotation.x = q > 0 ? 0 : .14; u.legL.rotation.x = q > 0 ? -.07 : 0; u.legR.rotation.x = q > 0 ? 0 : -.07; }
+  aiming = aiming && !g.userData.hand.children.some(h => h.userData.muz);      // con un arma en la mano, los brazos los coloca cuerpo.js
+  const u = g.userData, an = u.an || (u.an = { t, f: t * 6, A: -1, r: 0 }), dt = Math.max(0, Math.min(.1, t - an.t)); an.t = t; if (!t) an.A = -1;
+  const Ao = speed > .3 ? (speed > 6 ? .85 : Math.min(.62, .36 + speed * .055)) : 0, ro = Math.max(0, Math.min(1, (speed - 4.6) / 2.2)); if (an.A < 0) { an.A = Ao; an.r = ro; } an.A += (Ao - an.A) * Math.min(1, dt * 10); an.r += (ro - an.r) * Math.min(1, dt * 9);
+  an.f += dt * (speed > .3 ? 4.2 + speed + (11 - 4.2 - speed) * ro : 4); const A = an.A < .015 ? 0 : an.A, r = an.r, f = an.f, s = Math.sin(f) * A, c = Math.cos(f), q0 = 1 - Math.min(1, A / .3), mez = (a, b) => a + (b - a) * r;
+  // lo que otras piezas hayan movido vuelve a su sitio
+  for (const [k, l] of [['armL', -1], ['armR', 1]]) { u[k].position.set(l * u.hombro, 1.55, 0); u[k].rotation.set(0, 0, 0); } u.hand.quaternion.set(0, 0, 0, 1); u.torso.position.x = u.torso.position.z = 0;
+  u.legL.rotation.x = s; u.legR.rotation.x = -s; u.kneeL.rotation.x = A ? Math.max(0, c) * A * 1.5 + .08 : 0; u.kneeR.rotation.x = A ? Math.max(0, -c) * A * 1.5 + .08 : 0;
+  u.elbL.rotation.z = u.elbR.rotation.z = 0; const idle = q0 * Math.sin(t * 1.7) * .03, codo = -.15 - .2 * (1 - q0);
+  u.armL.rotation.x = -s * .9 + idle; u.elbL.rotation.x = mez(codo - Math.max(0, s) * .3, -1.4); u.armL.rotation.z = -.07 - .05 * r;
+  u.armR.rotation.x = aiming ? -1.55 - (g.kick || 0) : s * .9 - idle; u.elbR.rotation.x = aiming ? 0 : mez(codo - Math.max(0, -s) * .3, -1.4); u.armR.rotation.z = .07 + .05 * r;
+  u.torso.rotation.x = .1 * r; u.torso.position.y = A ? Math.abs(c) * .025 : Math.sin(t * 1.7) * .004; u.torso.rotation.y = -s * .16 + q0 * Math.sin(t * .45) * .05; u.torso.rotation.z = A ? c * .02 : 0;
+  u.legL.rotation.z = u.legR.rotation.z = 0; if (u.neck) { u.neck.rotation.x = u.neck.rotation.z = 0; if (u.din && u.din.ny) { u.neck.rotation.y += u.din.ny; u.din.ny = 0; } }
+  if (q0 && !aiming && !u.hand.children.length) { const q = Math.max(-1, Math.min(1, Math.sin(t * .37) * 3)), i = q0 * Math.max(0, q), k = q0 * Math.max(0, -q); u.kneeL.rotation.x += .14 * i; u.legL.rotation.x -= .07 * i; u.kneeR.rotation.x += .14 * k; u.legR.rotation.x -= .07 * k; }
 }
 
 export { animatePerson, bustAt, makePerson, personGeos };

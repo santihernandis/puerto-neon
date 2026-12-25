@@ -14,6 +14,7 @@ import { Snd } from '../motor/audio.js';
 import { collide, pisoDe } from '../motor/colisiones.js';
 import { poseRider } from '../vehiculos/vehiculos.js';
 import { driveCar } from '../vehiculos/conduccion.js';
+import { agacha, remata, sacude, tambaleo } from '../personajes/cuerpo.js';
 import { PED_COLORS, makeNPC } from '../personajes/peatones.js';
 import { clearWanted, makeCop } from './policia.js';
 import { attack, holdWeapon } from './combate.js';
@@ -32,7 +33,7 @@ function dressPlayer() {
 escucha('herida', function hurt(n, imp) {
   if (P.dead || P.invul > 0) return;
   if (S.armor > 0) { const a = Math.min(S.armor, n * .8); S.armor -= a; n -= a; }
-  S.hp -= n; P.lastHurt = T; flashRed();
+  S.hp -= n; P.lastHurt = T; flashRed(); if (imp && !P.car && P.mesh) sacude(P.mesh, imp);
   if (S.hp <= 0) die('HAS CAÍDO', 'hospital', Math.min(S.money, 100), imp);
 });
 function die(title, where, cost, imp) {
@@ -77,7 +78,7 @@ escucha('bajar', function exitCar(force) {
   const c = P.car; if (!c) return;
   const high = isAir(c) && c.y > 6, alt = c.y; if (!force && isAir(c) && c.y > 1 && !high) { toast('Baja al suelo o sube más para saltar'); return; }
   if (!force && !high && Math.abs(c.v) > 16) { toast('Frena antes de salir'); return; }
-  c.driver = null; c.mesh.rotation.z = 0; P.car = null; Snd.music(false); Snd.engine(-1);
+  c.driver = null; if (c.type === 'moto') c.mesh.rotation.z = c.ml = 0; P.car = null; Snd.music(false); Snd.engine(-1);
   let ok = false;
   for (const off of [2.4, -2.4, 3.6, -3.6]) {
     const p = { x: c.x + Math.cos(c.a) * off, z: c.z - Math.sin(c.a) * off };
@@ -98,12 +99,12 @@ function updatePlayer(dt) {
   if (P.dead) { P.dead -= dt; P.speed = 0;
     if (P.rag) { P.x = (P.rag.p.hL.x + P.rag.p.sR.x) / 2; P.z = (P.rag.p.hL.z + P.rag.p.sR.z) / 2; P.y = Math.max(-.6, P.rag.p.hL.y - .5); cambia.camYaw(camYaw + (dt * .35)); cambia.camPitch(camPitch + ((.62 - camPitch) * dt * 1.5)); }
     else if (P.arrest) {   // de rodillas y manos a la nuca
-      P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) - .45 * Math.min(1, (3 - P.dead) * 2), P.z); P.mesh.rotation.set(0, P.a, 0, 'YXZ'); holdWeapon(); animatePerson(P.mesh, 0, 0, false); handsUp(P.mesh, 0);
+      P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) - .45 * Math.min(1, (3 - P.dead) * 2), P.z); P.mesh.rotation.set(0, P.a, 0, 'YXZ'); holdWeapon(true); animatePerson(P.mesh, 0, 0, false); handsUp(P.mesh, 0);
       const k = Math.min(1, (3 - P.dead) * 2), u = P.mesh.userData; u.kneeL.rotation.x = u.kneeR.rotation.x = k * 1.5; u.elbL.rotation.x = u.elbR.rotation.x = -1.7 * k;
     }
     if (P.dead <= 0) { P.dead = 0; respawn(); } return; }
   if (P.car) {
-    const c = P.car; P.run = false; P.bWas = input.b;
+    const c = P.car; P.run = false; P.bWas = input.b; P.vx = P.vz = 0;
     driveCar(c, dt);
     if (cEdge && (c.type === 'lancha' || isAir(c) || c.t.big)) toast('📻 ' + Snd.nextStation());
     if (dEdge && !isAir(c)) Snd.horn(), avisa('suceso', 'claxon', c.x, c.z);
@@ -115,7 +116,7 @@ function updatePlayer(dt) {
   }
   if (P.ocio) { if (P.ocio(dt)) return; P.ocio = null; }      // sentado en un banco o remando (ocio.js)
   if (P.stun > 0) {   // en el suelo; se levanta al final
-    P.stun -= dt; P.speed = 0; const k = clamp(P.stun / .5, 0, 1);
+    P.stun -= dt; P.speed = 0; P.vx = P.vz = 0; const k = clamp(P.stun / .5, 0, 1);
     P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) + .16 * k, P.z); P.mesh.rotation.set(-Math.PI / 2 * k, P.a, 0, 'YXZ'); animatePerson(P.mesh, 0, 0, false);
     const u = P.mesh.userData; u.legL.rotation.x = -.7 * k; u.kneeL.rotation.x = 1.1 * k; u.armR.rotation.x = -.9 * k; u.elbL.rotation.x = -1.2 * k; return;
   }
@@ -125,13 +126,10 @@ function updatePlayer(dt) {
   if (input.b && !P.bWas) { P.bT = T; P.bOn = P.run; P.run = true; } else if (!input.b && P.bWas && (T - P.bT > .3 || P.bOn)) P.run = false; P.bWas = input.b;
   P.still = m < .12 ? (P.still || 0) + dt : 0; if (P.still > .6 && !input.b) P.run = false; const sprint = P.run;
   const sp = m < .12 ? 0 : swim ? (sprint ? 5 : 3.5) : sprint ? 10.5 : 5.6 * Math.max(.45, m);
-  if (sp) {
-    const vx = Math.sin(camYaw) * -jy - Math.cos(camYaw) * jx, vz = Math.cos(camYaw) * -jy + Math.sin(camYaw) * jx;
-    const want = Math.atan2(vx, vz);
-    P.a += angDiff(want, P.a) * Math.min(1, dt * 14);
-    P.x += Math.sin(want) * sp * dt; P.z += Math.cos(want) * sp * dt;
-  }
-  P.speed = sp;
+  // el cuerpo pesa: tarda un instante en arrancar, en frenar y en darse la vuelta (mucho menos en el aire)
+  { let tx = 0, tz = 0; if (sp) { const vx = Math.sin(camYaw) * -jy - Math.cos(camYaw) * jx, vz = Math.cos(camYaw) * -jy + Math.sin(camYaw) * jx, want = Math.atan2(vx, vz), g = angDiff(want, P.a), w = clamp(g * 13, -12, 12) * dt; P.a += Math.abs(w) > Math.abs(g) ? g : w; tx = Math.sin(want) * sp; tz = Math.cos(want) * sp; }
+    P.vx = P.vx || 0; P.vz = P.vz || 0; const ex = tx - P.vx, ez = tz - P.vz, e = Math.hypot(ex, ez), q = Math.min(1, (P.y > 0 ? 12 : swim ? 14 : sp ? 42 : 34) * dt / (e || 1)); P.vx += ex * q; P.vz += ez * q; P.x += P.vx * dt; P.z += P.vz * dt; }
+  const va = Math.hypot(P.vx, P.vz), tras = tambaleo(P, dt); P.speed = va < .05 ? 0 : va;
   if (cEdge && P.y === 0 && !swim) P.vy = moon ? 9 : 7.5;
   P.vy -= (moon ? 7 : 22) * dt; const dive = skydive(dt, cEdge); if (dive && !P.chute) { P.x += Math.sin(P.a) * 6 * dt; P.z += Math.cos(P.a) * 6 * dt; }
   if (P.y > 0 && P.y + P.vy * dt <= 0 && P.vy < -19 && !swim) hurt((-P.vy - 17) * 6); if (P.dead) return;
@@ -159,12 +157,12 @@ function updatePlayer(dt) {
   P.mesh.visible = true;
   P.mesh.position.set(P.x, P.y + (swim ? -1.75 : P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)), P.z);
   P.mesh.rotation.set(0, P.a, 0, 'YXZ');
-  P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, P.y > 0 ? 0 : sp, P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt);
+  P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, P.y > 0 ? 0 : Math.max(P.speed, tras * 1.3), P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt);
   updateHead(P.mesh, 1, P.aimT > 0 ? 'enfado' : S.hp < 30 ? 'cansado' : 'neutro', null, dt);
-  holdWeapon(); if (P.chute) handsUp(P.mesh, 0);
+  for (const k of ['golpeo', 'saca', 'recoge']) P[k] = Math.max(0, (P[k] || 0) - dt); holdWeapon(); if (P.recoge && !swim) agacha(P.mesh, Math.sin(P.recoge / .55 * Math.PI)); P.quieto = P.y > 0 || swim;
+  remata(P.mesh, dt, P, P.aimT > 0 && !WEAPONS[S.weapon].melee); if (P.chute) handsUp(P.mesh, 0);
   P.zoom = input.e && S.weapon === 'franco' && !P.inside; if (P.zoom) { P.a = camYaw; P.aimT = .1; }
   if (S.hp < 50 && T - (P.lastHurt || 0) > 8) S.hp = Math.min(50, S.hp + dt * 3);
-  P.punch = (P.punch || 0) - dt; if (P.punch > 0) { P.mesh.userData.armR.rotation.x = -1.6; P.mesh.userData.elbR.rotation.x = -.1; }
   if (P.inside && P.inside.id === 'disco' && !sp) { const u = P.mesh.userData; u.armL.rotation.x = -2.5 + Math.sin(T * 8); u.armR.rotation.x = -2.5 - Math.sin(T * 8); P.mesh.rotation.y = P.a + Math.sin(T * 4); }
 }
 

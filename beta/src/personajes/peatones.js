@@ -13,6 +13,7 @@ import { Snd } from '../motor/audio.js';
 import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
 import { particle, tracer } from '../motor/efectos.js';
 import { damageCar } from '../vehiculos/danos.js';
+import { remata, sacude, tambaleo } from './cuerpo.js';
 import { startRag } from './ragdoll.js';
 import { updateHead } from './rostro.js';
 import { GENIO, applyPose, dice, escapa, genio, pelear, sentidos, updateAct } from './gestos.js';
@@ -38,19 +39,15 @@ function spawnPed(far) {
 }
 function walkTo(p, tx, tz, sp, dt) {
   if (p.room && p.room.rumbo) [tx, tz] = p.room.rumbo(p, tx, tz);
-  const h = Math.atan2(tx - p.x, tz - p.z); p.a += clamp(angDiff(h, p.a), -13 * dt, 13 * dt); p.speed = sp;
-  p.x += Math.sin(h) * sp * dt; p.z += Math.cos(h) * sp * dt;
+  const h = Math.atan2(tx - p.x, tz - p.z); if (!(T - p.vT < .15)) p.va = 0; p.vT = T; p.va += clamp(sp - p.va, -16 * dt, 15 * dt); const v = p.speed = p.va;      // arrancar cuesta
+  const g = angDiff(h, p.a), w = clamp(g * 12, -11, 11); p.a += Math.abs(w * dt) > Math.abs(g) ? g : w * dt;
+  p.x += Math.sin(h) * v * dt; p.z += Math.cos(h) * v * dt;
 }
 function placeNPC(p, dt) {
   const vis = p.mesh.visible = dist(p, P) < Q().pfar; if (!vis) return;
   p.mesh.position.set(p.x, p.room ? pisoDe(p.room, p.x, p.z) : groundH(p.x, p.z), p.z); p.mesh.rotation.set(0, p.a, 0, 'YXZ');
-  animatePerson(p.mesh, T + p.phase, p.speed, p.aim); applyPose(p.mesh, p, dt || 0); flinch(p, dt || 0); updateHead(p.mesh, dist(p, P), p.aim || p.thug || p.pose === 'encara' || p.pose === 'molesto' ? 'enfado' : p.pose === 'risa' || p.pose === 'habla' ? 'alegre' : p.pose === 'huye' || p.pose === 'manos' || p.pose === 'miedo' || p.pose === 'cartera' || p.flee > 0 || p.scared || p.hitT > 0 ? 'miedo' : 'neutro', p.flee > 0 ? null : p.mirada ? p.mirada : P, dt);
-}
-// encogerse al recibir un golpe sin caer
-function flinch(p, dt) {
-  if (!(p.hitT > 0)) return;
-  p.hitT -= dt; const k = Math.sin(clamp(p.hitT / .4, 0, 1) * Math.PI), u = p.mesh.userData;
-  u.torso.rotation.x = k * .35; u.armL.rotation.x = -k * 1.1; u.elbL.rotation.x = -k * 1.6; if (!p.aim) { u.armR.rotation.x = -k * .9; u.elbR.rotation.x = -k * 1.7; }
+  const tr = tambaleo(p, dt || 0); if (tr) p.mesh.position.x = p.x, p.mesh.position.z = p.z; if (p.hitT > 0) p.hitT -= dt || 0; if (p.golpeo > 0) p.golpeo -= dt || 0; if (p.kick) p.kick = p.mesh.kick = Math.max(0, p.kick - (dt || 0) * 2.6);
+  animatePerson(p.mesh, T + p.phase, Math.max(p.speed, tr * 1.3), p.aim); applyPose(p.mesh, p, dt || 0); updateHead(p.mesh, dist(p, P), p.aim || p.thug || p.pose === 'encara' || p.pose === 'molesto' ? 'enfado' : p.pose === 'risa' || p.pose === 'habla' ? 'alegre' : p.pose === 'huye' || p.pose === 'manos' || p.pose === 'miedo' || p.pose === 'cartera' || p.flee > 0 || p.scared || p.hitT > 0 ? 'miedo' : 'neutro', p.flee > 0 ? null : p.mirada ? p.mirada : P, dt); remata(p.mesh, dt || 0, p, p.aim);
 }
 function updatePeds(dt) {
   for (let i = peds.length - 1; i >= 0; i--) {
@@ -64,7 +61,7 @@ function updatePeds(dt) {
         if (p.aim && p.cool <= 0) { p.cool = p.boss ? .45 : rand(1, 1.8); Snd.shot(); tracer({ x: p.x, y: 1.4, z: p.z }, { x: P.x + rand(-1, 1), y: P.y + 1.2, z: P.z + rand(-1, 1) }); if (Math.random() < .42) P.car ? damageCar(P.car, 6) : hurt(6, shotImp(p, P, 2.6)); }
       } else if ((P.inside || null) === (p.room || null) && d < 40) {
         if (d > 1.8) walkTo(p, P.x, P.z, 4.4, dt);
-        else { p.speed = 0; p.a = Math.atan2(P.x - p.x, P.z - p.z); p.cool -= dt; if (p.cool <= 0 && !P.car) { p.cool = 1.1; p.jab = .22; hurt(p.riña ? 6 : 9); Snd.punch(); } }
+        else { p.speed = 0; p.a = Math.atan2(P.x - p.x, P.z - p.z); p.cool -= dt; if (p.cool <= 0 && !P.car) { p.cool = 1.1; p.golpeo = p.golpeoT = .42; p.puño = !p.puño; hurt(p.riña ? 6 : 9, shotImp(p, P, 2.6)); Snd.punch(); } }
       } else p.speed = 0;
     } else if (!p.room && !p.thug && esquiva(p, dt)) { if (p.act && /mira|graba|charla|senala/.test(p.act.k)) p.act = null;
     } else if (p.act) { updateAct(p, dt); if (!peds.includes(p)) continue;
@@ -88,7 +85,7 @@ const blastImp = (a, b) => { const d = Math.max(.6, dist(a, b)), f = 11 - Math.m
 function knock(p, dmg, byPlayer, imp) {
   if (p.remote) { if (byPlayer && !(p.bump > 0)) { if (imp && imp.kind === 'car') p.bump = .7; netHit(p, dmg, imp); } return; }
   if (p.down) return;
-  p.hp -= dmg; p.hitT = .4; imp = imp || { x: 0, y: 0, z: 0, kind: 'shot' };
+  p.hp -= dmg; p.hitT = .4; imp = imp || { x: 0, y: 0, z: 0, kind: 'shot' }; if (p.hp > 0 && p.mesh) sacude(p.mesh, imp);
   if (imp.kind !== 'blast') for (let i = 0; i < 5; i++) particle(p.x, 1.35 + pisoDe(p.room, p.x, p.z), p.z, '#5e0a0a', rand(.05, .11), imp.x * .3 + rand(-1, 1), rand(0, 1.6), imp.z * .3 + rand(-1, 1), rand(.25, .5), 9);
   if (p.hp <= 0) {
     p.down = T || .01; p.aim = false;
@@ -101,4 +98,4 @@ function knock(p, dmg, byPlayer, imp) {
 }
 function ponOUT(v) { return OUT = v; }
 
-export { OUT, PED_COLORS, blastImp, flinch, gentio, knock, makeNPC, placeNPC, ponOUT, shotImp, spawnPed, updatePeds, walkTo };
+export { OUT, PED_COLORS, blastImp, gentio, knock, makeNPC, placeNPC, ponOUT, shotImp, spawnPed, updatePeds, walkTo };

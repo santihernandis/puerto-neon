@@ -10,7 +10,8 @@ import { animatePerson, makePerson } from '../personajes/persona.js';
 import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
 import { tracer } from '../motor/efectos.js';
-import { flinch, shotImp } from '../personajes/peatones.js';
+import { remata, tambaleo } from '../personajes/cuerpo.js';
+import { shotImp } from '../personajes/peatones.js';
 import { weaponModel } from './armas.js';
 import { updateHead } from '../personajes/rostro.js';
 import { applyPose } from '../personajes/gestos.js';
@@ -65,8 +66,8 @@ function updateRob(dt) {
       if (c.fight <= 0) { c.fight = .001; c.cool -= dt; aim = true; if (!c.gun) { c.gun = weaponModel(c.id === 'armas' ? 'escopeta' : 'pistola'); c.gun.scale.setScalar(.72); c.mesh.userData.hand.add(c.gun); toast('¡El dependiente está armado!'); c.cool = .7; } }
       if (aim && c.cool <= 0) { c.cool = 1.5; Snd.shot(); tracer({ x: c.x, y: 1.4, z: c.z }, { x: P.x + rand(-.5, .5), y: 1.2, z: P.z }); if (Math.random() < .6) hurt(c.id === 'armas' ? 16 : 9, shotImp(c, P, 3)); }
     }
-    c.mesh.position.set(c.x, c.room ? 0 : groundH(c.x, c.z), c.z); c.mesh.rotation.set(0, c.a, 0, 'YXZ'); animatePerson(c.mesh, T, 0, aim); flinch(c, dt);
-    if (c.scared && !aim) handsUp(c.mesh, T); else if (!aim) { c.pose = dist(c, P) < 5 ? 'habla' : 'relajado'; c.phase = c.phase || c.x % 7; applyPose(c.mesh, c, dt); } updateHead(c.mesh, dist(c, P), aim ? 'enfado' : c.scared ? 'miedo' : 'calido', P, dt);
+    c.mesh.position.set(c.x, c.room ? 0 : groundH(c.x, c.z), c.z); c.mesh.rotation.set(0, c.a, 0, 'YXZ'); const tr = tambaleo(c, dt); animatePerson(c.mesh, T, tr * 1.3, aim);
+    if (c.scared && !aim) handsUp(c.mesh, T); else if (!aim) { c.pose = dist(c, P) < 5 ? 'habla' : 'relajado'; c.phase = c.phase || c.x % 7; applyPose(c.mesh, c, dt); } updateHead(c.mesh, dist(c, P), aim ? 'enfado' : c.scared ? 'miedo' : 'calido', P, dt); c.manosLibres = c.scared && !aim; remata(c.mesh, dt, c, aim);
   }
 }
 function handsUp(m, t) {

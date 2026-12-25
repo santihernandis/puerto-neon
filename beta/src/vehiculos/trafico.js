@@ -3,6 +3,7 @@ import { angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
 import { P, cars, peds } from '../nucleo/estado.js';
 import { EDGES, edgePt } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
+import { vira } from './dinamica.js';
 import { addRider, spawnCar } from './vehiculos.js';
 // tráfico: recorre las calles por su carril derecho y rodea las glorietas
 const drivable = n => n.adj.filter(e => !e.ped && !e.quiet), ROADS = EDGES.filter(e => !e.ped && !e.quiet);
@@ -37,7 +38,7 @@ function trafficAI(c, dt) {
   ai.stuck = stop ? ai.stuck + dt : Math.max(0, ai.stuck - dt * 2);
   if (ai.stuck > 6) { stop = false; if (ai.stuck > 8) ai.stuck = 0; }
   const want = Math.atan2(target.x - c.x, target.z - c.z), diff = angDiff(want, c.a);
-  c.a += clamp(diff, -3.2 * dt, 3.2 * dt);
+  if (c.caja) return; vira(c, diff, 3.2, dt);
   const goal = stop ? 0 : Math.abs(diff) > .4 ? 5 : 10;
   c.v += clamp(goal - c.v, -30 * dt, 8 * dt);
   if (stop && P.car && ai.stuck > 2 && ai.stuck < 2.05) Snd.horn();

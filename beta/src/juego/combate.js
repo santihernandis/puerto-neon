@@ -13,16 +13,20 @@ import { blockedLine } from '../motor/colisiones.js';
 import { burst, tracer } from '../motor/efectos.js';
 import { throwRider } from '../vehiculos/vehiculos.js';
 import { damageCar } from '../vehiculos/danos.js';
+import { remata } from '../personajes/cuerpo.js';
 import { blastImp, knock, shotImp } from '../personajes/peatones.js';
 import { outdoors } from './bucle.js';
 import { clerks } from './robos.js';
 import { lockOn, shell } from './militar.js';
 import { muzzle, weaponModel } from './armas.js';
-function holdWeapon() {
+const alHombro = k => WEAPONS[k] && !['punos', 'pistola', 'granada'].includes(k);
+// al cambiar de arma la mano va a la funda y el cambio se hace allí; «ya» lo hace al momento
+function holdWeapon(ya) {
   const hand = P.mesh.userData.hand;
-  if (P.held === S.weapon && P.gun && P.gun.parent === hand) return;
+  if (P.held === S.weapon && P.heldM === P.mesh && (!P.gun || P.gun.parent === hand)) return;
+  if (!ya && P.heldM === P.mesh && !P.car) { if (!(P.saca > 0)) { P.saca = .44; P.sacaL = alHombro(P.held) || alHombro(S.weapon); } if (P.saca > .22) return; }
   if (P.gun && P.gun.parent) P.gun.parent.remove(P.gun);
-  P.held = S.weapon; P.gun = weaponModel(S.weapon);
+  P.held = S.weapon; P.heldM = P.mesh; P.gun = weaponModel(S.weapon);
   if (P.gun) { P.gun.scale.setScalar(.72); hand.add(P.gun); }
 }
 const rockets = [];
@@ -55,7 +59,7 @@ function giveWeapon(k) {
 function updateGuns(dt) {
   for (const o of guns) {
     o.wait -= dt; o.m.visible = o.wait <= 0; o.m.rotation.y += dt * 2;
-    if (o.m.visible && !P.car && !P.inside && !P.dead && dist(o, P) < 1.8) { giveWeapon(o.k); o.wait = 60; Snd.coin(); toast('Arma: ' + WEAPONS[o.k].name); save(); }
+    if (o.m.visible && !P.car && !P.inside && !P.dead && dist(o, P) < 1.8) { giveWeapon(o.k); o.wait = 60; P.recoge = .55; Snd.coin(); toast('Arma: ' + WEAPONS[o.k].name); save(); }
   }
 }
 
@@ -66,20 +70,20 @@ function attack() {
   P.cool = w.rate; P.aimT = .5;
   const targets = P.inside ? clerks.concat(cops, peds).filter(p => p.room === P.inside && !p.down) : outdoors();
   if (w.melee) {
-    P.punch = .25;
+    P.bate = S.weapon === 'bate'; P.golpeo = P.golpeoT = P.bate ? .5 : .36; P.puño = !P.puño; holdWeapon(true); P.saca = 0;
     const t = targets.find(p => dist(p, P) < w.range && Math.abs(angDiff(Math.atan2(p.x - P.x, p.z - P.z), P.a)) < 1.3);
     Snd.punch(); if (t) knock(t, w.dmg, true, shotImp(P, t, S.weapon === 'bate' ? 3.4 : 2.2));
     return;
   }
   if (!S.ammo[S.weapon]) { toast('Sin munición. Ve a la armería'); S.weapon = 'punos'; return; }
-  S.ammo[S.weapon]--; if (S.weapon !== 'granada') Snd.shot(S.weapon);
+  S.ammo[S.weapon]--; holdWeapon(true); P.saca = 0; if (S.weapon !== 'granada') Snd.shot(S.weapon);
   if (S.weapon === 'cohete') {
     if (!(input.x || input.y)) P.a = camYaw;
     fireRocket(); return;
   }
   if (S.weapon === 'granada') {
     if (!(input.x || input.y)) P.a = camYaw; const t = lockOn(P.x, P.y, P.z, P.a, 26, .5, null); if (t) P.a = Math.atan2(t.x - P.x, t.z - P.z);
-    shell({ x: P.x + Math.sin(P.a), y: P.y + 1.8, z: P.z + Math.cos(P.a), a: P.a, v: t ? clamp(dist(t, P) * .95, 4, 22) : 15, vy: 6, grav: 17, life: 1.5 }); return;
+    P.bate = P.puño = false; P.golpeo = P.golpeoT = .4; shell({ x: P.x + Math.sin(P.a), y: P.y + 1.8, z: P.z + Math.cos(P.a), a: P.a, v: t ? clamp(dist(t, P) * .95, 4, 22) : 15, vy: 6, grav: 17, life: 1.5 }); return;
   }
   // apuntado automático
   let best = null, score = 1e9;
@@ -92,7 +96,8 @@ function attack() {
   }
   if (best) P.a = Math.atan2(best.x - P.x, best.z - P.z); else P.a = aim;
   const end = best ? { x: best.x, y: (best.y || 0) + 1.2, z: best.z } : { x: P.x + Math.sin(P.a) * w.range, y: 1.4, z: P.z + Math.cos(P.a) * w.range };
-  P.mesh.rotation.y = P.a; if (!P.car) animatePerson(P.mesh, T, P.speed, true); const mz = !P.car && !zoom && muzzle(P.gun, P, S.weapon); if (S.weapon === 'escopeta') for (let i = 0; i < 4; i++) tracer(mz || { x: P.x + Math.sin(P.a), y: P.y + 1.4, z: P.z + Math.cos(P.a) }, { x: end.x + rand(-.8, .8), y: end.y + rand(-.4, .4), z: end.z + rand(-.8, .8) });
+  if (!P.car) { P.mesh.rotation.set(0, P.a, 0, 'YXZ'); animatePerson(P.mesh, T, P.speed, true); remata(P.mesh, 0, P, true); }      // el cañón ya apunta cuando sale el disparo
+  const mz = !P.car && !zoom && muzzle(P.gun, P, S.weapon); if (S.weapon === 'escopeta') for (let i = 0; i < 4; i++) tracer(mz || { x: P.x + Math.sin(P.a), y: P.y + 1.4, z: P.z + Math.cos(P.a) }, { x: end.x + rand(-.8, .8), y: end.y + rand(-.4, .4), z: end.z + rand(-.8, .8) });
   else tracer(mz || { x: P.x + Math.sin(P.a), y: P.y + 1.4, z: P.z + Math.cos(P.a) }, end);
   netSend({ k: 'shot', x: P.x, y: P.y + 1.4, z: P.z, X: end.x, Y: end.y, Z: end.z });
   if (best) { if (best.remote) netHit(best, w.dmg, shotImp(P, best, 2.8)); else if (best.rider) throwRider(best, shotImp(P, best, 3), true); else if (best.t) damageCar(best, w.dmg * .45, true); else knock(best, w.dmg, true, shotImp(P, best, S.weapon === 'escopeta' ? 6.5 : 2.8)); }
