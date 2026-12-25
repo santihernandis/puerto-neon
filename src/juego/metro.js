@@ -24,8 +24,10 @@ function zona(x, z) {
   if (Math.abs(x) > (z < .1 && z > -7 ? 34 : LARGO - .4)) return null;
   return z > .1 ? 0 : z > -7 ? -1.1 : z > -11.1 ? 0 : null;
 }
-const pisoDe = (r, x, z) => { if (!r || !r.paso) return 0; const h = zona(x - MX, z); return h === null ? (z > 13.4 ? PISO : 0) : h; };
+METROI.piso = (x, z) => { const h = zona(x - MX, z); return h === null ? (z > 13.4 ? PISO : 0) : h; };
 // acepta o corrige el paso que acaba de dar alguien
+METROI.pisable = (x, z) => zona(x - MX, z) !== null;
+METROI.viajero = (p, dt) => pasajero(p, dt);
 METROI.paso = o => {
   if (o.mx === undefined || o.mr !== METROI || Math.hypot(o.x - o.mx, o.z - o.mz) > 4) { if (zona(o.x - MX, o.z) === null) { o.x = MX + clamp(o.x - MX, -26, 26); o.z = o.z > 13 ? clamp(o.z, 14, 24) : 2; } o.mr = METROI; o.mx = o.x; o.mz = o.z; o.mh = zona(o.x - MX, o.z) || 0; o.tr = zT; return; }
   const h0 = o.mh, salto = o === P ? P.y : 0;
@@ -239,7 +241,7 @@ function entraMetro(st) {
 }
 function dt0Metro() { METROI.cielo.material.color.copy(gfx.night > .5 ? lin('#141a33') : lin('#cfe6f5')); METROI.boxes = METROI.fijas.concat(METROI.alas.map(a => a.box)); }
 function apagaMetro() { METROI.vivo = false; if (METROI.g) METROI.g.visible = false; vacia(true); for (const o of [P, mate]) { o.mx = undefined; o.tr = 0; } for (const t of TR) t.st = 'lejos'; if ($('sub').dataset.metro) { $('sub').textContent = ''; $('sub').dataset.metro = ''; } }
-function megafonia(txt) { $('sub').textContent = ''; const b = document.createElement('b'); b.textContent = 'Megafonía: '; b.style.color = '#ff8fc4'; $('sub').append(b, txt); ponSubT(3 + txt.length * .05); Snd.metro('aviso'); if (Radio.voices && Snd.enabled && window.speechSynthesis) try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'es-ES'; u.volume = .7; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) { /* sin voz */ } }
+function megafonia(txt) { $('sub').textContent = ''; const b = document.createElement('b'); b.textContent = 'Megafonía: '; b.style.color = '#ff8fc4'; $('sub').append(b, txt); avisa('subtítulo', 3 + txt.length * .05); Snd.metro('aviso'); if (Radio.voices && Snd.enabled && window.speechSynthesis) try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'es-ES'; u.volume = .7; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) { /* sin voz */ } }
 const siguiente = t => PARADAS[(METROI.i + t.d + 12) % 12][0];
 function lleva(t, dx) { for (const o of [P, mate, ...peds, ...cops]) if (o.tr === t.i + 1 && (o === P ? P.inside === METROI : o.room === METROI)) { o.x += dx; if (o.mx !== undefined) o.mx += dx; } }
 function mueveTren(t, dt) {
@@ -304,7 +306,7 @@ function eligeParada() {
   openPanel('¿Dónde te bajas?', 'El tren va parada a parada. Si eliges una, te duermes y te despiertas justo antes de llegar.', [{ t: `Seguir: próxima, ${siguiente(t)}`, main: true, f: () => { METROI.pide = null; closePanel(); } }, ...PARADAS.map((p, i) => ({ t: p[0], off: i === METROI.i, f: () => { METROI.pide = i; closePanel(); toast('Próxima parada: ' + p[0]); } }))]);
 }
 function maquina() {
-  openPanel('Máquina de billetes', `Dinero: ${S.money} €`, [{ t: 'Billete sencillo · 2 €', main: true, off: METROI.pase || S.money < 2, f: () => { S.money -= 2; METROI.pase = true; Snd.metro('pago'); closePanel(); toast('Billete comprado\nPasa por los tornos'); } }, { t: 'Con prisa: viaje directo a otra estación', off: S.money < 2, f: () => openMetro(METROI.st) }, back('Salir')]);
+  openPanel('Máquina de billetes', `Dinero: ${S.money} €`, [{ t: 'Billete sencillo · 2 €', main: true, off: METROI.pase || S.money < 2, f: () => { S.money -= 2; METROI.pase = true; Snd.metro('pago'); closePanel(); toast('Billete comprado\nPasa por los tornos'); } }, { t: 'Con prisa: viaje directo a otra estación', off: S.money < 2, f: () => avisa('metro directo', METROI.st) }, back('Salir')]);
 }
 METROI.mini = (g, proj) => {      // plano de la estación en el minimapa
   const caja = (x0, z0, x1, z1, c) => { g.fillStyle = c; g.beginPath(); [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].forEach(q => g.lineTo(...proj(MX + q[0], q[1]))); g.fill(); };

@@ -2,7 +2,7 @@
 'use strict';
 function driveCar(c, dt) {
   const t = c.t, sick = c.ko ? .22 : c.burn ? .55 : 1;
-  if (canFire(c)) vehicleFire(c, dt);
+  avisa('gatillo', c, dt);
   if (t.plane) drivePlane(c, dt);
   else if (t.heli) {
     const up = input.a ? 1 : input.b ? -1 : 0;

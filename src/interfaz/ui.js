@@ -401,3 +401,5 @@ function boot(data) {
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 escucha('redibuja', () => { drawT = 9; });
+
+aporta('plano', () => ({ MAP, mapBase }));

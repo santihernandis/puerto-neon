@@ -62,7 +62,7 @@ function ragStep(r) {
   for (const n in p) {
     const a = p[n], q = r.q[n], rad = n === 'hd' ? .14 : n[0] === 'h' || n[0] === 's' ? .13 : .06;
     if (a.y <= floorAt(a.x, a.z, r.room) + rad + .004) { q.x += (a.x - q.x) * .28; q.z += (a.z - q.z) * .28; q.y = a.y; }   // rozamiento con el suelo
-    if (r.room && r.room.paso) { if (zona(a.x - MX, a.z) === null) { a.x = q.x; a.z = q.z; } }
+    if (r.room && r.room.pisable) { if (!r.room.pisable(a.x, a.z)) { a.x = q.x; a.z = q.z; } }
     else if (r.room) { a.x = clamp(a.x, r.room.ox - r.room.W / 2 + .15, r.room.ox + r.room.W / 2 - .15); a.z = clamp(a.z, r.room.oz - r.room.D / 2 + .15, r.room.oz + r.room.D / 2 - .15); }
     else if (collide(a, .1, a.y)) { q.x += (a.x - q.x) * .7; q.z += (a.z - q.z) * .7; }
   }

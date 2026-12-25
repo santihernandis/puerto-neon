@@ -2,6 +2,7 @@
 'use strict';
 // toda la gente que hay en la calle
 const outdoors = () => peds.concat(cops.filter(k => !k.room), guards.filter(g => g.mesh && !g.down && !cops.includes(g)), reune('remotos'), clerks.filter(c => !c.room && !c.down));
+aporta('gente', outdoors);
 /* ---------- bucle ---------- */
 function update(dt) {
   cambia.T(T + (dt)); updateBubbles(dt);
@@ -11,7 +12,7 @@ function update(dt) {
   if (cars.filter(c => c.ai).length < Q().cars && Math.random() < dt * 2) spawnTraffic(true);
   if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 60) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
   if (peds.length < Q().peds && Math.random() < dt * 2) spawnPed(true);
-  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); avisa('compañía', dt); updateMetro(dt); updateVida(dt); updateVecinos(dt); updateFx(dt);
+  updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); avisa('compañía', dt); updateMetro(dt); avisa('vida', dt); avisa('vecinos', dt); updateFx(dt);
   updateCamera(dt); updateSky(dt);
   const t = target();
   beacon.visible = !!t && !P.inside;
@@ -31,7 +32,7 @@ function initGame(canvas) {
   initGfx(canvas); ponRenderer(gfx.renderer);
   buildCity(); scene.add(city); indexSolids();
   ['casa', 'armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao'].forEach((id, i) => buildInterior(id, i, scene));
-  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); buildVecinos(); scene.add(chute, spot); avisa('montar'); montaLuces();
+  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); avisa('montar vecinos'); scene.add(chute, spot); avisa('montar'); montaLuces();
 }
 function startGame() {
   const home = places.find(p => p.id === 'casa');

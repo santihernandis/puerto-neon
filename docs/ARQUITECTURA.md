@@ -37,9 +37,7 @@ Cada paso es pequeño, pasa todas las pruebas y se guarda por separado. Si algo 
 - [x] 1. Carpetas por capas, estilos y librerías aparte
 - [x] 2. Dividir `game.js` en 19 piezas (estado, guardado, colisiones, tráfico, conducción, peatones, policía, combate, cámara, bucle…)
 - [x] 3. Estado con dueño y bus de eventos: `escritasDesdeOtraCapa` a 0
-- [ ] 4. Romper las dependencias hacia arriba: `llamadasHaciaArriba` y `capasInvertidas` a 0
-  - [x] 4a. Archivos en su capa, `world.js` en cuatro piezas, paneles y radio al motor, 17 órdenes por eventos
-  - [ ] 4b. Luces, botón de acción por aportaciones, vecinos y vidas, alturas del metro, aviones
+- [x] 4. Romper las dependencias hacia arriba: `llamadasHaciaArriba` y `capasInvertidas` a 0 (eran 269 y 21)
 - [ ] 5. Fichas de contenido y guía «cómo añadir una pieza»
 - [ ] 6. Pasar a módulos de JavaScript (`import`/`export`), posible solo cuando no quedan ciclos
 
@@ -52,7 +50,9 @@ El orden importa: con ciclos, los módulos se cargarían en otro orden y el jueg
 
 La lista de eventos, con lo que hace cada uno, está en `src/nucleo/eventos.js`. Se usan como funciones normales: `crime(10)` avisa de un delito y responde la policía. No devuelven nada.
 
-Para preguntar en vez de avisar: `aporta('remotos', f)` arriba y `reune('remotos')` abajo.
+Para preguntar en vez de avisar: `aporta('remotos', f)` arriba y abajo `reune('remotos')` (todas las respuestas) o `primera('acción en la calle')` (la primera que no esté vacía). Así se añade un botón de acción nuevo sin tocar `acciones.js`.
+
+Las salas especiales, como el metro, se describen con funciones propias: `piso` (altura), `paso`, `pisable`, `viajero` y `contexto`.
 
 ## Red de seguridad
 

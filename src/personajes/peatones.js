@@ -6,7 +6,6 @@ function makeNPC(x, z, shirt, pants, look) {
   const mesh = makePerson(shirt, pants, null, look); scene.add(mesh); mesh.position.set(x, 0, z);
   return { x, z, a: 0, mesh, hp: 60, down: 0, flee: 0, cool: rand(.5, 1.5), speed: 0, phase: rand(0, 9) };
 }
-const PLAZAS = [[-4, -14, 28, 6], [-74, 50, 22, 14], [-160, -190, 22, 11], [344, 30, 26, 6], [344, 120, 28, 30], [-256, -86, 22, 9], [-222, -22, 5, 30], [306, -246, 14, 14]];
 function spawnPed(far) {
   for (let tries = 0; tries < 50; tries++) {
     let loop; const plz = Math.random() < .3 && pick(PLAZAS);
@@ -51,7 +50,7 @@ function updatePeds(dt) {
     } else if (p.flee > 0) {
       p.flee -= dt; p.pose = 'huye'; walkTo(p, p.x * 2 - P.x, p.z * 2 - P.z, p.hp < 35 ? 3 : 6.5, dt);
     } else if (p.hold > 0) { p.speed = 0; }
-    else if (p.room) pasajero(p, dt);
+    else if (p.room) p.room.viajero(p, dt);
     else {
       const t = p.loop[p.k];
       walkTo(p, t.x, t.z, p.walk, dt);

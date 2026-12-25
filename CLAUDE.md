@@ -23,8 +23,8 @@ La persona dueña del proyecto comprueba el trabajo comparando el antes y el des
 
 - Las misiones, vecinos y ocurrencias nuevas aparecen solas en el navegador de `pruebas.js`; en modo prueba, `save()` no escribe nada.
 - Si en una misión van Nico y Vera juntos, márcala con `duo` en `historia.js`. Fuera de esas misiones no se acompañan.
-- Nada de nombres, personajes, música, logotipos ni imágenes de juegos o marcas reales. Tampoco texturas de Google Maps: las fachadas se dibujan en `fachadas.js`.
+- Nada de nombres, personajes, música, logotipos ni imágenes de juegos o marcas reales. Tampoco texturas de Google Maps: las fachadas se dibujan en `src/mundo/fachadas.js`.
 - Al publicar, sube el número `?v=` de todos los archivos en `index.html`.
 - Tiene que seguir siendo jugable en calidad mínima.
-- El metro es una sola sala (`METROI`) que `decora(i)` cambia según la parada. Quien ande por ella pasa por `METROI.paso` (alturas y zonas en `zona(x, z)`); la altura visible la da `pisoDe`.
-- Las luces de noche se pintan en dos mapas vistos desde arriba (`luces.js`) que leen todos los materiales Standard y Lambert: para añadir un foco usa `mancha`, `luzBreve` o `lampSpots`; no pongas luces de three.js ni manchas aditivas en el suelo. Los baches están en `BACHES`.
+- El metro es una sola sala (`METROI`) que `decora(i)` cambia según la parada. Quien ande por ella pasa por `METROI.paso` (alturas y zonas en `zona(x, z)`); la altura visible la da `METROI.piso`.
+- Las luces de noche se pintan en dos mapas vistos desde arriba (`src/motor/luces.js`; qué se enciende, en `src/juego/luces_calle.js`) que leen todos los materiales Standard y Lambert: para añadir un foco usa `mancha`, `luzBreve` o `lampSpots`; no pongas luces de three.js ni manchas aditivas en el suelo. Los baches están en `BACHES`.

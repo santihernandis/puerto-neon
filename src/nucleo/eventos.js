@@ -33,3 +33,5 @@ const netDied = () => avisa('caído');                                          
 const FUENTES = {};
 function aporta(que, f) { (FUENTES[que] = FUENTES[que] || []).push(f); }
 const reune = que => (FUENTES[que] || []).flatMap(f => f());
+// la primera respuesta que no esté vacía
+function primera(que, ...datos) { for (const f of FUENTES[que] || []) { const r = f(...datos); if (r) return r; } return null; }

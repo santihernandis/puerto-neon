@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Madrid Neón</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="stylesheet" href="estilos/juego.css?v=14">
+<link rel="stylesheet" href="estilos/juego.css?v=15">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -39,53 +39,58 @@
 <div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
 <div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
 <script src="librerias/three.min.js"></script>
-<script src="src/nucleo/utiles.js?v=14"></script>
-<script src="src/nucleo/eventos.js?v=14"></script>
-<script src="src/nucleo/estado.js?v=14"></script>
-<script src="src/motor/escena.js?v=14"></script>
-<script src="src/motor/gfx.js?v=14"></script>
-<script src="src/motor/luces.js?v=14"></script>
-<script src="src/mundo/fachadas.js?v=14"></script>
-<script src="src/mundo/world.js?v=14"></script>
-<script src="src/mundo/interiores.js?v=14"></script>
-<script src="src/personajes/persona.js?v=14"></script>
-<script src="src/vehiculos/modelos.js?v=14"></script>
-<script src="src/mundo/madrid.js?v=14"></script>
-<script src="src/mundo/mapa2.js?v=14"></script>
-<script src="src/motor/radio.js?v=14"></script>
-<script src="src/motor/audio.js?v=14"></script>
-<script src="src/motor/paneles.js?v=14"></script>
-<script src="src/vehiculos/choques.js?v=14"></script>
-<script src="src/juego/guardado.js?v=14"></script>
-<script src="src/motor/colisiones.js?v=14"></script>
-<script src="src/motor/efectos.js?v=14"></script>
-<script src="src/vehiculos/vehiculos.js?v=14"></script>
-<script src="src/vehiculos/trafico.js?v=14"></script>
-<script src="src/vehiculos/danos.js?v=14"></script>
-<script src="src/vehiculos/conduccion.js?v=14"></script>
-<script src="src/personajes/peatones.js?v=14"></script>
-<script src="src/juego/objetos.js?v=14"></script>
-<script src="src/juego/policia.js?v=14"></script>
-<script src="src/juego/combate.js?v=14"></script>
-<script src="src/juego/jugador.js?v=14"></script>
-<script src="src/juego/acciones.js?v=14"></script>
-<script src="src/juego/encargos.js?v=14"></script>
-<script src="src/juego/camara.js?v=14"></script>
-<script src="src/juego/bucle.js?v=14"></script>
-<script src="src/personajes/ragdoll.js?v=14"></script>
-<script src="src/juego/robos.js?v=14"></script>
-<script src="src/juego/militar.js?v=14"></script>
-<script src="src/juego/contenido.js?v=14"></script>
-<script src="src/juego/armas.js?v=14"></script>
-<script src="src/personajes/rostro.js?v=14"></script>
-<script src="src/historia/cine.js?v=14"></script>
-<script src="src/personajes/gestos.js?v=14"></script>
-<script src="src/historia/historia.js?v=14"></script>
-<script src="src/online/online.js?v=14"></script>
-<script src="src/historia/vecinos.js?v=14"></script>
-<script src="src/juego/metro.js?v=14"></script>
-<script src="src/historia/vidas.js?v=14"></script>
-<script src="src/interfaz/pruebas.js?v=14"></script>
-<script src="src/interfaz/ui.js?v=14"></script>
+<script src="src/nucleo/utiles.js?v=15"></script>
+<script src="src/nucleo/eventos.js?v=15"></script>
+<script src="src/nucleo/estado.js?v=15"></script>
+<script src="src/motor/escena.js?v=15"></script>
+<script src="src/motor/gfx.js?v=15"></script>
+<script src="src/motor/luces.js?v=15"></script>
+<script src="src/mundo/alumbrado.js?v=15"></script>
+<script src="src/mundo/fachadas.js?v=15"></script>
+<script src="src/mundo/world.js?v=15"></script>
+<script src="src/juego/interiores.js?v=15"></script>
+<script src="src/personajes/persona.js?v=15"></script>
+<script src="src/vehiculos/modelos.js?v=15"></script>
+<script src="src/mundo/madrid.js?v=15"></script>
+<script src="src/mundo/mapa2.js?v=15"></script>
+<script src="src/vehiculos/modelos_militares.js?v=15"></script>
+<script src="src/motor/radio.js?v=15"></script>
+<script src="src/motor/audio.js?v=15"></script>
+<script src="src/motor/paneles.js?v=15"></script>
+<script src="src/vehiculos/choques.js?v=15"></script>
+<script src="src/vehiculos/suspension.js?v=15"></script>
+<script src="src/juego/guardado.js?v=15"></script>
+<script src="src/motor/colisiones.js?v=15"></script>
+<script src="src/motor/efectos.js?v=15"></script>
+<script src="src/vehiculos/vehiculos.js?v=15"></script>
+<script src="src/vehiculos/trafico.js?v=15"></script>
+<script src="src/vehiculos/danos.js?v=15"></script>
+<script src="src/vehiculos/conduccion.js?v=15"></script>
+<script src="src/vehiculos/aviones.js?v=15"></script>
+<script src="src/personajes/peatones.js?v=15"></script>
+<script src="src/juego/objetos.js?v=15"></script>
+<script src="src/juego/policia.js?v=15"></script>
+<script src="src/juego/combate.js?v=15"></script>
+<script src="src/juego/jugador.js?v=15"></script>
+<script src="src/juego/acciones.js?v=15"></script>
+<script src="src/juego/encargos.js?v=15"></script>
+<script src="src/juego/camara.js?v=15"></script>
+<script src="src/juego/luces_calle.js?v=15"></script>
+<script src="src/juego/bucle.js?v=15"></script>
+<script src="src/personajes/ragdoll.js?v=15"></script>
+<script src="src/juego/robos.js?v=15"></script>
+<script src="src/juego/militar.js?v=15"></script>
+<script src="src/juego/contenido.js?v=15"></script>
+<script src="src/juego/armas.js?v=15"></script>
+<script src="src/personajes/rostro.js?v=15"></script>
+<script src="src/historia/cine.js?v=15"></script>
+<script src="src/personajes/gestos.js?v=15"></script>
+<script src="src/historia/historia.js?v=15"></script>
+<script src="src/online/online.js?v=15"></script>
+<script src="src/historia/vecinos.js?v=15"></script>
+<script src="src/juego/metro.js?v=15"></script>
+<script src="src/historia/vidas.js?v=15"></script>
+<script src="src/interfaz/pruebas.js?v=15"></script>
+<script src="src/interfaz/ui.js?v=15"></script>
 </body>
 </html>

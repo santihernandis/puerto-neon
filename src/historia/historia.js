@@ -26,7 +26,6 @@ let subT = 0;
 function sub(who, text) { const c = CAST[who]; $('sub').innerHTML = ''; const b = document.createElement('b'); b.textContent = c[0].split(' ')[0] + ': '; b.style.color = c[1]; $('sub').append(b, text); subT = 2 + text.length * .05; }
 
 /* ---------- compañera ---------- */
-const mate = { x: 0, z: 0, a: 0, mesh: null, speed: 0, cool: 0, phase: 3, ride: false, hero: -1, hitT: 0, wait: 0, adios: 0 };
 const hasMate = () => S.vera && !S.veraGone;
 function dressMate() {
   if (mate.mesh) scene.remove(mate.mesh); mate.hero = S.hero ? 0 : 1; mate.mesh = heroMesh(mate.hero); scene.add(mate.mesh);
@@ -218,7 +217,7 @@ const HEIST_EXIT = S_('CIB NEP', .55, 1, -2);
 function clearBags() { for (const b of bags) scene.remove(b); bags.length = 0; }
 // escena en la taberna: La Chata comenta cómo va la historia
 const CHATA = ['El que trabaja aquí come aquí. Lo del paquete sigue en pie.', 'Cuentan que hay un coche rojo muy mal aparcado.', 'Esa chica conduce como si la persiguiera alguien. Y suele perseguirla alguien.', 'En el Rastro andan revueltos con Los Cangrejos.', 'El Marqués… Ese no compra casas, compra miedos.', 'Mañana abro a las siete. Pase lo que pase.', 'Para pelear con uno así hace falta dinero. Mucho.', 'Vera tiene algo dentro que no cuenta. Dale tiempo.', 'Las cosas grandes, en la pizarra. Que luego se olvidan.', 'Comed algo antes. Los golpes, con el estómago lleno.', 'Ya falta poco, hijos.', 'Míralos. Y yo que no daba un duro por vosotros.', 'Cuarenta y un años abriendo a las siete. Y los que queden.'];
-function ponSubT(v) { return subT = v; }
+escucha('subtítulo', s => { subT = s; });
 
 escucha('montar', () => scene.add(hoop, ring));
 escucha('compañía', updateMate);

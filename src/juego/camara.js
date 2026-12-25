@@ -11,6 +11,7 @@ function updateSky(dt) {
     P.inside.dancers.forEach((d, n) => { d.rotation.y = Math.sin(T * 3 + n) * 1.5; d.position.y = (d.userData.y0 || 0) + Math.abs(Math.sin(T * 6 + n)) * (d.userData.y0 ? .06 : .25); const u = d.userData; u.armL.rotation.x = -2 + Math.sin(T * 7 + n); u.armR.rotation.x = -2 - Math.sin(T * 7 + n); });
   }
 }
+let camCerca = 0;      // cuánto se acerca la cámara a una situación
 function updateCamera(dt) {
   if (input.camDrag || input.pitchDrag) cambia.camIdle(0); else cambia.camIdle(camIdle + (dt));
   cambia.camYaw(camYaw - (input.camDrag * .008)); cambia.camPitch(clamp(camPitch + input.pitchDrag * .004, .08, 1.1));
@@ -23,8 +24,8 @@ function updateCamera(dt) {
     const r = P.inside, portrait = camera.aspect < 1;
     const f = r.W > 18 ? .75 : .3, x = r.ox + (P.x - r.ox) * f, z = r.oz + (P.z - r.oz) * (r.D > 14 ? .7 : 0); let cx = x, cy = portrait ? 19 : 13, cz = z + (portrait ? 17 : 13), tx = x, ty = 0, tz = z;
     // al llegar con una ocurrencia, plano cercano de frente hasta que te muevas
-    const k = VIDA.cerca = clamp((VIDA.cerca || 0) + (VIDA.v && VIDA.v.pose && P.pose === VIDA.v.pose ? 9 : -dt * 1.6), 0, 1);
-    if (k) { const e = k * k * (3 - 2 * k), a = VIDA.v && VIDA.v.cam !== undefined ? VIDA.v.cam : P.a + .45, D = portrait ? 5.2 : 3.9, m = (p, q) => p + (q - p) * e; cx = m(cx, clamp(P.x + Math.sin(a) * D, r.ox - r.W / 2 + .4, r.ox + r.W / 2 - .4)); cz = m(cz, Math.max(P.z + Math.cos(a) * D, r.oz - r.D / 2 + .5)); cy = m(cy, 2.1); tx = m(tx, P.x); ty = m(ty, .95); tz = m(tz, P.z); }
+    const v = primera('situación'), k = camCerca = clamp(camCerca + (v && v.pose && P.pose === v.pose ? 9 : -dt * 1.6), 0, 1);
+    if (k) { const e = k * k * (3 - 2 * k), a = v && v.cam !== undefined ? v.cam : P.a + .45, D = portrait ? 5.2 : 3.9, m = (p, q) => p + (q - p) * e; cx = m(cx, clamp(P.x + Math.sin(a) * D, r.ox - r.W / 2 + .4, r.ox + r.W / 2 - .4)); cz = m(cz, Math.max(P.z + Math.cos(a) * D, r.oz - r.D / 2 + .5)); cy = m(cy, 2.1); tx = m(tx, P.x); ty = m(ty, .95); tz = m(tz, P.z); }
     camera.position.set(cx, cy, cz); camera.lookAt(tx, ty, tz);
     return;
   }
