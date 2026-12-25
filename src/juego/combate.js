@@ -22,7 +22,6 @@ function fireRocket() {
 }
 
 /* armas tiradas por la ciudad: reaparecen al minuto */
-const GUN_SPOTS = [['cohete', 60, 408], ['franco', 650, 76], ['fusil', 754, -10], ['granada', -532, 62], ['bate', -60, 170], ['pistola', 30, -160], ['escopeta', -262, -108], ['metra', 330, 128], ['escopeta', 90, 276], ['pistola', 90, 180]];
 let guns = [];
 function buildGunSpots() {
   guns = GUN_SPOTS.map(([k, x, z]) => {

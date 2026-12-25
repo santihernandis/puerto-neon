@@ -19,7 +19,7 @@ function updateTaxi() {
   }
 }
 
-const MISSIONS = [];      // se rellenan en historia.js
+const MISSIONS = [], mision = d => { MISSIONS.push(d); };      // cada una en src/historia/misiones/, en el orden de index.html
 function startMission() {
   const d = MISSIONS[S.mission % MISSIONS.length], go = () => { cambia.mission({ d }); cambia.taxi(null); d.start(mission); toast(d.act ? d.act + '\n' + d.name : d.name, 3); };
   d.intro ? talkScene(d.intro, go) : go();

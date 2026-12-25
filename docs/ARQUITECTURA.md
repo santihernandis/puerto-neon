@@ -38,7 +38,7 @@ Cada paso es pequeño, pasa todas las pruebas y se guarda por separado. Si algo 
 - [x] 2. Dividir `game.js` en 19 piezas (estado, guardado, colisiones, tráfico, conducción, peatones, policía, combate, cámara, bucle…)
 - [x] 3. Estado con dueño y bus de eventos: `escritasDesdeOtraCapa` a 0
 - [x] 4. Romper las dependencias hacia arriba: `llamadasHaciaArriba` y `capasInvertidas` a 0 (eran 269 y 21)
-- [ ] 5. Fichas de contenido y guía «cómo añadir una pieza»
+- [x] 5. Fichas en `src/contenido/`, una misión y un vecino por archivo, y guía [cómo añadir una pieza](ANADIR.md)
 - [ ] 6. Pasar a módulos de JavaScript (`import`/`export`), posible solo cuando no quedan ciclos
 
 El orden importa: con ciclos, los módulos se cargarían en otro orden y el juego no arrancaría.

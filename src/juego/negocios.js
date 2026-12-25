@@ -1,11 +1,7 @@
 /* Negocios, tuning, trucos y saltos acrobáticos */
 'use strict';
 /* ---------- negocios ---------- */
-const DEALS = [
-  { id: 'kiosco', name: 'Quiosco de la Latina', at: ['LAT PTO', .6, -1], price: 1500, pay: 90 }, { id: 'terraza', name: 'Terraza del Río', x: 100, z: 272, price: 2500, pay: 150 },
-  { id: 'cine', name: 'Cine Callao', at: ['CAL LUI', .3, 1], price: 4000, pay: 260 }, { id: 'gimnasio', name: 'Gimnasio Hierro', at: ['ANT LAV', .5, 1], price: 7000, pay: 480 },
-  { id: 'teatro', name: 'Teatro de la Gran Vía', at: ['SBG CAL', .4, -1], price: 12000, pay: 850 }, { id: 'hangar', name: 'Hangar Casa de Campo', x: -554, z: 78, price: 20000, pay: 1500 },
-].map(d => d.at ? Object.assign(d, (p => ({ x: p.x, z: p.z }))(curbAt(...d.at, 2.2))) : d);
+const DEALS = NEGOCIOS.map(d => d.at ? Object.assign(d, (p => ({ x: p.x, z: p.z }))(curbAt(...d.at, 2.2))) : d);
 let dealMarks = [], payT = 0;
 function buildDeals() { dealMarks = DEALS.map(d => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .16, 16), glow('#4ade80')); m.rotation.z = Math.PI / 2; m.position.set(d.x, 1.5, d.z); scene.add(m); return m; }); }
 const nearDeal = () => !P.car && !P.inside && DEALS.find(d => !S.deals.includes(d.id) && dist(d, P) < 2.6);

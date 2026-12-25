@@ -4,7 +4,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 
 ## En orden
 
-1. **Reestructurar el código** sin perder nada. Pasos en `docs/ARQUITECTURA.md`. Hechos: del 0 al 4.
+1. **Reestructurar el código** sin perder nada. Pasos en `docs/ARQUITECTURA.md`. Hechos: del 0 al 5.
 2. **El Retiro**: versión reducida con todo, y que sea una preciosidad. Agua en movimiento, animales, árboles, edificios. Buscar fotos en internet como referencia de formas y proporciones; modelos y texturas propios. Buen equilibrio entre realismo y fluidez.
 3. **Monumentos**: rehacer el modelado de todos con el mismo espíritu.
 

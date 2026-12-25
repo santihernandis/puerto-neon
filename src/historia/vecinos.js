@@ -20,24 +20,8 @@ function offerFavor(p, w) {
 }
 
 /* ---------- vecinos con historia propia ---------- */
-const VECINOS = [
-  { id: 'paca', x: 8, z: -13, shirt: '#7a3f55', pants: '#3b2f2a', hair: '#8d8a86', look: { v: 4, woman: true, style: 'moño' }, steps: [
-    { say: [['paca', '¡Castañas calentitas! Bueno, templadas: me he quedado sin carbón y no puedo dejar el puesto.'], ['nico', 'Yo se lo traigo.']], task: () => TASKS.llevar(150, 'EMB ARG', .3, 1, 95, 'el pedido de carbón'), end: [['paca', 'Un cielo. Toma, el cucurucho grande.']] },
-    { say: [['paca', 'Unos trajeados dicen que mi esquina ahora es de una inmobiliaria. Que me vaya o me volcarán el carro.']], task: () => TASKS.matones(500, [[20, -20], [-18, -18], [14, -6]], 'Echa a los matones de Sol'), end: [['paca', 'Treinta inviernos en esta esquina y nunca me había defendido nadie.']] },
-    { say: [['paca', 'He pedido un permiso en condiciones y me han robado el sobre con los papeles.']], task: () => TASKS.ladron(400, 'los papeles de Paca', 30, -45), end: [['paca', '¡Puesto con licencia! Desde hoy aquí no pagas nunca. Y come, que estás en los huesos.']] }], after: ['paca', '¡Pasa, pasa! Tus castañas, recién hechas.'] },
-  { id: 'julian', x: 344, z: 10, shirt: '#4d6a4a', pants: '#2f3d55', hair: '#1d1816', look: { v: 2, woman: false, style: 'gorra' }, steps: [
-    { say: [['julian', 'Tocaba aquí cada tarde hasta que un listo salió corriendo con la guitarra.']], task: () => TASKS.ladron(300, 'la guitarra', 344, 130), end: [['julian', '¡Está entera! Le falta una cuerda, como a mí.']] },
-    { say: [['julian', 'En el Tablao La Candela hacen pruebas. Me tiemblan las manos solo de pensarlo. ¿Preguntas por mí?']], task: () => TASKS.ir(200, 'tablao', 'Habla con el Tablao La Candela (F)'), end: [['julian', '¿Que sí? ¿Que me escuchan el viernes? ¡Ay, madre!']] },
-    { say: [['julian', 'Es la noche. Me he dejado la guitarra buena en Chueca y quedan dos minutos para salir.']], task: () => TASKS.llevar(600, 'ANT NEP', .45, -1, 130, 'la guitarra de Julián al tablao'), end: [['julian', 'Lloraban. En la segunda fila lloraban. Tienes mesa en La Candela para siempre.']] }], after: ['julian', 'Esta la he escrito yo. Se llama «Isla sin mar que la quiera».'] },
-  { id: 'samira', at: ['LAV ANT', .4, -1, 2.4], shirt: '#e0a21c', pants: '#24303f', hair: '#1d1816', look: { v: 6, woman: true, style: '' }, steps: [
-    { say: [['samira', 'Se me ha roto la moto con el último pedido dentro. Si llega tarde, me lo descuentan.']], task: () => TASKS.llevar(200, 'CHU GAL', .5, 1, 100, 'el pedido de Samira'), end: [['samira', 'Cinco estrellas. Las mereces tú, pero me las quedo yo.']] },
-    { say: [['samira', 'Estamos montando una cooperativa de reparto y a la empresa no le hace gracia. Han mandado gente.']], task: () => TASKS.matones(700, [[60, 165], [52, 140], [66, 146], [40, 160]], 'Protege la cooperativa en Lavapiés'), end: [['samira', 'Nueve repartidores, cero jefes. Ha merecido la pena.']] },
-    { say: [['samira', 'Primer gran encargo: una cena entera hasta Goya. Si sale bien, arrancamos.']], task: () => TASKS.llevar(900, 'VEL GOY', .6, 1, 105, 'la cena de la cooperativa'), end: [['samira', '¡Somos legales! Esta moto es para ti: socia fundadora honoraria o como se diga.']], prize() { if (S.garage.length < 4) { S.garage.push('moto'); spawnCar('moto', ...GARAGE(S.garage.length - 1), '#e0a21c'); } else S.money += 1500; } }], after: ['samira', 'Doce repartidores ya. Y nadie corre por cinco euros.'] },
-  { id: 'anselmo', x: -66, z: 58, shirt: '#5a5f55', pants: '#3b3a34', hair: '#b9b6b0', look: { v: 1, woman: false, style: 'gorra' }, steps: [
-    { say: [['anselmo', 'Siéntate, joven. ¿Juegas al ajedrez? Yo jugaba con cajas fuertes. Hace mucho. Ya prescribió.'], ['nico', '¿Era usted ladrón?'], ['anselmo', 'Cerrajero creativo. Hazme un favor: hay un cuadro en el Prado que no veo desde hace años. Entra y dime si sigue torcido.']], task: () => TASKS.ir(250, 'prado', 'Visita el Museo del Prado (p)'), end: [['anselmo', '¿Sigue torcido? Lo torcí yo, en el setenta y uno. Qué alegría.']] },
-    { say: [['anselmo', 'Mi antiguo socio dejó una libreta en su moto. La lleva puesta un raterillo.']], task: () => TASKS.ladron(400, 'la libreta de Anselmo', -74, 110), end: [['anselmo', 'Aquí está todo: ruedas, muelles, tiempos… y el nombre de la banda que lo delató.']] },
-    { say: [['anselmo', 'Los que vendieron a mi amigo se reúnen junto a San Francisco. Yo ya no tengo edad para reproches.']], task: () => TASKS.matones(1200, [[-222, 186], [-218, 178], [-222, 194], [-214, 190]], 'Ajusta las cuentas de Anselmo'), end: [['anselmo', 'Gracias. Toma la libreta. La cámara del Banco de la Villa la monté yo: con esto se abre casi sola.']] }], after: ['anselmo', 'Jaque. No, no te muevas, si ya es mate.'] },
-].map(v => v.at ? Object.assign(v, (p => ({ x: p.x, z: p.z, a0: p.a }))(curbAt(...v.at))) : v);
+const VECINOS = [];      // cada uno en src/historia/vecinos/
+function vecino(v) { if (v.at) { const p = curbAt(...v.at); Object.assign(v, { x: p.x, z: p.z, a0: p.a }); } VECINOS.push(v); ARCOS[v.id] = 0; if (!(v.id in S.arcs)) S.arcs[v.id] = 0; }
 function buildVecinos() {
   for (const v of VECINOS) { v.a = v.a0 || 0; v.phase = v.x; v.speed = 0; v.mesh = makePerson(v.shirt, v.pants, v.hair, { id: v.id }); scene.add(v.mesh); v.bang = nameTag('!', '#ffd166'); v.bang.scale.set(4, .75, 1); }
   const g = new THREE.Group(); bx(g, 0, .6, 0, 1.6, .9, .9, '#5a4630'); bx(g, 0, 1.1, 0, 1.3, .12, .8, '#2b2b2b'); for (const x of [-.7, .7]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .08, 14), mat('#222222')); w.rotation.z = Math.PI / 2; w.position.set(x + Math.sign(x) * .15, .3, 0); g.add(w); } bx(g, 0, 2.3, 0, 1.8, .08, 1.3, '#b3392f'); for (const x of [-.75, .75]) bx(g, x, 1.7, -.4, .05, 1.2, .05, '#555'); g.position.set(8, 0, -11.6); scene.add(g);
@@ -62,7 +46,6 @@ function openMetro(st) {
   if (wanted > 2) return toast('Han cerrado la estación por la policía');
   openPanel('Metro · ' + st.name, `Billete sencillo: 2 €\nDinero: ${S.money} €`, [...METRO.filter(m => m !== st).map(m => ({ t: m.name, off: S.money < 2, f: () => { S.money -= 2; closePanel(); travel(m.x + Math.sin(m.a || 0) * 3, m.z + Math.cos(m.a || 0) * 3, m.a, 'Próxima estación: ' + m.name); } })), back('Salir')]);
 }
-const TRAINS = [['Aeródromo de la Casa de Campo', 6, -420, 118, -1.57], ['Puerta de la Base Fuerte Manzanares', 8, 508, 57, 1.57], ['Embarcadero', 4, 60, 284, 0]];
 
 /* ---------- Las Ventas ---------- */
 const ARENA = { x: 306, z: -246 };

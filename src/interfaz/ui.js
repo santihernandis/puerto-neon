@@ -11,106 +11,6 @@ escucha('oferta', function offerMission() {
   openPanel(d.name, `${d.brief}\n\nRecompensa: ${d.pay} €`, [{ t: 'Aceptar', main: true, f: () => { closePanel(); startMission(); } }, { t: 'Ahora no', f: closePanel }]);
 });
 
-escucha('tienda', function openShop(pl, note) {
-  const again = msg => () => openShop(pl, msg);
-  const buy = (price, fn, msg) => () => { if (S.money < price) return openShop(pl, 'No te llega el dinero.'); S.money -= price; fn(); Snd.coin(); save(); openShop(pl, msg); };
-  const item = (label, price, fn, msg, off) => ({ t: price ? `${label} · ${price} €` : label, off: off || S.money < price, f: buy(price, fn, msg || 'Hecho.') });
-  let text = '', items = [];
-  switch (pl.id) {
-    case 'armas':
-      for (const k of ['bate', 'pistola', 'escopeta', 'metra', 'fusil', 'franco', 'granada', 'cohete']) {
-        const w = WEAPONS[k];
-        items.push({ icon: weaponIcon(k), ...item(k === 'bate' ? w.name : `${w.name} (+${w.ammo} ${k === 'cohete' ? 'cohetes' : k === 'granada' ? 'unidades' : 'balas'})`, S.ammo[k] === undefined || k === 'bate' ? w.price : Math.round(w.price * .3), () => giveWeapon(k), `${w.name} lista. Cambia de arma con el botón ARMA.`, k === 'bate' && S.ammo.bate > 0) });
-      }
-      items.push(item('Chaleco antibalas', 400, () => S.armor = 100, 'Chaleco puesto.', S.armor >= 100));
-      break;
-    case 'burger':
-      text = '«¿Lo de siempre?»';
-      items = [item('Refresco (+25 salud)', 8, () => S.hp = Math.min(100, S.hp + 25)), item('Bocadillo de calamares (salud completa)', 25, () => S.hp = 100, '¡Qué rico!')];
-      break;
-    case 'ropa':
-      items = OUTFITS.map((o, i) => S.outfits.includes(i)
-        ? { t: (S.outfit === i ? '✓ ' : '') + o.name, f: () => { S.outfit = i; dressPlayer(); save(); openShop(pl, 'Te queda genial.'); } }
-        : item(o.name, o.price, () => { S.outfits.push(i); S.outfit = i; dressPlayer(); }, 'Estreno.'));
-      break;
-    case 'banco': {
-      text = `Llevas encima ${S.money} €. «¿En qué puedo ayudarle?»`;
-      break;
-    }
-    case 'casino': {
-      text = 'Tragaperras: tres iguales paga ×10, dos iguales ×2.\nRuleta: rojo o negro paga ×2.';
-      const slot = bet => ({ t: `🎰 Tragaperras ${bet} €`, off: S.money < bet, f: () => {
-        const sym = ['🍒', '🍋', '🔔', '💎', '🦩'], r = [pick(sym), pick(sym), pick(sym)];
-        const n = new Set(r).size, win = n === 1 ? bet * 10 : n === 2 ? bet * 2 : 0;
-        S.money -= bet; if (win) earn(win); save(); openShop(pl, `${r.join(' ')}\n${win ? `Ganas ${win} €` : 'Nada esta vez'}`);
-      } });
-      const roul = (name, bet) => ({ t: `Ruleta: ${bet} € al ${name}`, off: S.money < bet, f: () => {
-        const n = (Math.random() * 37) | 0, col = n === 0 ? 'verde' : n % 2 ? 'rojo' : 'negro';
-        S.money -= bet; if (col === name) earn(bet * 2); save(); openShop(pl, `Sale el ${n} ${col}. ${col === name ? `Ganas ${bet * 2} €` : 'Pierdes'}`);
-      } });
-      items = [slot(20), slot(100), roul('rojo', 50), roul('negro', 50)];
-      break;
-    }
-    case 'disco':
-      text = '«¿Qué te pongo?»  Quédate quieto en la pista para bailar.';
-      items = [{ t: '🎵 Cambiar de música', f: () => openShop(pl, 'Suena: ' + Snd.nextStation()) }, item('Invitar a una ronda', 50, () => {}, '¡La pista entera te aplaude!')];
-      break;
-    case 'hospital':
-      items = [item('Curarme', 40, () => S.hp = 100, 'Como nuevo.', S.hp >= 100)];
-      break;
-    case 'poli':
-      text = wanted ? 'Puedes pagar la multa y quedar limpio.' : 'No tienes nada pendiente. Circule.';
-      if (wanted) items = [item('Pagar la multa', wanted * 250, () => clearWanted(), 'Expediente limpio.')];
-      break;
-    case 'coches':
-      text = 'Lo que compres te lo aparcan debajo de casa (máximo 4).';
-      items = ['sedan', 'furgo', 'moto', 'deportivo'].map(k => item(CAR_TYPES[k].name, CAR_TYPES[k].price, () => {
-        S.garage.push(k); spawnCar(k, ...GARAGE(S.garage.length - 1), '#c77dff');
-      }, 'Ya está aparcado junto a tu piso.', S.garage.length >= 4));
-      break;
-    case 'casa':
-      text = `Hogar, dulce hogar.\nGatos: ${S.packages.length}/10 · Misiones: ${Math.min(S.mission, MISSIONS.length)}/${MISSIONS.length} · Negocios: ${S.deals.length}/${DEALS.length} · Carreras de taxi: ${S.jobs}` + (S.raceBest ? `\nRécord de carrera: ${S.raceBest.toFixed(1)} s` : '');
-      items = [{ t: '🛌 Dormir (guarda y cura)', f: () => { S.time = (S.time + 8) % 24; S.hp = 100; clearWanted(); save(); openShop(pl, 'Partida guardada. Han pasado 8 horas.'); } },
-        { t: '👕 Cambiar de ropa', f: () => { S.outfit = S.outfits[(S.outfits.indexOf(S.outfit) + 1) % S.outfits.length]; dressPlayer(); openShop(pl, OUTFITS[S.outfit].name); } }];
-      break;
-    case 'taberna':
-      text = `La Chata: «${CHATA[Math.min(S.mission, CHATA.length - 1)]}»`;
-      items = [item('Caña y tapa de tortilla (+50 salud)', 6, () => { S.hp = Math.min(100, S.hp + 50); }, '«La tapa la pongo yo».'), item('Cocido completo (salud completa)', 18, () => { S.hp = 100; }, '«Y rebaña el plato».')];
-      break;
-    case 'churros':
-      text = '«¿Chocolate con churros o con porras?»';
-      items = [item('Chocolate con churros (salud completa)', 7, () => { S.hp = 100; }), item('Porras para llevar (+40 salud)', 4, () => { S.hp = Math.min(100, S.hp + 40); })];
-      break;
-    case 'mercado':
-      text = 'Huele a queso, a aceitunas y a gastarse el sueldo.';
-      items = [item('Pincho de tortilla (+30 salud)', 5, () => { S.hp = Math.min(100, S.hp + 30); }), item('Ración de jamón (salud completa)', 16, () => { S.hp = 100; }), item('Delantal de carnicero reforzado (+50 chaleco)', 180, () => { S.armor = Math.min(100, S.armor + 50); }, 'Para el pollo es demasiado. Para ti, no.', S.armor >= 100)];
-      break;
-    case 'prado':
-      text = '«Bienvenido al Museo del Prado. Las obras expuestas en este juego son inventadas».';
-      items = [item('Entrada y audioguía', 12, () => { S.rep = Math.min(100, S.rep + 1); }, 'Ahora sabes decir «claroscuro» con seguridad.')];
-      break;
-    case 'atocha':
-      text = 'Panel de salidas. El jardín tropical está a los lados.';
-      items = TRAINS.map(([n, pr, x, z, a]) => ({ t: `🚆 ${n} · ${pr} €`, off: S.money < pr || wanted > 2, f: () => { S.money -= pr; closePanel(); travel(x, z, a, 'Próxima parada: ' + n); } }));
-      break;
-    case 'tablao':
-      text = S.arcs.julian > 2 ? '«La mesa de Julián está siempre reservada».' : '«Hoy canta la casa entera».';
-      items = [item('Pedir un vino y ver el espectáculo', 15, () => { S.hp = Math.min(100, S.hp + 25); }, '¡Olé!'), item('Echar unas monedas al guitarrista', 5, () => { S.rep = Math.min(100, S.rep + 1); }, 'Te dedica la siguiente.')];
-      break;
-    case 'taller': {
-      const c = P.car;
-      items = [item('Reparar, repintar y despistar a la policía', 150, () => {
-        repair(c); clearWanted();
-        if (c.type !== 'poli' && c.type !== 'taxi') c.mesh.userData.paint.material = paint(pick(PAINT));
-      }, 'Listo. Ni tu madre reconocería el coche.'), ...tuneItems(c, item)];
-      break;
-    }
-  }
-  const cl = LOOT[pl.id] && !P.car && nearClerk();
-  if (cl) items.push({ t: armed() ? '🔫 ¡Esto es un atraco!' : '🔫 Atracar (necesitas un arma en la mano)', off: !armed() || T < cl.robbed, f: () => { closePanel(); startRob(cl); } });
-  openPanel(pl.name, (note ? note + '\n\n' : '') + text + `\nDinero: ${S.money} €`, [...items, back('Cerrar')]);
-});
-
 function openCast() {
   const ar = n => ['por empezar', 'capítulo 1 de 3', 'capítulo 2 de 3', 'completa'][n];
   openPanel('Personajes', `Nico Salcedo · Llegó a la isla para tres días. Atraca más rápido.
@@ -120,10 +20,7 @@ ${S.mission > 3 ? 'El Cangrejo · ' + (S.cangrejoLibre ? 'Te debe una.' : 'No te
 ${S.mission > 3 ? 'El Marqués · Compra deudas y vacía edificios.' : ''}
 
 Vecinos
-Paca, en Sol: ${ar(S.arcs.paca)}
-Julián, en el Retiro: ${ar(S.arcs.julian)}
-Samira, en Lavapiés: ${ar(S.arcs.samira)}
-Don Anselmo, en la Plaza Mayor: ${ar(S.arcs.anselmo)}
+${VECINOS.map(v => `${CAST[v.id][0].split(',')[0]}, ${v.donde}: ${ar(S.arcs[v.id])}`).join('\n')}
 
 Fama en el barrio: ${S.rep} · Encargos: ${S.favors}`.replace(/\n{3,}/g, '\n\n'), [{ t: 'Volver', main: true, f: openMenu }]);
 }

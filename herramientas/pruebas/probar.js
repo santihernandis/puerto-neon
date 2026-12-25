@@ -6,6 +6,7 @@ const { spawn } = require('child_process'), fs = require('fs'), path = require('
 const n = (re, t) => (t.match(re) || []).length;
 const CASOS = [
   { id: 'huella', t: 'Idéntico a la versión de referencia', a: ['huella'], veta: [/^FALLA/m] },
+  { id: 'fichas', t: 'Fichas de contenido completas y piezas nuevas que aparecen solas', a: ['fichas'], pide: [t => n(/^OK /gm, t) === 12], veta: [/^MAL/m] },
   { id: 'historia1', t: 'Misiones 1 a 6', a: ['historia', 0, 5], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },
   { id: 'historia2', t: 'Misiones 7 a 12, golpe a lo bruto', a: ['historia', 6, 11], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },
   { id: 'sigilo', t: 'Golpe con sigilo', a: ['historia', 8, 9, 'sigilo'], pide: [t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA/] },

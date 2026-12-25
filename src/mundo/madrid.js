@@ -87,16 +87,6 @@ const reserved = [], placed = [];
 for (const k in MARKS_) { const m = MARKS_[k]; reserved.push(Object.assign(obb(m[0], m[1], m[2], m[3], FACE[m[4]]), { id: k })); }
 const roadBoxes = EDGES.filter(e => !e.quiet).map(e => ({ cx: (e.a.x + e.b.x) / 2, cz: (e.a.z + e.b.z) / 2, hw: e.len / 2 + e.hw, hd: e.hw + 3.1, c: e.dx, s: e.dz, e }));
 const rbs = Object.values(NODES).filter(n => n.rb);
-// locales en edificios corrientes: calle, fracción, lado
-const SHOPS = [
-  { id: 'casa', name: 'Tu piso', icon: 'C', color: '#3ee6e0', at: 'SBE TRI', f: .5, side: 1 }, { id: 'taberna', name: 'Taberna La Chata', icon: 'V', color: '#ff5964', at: 'TIR LAV', f: .5, side: 1 },
-  { id: 'armas', name: 'Armería El Trueno', icon: 'A', color: '#ff5964', at: 'LAV ARG', f: .45, side: 1 }, { id: 'burger', name: 'Bar El Calamar', icon: 'H', color: '#ffb000', at: 'JAC TIR', f: .5, side: -1 },
-  { id: 'ropa', name: 'Modas Serrano', icon: 'R', color: '#c77dff', at: 'VEL ALC', f: .45, side: 1 }, { id: 'casino', name: 'Casino La Perla', icon: 'J', color: '#ffd166', at: 'CAN CED', shop: 1, f: 0, side: 1 },
-  { id: 'disco', name: 'Sala Castiza', icon: 'D', color: '#ff4fa3', at: 'CHU ALO', f: .5, side: 1 }, { id: 'hospital', name: 'Hospital', icon: '+', color: '#ffffff', at: 'EMB ARG', f: .5, side: 1 },
-  { id: 'poli', name: 'Comisaría de Centro', icon: 'P', color: '#4d8dff', at: 'TRI QUE', f: .5, side: 1 }, { id: 'coches', name: 'Autos Goya', icon: '$', color: '#00c2a8', at: 'COL VEL', f: .5, side: 1 },
-  { id: 'churros', name: 'Chocolatería La Porra', icon: 'O', color: '#c98a4b', at: 'SOL OPE', f: .5, side: 1 }, { id: 'tablao', name: 'Tablao La Candela', icon: 'F', color: '#ff3d5a', at: 'ANT NEP', f: .45, side: -1 },
-  { id: 'taller', name: 'Taller Chapa Rápida', icon: 'T', color: '#ff8c42', at: 'PTO RTO', f: .5, side: -1, drive: true },
-];
 const SPECIAL = SHOPS;
 const METRO = [['Sol', 22, -13], ['Gran Vía', 'LUI GAL', .3, -1], ['Plaza de España', 'ESP SBG', .22, -1], ['Ópera', 'OPE ORI', .3, -1], ['La Latina', 'LAT PTO', .15, 1], ['Lavapiés', 'LAV ANT', .15, 1], ['Atocha', 'ATO ARG', .25, 1], ['Retiro', 'ALC RNE', .3, 1], ['Colón', 'COL VEL', .25, -1], ['Tribunal', 'TRI QUE', .15, -1], ['Ventas', 'VEL GOY', .5, -1], ['Banco', 'GAL CIB', .25, 1]]
   .map(m => typeof m[1] === 'string' ? Object.assign(curbAt(m[1], m[2], m[3], 1.9), { name: m[0] }) : { name: m[0], x: m[1], z: m[2], a: 0 });
@@ -231,7 +221,7 @@ function buildCity() {
 
   // locales
   for (const sp of SHOPS) {
-    const [a, b] = sp.at.split(' '), e = edgeBy(a, b) || edgeBy('SOL', 'CED'), hw = sp.drive ? 13 : 9.5, hd = 7, f = edgeBy(a, b) ? sp.f : .55;
+    const [a, b] = sp.at.split(' '), e = edgeBy(a, b), hw = sp.drive ? 13 : 9.5, hd = 7, f = sp.f;
     const t = e.len * (e.a.id === a ? f : 1 - f), sd = sp.side, p = edgePt(e, t, sd * (e.hw + 3.3 + hd)), o = { cx: p.x, cz: p.z, hw, hd, c: -e.dx * sd, s: -e.dz * sd, id: sp.id };
     placed.push(o);
     if (sp.drive) {

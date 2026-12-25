@@ -1,11 +1,5 @@
 /* Dependientes y atracos: cualquier negocio con caja se puede atracar */
 'use strict';
-// botín mínimo, máximo, segundos hasta vaciar la caja, gravedad del delito, probabilidad de que el dependiente se defienda
-const LOOT = {
-  armas: [600, 1100, 6, 40, .8], burger: [180, 420, 4, 26, .1], ropa: [250, 600, 4.5, 26, .1], banco: [1400, 2800, 9, 65, .25], casino: [1100, 2200, 8, 55, .5],
-  disco: [400, 800, 5, 30, .3], hospital: [250, 500, 5, 34, 0], coches: [700, 1300, 6, 34, .2], taller: [250, 500, 5, 26, .3],
-  churros: [150, 350, 4, 24, .05], mercado: [500, 950, 5.5, 32, .25], prado: [2600, 5200, 10, 70, .4], atocha: [600, 1200, 6, 40, .3], tablao: [450, 900, 5, 30, .3],
-};
 const clerks = [];
 let rob = null;
 

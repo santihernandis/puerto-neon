@@ -8,7 +8,7 @@ const def = {}, info = {}, usos = {}, ajenas = {};
 for (const f of F) { const ast = acorn.parse(fs.readFileSync(path.join(RAIZ, f), 'utf8'), { ecmaVersion: 2022, ranges: true, locations: true }), g = es.analyze(ast, { ecmaVersion: 2022, sourceType: 'script' }).globalScope; info[f] = g; for (const v of g.variables) { if (def[v.name]) console.log('DUPLICADA', v.name, def[v.name], f); def[v.name] = f; } }
 for (const f of F) for (const r of info[f].through) { const n = r.identifier.name, d = def[n]; if (!d || d === f) continue; ((usos[f] = usos[f] || {})[d] = usos[f][d] || new Set()).add(n); if (r.isWrite()) (ajenas[n] = ajenas[n] || new Set()).add(f); }
 // capas de docs/ARQUITECTURA.md: cada una solo debería usar las de su nivel o inferiores
-const NIVEL = { nucleo: -1, motor: 0, mundo: 1, vehiculos: 2, personajes: 2, juego: 3, historia: 4, online: 5, interfaz: 5 }, capa = f => f.split('/')[1], sube = (f, d) => NIVEL[capa(d)] > NIVEL[capa(f)];
+const NIVEL = { nucleo: -1, contenido: -1, motor: 0, mundo: 1, vehiculos: 2, personajes: 2, juego: 3, historia: 4, online: 5, interfaz: 5 }, capa = f => f.split('/')[1], sube = (f, d) => NIVEL[capa(d)] > NIVEL[capa(f)];
 let atras = 0; const pares = new Set(); for (const f in usos) for (const d in usos[f]) if (sube(f, d)) { atras += usos[f][d].size; pares.add(capa(f) + ' → ' + capa(d)); }
 // nombres que nadie define: fallarían al jugar
 const NAVEGADOR = new Set('document THREE window localStorage innerHeight innerWidth speechSynthesis SpeechSynthesisUtterance OfflineAudioContext Peer requestAnimationFrame location addEventListener matchMedia'.split(' ')), sueltos = [];
