@@ -1,7 +1,7 @@
 /* Tráfico: aparición y conducción automática por las calles. Cada conductor guarda distancia, frena con tiempo, cede en los cruces y tiene su prisa. */
 import { angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
 import { cocheDeCalle } from '../contenido/coches.js';
-import { P, T, camYaw, cars, peds } from '../nucleo/estado.js';
+import { P, S, T, camYaw, cars, peds } from '../nucleo/estado.js';
 import { Q } from '../motor/gfx.js';
 import { luzDe } from '../mundo/semaforos.js';
 import { EDGES, carriles, edgePt, ejeCarril } from '../mundo/madrid.js';
@@ -21,6 +21,8 @@ const laneAt = (e, dir, t, k) => edgePt(e, dir > 0 ? t : e.len - t, ejeCarril(e,
 const azarCarril = (e, dir) => Math.random() * carriles(e, dir) | 0, sentido = e => e.uni || Math.random() < .5 ? 1 : -1;
 /* ---------- aparecer y desaparecer ---------- */
 const alcance = () => clamp(Q().far * .92, 172, 270);      // hasta dónde hay tráfico: lo que alcanza la vista
+// cuántos coches circulan alrededor según la hora: de noche, menos
+const trafico = () => Math.round(Q().cars * (S.time > 1 && S.time < 6 ? .4 : S.time >= 22 || S.time <= 1 || S.time < 7 ? .65 : 1));
 const enVista = (p, d) => Math.abs(angDiff(Math.atan2(p.x - P.x, p.z - P.z), camYaw)) < 1 && !blockedLine(p, P) && d < alcance();
 const ENTORNO = { x: 1e9, z: 0, l: [] };
 function callesCerca() {
@@ -46,7 +48,7 @@ function renuevaTrafico(dt) {
   const R = alcance(), v = P.car ? Math.abs(P.car.v) : 0; let n = 0;
   for (const c of [...cars]) { const d = dist(c, P), atras = v > 10 && (c.x - P.x) * Math.sin(P.a) + (c.z - P.z) * Math.cos(P.a) < -d * .4;
     if (c.driver === 'npc' && !c.keep && (d > R + 40 || atras && d > 120 || d > 140 && Math.random() < dt * 2 && !(ENTORNO.v && ENTORNO.v.has(c.ai && c.ai.e)) && blockedLine(c, P)) || c.traffic && !c.driver && !c.used && !P.inside && d > 130 || atascado(c, d, dt)) removeCar(c); else if (c.ai) n++; }
-  if (n < Q().cars && Math.random() < dt * (v > 10 ? 26 : 12)) spawnTraffic(true);
+  if (n < trafico() && Math.random() < dt * (v > 10 ? 26 : 12)) spawnTraffic(true);
 }
 /* ---------- conducir ---------- */
 /* por dónde va a salir: se decide antes de llegar, según el carril (por la izquierda no se gira a la derecha, ni al revés) */
@@ -110,4 +112,4 @@ function trafficAI(c, dt) {
   vira(c, diff, 3.2, dt); c.v += clamp(ir - c.v, -(gap < 5 ? 30 : 15) * dt, (huye ? 11 : 5.5) * dt); if (stop && por && (por === P.car || por === P) && ai.stuck > 2 && ai.stuck < 2 + dt * 1.5) Snd.horn();
 }
 
-export { ROADS, laneAt, renuevaTrafico, spawnTraffic, trafficAI };
+export { ROADS, laneAt, renuevaTrafico, spawnTraffic, trafficAI, trafico };

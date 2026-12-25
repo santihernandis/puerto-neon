@@ -44,7 +44,7 @@ function updateLuces(cam, t, inside) {
   if (inside || n < .02) { apagaLuces(); ojos(dt, 0); return; }
   const W = LZ.w.value, L = LZ.lado, tx = L / LZ.px; cam.getWorldDirection(lzV); const hl = Math.hypot(lzV.x, lzV.z) || 1, ad = cam.position.y - alturaDe(cam.position.x, cam.position.z) > 40 ? 0 : L * .36;
   W.set(Math.round((cam.position.x + lzV.x / hl * ad - L / 2) / tx) * tx, Math.round((cam.position.z + lzV.z / hl * ad - L / 2) / tx) * tx, 1 / L, n);
-  const S_ = LZ.sueltas, C = LZ.conos, D = LZ.dest; S_.n = C.n = D.n = 0; let ciego = 0; lzK++;
+  const S_ = LZ.sueltas, C = LZ.conos, D = LZ.dest; S_.n = C.n = D.n = 0; let ciego = 0, deCara = 0; const reparto = 1 / (1 + Math.max(0, (LZ.deCara || 0) - 2) * .12); lzK++;      // con muchos faros de cara, cada uno pesa menos: el ojo se acostumbra
   const dentro = (x, z, m) => x > W.x - m && x < W.x + L + m && z > W.y - m && z < W.y + L + m, h = innerHeight; LZ.halos.visible = D.mesh.visible = true;
   let i = 0; const lista = started ? cars : [];
   for (const c of lista) {
@@ -64,11 +64,11 @@ function updateLuces(cam, t, inside) {
     lzM.set(fx, y, fz); const dx = cam.position.x - fx, dz = cam.position.z - fz, dy = cam.position.y - y, d = Math.hypot(dx, dz) || 1; if (d > 330) continue;
     if ((lzK + i) % 4 === 0 || c.vis === undefined) { c.ve = blockedLine({ x: fx, z: fz }, cam.position) && dy < 14 ? 0 : 1; if (c.vis === undefined) c.vis = c.ve; } c.vis += (c.ve - c.vis) * Math.min(1, dt * 12 + .02); if (c.vis < .02) continue;
     const frente = (dx * s + dz * q) / d, th = Math.acos(clamp(frente, -1, 1)), ex = -q, ez = s;      // (ex, ez): hacia un lado
-    if (on && frente > .15) {
+    if (on && frente > .15) { deCara += c.vis * Math.min(1, 40 / d);
       // luz de cruce: por encima del corte casi nada; un bache sube el corte hasta tus ojos
-      const el = Math.atan2(dy, d) - pit, dentroHaz = 1 - sstep(-.012, .03, el), hor = Math.exp(-Math.pow(th / .24, 2)), lejos = 1 / (1 + Math.pow(d / 95, 2)), I = dentroHaz * hor * c.vis;
-      const s0 = c.vis * (.24 + .3 * frente * frente + I * .9), tam = clamp((.05 + .035 * frente + I * .34) * (.35 + .65 / (1 + d / 50)) + .5 / d, .012, .62); for (let j = 0; j < del.length; j++) if (!c.tuerto || del[j][0] > 0) destello(LAM[j].x, LAM[j].y, LAM[j].z, [1, .93, .8], tam, Math.min(1, s0));
-      if (I > .1 && c !== P.car) { lzV.copy(lzM).project(cam); if (lzV.z < 1 && Math.abs(lzV.x) < 1.15 && Math.abs(lzV.y) < 1.15) { const b = clamp(I * (.25 + .75 * lejos) * (d < 7 ? d / 7 : 1) * 1.15, 0, 1); if (b > ciego) { ciego = b; LZ.px_ = (lzV.x + 1) * 50; LZ.py_ = (1 - lzV.y) * 50; } } }
+      const el = Math.atan2(dy, d) - pit, dentroHaz = 1 - sstep(-.03, .004, el), hor = Math.exp(-Math.pow(th / .24, 2)), lejos = 1 / (1 + Math.pow(d / 95, 2)), I = dentroHaz * hor * c.vis * lejos;
+      const s0 = c.vis * (.2 + .18 * frente * frente + I * .4) * reparto, tam = clamp((.026 + .02 * frente + I * .1) * (.35 + .65 / (1 + d / 50)) + .35 / d, .008, .2); for (let j = 0; j < del.length; j++) if (!c.tuerto || del[j][0] > 0) destello(LAM[j].x, LAM[j].y, LAM[j].z, [1, .93, .8], tam, Math.min(1, s0));
+      if (I > .1 && c !== P.car) { lzV.copy(lzM).project(cam); if (lzV.z < 1 && Math.abs(lzV.x) < 1.15 && Math.abs(lzV.y) < 1.15) { const b = I * (d < 7 ? d / 7 : 1) * .42; if (b > ciego) { ciego = b; LZ.px_ = (lzV.x + 1) * 50; LZ.py_ = (1 - lzV.y) * 50; } } }
     } else if (on && frente < -.1 && d > 34) for (let j = 0; j < tr.length; j++) { const p = lampara(tr[j], 2); destello(p.x, p.y, p.z, [1, .07, .04], clamp((freno ? .02 : .012) + .2 / d, .006, .04), c.vis * (freno ? .7 : .34) * -frente * clamp((d - 34) / 30, 0, 1)); }      // de cerca brilla el propio piloto; de lejos, donde ya no se distingue, un punto
     if (poli) { const f = Math.floor(T * 5) % 2; destello(c.x, al0 + c.mesh.position.y + 1.9, c.z, f ? [1, .08, .1] : [.12, .25, 1], .06 + 1.2 / (d + 6), c.vis * .9); }
   }
@@ -76,7 +76,7 @@ function updateLuces(cam, t, inside) {
   // la lámpara del helicóptero: un punto de lado; de frente, si el haz te da en los ojos, deslumbra
   if (started && FH.on) { const o = FH.o, dx = cam.position.x - o.x, dy = cam.position.y - o.y, dz = cam.position.z - o.z, d = Math.hypot(dx, dy, dz), a = Math.acos(clamp((dx * FH.d.x + dy * FH.d.y + dz * FH.d.z) / d, -1, 1)), I = Math.exp(-Math.pow(a / .16, 2)) * (d < FH.L + 12 ? 1 : 0);
     destello(o.x, o.y, o.z, [.86, .94, 1], clamp(.03 + 1.1 / (d + 8) + I * .3, .02, .42), FH.k * (.3 + .7 * I)); if (I > .1) { lzV.copy(o).project(cam); const b = I * .4 * FH.k; if (lzV.z < 1 && Math.abs(lzV.x) < 1.1 && Math.abs(lzV.y) < 1.1 && b > ciego) { ciego = b; LZ.px_ = (lzV.x + 1) * 50; LZ.py_ = (1 - lzV.y) * 50; } } }
-  lzFin(S_); lzFin(C); for (const a of ['position', 'c', 't']) D.g.attributes[a].needsUpdate = true; D.g.setDrawRange(0, D.n);
+  LZ.deCara = deCara; lzFin(S_); lzFin(C); for (const a of ['position', 'c', 't']) D.g.attributes[a].needsUpdate = true; D.g.setDrawRange(0, D.n);
   const alto = r.getRenderTarget() ? r.getRenderTarget().height : r.domElement.height; LZ.halo.uniforms.n.value = n; LZ.halo.uniforms.h.value = alto / 2; D.mat.uniforms.h.value = alto;
   const antes = r.getRenderTarget(), auto = r.autoClear, sh = r.shadowMap.autoUpdate; r.getClearColor(lzCl); const ca = r.getClearAlpha(); r.setClearColor(0, 0); r.autoClear = true; r.shadowMap.autoUpdate = false;
   r.setRenderTarget(LZ.ta); r.render(LZ.sa, LZ.cam); r.setRenderTarget(LZ.tb); r.render(LZ.sb, LZ.cam); r.setRenderTarget(antes); r.setClearColor(lzCl, ca); r.autoClear = auto; r.shadowMap.autoUpdate = sh;
@@ -86,7 +86,7 @@ const lzCol = new THREE.Color(1.6, 1.25, .82), lzCl = new THREE.Color();
 // el ojo se ciega al instante, se cierra y tarda en volver a ver en la oscuridad
 function ojos(dt, b) {
   if (!LZ.velo) return; if (LZ.suave) b *= .3; LZ.ciego += (b - LZ.ciego) * Math.min(1, dt * (b > LZ.ciego ? 26 : 7)); LZ.ojo = b > LZ.ojo ? Math.min(1, LZ.ojo + (b - LZ.ojo) * Math.min(1, dt * 9)) : Math.max(0, LZ.ojo - dt * .42);
-  const c = LZ.ciego, hue = Math.max(0, LZ.ojo - c) * .8, v = LZ.velo.style, k = LZ.huella.style; gfx.renderer.toneMappingExposure = 1 - .62 * LZ.ojo;
+  const c = LZ.ciego, hue = Math.max(0, LZ.ojo - c) * .5, v = LZ.velo.style, k = LZ.huella.style; gfx.renderer.toneMappingExposure = 1 - .3 * LZ.ojo;
   if (c > .015) { v.opacity = Math.min(1, c * 1.15); v.background = `radial-gradient(circle at ${LZ.px_}% ${LZ.py_}%, #fffdf2 0, rgba(255,247,222,${.55 + c * .4}) ${8 + c * 16}%, rgba(255,240,205,${.25 + c * .35}) ${26 + c * 26}%, rgba(255,236,196,${c * .4}) 100%)`; k.background = `radial-gradient(circle at ${LZ.px_}% ${LZ.py_}%, rgba(70,120,90,.75) 0, rgba(60,50,95,.5) 9%, transparent 19%)`; } else if (v.opacity !== '0') v.opacity = 0;
   const o = hue > .02 ? Math.min(.8, hue).toFixed(2) : '0'; if (k.opacity !== o) k.opacity = o;
 }
