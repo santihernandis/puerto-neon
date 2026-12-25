@@ -37,6 +37,7 @@ const CASOS = [
   { id: 'presencia_calle', t: 'Nadie aparece ni desaparece a la vista, a pie', a: ['presencia', 'calle'], pide: [t => n(/^OK /gm, t) === 3], veta: [/^MAL/m] },
   { id: 'presencia_coche', t: 'Nadie aparece ni desaparece a la vista, en coche', a: ['presencia', 'coche'], pide: [t => n(/^OK /gm, t) === 3], veta: [/^MAL/m] },
   { id: 'presencia_paso', t: 'Los peatones esperan su semáforo y cruzan por el paso', a: ['presencia', 'paso'], pide: [t => n(/^OK /gm, t) === 6], veta: [/^MAL/m] },
+  { id: 'deslumbre', t: 'De noche: tráfico moderado y deslumbre suave', a: ['deslumbre'], pide: [t => n(/^OK /gm, t) === 7], veta: [/^MAL/m] },
   { id: 'choques', t: 'Abolladuras, taller y tanque', a: ['calle', 'coche'], pide: [t => n(/^OK /gm, t) === 4], veta: [/^MAL/m] },
   { id: 'policia_coche', t: 'Persecución en coche sin patrullas que exploten', a: ['calle', 'poli', 'coche'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },
   { id: 'policia_tanque', t: 'Persecución en tanque sin patrullas que exploten', a: ['calle', 'poli', 'tanque'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },

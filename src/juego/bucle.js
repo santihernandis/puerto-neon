@@ -15,7 +15,7 @@ import { indexSolids } from '../motor/colisiones.js';
 import { updateFx } from '../motor/efectos.js';
 import { preparaOclusion } from '../motor/oclusion.js';
 import { poseRider, spawnCar } from '../vehiculos/vehiculos.js';
-import { renuevaTrafico, spawnTraffic, trafficAI } from '../vehiculos/trafico.js';
+import { renuevaTrafico, spawnTraffic, trafficAI, trafico } from '../vehiculos/trafico.js';
 import { moveCar } from '../vehiculos/conduccion.js';
 import { enPantalla, gentio, ponOUT, spawnPed, updatePeds } from '../personajes/peatones.js';
 import { buildPackages, updatePickups } from './objetos.js';
@@ -73,7 +73,7 @@ function startGame() {
   P.x = S.x || home.x + home.nx; P.z = S.z || home.z + home.nz; P.a = cambia.camYaw(home ? Math.atan2(home.nx, home.nz) : 0);
   if (S.hp <= 0) S.hp = 100;
   dressPlayer(); parkedCars();
-  for (let i = 0; i < Q().cars; i++) spawnTraffic(false);
+  for (let i = 0; i < trafico(); i++) spawnTraffic(false);
   for (let i = 0; i < gentio(); i++) spawnPed(false);
   cambia.started(true);
 }

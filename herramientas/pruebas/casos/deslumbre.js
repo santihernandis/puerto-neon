@@ -1,0 +1,11 @@
+/* De noche: tráfico moderado y deslumbre suave; un bache todavía se nota, sin dejar la pantalla en blanco. */
+(async () => {
+  const { b, p, errs } = await require('../navegador').abrir('baja', { width: 400, height: 190 });
+  console.log(await p.evaluate(`(()=>{const R=[],ok=(n,v,d)=>R.push((v?'OK ':'MAL ')+n+' '+d);paused=true;autoQ=false;begin(true);skipTalk();P.ocio=null;const limpia=()=>{if(P.car)exitCar(true);for(const c of [...cars])if(!c.aparcado)removeCar(c)};
+    for(const tipo of ['paseo','granvia']){limpia();S.time=23;const e=ROADS.filter(q=>q.tipo===tipo).sort((a,b)=>b.len-a.len)[0],a=Math.atan2(e.dx,e.dz),q=laneAt(e,1,e.a.cl+6,0);P.x=q.x;P.z=q.z;const c=spawnCar('sedan',q.x,q.z,a);c.keep=true;enterCar(c);for(let i=0;i<trafico();i++)spawnTraffic(false);
+      let ci=0,n=0,mx=0,vis=0;const L=e.len-e.a.cl-e.b.cl-30;for(let i=0;i<420;i++){S.hp=100;S.time=23;const w=laneAt(e,1,e.a.cl+6+L*i/420,0);c.x=w.x;c.z=w.z;c.a=a;c.v=8;update(1/30);cambia.camYaw(a);if(i<60)continue;updateLuces(camera,T,false);ci+=LZ.ciego;mx=Math.max(mx,LZ.ciego);n++;vis+=cars.filter(o=>o.ai&&dist(o,P)<130&&enPantalla(o.x,o.z)).length}
+      ok(tipo+' · casi sin velo',ci/n<.06&&mx<.45,(ci/n).toFixed(3)+' de media, '+mx.toFixed(2)+' como mucho');ok(tipo+' · hay coches, no una fila sin fin',vis/n>1&&vis/n<18,(vis/n).toFixed(1)+' a la vista')}
+    const e=ROADS.filter(q=>q.tipo==='avenida').sort((a,b)=>b.len-a.len)[0],a=Math.atan2(e.dx,e.dz),bache=(cab,n)=>{limpia();S.time=23;const q=laneAt(e,1,e.len/2+40,0),c=spawnCar('sedan',q.x,q.z,a+Math.PI);c.keep=true;c.driver='npc';P.x=laneAt(e,1,e.len/2,0).x;P.z=laneAt(e,1,e.len/2,0).z;let m=0;for(let i=0;i<20;i++){cambia.T(T+1/30);const y=alturaDe(P.x,P.z)+1.7;camera.position.set(P.x,y,P.z);camera.lookAt(c.x,alturaDe(c.x,c.z)+.7,c.z);camera.updateMatrixWorld();c.mesh.position.set(c.x,0,c.z);c.mesh.rotation.x=cab;updateLuces(camera,T,false);m=Math.max(m,LZ.ciego)}return m};
+    const llano=bache(0),salto=bache(-.07);ok('Un bache se nota más que ir en llano',salto>llano+.08,llano.toFixed(2)+' → '+salto.toFixed(2));ok('Pero no deja la pantalla en blanco',salto<.5,salto.toFixed(2));
+    S.time=12;const dia=trafico();S.time=23;const no=trafico();S.time=3;ok('De noche circulan menos',dia>no&&no>trafico(),dia+' / '+no+' / '+trafico());return R.join('\\n')})()`)); console.log('ERR', errs); await b.close();
+})();

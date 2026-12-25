@@ -25,9 +25,9 @@ function cuerpos() {
 /* ---------- quién hay y dónde ---------- */
 function coloca(f, cerca) {
   const [, D, R] = TOPE_F[gfx.quality], c = callesF(D); if (!c.length) return false;
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 14; i++) {
     const [e, t0, t1] = pick(c), a = Math.max(t0, e.a.cl + 1), b = Math.min(t1, e.len - e.b.cl - 1); if (b - a < 8) continue; const t = rand(a, b), s = Math.random() < .5 ? 1 : -1, l = rand(-1, 1), q = edgePt(e, t, s * andaPor(e, l)), d = Math.hypot(q.x - P.x, q.z - P.z);
-    if (d > D || d < R + 4 || (!cerca && d < D * .85 && enPantalla(q.x, q.z)) || tapado(q.x, q.z, .4)) continue;
+    if (d > D || d < R + 4 || (d > D * .6 && Math.random() < .75) || (!cerca && d < D * .85 && enPantalla(q.x, q.z)) || tapado(q.x, q.z, .4)) continue;
     return Object.assign(f, { e, t, s, l, dir: Math.random() < .5 ? 1 : -1, v: rand(1.05, 1.6), x: q.x, z: q.z, fase: rand(0, 6), prisa: 0, quieto: null, asoma: cerca ? 1 : 0, camisa: pick(TELAS), pants: pick(BAJOS), piel: pick(PIEL_F), k: rand(.94, 1.05) });
   }
   return false;
