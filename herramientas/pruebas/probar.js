@@ -44,9 +44,9 @@ const CASOS = [
 const elegidos = process.argv.slice(2), lista = CASOS.filter(c => !elegidos.length || elegidos.some(e => c.id === e || c.id.startsWith(e + '_'))), res = {};
 if (!lista.length) { console.log('Casos: ' + CASOS.map(c => c.id).join(', ')); process.exit(1); }
 // Cada prueba es un navegador que dibuja con el procesador: gasta unos 2,5 núcleos y 2 GB, y se le deja al resto del equipo la mitad de la memoria.
-// Medido con 10 núcleos y 16 GB: 3 a la vez, 235 s; 4, 227 s; 5, 253 s; 7, 253 s y seis fallos por saturación.
+// Medido con 10 núcleos y 16 GB: 3 a la vez, 235 s; 4, 227 s; 5, 253 s; 7, 253 s y seis fallos por saturación. En la nube, con 4 núcleos, van bien 3.
 const NUCLEOS = os.availableParallelism(), GB = os.totalmem() / 2 ** 30;
-const A_LA_VEZ = Number(process.env.A_LA_VEZ) || Math.max(1, Math.min(Math.floor(NUCLEOS / 2.5), Math.floor(GB / 4)));
+const A_LA_VEZ = Number(process.env.A_LA_VEZ) || Math.max(1, Math.min(Math.max(Math.floor(NUCLEOS / 2.5), Math.min(3, NUCLEOS - 1)), Math.floor(GB / 4)));
 const corre = c => new Promise(ok => {
   const t0 = Date.now(), h = spawn(process.execPath, [path.join(__dirname, 'casos', c.a[0] + '.js'), ...c.a.slice(1).map(String)], { env: process.env }); let t = ''; h.stdout.on('data', d => { t += d; }); h.stderr.on('data', d => { t += d; });
   const plazo = setTimeout(() => { t += '\nSIN TIEMPO'; h.kill(); }, 170000);

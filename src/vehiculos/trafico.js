@@ -5,7 +5,7 @@ import { P, T, camYaw, cars, peds } from '../nucleo/estado.js';
 import { Q } from '../motor/gfx.js';
 import { EDGES, carriles, edgePt, ejeCarril } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
-import { estorbo, medidas } from './cajas.js';
+import { estorbo, medidas, solape } from './cajas.js';
 import { furia, recoloca } from './conductores.js';
 import { vira } from './dinamica.js';
 import { blockedLine } from '../motor/colisiones.js';
@@ -67,6 +67,11 @@ function delante(c, ai) {
   const persona = o => { const dx = o.x - c.x, dz = o.z - c.z, f = dx * s + dz * q; if (f > 0 && f - l < Math.min(ve, 14) && Math.abs(dx * q - dz * s) < w + .55 && f - l - .4 < gap) { gap = f - l - .4; vl = 0; por = o; } };
   if (!P.car && !P.inside && P.y < 2) persona(P); if (dist(c, P) < 110) for (const p of peds) if (!p.down && Math.abs(p.x - c.x) < 18 && Math.abs(p.z - c.z) < 18) persona(p); return [gap, vl, por];
 }
+/* al girar en un cruce se mira un segundo por delante: si dos se van a tocar, espera el que tiene al otro más de frente */
+const futuro = (c, t) => { const v = Math.max(c.v, 2.5), w = clamp(c.wr || 0, -1.5, 1.5), a = c.a + w * t / 2; return { ...c, x: c.x + Math.sin(a) * v * t, z: c.z + Math.cos(a) * v * t, a: c.a + w * t }; };
+const deFrente = (c, o) => ((o.x - c.x) * Math.sin(c.a) + (o.z - c.z) * Math.cos(c.a)) / (dist(c, o) || 1);
+function seCruzan(c) { let f = null; for (const o of cars) { if (o === c || !o.ai || o.aparcado || dist(o, c) > 12 || deFrente(c, o) < Math.max(.1, deFrente(o, c))) continue; f = f || [.45, .9].map(t => futuro(c, t)); if ([.45, .9].some((t, i) => solape(f[i], futuro(o, t)))) return true; } return false; }
+const tapaAtras = c => { const q = { ...c, x: c.x - Math.sin(c.a) * 1.8, z: c.z - Math.cos(c.a) * 1.8 }; return cars.some(o => o !== c && dist(o, c) < 10 && deFrente(c, o) < .2 && solape(q, o)); };
 const carrilLibre = (c, e, dir, k) => { const f = (c.x - e.a.x) * e.dx + (c.z - e.a.z) * e.dz, p = laneAt(e, dir, dir > 0 ? f : e.len - f, k); return !cars.some(o => o !== c && !o.aparcado && Math.hypot(o.x - p.x, o.z - p.z) < 9 && Math.abs((o.x - p.x) * e.dz - (o.z - p.z) * e.dx) < 1.6); };
 function trafficAI(c, dt) {
   const ai = c.ai; if (c.caja) return; if (c.atraco) { c.v -= clamp(c.v, -22 * dt, 22 * dt); return; }
@@ -79,11 +84,11 @@ function trafficAI(c, dt) {
   if (ai.q.length) { target = ai.q[0]; if (dist(c, target) < 3.4) ai.q.shift(); ir = Math.min(ir, huye ? 12 : 7.5); }
   const [gap, vl, por] = delante(c, ai), parado = ai.modo === 'grita', want = Math.atan2(target.x - c.x, target.z - c.z), diff = angDiff(want, c.a);
   if (Math.abs(diff) > .4) ir = Math.min(ir, huye ? 9 : 5.5); ir = parado ? 0 : Math.min(ir, gap < 1.6 ? 0 : Math.sqrt(2 * 6 * (gap - 1.6)) + Math.max(0, vl) * .92);
-  const stop = !parado && ir < .4; ai.stuck = stop ? ai.stuck + dt : Math.max(0, ai.stuck - dt * 2);
+  if (!huye && (ai.q.length || falta < 4) && seCruzan(c)) ir = 0; const stop = !parado && ir < .4; ai.stuck = stop ? ai.stuck + dt : Math.max(0, ai.stuck - dt * 2);
   // con más de un carril, adelanta a quien va lento o está parado
   if (!ai.q.length && falta > 25 && gap < 14 && vl < ir + 2 && carriles(ai.e, ai.dir) > 1 && T > (ai.muda || 0)) { const k = (ai.k + 1) % carriles(ai.e, ai.dir), k2 = ai.k > 0 ? ai.k - 1 : k; for (const j of [k2, k]) if (carrilLibre(c, ai.e, ai.dir, j)) { ai.k = j; ai.muda = T + (huye ? 1.2 : 4); break; } }
   // atascado: recula un poco y prueba por un lado
-  if ((ai.atras = (ai.atras || 0) - dt) > 0) { c.v += clamp((cars.some(o => o !== c && dist(o, c) < 6.5 && (o.x - c.x) * Math.sin(c.a) + (o.z - c.z) * Math.cos(c.a) < 0) ? 0 : -3) - c.v, -9 * dt, 9 * dt); return; }
+  if ((ai.atras = (ai.atras || 0) - dt) > 0) { c.v += clamp((tapaAtras(c) ? 0 : -3) - c.v, -9 * dt, 9 * dt); return; }
   if (ai.stuck > (huye ? 1 : 6)) { ai.stuck = 0; if (por !== P) { ai.atras = 1; ai.lado = Math.random() < .5 ? 1.3 : -1.3; ai.ladoT = T + 4; } }
   vira(c, diff, 3.2, dt); c.v += clamp(ir - c.v, -(gap < 5 ? 30 : 15) * dt, (huye ? 11 : 5.5) * dt); if (stop && por && (por === P.car || por === P) && ai.stuck > 2 && ai.stuck < 2 + dt * 1.5) Snd.horn();
 }
