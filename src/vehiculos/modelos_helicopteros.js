@@ -125,4 +125,4 @@ function montaRotores(g, giran, mat) {
 }
 function giraRotores(mesh, dt) { const l = mesh && mesh.userData.giros; if (!l) return; for (const r of l) { r.o.rotation.y += dt * 30 * r.v; if (r.disco) r.disco.visible = dt > 0; } }
 
-export { giraRotores, heliParts, montaRotores };
+export { aleta, barra, fuselaje, giraRotores, heliParts, montaRotores, rueda };

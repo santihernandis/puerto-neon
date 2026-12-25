@@ -75,7 +75,7 @@ function openTest() {
     { t: '📍 Ir al objetivo', off: !mission && !taxi, f: irAlObjetivo }, { t: '⏭️ Dar la misión por superada', off: !mission, f: superaMision }, { t: '🔁 Repetir desde el principio', f: () => TEST.otra() }, { t: '❤️ Salud, chaleco y munición', f: () => { S.hp = S.armor = 100; for (const k in WEAPONS) if (k !== 'punos') S.ammo[k] = (S.ammo[k] || 0) + WEAPONS[k].ammo; closePanel(); } }, { t: '👮 Quitar a la policía', off: !wanted, f: () => { clearWanted(); closePanel(); } }, { t: '🧭 Elegir otra prueba', f: openNav }, { t: '🚪 Salir de las pruebas', f: salirPruebas }]);
 }
 /* ---------- la pantalla ---------- */
-const LUGARES = [['Puerta del Sol', -163, -14.5], ['Aeródromo', -824.25, 135.5], ['Puente de la base militar', 488, 56], ['Isla del Tesorillo', -82, 541], ['Cuatro Torres', 75.5, -473.5], ['Las Ventas', 287, -434.5], ['El Retiro', 344, 30], ['Templo de Debod', -565, -278.5]];
+const LUGARES = [['Puerta del Sol', -163, -14.5], ['Aeropuerto', -1230, -137], ['Campo de acrobacias', -824.25, 135.5], ['Puente de la base militar', 488, 56], ['Isla del Tesorillo', -82, 541], ['Cuatro Torres', 75.5, -473.5], ['Las Ventas', 287, -434.5], ['El Retiro', 344, 30], ['Templo de Debod', -565, -278.5]];
 function openNav() {
   cambia.paused(true); if (started) { releaseAll(); Snd.engine(-1); Snd.siren(0); } $('panel').classList.remove('on'); $('nav').classList.add('on'); const box = $('navLista'), hechas = probadas(); box.textContent = '';
   for (const b of $('navTabs').children) b.setAttribute('aria-selected', b.dataset.t === TEST.tab);

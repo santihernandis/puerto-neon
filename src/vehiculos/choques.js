@@ -13,7 +13,7 @@ import { burst, particle } from '../motor/efectos.js';
 import { throwRider } from './vehiculos.js';
 import { PED_COLORS, blastImp, makeNPC } from '../personajes/peatones.js';
 import { act, dice, genio, huir, sentir } from '../personajes/gestos.js';
-const MASA = { moto: .3, deportivo: .9, furgo: 1.8, blindado: 2.6, jeep: 1.7, tanque: 25, heli: 1.5, helimil: 3, helicarga: 6, caza: 4 }, masa = c => MASA[c.type] || c.t.masa || 1;
+const MASA = { moto: .3, deportivo: .9, furgo: 1.8, blindado: 2.6, jeep: 1.7, tanque: 25, heli: 1.5, helimil: 3, helicarga: 6, reactor: 30, caza: 4 }, masa = c => MASA[c.type] || c.t.masa || 1;
 const fina = new WeakMap(), dv = new THREE.Vector3();
 // parte los triángulos grandes para que la chapa pueda doblarse; el criterio por arista evita grietas
 function tessel(geo, max) {

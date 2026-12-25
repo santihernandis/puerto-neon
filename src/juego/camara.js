@@ -44,7 +44,7 @@ function updateCamera(dt) {
   if (camera.near !== .5) { camera.near = .5; camera.updateProjectionMatrix(); }
   if (P.inside) return camaraSala(P.inside, dt);
   if (c && camIdle > 1.2 && Math.abs(c.v) > 1) cambia.camYaw(camYaw + (angDiff(c.a + (c.v < -3 ? Math.PI : 0), camYaw) * Math.min(1, dt * (c.t.plane ? 5 : c.t.big ? .8 : 3))));
-  let d = c ? (c.t.plane ? 19 + c.v * .05 : c.t.heli ? 18 : c.t.big ? 14 : 11 + Math.abs(c.v) * .08) : 7.5;
+  let d = c ? (c.t.lejos || (c.t.plane ? 19 + c.v * .05 : c.t.heli ? 18 : c.t.big ? 14 : 11 + Math.abs(c.v) * .08)) : 7.5;
   if (camera.aspect < 1) d *= 1.4;
   const ty = P.y + (c ? 2 : 1.8);
   const dx = -Math.sin(camYaw) * Math.cos(camPitch), dz = -Math.cos(camYaw) * Math.cos(camPitch), dy = Math.sin(camPitch);

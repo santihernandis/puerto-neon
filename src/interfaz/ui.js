@@ -83,15 +83,15 @@ function openMenu() {
 
 /* ---------- mapa ---------- */
 const mapBase = document.createElement('canvas');
-const MB = gfx.low ? 1000 : 1560, MSZ = 2020, MAP = { x0: -1085, z0: -950, s: MB / MSZ };
+const MB = gfx.low ? 1000 : 1560, MSZ = 2760, MAP = { x0: -1810, z0: -1180, s: MB / MSZ };
 function drawMapBase() {
   mapBase.width = mapBase.height = MB;
   const g = mapBase.getContext('2d'), s = MAP.s; g.setTransform(s, 0, 0, s, -MAP.x0 * s, -MAP.z0 * s);
   const rect = (x0, z0, x1, z1, c) => { g.fillStyle = c; g.fillRect(x0, z0, x1 - x0, z1 - z0); }, disc = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); };
-  rect(-1085, -950, 935, 1070, '#1f8aa6');
+  rect(-1810, -1180, 950, 1580, '#1f8aa6');
   for (const orilla of [1, 0]) for (const l of LANDS) { g.fillStyle = orilla ? '#e3cf9f' : l.green ? '#5f8f55' : '#d3ccc0'; g.strokeStyle = '#e3cf9f'; g.lineWidth = 26; g.beginPath(); g.moveTo(l.x - l.hw + l.r, l.z - l.hd); g.arcTo(l.x + l.hw, l.z - l.hd, l.x + l.hw, l.z + l.hd, l.r); g.arcTo(l.x + l.hw, l.z + l.hd, l.x - l.hw, l.z + l.hd, l.r); g.arcTo(l.x - l.hw, l.z + l.hd, l.x - l.hw, l.z - l.hd, l.r); g.arcTo(l.x - l.hw, l.z - l.hd, l.x + l.hw, l.z - l.hd, l.r); g.closePath(); if (orilla) g.stroke(); g.fill(); }
   for (const b of BRIDGES) rect(b.x0, b.z0, b.x1, b.z1, '#55555f'); disc(ISLAND.x, ISLAND.z, ISLAND.r, '#f2d492'); disc(ISLAND.x, ISLAND.z, 38, '#63b85c'); rect(PIER.x0, PIER.z0, PIER.x1, PIER.z1, '#9c6b43'); rect(-187, 372, 23, 404, '#f2d492');
-  rect(BASE.x0, BASE.z0, BASE.x1, BASE.z1, '#8c8f7c'); rect(589.7, 156.5, 843.7, 184.5, '#4a4a55'); rect(-986, 149.5, -746, 181.5, '#6b6b70'); rect(-948, 69.5, -891, 149.5, '#7d7d80'); for (const r of RAMPS) disc(r.x, r.z, 6, '#c98a3a');
+  rect(BASE.x0, BASE.z0, BASE.x1, BASE.z1, '#8c8f7c'); rect(589.7, 156.5, 843.7, 184.5, '#4a4a55'); rect(-986, 149.5, -746, 181.5, '#6b6b70'); rect(-948, 69.5, -891, 149.5, '#7d7d80'); rect(-1700, -452, -780, -408, '#55555f'); rect(-1610, -365, -860, -188, '#8f8f94'); rect(-1560, -188, -900, -148, '#e6dcc4'); rect(-1560, -144, -756, -128, '#55555f'); rect(-768, -144, -754, 172, '#55555f'); for (const r of RAMPS) disc(r.x, r.z, 6, '#c98a3a');
   for (const [x0, z0, x1, z1] of [[278, -155.5, 410, 273.5], [-619, -332.5, -541, -260.5], [-595, -179.5, -517, -137.5], [-451, -334, -373, -295]]) rect(x0, z0, x1, z1, '#63b85c'); rect(LAKE.x - LAKE.hw, LAKE.z - LAKE.hd, LAKE.x + LAKE.hw, LAKE.z + LAKE.hd, '#1f8aa6');
   for (const o of solids) if (o.x1 - o.x0 > 5) { if (!o.r) rect(o.x0, o.z0, o.x1, o.z1, '#a59d92'); else { const r = o.r; g.save(); g.translate(r.cx, r.cz); g.rotate(Math.atan2(r.s, r.c)); rect(-r.hw, -r.hd, r.hw, r.hd, '#a59d92'); g.restore(); } }
   g.lineCap = 'round'; for (const e of EDGES) { g.strokeStyle = e.ped ? '#e6cfb2' : '#4a4a55'; g.lineWidth = e.hw * 2; g.beginPath(); g.moveTo(e.a.x, e.a.z); g.lineTo(e.b.x, e.b.z); g.stroke(); }
@@ -99,7 +99,7 @@ function drawMapBase() {
 }
 function markers() {
   const list = places.map(p => ({ x: p.x, z: p.z, i: p.icon, c: p.color }));
-  list.push({ x: -82, z: 430, i: '⛵', c: '#fff' }, { x: 715.7, z: 48.5, i: '✖', c: '#ff5964' }, { x: -916, z: 123.5, i: '✈', c: '#ffd166' }, { x: ISLAND.x, z: ISLAND.z, i: '?', c: '#8dff9a' });
+  list.push({ x: -82, z: 430, i: '⛵', c: '#fff' }, { x: 715.7, z: 48.5, i: '✖', c: '#ff5964' }, { x: -1230, z: -168, i: '✈', c: '#ffd166' }, { x: ISLAND.x, z: ISLAND.z, i: '?', c: '#8dff9a' });
   for (const d of DEALS) list.push({ x: d.x, z: d.z, i: S.deals.includes(d.id) ? '✓' : '€', c: '#4ade80' });
   for (const r of netPlayers()) list.push({ x: r.x, z: r.z, i: r.name[0], c: r.tint, edge: true });
   if (!mission) { list.push({ x: START.x, z: START.z, i: 'M', c: '#c77dff', edge: true }); for (const v of VECINOS) if (S.arcs[v.id] < 3) list.push({ x: v.x, z: v.z, i: '!', c: '#ffd166' }); }

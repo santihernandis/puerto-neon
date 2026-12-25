@@ -11,6 +11,7 @@ const CAR_TYPES = {
   helimil: { max: 42, acc: 20, turn: 2.1, hp: 320, name: 'Helicóptero Avispón', air: true, heli: true, gun: 'missile' },
   helicarga: { max: 27, acc: 9, turn: 1.4, hp: 420, name: 'Helicóptero Percherón', air: true, heli: true, pintura: '#7d8467' },
   caza: { max: 88, acc: 26, turn: 1.15, hp: 220, name: 'Caza Marrajo', air: true, plane: true, vmin: 30, gun: 'missile' },
+  reactor: { max: 78, acc: 11, turn: .65, hp: 700, name: 'Reactor de pasajeros', air: true, plane: true, vmin: 30, lejos: 52, pintura: '#f4f4f2' },
   avioneta: { max: 46, acc: 13, turn: 1.2, hp: 110, name: 'Avioneta', air: true, plane: true, vmin: 17 },
   tanque: { max: 15, acc: 9, turn: 2.2, hp: 1000, name: 'Tanque Galápago', gun: 'cannon', big: true },
   jeep: { max: 31, acc: 16, turn: 2.5, hp: 200, name: 'Todoterreno militar' },
