@@ -175,4 +175,4 @@ function amueblaRetiro(city, addSolid, suelo, piedra) {
   pon(B.re, new THREE.MeshLambertMaterial({ map: laminaVerja(), vertexColors: true, transparent: true, alphaTest: .06, depthWrite: false, side: THREE.DoubleSide }), false, 2, 30); pon(B.ro, new THREE.MeshLambertMaterial({ map: laminaRotulos(), vertexColors: true }), false, 0, 1, 44, v); pon(B.ag, aguaMat(), false, 2, 1, 44, v);
 }
 
-export { BANCOS, PICNIC, QUIOSCOS, TEMPLETE, accesos, amueblaRetiro, ocupado };
+export { BANCOS, CONTORNO, DANZA, FUENTE, PICNIC, QUIOSCOS, TEMPLETE, accesos, amueblaRetiro, ocupado };
