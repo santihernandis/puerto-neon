@@ -25,7 +25,7 @@ const abrir = async (calidad, vp, sinEmpezar) => {
   const b = await chromium.launch({ args: ARGS }), url = await servir(), p = await b.newPage({ viewport: vp || { width: 640, height: 340 }, deviceScaleFactor: 1 }), errs = [];
   p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(1, 4).join(' ')));
   p.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.location().url)) errs.push(m.text().slice(0, 400)); });
-  await p.addInitScript(q => localStorage.setItem('puertoNeonGfx', q), calidad);
+  await p.addInitScript(([q, cada]) => { localStorage.setItem('puertoNeonGfx', q); window.DIBUJA_CADA = cada; }, [calidad, Number(process.env.DIBUJA_CADA ?? 2)]);
   await p.goto(url); await p.waitForFunction('document.readyState==="complete"&&window.THREE&&typeof started!=="undefined"', null, { timeout: 60000 });
   if (!sinEmpezar) { await p.evaluate(`autoQ=false;$('play').click()`); await p.waitForTimeout(700); await p.evaluate(`$('dlg').classList.contains('on')&&skipTalk()`); }
   return { b, p, errs, url };

@@ -68,3 +68,13 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Peatones.** Semáforo propio con turno para cruzar, por el paso de cebra; nadie aparece ni desaparece a la vista (`presencia.js`). La policía no reacciona a los rojos, por decisión de quien encarga el juego.
 - [x] **Menos coches y deslumbre sutil.** Tráfico a la mitad (`trafico()`, menos de noche); los faros lejanos ya no brillan a tope; el bache destella poco (`deslumbre.js`).
 - [x] **Plaza Mayor.** Las paredes de los dos pasos estaban del revés y no se veían por dentro.
+
+## Noche del 25 de diciembre
+- [x] **Pruebas más rápidas.** La tanda entera baja de 445 a 385 s (dibujan de tarde en tarde y las largas van primero). `npm run probar -- --cambios` pasa solo las que tocan a lo cambiado (`herramientas/pruebas/afectadas.js`).
+- [ ] Conos de luz de los coches (rectos, sin doblarse al cruzarse, sombra limpia sobre otros coches).
+- [ ] Las llantas delanteras giran con el volante.
+- [ ] Sacar al conductor: agarrarlo, cabezazo contra el claxon y fuera.
+- [ ] Bajar del coche en marcha: caída, arrastre y daño.
+- [ ] Equilibrio: choques entre personas, caídas y paracaídas (abrir a mano).
+- [ ] Tres helicópteros y un aeropuerto con terminal, pasarelas y aviones grandes.
+- [ ] Retiro rehecho: más cosas, secretos, cascadas y agua de lago.

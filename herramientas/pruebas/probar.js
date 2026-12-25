@@ -1,4 +1,4 @@
-/* Todas las pruebas: npm run probar [-- nombre nombre…]   JUEGO=<carpeta> prueba otra versión.
+/* Todas las pruebas: npm run probar [-- nombre nombre…]   Solo las que tocan a lo cambiado: npm run probar -- --cambios [--desde=<commit>]   JUEGO=<carpeta> prueba otra versión.
    Cada caso debe terminar sin errores de JavaScript, contener todo lo de «pide» y nada de «veta».
    Cuántas van a la vez depende de los núcleos y la memoria (A_LA_VEZ=n lo fuerza); el resultado queda en salida/resultado.json, listo para --pruebas= de la revisión. */
 'use strict';
@@ -47,7 +47,11 @@ const CASOS = [
   { id: 'metro', t: 'Recorrido completo del metro', a: ['metro'], pide: [/fuera true/, /arrollado true/, /revive true/, /torno sin pagar ATASCADO/, t => n(/ATASCADO/g, t) === 1], veta: [/EXC|NaN/] },
   { id: 'online', t: 'Online en local con tres jugadores', a: ['online'], pide: [/muerta C true/, /C rehace sala true,true/, /img 0/], veta: [/fallo/] },
 ];
-const elegidos = process.argv.slice(2), lista = CASOS.filter(c => !elegidos.length || elegidos.some(e => c.id === e || c.id.startsWith(e + '_'))), res = {};
+const args = process.argv.slice(2), cambios = args.includes('--cambios'), res = {};
+let elegidos = args.filter(a => !a.startsWith('--')), todas = false;
+if (cambios) { const r = require('./afectadas').afectadas(args.find(a => a.startsWith('--desde='))?.slice(8)); if (r.todas) { todas = true; console.log('Ha cambiado ' + r.todas + ': se pasan todas.'); } else elegidos = r; }
+const lista = CASOS.filter(c => (!cambios && !elegidos.length) || todas || elegidos.some(e => c.id === e || c.id.startsWith(e + '_')));
+if (cambios && !lista.length) { console.log('Nada de lo cambiado afecta al juego: no hay pruebas que pasar.'); process.exit(0); }
 if (!lista.length) { console.log('Casos: ' + CASOS.map(c => c.id).join(', ')); process.exit(1); }
 // Cada prueba es un navegador que dibuja con el procesador: gasta unos 2,5 núcleos y 2 GB, y se le deja al resto del equipo la mitad de la memoria.
 // Medido con 10 núcleos y 16 GB: 3 a la vez, 235 s; 4, 227 s; 5, 253 s; 7, 253 s y seis fallos por saturación. En la nube, con 4 núcleos, van bien 3.
@@ -56,9 +60,13 @@ const A_LA_VEZ = Number(process.env.A_LA_VEZ) || Math.max(1, Math.min(Math.max(M
 const corre = c => new Promise(ok => {
   const t0 = Date.now(), h = spawn(process.execPath, [path.join(__dirname, 'casos', c.a[0] + '.js'), ...c.a.slice(1).map(String)], { env: process.env }); let t = ''; h.stdout.on('data', d => { t += d; }); h.stderr.on('data', d => { t += d; });
   const plazo = setTimeout(() => { t += '\nSIN TIEMPO'; h.kill(); }, 170000);
-  h.on('close', cod => { clearTimeout(plazo); const mal = []; if (cod) mal.push('código ' + cod); if (!/ERR (\[\] ?)+/.test(t) || /ERR .*\[ *['"\n]/.test(t)) mal.push('errores de JavaScript');
+  h.on('close', cod => { clearTimeout(plazo); tiempos[c.id] = Math.round((Date.now() - t0) / 1000); const mal = []; if (cod) mal.push('código ' + cod); if (!/ERR (\[\] ?)+/.test(t) || /ERR .*\[ *['"\n]/.test(t)) mal.push('errores de JavaScript');
     for (const p of c.pide || []) if (!(typeof p === 'function' ? p(t) : p.test(t))) mal.push('falta ' + p); for (const v of c.veta || []) if (v.test(t)) mal.push('aparece ' + (t.match(new RegExp('.*(' + v.source + ').*', v.flags.replace('g', ''))) || [v])[0].slice(0, 160));
     fs.writeFileSync(path.join(SALIDA, c.id + '.txt'), t); res[c.id] = [c.t, !mal.length, mal.join('; ')]; console.log((mal.length ? 'FALLA ' : 'PASA  ') + c.id.padEnd(12) + ((Date.now() - t0) / 1000).toFixed(0).padStart(4) + ' s  ' + c.t + (mal.length ? '\n      ' + mal.join('\n      ') : '')); ok(); });
 });
-(async () => { let i = 0; console.log(`${lista.length} pruebas, ${A_LA_VEZ} a la vez (${NUCLEOS} núcleos, ${GB.toFixed(0)} GB)`); const t0 = Date.now(); await Promise.all(Array.from({ length: A_LA_VEZ }, async () => { while (i < lista.length) await corre(lista[i++]); }));
-  const r = lista.map(c => res[c.id]); fs.writeFileSync(path.join(SALIDA, 'resultado.json'), JSON.stringify(r)); const mal = r.filter(x => !x[1]).length; console.log((mal ? mal + ' de ' + r.length + ' fallan' : 'Todo pasa (' + r.length + ')') + ' en ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s'); process.exit(mal ? 1 : 0); })();
+// las largas primero (según lo que tardaron la última vez), para que ninguna se quede sola al final
+const TIEMPOS = path.join(SALIDA, 'tiempos.json'); let tiempos = {}; try { tiempos = JSON.parse(fs.readFileSync(TIEMPOS, 'utf8')); } catch (e) { /* primera vez */ }
+const cola = [...lista].sort((a, b) => (tiempos[b.id] ?? 60) - (tiempos[a.id] ?? 60));
+(async () => { let i = 0; console.log(`${lista.length} pruebas, ${A_LA_VEZ} a la vez (${NUCLEOS} núcleos, ${GB.toFixed(0)} GB)`); const t0 = Date.now(); await Promise.all(Array.from({ length: A_LA_VEZ }, async () => { while (i < cola.length) await corre(cola[i++]); }));
+  fs.writeFileSync(TIEMPOS, JSON.stringify(tiempos));
+  const r = lista.map(c => res[c.id]); fs.writeFileSync(path.join(SALIDA, lista.length === CASOS.length ? 'resultado.json' : 'resultado_parcial.json'), JSON.stringify(r)); const mal = r.filter(x => !x[1]).length; console.log((mal ? mal + ' de ' + r.length + ' fallan' : 'Todo pasa (' + r.length + ')') + ' en ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s'); process.exit(mal ? 1 : 0); })();
