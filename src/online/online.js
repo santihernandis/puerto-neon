@@ -17,7 +17,8 @@ import { back, closePanel, openPanel } from '../motor/paneles.js';
 import { nameTag, tracer } from '../motor/efectos.js';
 import { poseRider } from '../vehiculos/vehiculos.js';
 import { damageCar } from '../vehiculos/danos.js';
-import { blastImp, flinch } from '../personajes/peatones.js';
+import { remata, sacude } from '../personajes/cuerpo.js';
+import { blastImp } from '../personajes/peatones.js';
 import { blastFx } from '../juego/combate.js';
 import { startRag } from '../personajes/ragdoll.js';
 import { weaponModel } from '../juego/armas.js';
@@ -109,7 +110,7 @@ function netHandle(m) {
   else if (m.k === 'dead') { const by = text(m.by, 80), who = by === NET.id ? NET.name : (NET.players.get(by) || {}).name; if (by === NET.id) { NET.kills++; Snd.coin(); } feed(who ? `${who} ha tumbado a ${r.name}` : `${r.name} ha caído`); }
   else if (m.k === 'chat') { if (performance.now() - (r.chatT || 0) < 700) return; r.chatT = performance.now(); const t = NET.pub ? PHRASES[num(m.q, 0, PHRASES.length - 1) | 0] : text(m.t, 80); if (t) feed(r.name + ': ' + t, r.tint); }
 }
-escucha('golpe', function netHit(r, dmg, imp) { imp = imp || { x: 0, y: 0, z: 0, kind: 'shot' }; netTo(r.id, { k: 'hit', to: r.id, v: Math.min(120, dmg), x: +imp.x.toFixed(1), y: +imp.y.toFixed(1), z: +imp.z.toFixed(1), i: imp.kind }); r.hitT = .4; });
+escucha('golpe', function netHit(r, dmg, imp) { imp = imp || { x: 0, y: 0, z: 0, kind: 'shot' }; netTo(r.id, { k: 'hit', to: r.id, v: Math.min(120, dmg), x: +imp.x.toFixed(1), y: +imp.y.toFixed(1), z: +imp.z.toFixed(1), i: imp.kind }); if (r.mesh) sacude(r.mesh, imp); });
 escucha('caído', function netDied() { const by = NET.hitBy && T - NET.hitT < 8 ? NET.hitBy : null; NET.deaths++; netSend({ k: 'dead', by }); const k = by && NET.players.get(by); feed(k ? `${k.name} te ha tumbado` : 'Has caído'); NET.hitBy = null; });
 
 /* ---------- fotograma ---------- */
@@ -134,7 +135,7 @@ function netFrame(dt) {       // también corre con el menú abierto
       if (r.type === 'moto') poseRider(r.mesh, { x: r.x, y: r.y, z: r.z, a: r.a, mesh: r.cm });
       // choque sencillo contra el vehículo del otro
       if (P.car && Math.abs(P.y - r.y) < 2.5 && d < 3 && d > .01) { P.car.x += (P.car.x - r.x) / d * (3 - d); P.car.z += (P.car.z - r.z) / d * (3 - d); if (Math.abs(P.car.v) > 9 && r.bump <= 0) { r.bump = .7; netHit(r, Math.abs(P.car.v) * 1.2, { x: 0, y: 0, z: 0, kind: 'car' }); Snd.crash(.4); P.car.v *= .5; } }
-    } else { r.mesh.position.set(r.x, r.y + (water ? -1.75 : g), r.z); r.mesh.rotation.set(0, r.a, 0, 'YXZ'); animatePerson(r.mesh, T, r.y > 1 ? 0 : r.speed, r.aim); if (r.hitT > 0) flinch(r, dt); }
+    } else { r.mesh.position.set(r.x, r.y + (water ? -1.75 : g), r.z); r.mesh.rotation.set(0, r.a, 0, 'YXZ'); animatePerson(r.mesh, T, r.y > 1 ? 0 : r.speed, r.aim); remata(r.mesh, dt, r, r.aim); }
     r.tag.visible = d < 90; r.tag.position.set(r.x, r.y + g + (r.type ? 3.4 : 2.6), r.z); const s = clamp(d / 9, 1.3, 5.5); r.tag.scale.set(3.6 * s, .675 * s, 1);
   }
 }

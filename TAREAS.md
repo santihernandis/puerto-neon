@@ -47,3 +47,5 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [ ] Afinar cada fachada con fotos de referencia: el Catastro deniega el acceso al servidor de trabajo (403), hacen falta fotos aportadas por el usuario
 - [ ] Comercios que se abren, con interiores generados
 - [ ] Más barrios
+
+- **Dinámica de cuerpos** (hecha): `src/vehiculos/dinamica.js` (inercia de giro, derrape, balanceo, dos ruedas y vuelco; las cifras de cada vehículo están en `APOYO`) y `src/personajes/cuerpo.js` (peso, golpes, agarre y desenfundado; las armas, en `AGARRE`). La vigila `casos/dinamica.js`. La prueba `huella` ya no exige que la simulación sea idéntica a la antigua, solo que sea sana.

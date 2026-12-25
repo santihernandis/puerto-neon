@@ -10,6 +10,7 @@ import { rampH } from '../mundo/mapa2.js';
 import { Snd } from '../motor/audio.js';
 import { aplasta, choque, dent, golpe } from './choques.js';
 import { muelles } from './suspension.js';
+import { conduce, dinamica, empujon, inclina, mece } from './dinamica.js';
 import { collide } from '../motor/colisiones.js';
 import { burst, particle } from '../motor/efectos.js';
 import { fallOff, poseRider, removeCar, throwRider } from './vehiculos.js';
@@ -28,7 +29,8 @@ function driveCar(c, dt) {
     if (air) c.a -= input.x * t.turn * dt;
     c.mesh.userData.rotor.rotation.y += dt * 30;
     c.mesh.rotation.x = c.v * .006;
-  } else if (c.airT > .12) {
+  } else if (c.caja) mece(c, input.x);      // volcado: solo se puede balancear
+  else if (c.airT > .12) {
     c.a -= input.x * .8 * dt;     // en pleno salto apenas se gobierna
   } else {
     const gas = input.a ? 1 : input.y < -.55 ? 1 : 0, brake = input.b ? 1 : input.y > .6 ? 1 : 0;
@@ -38,10 +40,7 @@ function driveCar(c, dt) {
     c.v = c.v > t.max * sick ? Math.max(t.max * sick, c.v - 26 * dt) : Math.max(c.v, -10);
     const hand = input.c && c.type !== 'lancha';
     if (hand) c.v -= c.v * 1.3 * dt;
-    const grip = t.big ? .55 : clamp(Math.abs(c.v) / 9, 0, 1) * (1 - Math.abs(c.v) / t.max * .35);
-    c.a -= input.x * t.turn * (S.hero ? 1.12 : 1) * grip * Math.sign(c.v || 1) * (hand ? 1.7 : 1) * dt;
-    if (hand && Math.abs(c.v) > 12) particle(c.x - Math.sin(c.a) * 2, .2, c.z - Math.cos(c.a) * 2, '#ddd', .5, 0, 1, 0, .5);
-    if (c.type === 'moto') c.mesh.rotation.z = input.x * grip * .4;
+    conduce(c, dt, input.x, hand); if (c.type === 'moto' && Math.abs(c.vs) > 11) return fallOff(Math.abs(c.v));      // si la moto se va de lado, al suelo
     if (c.type === 'lancha') {
       c.mesh.rotation.x = -Math.abs(c.v) * .004;
       if (Math.abs(c.v) > 6) particle(c.x - Math.sin(c.a) * 3.5, .1, c.z - Math.cos(c.a) * 3.5, '#eaffff', .6, rand(-2, 2), 2, rand(-2, 2), .5, 6);
@@ -54,7 +53,7 @@ function moveCar(c, dt) {
   if (c.burn) { c.burn -= dt; particle(c.x + rand(-.8, .8), c.y + 1.6, c.z + rand(-.8, .8), pick(['#ff5400', '#ffbd00', '#444']), rand(.3, .8), 0, 4, 0, .5); if (c.burn <= 0) { explode(c); return; } }
   else if (c.hp < c.t.hp * .4 && Math.random() < (c.ko ? .35 : .15)) particle(c.x + Math.sin(c.a) * 1.8, c.y + 1.5, c.z + Math.cos(c.a) * 1.8, '#888', rand(.3, .7), 0, 3, 0, .8);
   if (!c.driver && !c.ai) { c.v -= c.v * 2 * dt; if (isAir(c) && c.y > 0) { const hi = c.y > 5; c.vy = Math.max(-26, (c.vy || 0) - 12 * dt); c.y = Math.max(0, c.y + c.vy * dt); if (c.y <= 0) { if (hi || c.vy < -9) wreck(c); c.vy = 0; } } }
-  const ox = c.x, oz = c.z;
+  const ox = c.x, oz = c.z; dinamica(c, dt);
   if (c.kx || c.kz) { c.x += c.kx * dt; c.z += c.kz * dt; const q = Math.exp(-4 * dt); c.kx *= q; c.kz *= q; if (Math.abs(c.kx) + Math.abs(c.kz) < .1) c.kx = c.kz = 0; } if (c.giro) { c.a += c.giro * dt; c.giro *= Math.exp(-5 * dt); if (Math.abs(c.giro) < .02) c.giro = 0; }
   const hv = c.t.plane ? c.v * Math.cos(c.pitch || 0) : c.v; c.x += Math.sin(c.a) * hv * dt; c.z += Math.cos(c.a) * hv * dt;
   let hit = false;
@@ -80,6 +79,7 @@ function moveCar(c, dt) {
   }
   if (hit && c.t.plane && Math.abs(c.v) > 14) { wreck(c); return; }
   if (hit) {
+    if (hit !== true && c.vs) { const n = hit[2] * Math.cos(c.a) - hit[3] * Math.sin(c.a); if (c.vs * n < 0) { if (Math.abs(c.vs) > 4) empujon(c, c.vs * .8); c.vs *= -.15; } }
     // solo cuenta la velocidad con la que se entra en la pared; de refilón apenas frena
     const al = hit === true ? 1 : Math.abs(hit[2] * Math.sin(c.a) + hit[3] * Math.cos(c.a)), sp = Math.abs(c.v) * al;
     if (hit !== true && !c.t.air) dent(c, hit[0], hit[1], hit[2], hit[3], sp);
@@ -112,12 +112,12 @@ function moveCar(c, dt) {
   c.mesh.position.set(c.x, c.type === 'lancha' ? Math.sin(T * 2 + c.x) * .08 - .35 : c.y + (c.t.air ? Math.max(0, groundH(c.x, c.z)) : 0), c.z);
   if (c.alzaY || c.alza) { c.alzaY = (c.alzaY || 0) + ((c.alza || 0) - (c.alzaY || 0)) * Math.min(1, dt * 8); c.mesh.position.y += c.alzaY; c.alza = 0; if (c.alzaY < .01) c.alzaY = 0; }
   if (c.sy) c.mesh.position.y += Math.max(-.05, c.sy);
-  c.mesh.rotation.y = c.a;
+  c.mesh.rotation.y = c.a; inclina(c);
   const far = dist(c, P), show = c.mesh.visible = far < Q().far, det = far < Q().lod;
   if (c.rider) { c.rider.visible = far < Q().pfar; if (c.rider.visible) poseRider(c.rider, c); }
   if (c.det !== det) { c.det = det; for (const d of c.mesh.userData.detail) d.visible = det; }
   if (!show) return;
-  const steer = c === P.car ? -input.x * .45 : 0;
+  const steer = -(c.st || 0) * .45;
   c.mesh.userData.wheels.forEach((w, i) => { w.rotation.x += c.v * dt / .42; if (i < c.mesh.userData.wheels.length / 2) w.rotation.y += (steer - w.rotation.y) * Math.min(1, dt * 10); });
   if (c.type === 'poli' && c.mesh.userData.red) { const f = wanted && c.driver && Math.floor(T * 5) % 2; c.mesh.userData.red.visible = !wanted || !!f; c.mesh.userData.blue.visible = !wanted || !f; }
 }

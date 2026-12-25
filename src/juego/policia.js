@@ -8,6 +8,7 @@ import { NODES, WORLD, findRoute, inCity, isWater } from '../mundo/madrid.js';
 import { inBase } from '../mundo/mapa2.js';
 import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
+import { vira } from '../vehiculos/dinamica.js';
 import { blockedLine, collide } from '../motor/colisiones.js';
 import { tracer } from '../motor/efectos.js';
 import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
@@ -95,11 +96,12 @@ function updatePolice(dt) {
     const g = c.chase, tank = pc && pc.t.big, mates = active.filter(o => o !== c); if (g.rol === undefined) g.rol = (updatePolice.n = (updatePolice.n || 0) + 1) % 3;
     if (!blind && pc && !tank && d < 45) { const s = [1, -1, 0][g.rol], lead = g.rol === 2 ? 13 : clamp(d * .35, 2, 7), fx = Math.sin(pc.a), fz = Math.cos(pc.a), sd = s * 4.2; t = { x: pc.x + fx * lead - fz * sd, z: pc.z + fz * lead + fx * sd }; if (g.rol === 2) { t.x -= fz * 2.5; t.z += fx * 2.5; } }
     const diff = angDiff(Math.atan2(t.x - c.x, t.z - c.z), c.a), halt = tank ? !home && !blind && d > 17 && d < 34 : reach && !home && d < (pc ? 13 : 15) && !blind;
+    if (c.caja) continue;      // volcado: ya no persigue
     if (halt) { c.v += clamp(-c.v, -34 * dt, 34 * dt); if (Math.abs(c.v) < 3 && cops.length < wanted + 3) getOut(c); }
     else if (tank && d <= 17 && !home) { c.v += clamp((Math.cos(angDiff(Math.atan2(W.x - c.x, W.z - c.z), c.a)) > 0 ? -12 : 14) - c.v, -30 * dt, 30 * dt); }      // ante un tanque, se retiran
     else if (c.chase.back > 0) { c.chase.back -= dt; c.v = -7; c.a -= Math.sign(diff) * 1.4 * dt; }
     else {
-      c.a += clamp(diff, -2.4 * dt, 2.4 * dt);
+      vira(c, diff, 2.4, dt);
       let goal = Math.abs(diff) > .8 ? 9 : 15 + wanted * 3; const pv = pc ? Math.abs(pc.v) : 0;
       if (!blind && d < 26) goal = Math.min(goal, pv + (g.rol === 2 ? 5 : 2) + Math.max(0, d - 8) * .7);
       const to = Math.atan2(W.x - c.x, W.z - c.z), enMorro = Math.abs(angDiff(to, c.a)) < .5; if (pc && enMorro && d < 7.5) goal = Math.min(goal, Math.max(0, pv - 5));      // frenan antes de embestir

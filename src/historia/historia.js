@@ -13,6 +13,7 @@ import { Snd } from '../motor/audio.js';
 import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
 import { tracer } from '../motor/efectos.js';
 import { poseRider } from '../vehiculos/vehiculos.js';
+import { remata } from '../personajes/cuerpo.js';
 import { knock, shotImp, walkTo } from '../personajes/peatones.js';
 import { heroMesh } from '../juego/jugador.js';
 import { handsUp } from '../juego/robos.js';
@@ -79,7 +80,7 @@ function updateMate(dt) {
     if (d < 1.1 && d > .01) { mate.x += (mate.x - P.x) / d * (1.1 - d); mate.z += (mate.z - P.z) / d * (1.1 - d); }
   }
   if (va) mate.aim = false; else shootMate(dt, false); m.visible = dist(mate, P) < Q().pfar; mate.gun.visible = !!mate.aim;
-  m.position.set(mate.x, isWater(mate.x, mate.z) ? -1.75 : mate.room ? pisoDe(mate.room, mate.x, mate.z) : groundH(mate.x, mate.z), mate.z); m.rotation.set(0, mate.a, 0, 'YXZ'); animatePerson(m, T + 1, mate.speed, mate.aim); updateHead(m, dist(mate, P), mate.aim ? 'enfado' : mate.speed ? 'neutro' : 'calido', mate.aim ? null : P, dt); if (P.arrest) handsUp(m, 0);
+  m.position.set(mate.x, isWater(mate.x, mate.z) ? -1.75 : mate.room ? pisoDe(mate.room, mate.x, mate.z) : groundH(mate.x, mate.z), mate.z); m.rotation.set(0, mate.a, 0, 'YXZ'); animatePerson(m, T + 1, mate.speed, mate.aim); updateHead(m, dist(mate, P), mate.aim ? 'enfado' : mate.speed ? 'neutro' : 'calido', mate.aim ? null : P, dt); mate.kick = m.kick = Math.max(0, (mate.kick || 0) - dt * 2.6); remata(m, dt, mate, mate.aim); if (P.arrest) handsUp(m, 0);
 }
 function shootMate(dt, car) {
   mate.cool -= dt; mate.aim = false; if (P.dead) return;

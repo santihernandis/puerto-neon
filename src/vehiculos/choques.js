@@ -5,6 +5,7 @@ import { P, T, mission, peds } from '../nucleo/estado.js';
 import { M, gfx, glassMat } from '../motor/gfx.js';
 import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
+import { empujon, endereza } from './dinamica.js';
 import { collide } from '../motor/colisiones.js';
 import { burst, particle } from '../motor/efectos.js';
 import { throwRider } from './vehiculos.js';
@@ -45,7 +46,7 @@ function dent(c, x, z, nx, nz, sp) {
     if (!low || sp > 18) for (let i = 0; i < 4 + big * 7; i++) particle(x + rand(-.4, .4), c.y + rand(.5, 1.1), z + rand(-.4, .4), pick([c.color, '#cfe4ea', '#2a2c2e', '#cfe4ea']), rand(.06, .2), nx * rand(1, 5) + rand(-3, 3), rand(2, 5), nz * rand(1, 5) + rand(-3, 3), rand(.6, 1.1), 14);
   }
 }
-function repair(c) { const u = c.mesh.userData; c.hp = c.t.hp; c.burn = 0; c.ko = false; c.tuerto = false; if (u.golpes) { for (const [o, g] of u.golpes.orig) { o.geometry.dispose(); o.geometry = g; o.userData.rota = false; } u.golpes = null; } for (const w of u.wheels) { w.rotation.z = 0; if (w.userData.x) w.position.z = w.userData.x[1]; } }
+function repair(c) { const u = c.mesh.userData; c.hp = c.t.hp; c.burn = 0; c.ko = false; c.tuerto = false; endereza(c); if (u.golpes) { for (const [o, g] of u.golpes.orig) { o.geometry.dispose(); o.geometry = g; o.userData.rota = false; } u.golpes = null; } for (const w of u.wheels) { w.rotation.z = 0; if (w.userData.x) w.position.z = w.userData.x[1]; } }
 function dropDents(c) { const g = c.mesh.userData.golpes; if (g) for (const [o] of g.orig) o.geometry.dispose(); }
 /* los golpes rompen el motor, pero no hacen estallar el coche: eso queda para balas, fuego y explosivos */
 function golpe(c, n, byPlayer) {
@@ -58,6 +59,7 @@ function choque(c, o, dx, dz, d) {
   // reparto según masas a lo largo de la línea del golpe, con poco rebote
   const jc = cierre * 1.2 * mo / (mc + mo), jo = cierre * 1.2 * mc / (mc + mo), pc = nx * Math.sin(c.a) + nz * Math.cos(c.a), po = nx * Math.sin(o.a) + nz * Math.cos(o.a); const ac = Math.abs(c.v), ao = Math.abs(o.v);
   c.v += jc * pc; o.v -= jo * po; c.v = clamp(c.v, -Math.max(ac, jc), Math.max(ac, jc)); o.v = clamp(o.v, -Math.max(ao, jo), Math.max(ao, jo));
+  { const lc = nx * Math.cos(c.a) - nz * Math.sin(c.a), lo = nx * Math.cos(o.a) - nz * Math.sin(o.a); if (mc < 10) empujon(c, jc * lc); if (mo < 10) empujon(o, -jo * lo); }      // de costado, el golpe levanta el coche
   if (mo < 10) { o.kx = (o.kx || 0) - nx * jo * .5; o.kz = (o.kz || 0) - nz * jo * .5; o.giro = clamp((o.giro || 0) + (nx * Math.cos(o.a) - nz * Math.sin(o.a)) * jo * .06 * Math.sign(-po || 1), -2, 2); }
   if (cierre < 5) return; if (T - (c.golT || -9) < .25 && T - (o.golT || -9) < .25) return; c.golT = o.golT = T;
   const X = (c.x + o.x) / 2, Z = (c.z + o.z) / 2, near = dist(c, P) < 60; dent(c, X, Z, nx, nz, cierre * Math.min(1.5, 2 * mo / (mc + mo))); dent(o, X, Z, -nx, -nz, cierre * Math.min(1.5, 2 * mc / (mc + mo)));
