@@ -8,7 +8,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Estanque: agua hundida con reflejos, columnata de las gatas, escalinata, embarcadero, barcas con gente remando
    - [x] Árboles, paseos y praderas: seis especies con hojas, alamedas, setos, rosaleda, parterre y hierba
    - [x] Palacio de cristal, con su laguna, cipreses en el agua, cisnes y surtidor
-   - [ ] Animales: patos, ardillas, gorriones, palomas, pavos reales, perros paseando
+   - [x] Animales: patos con crías, ardillas, gorriones, palomas, pavos reales y perros con su dueño
    - [ ] Verjas, puertas, fuentes, bancos, farolas del parque y quioscos
    - [ ] Gente del parque y cosas que hacer: alquilar una barca, músicos, corredores, picnic
    - [ ] Luz y sonido: rayos entre las copas, hojas al viento, pájaros y agua

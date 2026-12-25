@@ -14,7 +14,7 @@ function cuello(col, pico) {      // la base del cuello es el origen: así puede
   b.ball(0, .87, .28, .085, .085, .13, col, 8).ball(0, .82, .46, .04, .032, .12, pico, 6).ball(0, .885, .38, .036, .036, .045, '#17130f', 5); return b.geo();
 }
 function montaCisnes() {
-  const m = M(std({ vertexColors: true, roughness: .7 }, .8)); for (let i = 0; i < (gfx.low ? 2 : 4); i++) { const negro = i === 2, col = negro ? '#2a2830' : '#dcd9cf', g = new THREE.Group(), c = new THREE.Mesh(cuerpo(col), m), k = new THREE.Mesh(cuello(col, negro ? '#c8352c' : '#e07a22'), m); k.position.set(0, .24, .4); c.castShadow = k.castShadow = true; g.add(c, k); g.scale.setScalar(1.15 - i * .06); scene.add(g); CISNES.push({ g, k, i, w: i * 1.57 + .3, x: 0, z: 0, v: 1, bufa: 0, mesh: g }); }
+  const m = M(std({ vertexColors: true, roughness: .7 }, .8)); for (let i = 0; i < (gfx.low ? 2 : 4); i++) { const negro = i === 2, col = negro ? '#2a2830' : '#dcd9cf', g = new THREE.Group(), c = new THREE.Mesh(cuerpo(col), m), k = new THREE.Mesh(cuello(col, negro ? '#c8352c' : '#e07a22'), m); k.position.set(0, .24, .4); c.castShadow = k.castShadow = true; g.add(c, k); g.scale.setScalar(1.15 - i * .06); scene.add(g); CISNES.push({ alto: 1.5, g, k, i, w: i * 1.57 + .3, x: 0, z: 0, v: 1, bufa: 0, mesh: g }); }
 }
 const rutaCisne = (c, w) => { const f = .5 + .09 * Math.sin(w * 3 + c.i * 2); return [LAGUNA.x + Math.cos(w) * LAGUNA.a * f, LAGUNA.z + Math.sin(w) * LAGUNA.b * f * 1.05]; };
 let antes = 0;

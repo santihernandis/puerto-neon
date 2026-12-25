@@ -50,6 +50,7 @@ import './juego/camara.js';
 import './juego/luces_calle.js';
 import './juego/barcas.js';
 import './juego/cisnes.js';
+import './juego/fauna.js';
 import './juego/bucle.js';
 import './personajes/ragdoll.js';
 import './juego/robos.js';
