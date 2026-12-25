@@ -53,3 +53,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - **Relieve de Madrid** (hecho): cotas reales en `src/contenido/relieve.js`, terreno en `src/mundo/relieve.js`, costa en `src/mundo/costa.js` y alturas al dibujar en `src/motor/relieve.js`. La lógica sigue siendo llana: la «y» de cada cosa se mide desde el suelo que pisa.
 - **Suelos** (hecho): calzada hundida, bordillos, vados, pavimentos por barrio, asfalto con desgaste y socavones con hueco. Hecho sin fotos de referencia: madrid.es deniega el acceso, Mapillary pide clave y las demás fuentes fallaron.
 - **Fluidez** (hecho): no se dibuja lo tapado por edificios, suelo de media sin reflejos y sombras alternas a pie en media.
+- **La Latina más ligera** (hecho): casas pegadas tratadas como bloque al ocultar, materiales mates sin reflejos en media, terreno y mobiliario mejor agrupados.

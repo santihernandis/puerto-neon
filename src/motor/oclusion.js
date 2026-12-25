@@ -3,14 +3,19 @@
    Lo saltado cambia de capa, no de «visible»: así las sombras y quien ya usa «visible» no se enteran. */
 import { camera, scene } from './escena.js';
 import { sun } from './gfx.js';
-import { solids } from './colisiones.js';
+import { inSolid, near, solids } from './colisiones.js';
 const OCL = { on: true, g: null, x0: -350, z0: -352, nx: 412, nz: 326, piezas: [], x: 1e9, y: 0, z: 0, activa: false, ocultas: 0 };
-const CASILLA = 2, DIRS = 720, TRAMOS = 24, FRANJA = 12, horizonte = new Float32Array(DIRS * TRAMOS), OCULTA = 2;      // TRAMOS franjas de FRANJA metros
+const CASILLA = 2, DIRS = 480, TRAMOS = 24, FRANJA = 12, horizonte = new Float32Array(DIRS * TRAMOS), OCULTA = 2;      // TRAMOS franjas de FRANJA metros
+// cada casilla se mira en puntos a medio metro: vale si todos caen dentro de alguna casa, así dos casas pegadas no dejan una rendija falsa
+const PUNTO = .5, dentroPlanta = (A, x, z) => { let d = false; for (const P of A) for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
 function mapaCasas() {
-  const g = OCL.g = new Float32Array(OCL.nx * OCL.nz).fill(-1e3); for (const s of solids) {
-    if (!s.opaco) continue; const top = s.casa + s.opaco, r = s.r || { cx: (s.x0 + s.x1) / 2, cz: (s.z0 + s.z1) / 2, hw: (s.x1 - s.x0) / 2, hd: (s.z1 - s.z0) / 2, c: 1, s: 0 }, m = CASILLA / 2 * (Math.abs(r.c) + Math.abs(r.s)) + (s.lote ? .8 : .05);      // solo casillas cubiertas del todo
-    for (let j = Math.max(0, Math.floor((s.z0 - OCL.z0) / CASILLA)); j < Math.min(OCL.nz, (s.z1 - OCL.z0) / CASILLA); j++) for (let i = Math.max(0, Math.floor((s.x0 - OCL.x0) / CASILLA)); i < Math.min(OCL.nx, (s.x1 - OCL.x0) / CASILLA); i++) { const dx = OCL.x0 + (i + .5) * CASILLA - r.cx, dz = OCL.z0 + (j + .5) * CASILLA - r.cz; if (Math.abs(dx * r.c + dz * r.s) < r.hw - m && Math.abs(-dx * r.s + dz * r.c) < r.hd - m) g[j * OCL.nx + i] = Math.max(g[j * OCL.nx + i], top); }
+  const k = CASILLA / PUNTO, NX = OCL.nx * k + 1, NZ = OCL.nz * k + 1, f = new Float32Array(NX * NZ).fill(-1e3), g = OCL.g = new Float32Array(OCL.nx * OCL.nz).fill(-1e3);
+  for (const s of solids) {
+    if (!s.opaco) continue; const top = s.casa + s.opaco, r = s.r;
+    for (let j = Math.max(0, Math.ceil((s.z0 - OCL.z0) / PUNTO)); j < NZ && OCL.z0 + j * PUNTO <= s.z1; j++) for (let i = Math.max(0, Math.ceil((s.x0 - OCL.x0) / PUNTO)); i < NX && OCL.x0 + i * PUNTO <= s.x1; i++) {
+      const x = OCL.x0 + i * PUNTO, z = OCL.z0 + j * PUNTO; if (f[j * NX + i] >= top) continue; if (r) { const dx = x - r.cx, dz = z - r.cz; if (Math.abs(dx * r.c + dz * r.s) > r.hw || Math.abs(-dx * r.s + dz * r.c) > r.hd) continue; } if (s.planta && !dentroPlanta(s.planta, x, z)) continue; f[j * NX + i] = top; }
   }
+  for (let j = 0; j < OCL.nz; j++) for (let i = 0; i < OCL.nx; i++) { let m = 1e3; for (let b = 0; b <= k && m > -1e3; b++) for (let a = 0; a <= k; a++) { const v = f[(j * k + b) * NX + i * k + a]; if (v < m) m = v; } g[j * OCL.nx + i] = m; }
 }
 const alturaCasa = (x, z) => { const i = Math.floor((x - OCL.x0) / CASILLA), j = Math.floor((z - OCL.z0) / CASILLA); return i < 0 || j < 0 || i >= OCL.nx || j >= OCL.nz ? -1e3 : OCL.g[j * OCL.nx + i]; };
 function miraHorizonte(x, y, z) {
@@ -37,10 +42,11 @@ function anotaPiezas(raiz) {
 }
 function descubre() { if (!OCL.activa) return; OCL.activa = false; OCL.x = 1e9; OCL.ocultas = 0; for (const p of OCL.piezas) if (p.t) { p.t = false; p.o.layers.mask = 1; } }
 function preparaOclusion(raices) { descubre(); OCL.piezas.length = 0; mapaCasas(); if (!OCL.puesto) { OCL.puesto = true; enganchaOclusion(); } for (const r of raices) anotaPiezas(r); }
+const dentroDeCasa = (x, y, z) => near(x, z).some(s => s.opaco && s.casa + s.opaco > y - .5 && (s.planta ? dentroPlanta(s.planta, x, z) : inSolid(s, x, z, 0)));
 function descarta(cam) {
   if (!OCL.g || !cam) return; const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14];
-  if (!OCL.on || cam !== camera || x > 1400 || alturaCasa(x, z) > y - .5) { descubre(); return; }
-  if (Math.abs(x - OCL.x) + Math.abs(y - OCL.y) + Math.abs(z - OCL.z) < .15) return;
+  if (!OCL.on || cam !== camera || x > 1400 || dentroDeCasa(x, y, z)) { descubre(); return; }
+  if (Math.abs(x - OCL.x) + Math.abs(y - OCL.y) + Math.abs(z - OCL.z) < .3) return;
   OCL.activa = true; OCL.x = x; OCL.y = y; OCL.z = z; OCL.ocultas = 0; miraHorizonte(x, y, z);
   for (const p of OCL.piezas) { const t = tapada(p, x, y, z); if (t) OCL.ocultas++; if (t !== p.t) { p.t = t; p.o.layers.mask = t ? OCULTA : 1; } }
 }
