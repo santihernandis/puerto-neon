@@ -54,12 +54,12 @@ const lagoMat = new THREE.ShaderMaterial({ uniforms: lagoU, fog: true,
 const LAGO = { m: null, rt: null, cam: new THREE.PerspectiveCamera(), n: 0, v: new THREE.Vector3(), p: new THREE.Vector4(), q: new THREE.Vector4(), plano: new THREE.Plane(), dentro: false };
 // piezas fijas que el agua no llega a reflejar: suelos, mar y lo que queda a más de 95 m de la orilla
 function sinReflejo(scene) {
-  const l = [], b = new THREE.Box3(); scene.traverse(m => { if (!m.isMesh || m.matrixAutoUpdate || !m.visible || !m.geometry.attributes.position) return; b.setFromObject(m); const dx = Math.max(b.min.x - LAKE.x, 0, LAKE.x - b.max.x), dz = Math.max(b.min.z - LAKE.z, 0, LAKE.z - b.max.z); if (b.max.y < .5 || Math.hypot(dx, dz) > 95) l.push(m); }); return l;
+  const l = [], b = new THREE.Box3(); scene.traverse(m => { if (!m.isMesh || m.matrixAutoUpdate || !m.visible || !m.geometry.attributes.position) return; b.setFromObject(m); const dx = Math.max(b.min.x - LAKE.x, 0, LAKE.x - b.max.x), dz = Math.max(b.min.z - LAKE.z, 0, LAKE.z - b.max.z); if (b.max.y < .5 || Math.hypot(dx, dz) > (m.userData.reflejo || 95)) l.push(m); }); return l;
 }
 function reflejo(renderer, scene, camera) {
   if (LAGO.dentro) return; const lig = gfx.flat; if (!!lagoMat.defines.LIGERO !== lig) { lagoMat.defines = lig ? { LIGERO: 1 } : {}; lagoMat.needsUpdate = true; } if (lig) return;
   const media = gfx.quality !== 'alta', W = media ? 320 : 512; if (!LAGO.rt || LAGO.rt.width !== W) { if (LAGO.rt) LAGO.rt.dispose(); LAGO.rt = new THREE.WebGLRenderTarget(W, W >> 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); lagoU.refl.value = LAGO.rt.texture; LAGO.n = 0; }
-  if (LAGO.n++ % (media ? 3 : 2)) return;      // no hace falta en cada fotograma: las ondas disimulan el retraso
+  if (LAGO.n++ % 3) return;      // no hace falta en cada fotograma: las ondas disimulan el retraso
   if (!LAGO.fuera) LAGO.fuera = sinReflejo(scene);
   const c = LAGO.cam, e = camera.matrixWorld.elements; if (e[13] < AGUA + .05) return;
   // cámara simétrica respecto al agua: misma vista con la altura cambiada de signo

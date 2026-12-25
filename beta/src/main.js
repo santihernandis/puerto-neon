@@ -22,6 +22,7 @@ import './personajes/persona.js';
 import './vehiculos/modelos.js';
 import './mundo/madrid.js';
 import './mundo/retiro.js';
+import './mundo/arboleda.js';
 import './mundo/mapa2.js';
 import './vehiculos/modelos_militares.js';
 import './motor/radio.js';
