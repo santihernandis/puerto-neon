@@ -21,7 +21,7 @@ mision({ act: 'ACTO III · El golpe', name: '9 · La pizarra', duo: m => !!(S.he
     if (!h.gear) {
       if (h.plan === 'sigilo') { m.target = { x: ISLAND.x, z: ISLAND.z - 8 }; if (!P.car && P.y < 2 && dist(P, m.target) < 5) { h.gear = true; Snd.coin(); toast('Inhibidor conseguido'); save(); } return; }
       if (h.plan === 'disfraz' && (!m.van || !cars.includes(m.van) || m.van.dead)) { const p = S_('EMB ARG', .75, -1, -1.6); m.van = spawnCar('furgo', p.x, p.z, p.along, '#d8f0ea'); m.van.keep = true; }
-      if (h.plan === 'bruto') m.van = P.car && P.car.type === 'jeep' ? P.car : cars.filter(c => c.type === 'jeep' && !c.dead && c.x > 480)[0] || cars.find(c => c.type === 'jeep' && !c.dead) || spawnCar('jeep', 542, 40, 1.57, '#5f6b45');
+      if (h.plan === 'bruto') m.van = P.car && P.car.type === 'jeep' ? P.car : cars.filter(c => c.type === 'jeep' && !c.dead && c.x > 540)[0] || cars.find(c => c.type === 'jeep' && !c.dead) || spawnCar('jeep', 542, 40, 1.57, '#5f6b45');
       m.target = P.car === m.van ? tab : m.van; if (P.car === m.van && dist(P, tab) < 13) { h.gear = true; const v = m.van; exitCar(true); removeCar(v); m.van = null; clearWanted(); Snd.coin(); toast('Material listo'); save(); } return;
     }
     if (!h.car) { m.target = HEIST_EXIT; const c = P.car; if (c && !c.t.air && !c.t.big && c.t.max >= 34 && dist(P, HEIST_EXIT) < 6 && Math.abs(c.v) < 4) { h.car = c.type; exitCar(true); removeCar(c); Snd.coin(); toast('Vehículo de huida preparado'); save(); } return; }

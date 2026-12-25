@@ -1,6 +1,7 @@
 /* El conservatorio por dentro: portería, primera planta con el aula 102 (trombón) y tercera con la sala Tomás Luis de Victoria, donde ensaya la orquesta.
    Cada planta es una sala aparte; el ascensor lleva de una a otra. */
 import { clamp } from '../nucleo/utiles.js';
+import { enX, enZ } from '../nucleo/plano.js';
 import { avisa, escucha } from '../nucleo/eventos.js';
 import { CONSERVA, DICE_DIRECTORA, DICE_MAESTRO, ORQUESTA, coral, partitura } from '../contenido/conservatorio.js';
 import { P, S, T, cambia, cops } from '../nucleo/estado.js';
@@ -104,7 +105,7 @@ function contextoC(s) {
 function updateConserva(dt) {
   const s = P.inside, n = s && s.id === 'conservatorio' ? s.planta : -1; if (n < 0 && CO.plantas[0] && CO.plantas.some(q => q.g.visible)) CO.plantas.forEach(q => { q.g.visible = false; });
   // desde la calle se oye la clase por las ventanas de la esquina oeste, en horario de clase
-  let calle = 0; if (!s && S.time > 8.5 && S.time < 21.5 && !P.car) { const g = CONSERVA.giro, X = CONSERVA.x + Math.cos(g) * 12.5 + Math.sin(g) * 12.6, Z = CONSERVA.z - Math.sin(g) * 12.5 + Math.cos(g) * 12.6; calle = clamp(1 - Math.hypot(P.x - X, P.z - Z) / 24, 0, 1); }
+  let calle = 0; if (!s && S.time > 8.5 && S.time < 21.5 && !P.car) { const g = CONSERVA.giro, X = enX(CONSERVA.x + Math.cos(g) * 12.5 + Math.sin(g) * 12.6), Z = enZ(CONSERVA.z - Math.sin(g) * 12.5 + Math.cos(g) * 12.6); calle = clamp(1 - Math.hypot(P.x - X, P.z - Z) / 24, 0, 1); }
   const j = s && s.jefe, cerca = j ? Math.hypot(P.x - j.x, P.z - j.z) : 0, enAula = n === 1 && P.x - s.ox > -2.9 && P.z > -1.1, vc = n === 1 ? (enAula ? .8 : .32) : calle * .3, vo = n === 2 ? clamp(1.05 - cerca * .018, .6, 1) : 0;
   const v = P.dead ? 0 : 1; if (vc > .004) { if (avanzaPieza(CO.pc, dt, vc * v, n === 1 ? (enAula ? 7000 : 1100) : 800, .12) && enAula) bubble(s.jefe, DICE_MAESTRO[CO.pc.vuelta % 4], ''); } else if (CO.pc && CO.pc.bus) callaPieza(CO.pc);
   if (vo) { if (avanzaPieza(CO.po, dt, vo * v, 8000, .3) && cerca < 14) bubble(s.jefe, DICE_DIRECTORA[CO.po.vuelta % 4], ''); } else if (CO.po && CO.po.bus) callaPieza(CO.po);

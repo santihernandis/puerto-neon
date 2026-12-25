@@ -14,7 +14,7 @@ function drivePlane(c, dt) {
     const want = lift < 1 ? -.55 * (1 - lift) - input.y * .5 * lift : -input.y * .75; c.pitch += (want - c.pitch) * Math.min(1, dt * 2.2);
   } else { c.roll *= .8; c.a -= input.x * 1.3 * clamp(c.v / 6, -1, 1) * dt; c.pitch = lift > .9 && input.y < -.2 ? Math.max(.12, -input.y * .5) : Math.max(0, c.pitch - dt); }
   // al llegar al borde del mapa, el avión vira hacia el centro
-  if (air && (c.x < WORLD.x0 + 30 || c.x > WORLD.x1 - 30 || c.z < WORLD.z0 + 30 || c.z > WORLD.z1 - 40)) c.a += clamp(angDiff(Math.atan2(75 - c.x, 45 - c.z), c.a), -1, 1) * 2.4 * dt;
+  if (air && (c.x < WORLD.x0 + 30 || c.x > WORLD.x1 - 30 || c.z < WORLD.z0 + 30 || c.z > WORLD.z1 - 40)) c.a += clamp(angDiff(Math.atan2(-70 - c.x, 10 - c.z), c.a), -1, 1) * 2.4 * dt;
   const py = c.y; c.y += Math.sin(c.pitch) * c.v * dt - (1 - lift) * (air ? 9 : 0) * dt; c.vy = (c.y - py) / dt;
   if (!air && c.pitch < .02) c.y = 0;
   if (c.y > 170) c.y = 170;

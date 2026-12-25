@@ -6,7 +6,7 @@ import { P, S, T, cars, peds, wanted } from '../nucleo/estado.js';
 import { bx } from '../motor/gfx.js';
 import { PLAZAS } from '../mundo/alumbrado.js';
 import { places } from '../mundo/world.js';
-import { EDGES, METRO, edgePt, isWater } from '../mundo/madrid.js';
+import { EDGES, METRO, andaPor, edgePt, isWater } from '../mundo/madrid.js';
 import { inSolid, near } from '../motor/colisiones.js';
 import { POSES, bubble } from './gestos.js';
 
@@ -14,14 +14,14 @@ import { POSES, bubble } from './gestos.js';
 const tapado = (x, z, m) => isWater(x, z) || near(x, z).some(s => inSolid(s, x, z, m));
 const enCalzada = (x, z) => EDGES.some(e => { if (e.ped) return false; const X = x - e.a.x, Z = z - e.a.z, f = X * e.dx + Z * e.dz; return f > 0 && f < e.len && Math.abs(Z * e.dx - X * e.dz) < e.hw - .2; });
 function viaLibre(a, b, calzada) { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(d / 1.2)); for (let i = 0; i <= n; i++) { const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n; if (tapado(x, z, .5) || (!calzada && enCalzada(x, z))) return false; } return true; }
-const acera = (e, s, t, l) => edgePt(e, t, e.ped ? l : s * (e.hw + 1.9 + l * .22));
-const ini = (n, e) => Math.min(n.rb || 9, e.len * .4);
+const acera = (e, s, t, l) => edgePt(e, t, e.ped ? andaPor(e, l) : s * andaPor(e, l));
+const ini = (n, e) => Math.min(n.cl + 1, e.len * .4);
 
 /* ---------- puertas con destino, por calle y lado ---------- */
 const COMIDA = ['burger', 'taberna', 'churros', 'mercado'], TRABAJO = ['banco', 'hospital', 'coches', 'ropa', 'casa', 'casino', 'atocha', 'prado'];
 let PORTALES = null;
 function montaPuertas() {
-  PORTALES = new Map(); const pon = (x, z, tipo, id) => { for (const e of EDGES) { const X = x - e.a.x, Z = z - e.a.z, t = X * e.dx + Z * e.dz, l = Z * e.dx - X * e.dz; if (t < 0 || t > e.len || Math.abs(l) > e.hw + 9) continue; const s = l < 0 ? -1 : 1, L = PORTALES.get(e) || []; L.push({ x, z, t, s, tipo, id }); PORTALES.set(e, L); return; } };
+  PORTALES = new Map(); const pon = (x, z, tipo, id) => { for (const e of EDGES) { const X = x - e.a.x, Z = z - e.a.z, t = X * e.dx + Z * e.dz, l = Z * e.dx - X * e.dz; if (t < 0 || t > e.len || Math.abs(l) > e.hw + e.ac + 6) continue; const s = l < 0 ? -1 : 1, L = PORTALES.get(e) || []; L.push({ x, z, t, s, tipo, id }); PORTALES.set(e, L); return; } };
   for (const p of places) if (p.nx !== undefined) { if (COMIDA.includes(p.id)) pon(p.x + p.nx * .6, p.z + p.nz * .6, 'comida', p.id); else if (TRABAJO.includes(p.id)) pon(p.x + p.nx * .6, p.z + p.nz * .6, 'trabajo', p.id); } for (const m of METRO) pon(m.x, m.z, 'metro', m.name);
 }
 
@@ -57,7 +57,7 @@ function traza(p) {      // próximo tramo: unas calles y, al final, una parada 
     const q = v.sitio, { e, s, dir, l } = q, fin = k === cuantos - 1, n0 = dir > 0 ? ini(e.a, e) : e.len - ini(e.b, e), t0 = k ? n0 : clamp((p.x - e.a.x) * e.dx + (p.z - e.a.z) * e.dz, 0, e.len);
     const pu = (PORTALES.get(e) || []).find(d => M.destino && M.destino.includes(d.tipo) && (e.ped || d.s === s) && (d.t - t0) * dir > 3);
     if (pu) { v.ruta.push(acera(e, s, pu.t, l), { x: pu.x, z: pu.z, puerta: true }); v.para = { k: 'entra', id: pu.id }; return; }
-    if (fin) { const lim = dir > 0 ? e.len - ini(e.b, e) : ini(e.a, e), t = t0 + (lim - t0) * rand(.35, .9), k2 = pick(M.para), pared = /escaparate|apoyado|entrega|come|movil/.test(k2) && !e.ped, a = acera(e, s, t, l), b = pared ? edgePt(e, t, s * (e.hw + 2.55)) : a; v.ruta.push(a); if (pared && !tapado(b.x, b.z, .45)) v.ruta.push(b); v.para = { k: k2, s, e, dentro: pared }; return; }
+    if (fin) { const lim = dir > 0 ? e.len - ini(e.b, e) : ini(e.a, e), t = t0 + (lim - t0) * rand(.35, .9), k2 = pick(M.para), pared = /escaparate|apoyado|entrega|come|movil/.test(k2) && !e.ped, a = acera(e, s, t, l), b = pared ? edgePt(e, t, s * (e.hw + e.ac - .55)) : a; v.ruta.push(a); if (pared && !tapado(b.x, b.z, .45)) v.ruta.push(b); v.para = { k: k2, s, e, dentro: pared }; return; }
     v.ruta.push(acera(e, s, dir > 0 ? e.len - ini(e.b, e) : ini(e.a, e), l)); doblar(v);
   }
 }
@@ -65,7 +65,7 @@ function traza(p) {      // próximo tramo: unas calles y, al final, una parada 
 function sitioDe(p) {
   for (const z of PLAZAS) if (Math.abs(p.x - z[0]) < z[2] + 2 && Math.abs(p.z - z[1]) < z[3] + 2) return { plz: z };
   let b = null, d = 1e9, s = 1; for (const e of EDGES) { const X = p.x - e.a.x, Z = p.z - e.a.z, t = clamp(X * e.dx + Z * e.dz, 0, e.len), l = Z * e.dx - X * e.dz, k = Math.hypot(e.a.x + e.dx * t - p.x, e.a.z + e.dz * t - p.z); if (k < d) { d = k; b = e; s = l < 0 ? -1 : 1; } }
-  return { e: b, s: b.ped ? 1 : s, dir: Math.random() < .5 ? 1 : -1, l: b.ped ? rand(-1, 1) * (b.estrecha ? 1.2 : 3) : rand(-1, 1) };
+  return { e: b, s: b.ped ? 1 : s, dir: Math.random() < .5 ? 1 : -1, l: rand(-1, 1) };
 }
 
 /* ---------- andar: girar con el cuerpo, rodear y no quedarse contra una pared ---------- */

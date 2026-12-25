@@ -8,7 +8,7 @@ import { zonaDe } from './fachadas.js';
 import { city } from './world.js';
 import { EDGES, LAKE, LANDS, NODES, edgePt, landDist } from './madrid.js';
 import { solids } from '../motor/colisiones.js';
-const HONDO = .15, ACERA = 3.1, VIAS = [], PISADO = [], VADOS = [], HOYOS = [];
+const HONDO = .15, VIAS = [], PISADO = [], VADOS = [], HOYOS = [];
 /* ---------- polígonos: cada vértice es [x, y, z, …lo que lleve] ---------- */
 function corta(pol, f) {      // parte un polígono por la línea f = 0
   const A = [], B = []; for (let i = 0; i < pol.length; i++) { const p = pol[i], q = pol[(i + 1) % pol.length], a = f(p), b = f(q); if (a <= 1e-6) A.push(p); if (a >= -1e-6) B.push(p); if (a * b < 0 && Math.abs(a) > 1e-6 && Math.abs(b) > 1e-6) { const t = a / (a - b), m = p.map((v, k) => v + (q[k] - v) * t); A.push(m); B.push(m); } } return [A, B];
@@ -34,9 +34,9 @@ function recortaTanda(b, Vs, vale) {
 
 /* ---------- trazado ---------- */
 const tramo = (e, t0, t1, o0, o1, o) => convexo([[t0, o0], [t1, o0], [t1, o1], [t0, o1]].map(([t, s]) => { const p = edgePt(e, t, s); return [p.x, p.z]; }), o);
-const cruces = e => { const a = (e.a.rb || 8) + 3, z = e.len - (e.b.rb || 8) - 3; return [a - 3.4, z + .4].filter(t => t > 4 && t < e.len - 6); };
+const cruces = e => { const a = e.a.cl + 3, z = e.len - e.b.cl - 3; return [a - 3.4, z + .4].filter(t => t > 4 && t < e.len - 6); };
 // dónde empieza y acaba la rampa de los accesos a los puentes, que no tienen bordillo
-const accesoDe = e => e.a === NODES.SFR ? [8, 129] : [8, 50];
+const accesoDe = e => [8, e.len - (e.a === NODES.SFR ? 82 : 66)];
 function trazaVias() {
   PISADO.length = VIAS.length = VADOS.length = HOYOS.length = 0;
   for (const e of EDGES) {
@@ -60,10 +60,12 @@ const enVia = (x, z, m) => VIAS.some(V => x > V.x0 - 1 && x < V.x1 + 1 && z > V.
 // cuánto baja un vado en un punto: del todo junto a la calzada, nada en su fondo y sus lados
 const bajaVado = (V, x, z) => { const X = x - V.e.a.x, Z = z - V.e.a.z, t = X * V.e.dx + Z * V.e.dz - V.t, o = Math.abs(X * V.e.dz - Z * V.e.dx) - V.e.hw; return Math.max(0, Math.min(1, 1 - Math.max(o, 0) / 1.5, 1 + t - Math.max(o, 0) / 1.5, 4 - t - Math.max(o, 0) / 1.5)) * (HONDO - .035); };
 /* lo mismo en una rejilla de medio metro, para que quien se mueve suba y baje el bordillo */
-const EJ = { x0: -350, z0: -350, nx: 1640, nz: 1310, g: null }, PASO_E = .5;
+const EJ = { x0: -700, z0: -556, nx: 2450, nz: 1940, g: null }, PASO_E = .5;
 function rejillaCalzada() {
   const g = EJ.g = new Uint8Array(EJ.nx * EJ.nz), pinta = (V, f) => { for (let j = Math.max(0, Math.floor((V.z0 - EJ.z0) / PASO_E)); j <= Math.min(EJ.nz - 1, Math.ceil((V.z1 - EJ.z0) / PASO_E)); j++) for (let i = Math.max(0, Math.floor((V.x0 - EJ.x0) / PASO_E)); i <= Math.min(EJ.nx - 1, Math.ceil((V.x1 - EJ.x0) / PASO_E)); i++) { const x = EJ.x0 + i * PASO_E, z = EJ.z0 + j * PASO_E; if (fueraDe(V, x, z) <= 0) { const k = j * EJ.nx + i; g[k] = Math.max(g[k], f(x, z) * 1000); } } };
   for (const V of VIAS) pinta(V, (x, z) => (HONDO - .025) * (V.hondo ? V.hondo(x, z) : 1)); for (const V of VADOS) pinta(V, (x, z) => bajaVado(V, x, z));
+  // la mediana queda a la altura de la acera
+  for (const e of EDGES) if (e.med) { const a = e.a.cl + 3, z = e.len - e.b.cl - 3; for (let t = a; t < z; t += PASO_E / 2) for (let o = -e.med + .3; o < e.med - .2; o += PASO_E / 2) { const p = edgePt(e, t, o); g[Math.round((p.z - EJ.z0) / PASO_E) * EJ.nx + Math.round((p.x - EJ.x0) / PASO_E)] = 0; } }
 }
 function hundido(x, z) {
   const u = (x - EJ.x0) / PASO_E, v = (z - EJ.z0) / PASO_E, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= EJ.nx - 1 || j >= EJ.nz - 1) return 0;
@@ -99,7 +101,7 @@ const pavimentoDe = (e, tabla) => { const p = edgePt(e, e.len / 2, 0); return ta
 // el suelo de la ciudad, en los mismos triángulos que el relieve: sin astillas, y sin lo que queda debajo de las casas
 function tierra(b) {
   const o = new Batch(), n = b.p.length / 9; for (let t = 0; t < n; t++) { const i = t * 9; if (b.n[i + 1] > .9 && Math.abs(b.p[i + 1]) + Math.abs(b.p[i + 4]) + Math.abs(b.p[i + 7]) < 3e-4) continue; for (const [k, s] of [['p', 9], ['n', 9], ['c', 9], ['u', 6]]) for (let q = t * s; q < t * s + s; q++) o[k].push(b[k][q]); }
-  const C = LANDS[0], P = 12, X0 = -696, Z0 = -360, L = LAKE, lago = convexo([[L.x - L.hw, L.z - L.hd], [L.x + L.hw, L.z - L.hd], [L.x + L.hw, L.z + L.hd], [L.x - L.hw, L.z + L.hd]]), borde_ = []; for (let i = 0; i < 60; i++) { const a = i / 60 * 6.2832, c = Math.cos(a), s = Math.sin(a), h = (C.hw - C.r) * Math.abs(c) + (C.hd - C.r) * Math.abs(s) + C.r; borde_.push([c, s, C.x * c + C.z * s + h]); }
+  const C = LANDS[0], P = 18, X0 = -1056, Z0 = -570, L = LAKE, lago = convexo([[L.x - L.hw, L.z - L.hd], [L.x + L.hw, L.z - L.hd], [L.x + L.hw, L.z + L.hd], [L.x - L.hw, L.z + L.hd]]), borde_ = []; for (let i = 0; i < 60; i++) { const a = i / 60 * 6.2832, c = Math.cos(a), s = Math.sin(a), h = (C.hw - C.r) * Math.abs(c) + (C.hd - C.r) * Math.abs(s) + C.r; borde_.push([c, s, C.x * c + C.z * s + h]); }
   const casas = solids.filter(s => s.big && s.h > 4), tapa = v => casas.find(s => bajoCasa(s, v)), quita = [lago, ...PISADO, ...VADOS];
   for (let i = Math.floor((C.x - C.hw - X0) / P); i * P + X0 < C.x + C.hw; i++) for (let j = Math.floor((C.z - C.hd - Z0) / P); j * P + Z0 < C.z + C.hd; j++) {
     const x = X0 + i * P, z = Z0 + j * P; for (const T of [[[x, 0, z], [x + P, 0, z + P], [x + P, 0, z]], [[x, 0, z], [x, 0, z + P], [x + P, 0, z + P]]]) {
@@ -116,7 +118,7 @@ function construyeCalzada({ walk, grass, asphalt, marks, calco }) {
   // baldosas alineadas con su calle
   const pon = (n, e, pols, y, col) => { const m = PIEZAS[n].m, b = S[n], c = new THREE.Color(col || '#ffffff').convertSRGBToLinear(); for (const p of pols) for (let k = 1; k < p.length - 1; k++) { let t = [p[0], p[k], p[k + 1]]; if (area(t.map(v => [v[0], v[2]])) > 0) t = [t[0], t[2], t[1]]; for (const v of t) { const X = v[0] - e.a.x, Z = v[2] - e.a.z; b.p.push(v[0], y, v[2]); b.n.push(0, 1, 0); b.c.push(c.r, c.g, c.b); b.u.push((X * e.dx + Z * e.dz) / m, (X * e.dz - Z * e.dx) / m); } } };
   const pol = V => [V.p.map(v => [v[0], 0, v[1]])], bandas = [], bajo = v => Math.max(v[0][1], v[1][1], v[2][1]) < .06;
-  for (const e of EDGES) if (!e.ped && !e.quiet) { const n = pavimentoDe(e, ACERAS_), t = ['#ffffff', '#f3efe6', '#eceef0', '#fbf3ea'][Math.round(e.len * 7) % 4]; for (const s of [-1, 1]) { const V = tramo(e, 0, e.len, s * e.hw, s * (e.hw + ACERA)); pon(n, e, restaTodo(pol(V), [...PISADO, ...VADOS, ...bandas]), .008, t); bandas.push(V); } }
+  for (const e of EDGES) if (!e.ped && !e.quiet) { const n = pavimentoDe(e, ACERAS_), t = ['#ffffff', '#f3efe6', '#eceef0', '#fbf3ea'][Math.round(e.len * 7) % 4]; for (const s of [-1, 1]) { const V = tramo(e, 0, e.len, s * e.hw, s * (e.hw + e.ac)); pon(n, e, restaTodo(pol(V), [...PISADO, ...VADOS, ...bandas]), .008, t); bandas.push(V); } }
   for (const V of VADOS) {      // rampa de botones y sus dos costados
     const e = V.e, P = (t, o) => { const q = edgePt(e, V.t + t, V.s * (e.hw + o)), h = bajaVado(V, q.x, q.z); return [q.x, -h, q.z]; }, cu = (b, a, col) => { const n = PIEZAS[b].m, uv = q => q.map(v => { const X = v[0] - e.a.x, Z = v[2] - e.a.z; return [(X * e.dx + Z * e.dz) / n, (X * e.dz - Z * e.dx) / n]; }), g = area(a.map(v => [v[0], v[2]])) > 0 ? a.slice().reverse() : a; S[b].quad(g[0], g[1], g[2], g[3], uv(g), col); }, n = pavimentoDe(e, ACERAS_);
     cu('botones', [P(0, 0), P(3, 0), P(3, 1.5), P(0, 1.5)], '#ffffff'); cu(n, [P(0, 0), P(0, 1.5), P(-.5, .75), P(-1, 0)], '#e9e6df'); cu(n, [P(3, 0), P(4, 0), P(3.5, .75), P(3, 1.5)], '#e9e6df');

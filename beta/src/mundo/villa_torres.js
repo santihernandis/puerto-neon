@@ -1,4 +1,5 @@
 /* Banco de la hucha, basílica de la gran cúpula, ruedo de ladrillo y cuatro torres de cristal. Diseños propios: siluetas, relieves y emblemas inventados. */
+import { ESC } from '../nucleo/plano.js';
 import { escucha } from '../nucleo/eventos.js';
 import { Batch, M, canvasTex, gfx, lampMats, lin, std } from '../motor/gfx.js';
 import { city } from './world.js';
@@ -72,7 +73,7 @@ function ruedo(B) {
 /* lámina de muro cortina de 8 × 8 paños; con luz = solo los despachos encendidos */
 const laminaCortina = luz => { const t = canvasTex(256, 256, (g, W, H) => { g.fillStyle = luz ? '#000' : '#7f8d95'; g.fillRect(0, 0, W, H); let k = 7; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { k = k * 16807 % 2147483647; const e = k % 100, y = j * 32 + 5, x = i * 32 + 1; if (luz) { if (e < 30) { g.fillStyle = e < 12 ? '#ffe3b0' : '#e9b469'; g.fillRect(x, y, 30, 25); } } else { const d = g.createLinearGradient(0, y, 0, y + 26), b = 44 + e % 30; d.addColorStop(0, `rgb(${b + 34},${b + 58},${b + 74})`); d.addColorStop(1, `rgb(${b},${b + 18},${b + 32})`); g.fillStyle = d; g.fillRect(x, y, 30, 25); } } }, true); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 function torresCristal(B, cristal) {
-  const { x, z } = TORRES4, f = en(B.pi, x, z, 0), g = en(cristal, x, z, 0), t = en(B.te, x, z, 0), o = en(B.or, x, z, 0), es = en(B.es, x, z, 0), v = en(B.ve, x, z, 0), baja = gfx.low, BL = '#e3e4e0', K = 1 / 18;
+  const n0 = [B.pi, B.te, B.or, B.es, B.ve, cristal].map(b => [b, b.p.length, b.u.length]), { x, z } = TORRES4, f = en(B.pi, x, z, 0), g = en(cristal, x, z, 0), t = en(B.te, x, z, 0), o = en(B.or, x, z, 0), es = en(B.es, x, z, 0), v = en(B.ve, x, z, 0), baja = gfx.low, BL = '#e3e4e0', K = 1 / 18;
   /* superficie entre secciones [altura, puntos], con la rejilla a escala real */
   const sube = (S4, col, X) => { for (let j = 0; j + 1 < S4.length; j++) { const [y0, a] = S4[j], [y1, e] = S4[j + 1]; let u = 0; for (let i = 0; i < a.length; i++) { const k = (i + 1) % a.length, L = Math.max(Math.hypot(a[k][0] - a[i][0], a[k][1] - a[i][1]), Math.hypot(e[k][0] - e[i][0], e[k][1] - e[i][1])), w = u + L * K; g.quad([X + a[i][0], y0, a[i][1]], [X + a[k][0], y0, a[k][1]], [X + e[k][0], y1, e[k][1]], [X + e[i][0], y1, e[i][1]], col, [[u, y0 * K], [w, y0 * K], [w, y1 * K], [u, y1 * K]]); u = w; } } };
   const tapa = (y, pts, X, c, b) => { for (let i = 0; i < pts.length; i++) { const k = (i + 1) % pts.length; (b || f).quad([X, y, 0], [X + pts[i][0], y, pts[i][1]], [X + pts[k][0], y, pts[k][1]], [X, y, 0], c); } };
@@ -88,7 +89,10 @@ function torresCristal(B, cristal) {
   { const X = 38, m = baja ? 5 : 10, sec = k => { const l = []; for (let i = 0; i <= m; i++) { const a = -1 + 2 * i / m; l.push([a * 7.6, 1.6 + (1 - a * a) * 5 * k]); } for (let i = m; i >= 0; i--) { const a = -1 + 2 * i / m; l.push([a * 7.6, -1.6 - (1 - a * a) * 3.6 * k]); } return l; }, S4 = []; zocalo(X); for (const [y, k] of [[5.5, .82], [25, .95], [48, 1], [70, .9], [84, .72]]) S4.push([y, sec(k)]); sube(S4, '#e2eef0', X); const s0 = sec(.72), Y = q => 88 + (q[0] + 7.6) * .75; let u = 0; for (let i = 0; i < s0.length; i++) { const a = s0[i], e = s0[(i + 1) % s0.length], w = u + Math.hypot(e[0] - a[0], e[1] - a[1]) * K; g.quad([X + a[0], 84, a[1]], [X + e[0], 84, e[1]], [X + e[0], Y(e), e[1]], [X + a[0], Y(a), a[1]], '#e2eef0', [[u, 84 * K], [w, 84 * K], [w, Y(e) * K], [u, Y(a) * K]]); f.hueso([X + a[0], Y(a), a[1]], [X + e[0], Y(e), e[1]], .22, .22, BL, 4); u = w; } for (let i = 0; i < m; i++) { const a = s0[i], e = s0[i + 1], c = s0[s0.length - 2 - i], d = s0[s0.length - 1 - i]; t.quad([X + a[0], Y(a) - .1, a[1]], [X + e[0], Y(e) - .1, e[1]], [X + c[0], Y(c) - .1, c[1]], [X + d[0], Y(d) - .1, d[1]], '#7e8b90'); } for (const s of [-1, 1]) f.box(X + s * 7.6, 46 + (s > 0 ? 3 : 0), 0, .5, 81 + (s > 0 ? 12 : 2), 3.4, BL); }
   /* plaza de las torres: jardineras y lámina de luz */
   for (const u of [-27, -1, 25]) { f.box(u, .3, 6, 6.4, .6, 4, BLQ2); v.box(u, .62, 6, 5.8, .2, 3.4, '#5f8540'); for (const s of [-1, 1]) v.torno(u + s * 1.7, .6, 6, [[.5, 0], [.75, .6], [.55, 1.8], [.05, 3]], '#3d6b35', 8); es.box(u, .3, 8.1, 5.6, .16, .1, '#ffe0ac'); }
+  // de la segunda planta para arriba se estiran hasta los 200 y pico metros; las ventanas, a escala de una persona
+  for (const [b, i, u] of n0) { for (let k = i + 1; k < b.p.length; k += 3) if (b.p[k] > 5.5) b.p[k] = 5.5 + (b.p[k] - 5.5) * ALTAS; if (b === cristal) for (let k = u; k < b.u.length; k += 2) { b.u[k] *= ESC; b.u[k + 1] *= ESC * ALTAS; } }
 }
+const ALTAS = 1.6;
 function construyeVillaTorres() {
   const luz = (m, k) => { lampMats.push([m, k, 1]); return m; }, cristal = new Batch(), L = [[bancoHucha, 55], [basilica, 50], [ruedo, 50], [torresCristal, 60]];
   for (const [g, d] of L) { const b = lotes(); g(b, cristal); const r = ponObra(b); if (r.me) for (const m of r.me.children) { m.geometry.computeBoundingSphere(); VTO.menudo.push([m, d]); } }

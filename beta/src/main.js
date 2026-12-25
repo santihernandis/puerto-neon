@@ -1,6 +1,7 @@
 /* Archivos del juego, en orden de arranque. Un archivo nuevo se añade aquí y se pasa «npm run importes».
    Al cargarse, cada archivo solo define y se apunta a eventos; lo que necesite a los demás ya cargados va en «arrancar» o «montar». */
 import './nucleo/utiles.js';
+import './nucleo/plano.js';
 import './nucleo/eventos.js';
 import './contenido/armas.js';
 import './contenido/ropa.js';
@@ -33,6 +34,7 @@ import './personajes/persona.js';
 import './vehiculos/carroceria.js';
 import './vehiculos/ruedas.js';
 import './vehiculos/modelos.js';
+import './mundo/monumentos.js';
 import './mundo/madrid.js';
 import './mundo/relieve.js';
 import './mundo/costa.js';
@@ -67,11 +69,13 @@ import './motor/efectos.js';
 import './motor/oclusion.js';
 import './vehiculos/vehiculos.js';
 import './vehiculos/trafico.js';
+import './vehiculos/aparcados.js';
 import './vehiculos/danos.js';
 import './vehiculos/conduccion.js';
 import './vehiculos/aviones.js';
 import './personajes/cuerpo.js';
 import './personajes/peatones.js';
+import './personajes/transeuntes.js';
 import './juego/objetos.js';
 import './juego/policia.js';
 import './juego/combate.js';

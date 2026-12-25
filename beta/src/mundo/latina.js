@@ -1,13 +1,17 @@
 /* La Latina: levanta los edificios de contenido/barrio_latina.js con planta y alturas reales.
    La planta viene de datos abiertos; huecos, balcones, portales, tiendas y rótulos son diseño propio con las reglas del barrio. */
+import { ESC, enX, enZ } from '../nucleo/plano.js';
 import { escucha } from '../nucleo/eventos.js';
-import { LATINA_CALLES, LATINA_EDIFICIOS, LATINA_ZONAS } from '../contenido/barrio_latina.js';
+import { CALLES_L, EDIFICIOS_L, ZONAS_L } from '../contenido/barrio_latina.js';
 import { Batch, M, canvasTex, gfx, groundTex, lampMats, matMate, seeded, std } from '../motor/gfx.js';
 import { lampSpots } from '../motor/luces.js';
 import { PIEZAS, matSuelo } from '../motor/pavimentos.js';
 import { city } from './world.js';
 import { EDGES } from './madrid.js';
 import { solids } from '../motor/colisiones.js';
+// el barrio se guarda en coordenadas del plano: aquí crece con la ciudad, pero sus pisos no
+const pt = p => [enX(p[0]), enZ(p[1]), ...p.slice(2)], LATINA_CALLES = CALLES_L.map(([n, c, ...r]) => [n, c.map(pt), ...r]), LATINA_ZONAS = ZONAS_L.map(Z => Z.map(pt));
+const LATINA_EDIFICIOS = EDIFICIOS_L.map(q => { const o = q.slice(); o[3] = q[3].map(A => A.map(pt)); o[8] = q[8].map((v, i) => i % 3 === 0 ? enX(v) : i % 3 === 1 ? enZ(v) : v * ESC); o[9] = q[9].map(([x, z, w, d, ...r]) => [enX(x), enZ(z), w * ESC, d * ESC, ...r]); return o; });
 const PLANTA_BAJA = 3.9, PLANTA = 3.05;
 const altoDe = n => PLANTA_BAJA + (n - 1) * PLANTA;
 const dentroDe = (P, x, z) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
@@ -151,15 +155,15 @@ function farolillos(B) {
   let lado = 1; for (const [, c] of LATINA_CALLES) for (let i = 1; i < c.length; i++) { const [a, b] = [c[i - 1], c[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
     for (let t = 5; t < L - 2; t += 12) { const x = a[0] + dx * t, z = a[1] + dz * t; if (!enLatina(x, z)) continue; lado = -lado; for (const s of [lado, -lado]) { let d = 0; while (d < 6 && libreDe(x - dz * s * d, z + dx * s * d, 0)) d += .1; if (d >= 6 || d < .8 || !enLatina(x - dz * s * d, z + dx * s * d)) continue; const X = x - dz * s * (d - .75), Z = z + dx * s * (d - .75), g = new THREE.BoxGeometry(.05, .05, .8); g.rotateY(Math.atan2(-dz * s, dx * s)); g.translate(X - dz * s * .38, 4.98, Z + dx * s * .38); B.menudo.add(g, '#1d2321'); B.menudo.cyl(X, 4.84, Z, .04, .22, .14, '#1d2321', 6); B.menudo.cyl(X, 4.39, Z, .11, .07, .07, '#1d2321', 6); lampSpots.push([X, Z]); break; } } }
 }
-const ARBOLES_LATINA = [], FUENTE_L = { x: -128, z: 106 };
+const ARBOLES_LATINA = [], FUENTE_L = { x: enX(-128), z: enZ(106) };
 const pilar = (x, z, r, h) => solids.push({ x0: x - r, x1: x + r, z0: z - r, z1: z + r, h });
 function plazuela(B) {
   const m = B.menudo, G = '#b9b0a0', { x, z } = FUENTE_L; ARBOLES_LATINA.length = 0;
   B.suelo.cyl(x, .1, z, 2.3, 2.3, .2, '#d8d0c2', 8); B.pared.cyl(x, .42, z, 1.5, 1.6, .5, G, 8); m.cyl(x, .69, z, 1.3, 1.3, .05, '#4f7f8c', 8); B.pared.cyl(x, 1.4, z, .34, .42, 1.7, G, 8); B.pared.cyl(x, 2.3, z, .5, .4, .16, '#a59c8c', 8); B.pared.ball(x, 2.62, z, .3, .3, .3, G, 8); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { m.box(x + a * .48, 1.5, z + b * .48, .06 + Math.abs(a) * .28, .06, .06 + Math.abs(b) * .28, '#6f5a33'); m.box(x + a * .68, 1.08, z + b * .68, .035, .82, .035, '#cfe6ee'); } pilar(x, z, 1.6, 2.6);
   const r = seeded(88), puestos = [[x, z, 5]], cabe = (X, Z, d) => libreDe(X, Z, 1.9) && puestos.every(p => Math.hypot(p[0] - X, p[1] - Z) > d + p[2]);
-  for (let Z = 84; Z < 220; Z += 7.2) for (let X = -196; X < -58; X += 7.2) { if (!cabe(X, Z, 2.4)) continue; if (aCalle(X, Z) < 2.6 || !libreDe(X, Z, 3)) continue; const arbol = ((X * 5 + Z * 3) / 7.2 | 0) % 3; if (arbol) { ARBOLES_LATINA.push([r() < .3 ? 'amor' : 'platano', X, Z, .62 + r() * .14]); puestos.push([X, Z, 2]); m.box(X, .06, Z, 1.5, .07, 1.5, '#5b4a38'); pilar(X, Z, .3, 4); } else { terraza(X, Z, r); puestos.push([X, Z, 2.4]); } }
+  for (let Z = enZ(84); Z < enZ(220); Z += 7.2) for (let X = enX(-196); X < enX(-58); X += 7.2) { if (!cabe(X, Z, 2.4)) continue; if (aCalle(X, Z) < 2.6 || !libreDe(X, Z, 3)) continue; const arbol = ((X * 5 + Z * 3) / 7.2 | 0) % 3; if (arbol) { ARBOLES_LATINA.push([r() < .3 ? 'amor' : 'platano', X, Z, .62 + r() * .14]); puestos.push([X, Z, 2]); m.box(X, .06, Z, 1.5, .07, 1.5, '#5b4a38'); pilar(X, Z, .3, 4); } else { terraza(X, Z, r); puestos.push([X, Z, 2.4]); } }
   /* farolas de pie donde no llegan los farolillos */
-  for (let Z = 80; Z < 224; Z += 4) for (let X = -198; X < -56; X += 4) if (libreDe(X, Z, 1.3) && puestos.every(p => Math.hypot(p[0] - X, p[1] - Z) > 2.6) && lampSpots.every(l => Math.hypot(l[0] - X, l[1] - Z) > 12) && aCalle(X, Z) > 1.8) { const C = '#27312d'; m.cyl(X, .12, Z, .26, .3, .24, C, 8); m.cyl(X, .5, Z, .13, .2, .6, C, 8); m.cyl(X, 2.5, Z, .055, .085, 3.9, C, 7); m.cyl(X, 4.39, Z, .13, .07, .1, C, 6); m.cyl(X, 4.84, Z, .04, .24, .14, C, 6); lampSpots.push([X, Z]); pilar(X, Z, .2, 4); }
+  for (let Z = enZ(80); Z < enZ(224); Z += 4) for (let X = enX(-198); X < enX(-56); X += 4) if (libreDe(X, Z, 1.3) && puestos.every(p => Math.hypot(p[0] - X, p[1] - Z) > 2.6) && lampSpots.every(l => Math.hypot(l[0] - X, l[1] - Z) > 12) && aCalle(X, Z) > 1.8) { const C = '#27312d'; m.cyl(X, .12, Z, .26, .3, .24, C, 8); m.cyl(X, .5, Z, .13, .2, .6, C, 8); m.cyl(X, 2.5, Z, .055, .085, 3.9, C, 7); m.cyl(X, 4.39, Z, .13, .07, .1, C, 6); m.cyl(X, 4.84, Z, .04, .24, .14, C, 6); lampSpots.push([X, Z]); pilar(X, Z, .2, 4); }
   function terraza(X, Z, r) {
     const c = ['#efe6d2', '#8c2f2f', '#2f5d50'][r() * 3 | 0]; m.cyl(X, 1.35, Z, .035, .035, 2.7, '#5a4030', 5); { const g = new THREE.ConeGeometry(1.75, .6, 8, 1, true); g.translate(X, 2.8, Z); m.add(g, c); } pilar(X, Z, .45, 1);
     for (const a of [.4, 2.5, 4.6]) { const u = X + Math.cos(a) * 1.15, v = Z + Math.sin(a) * 1.15; B.fino.cyl(u, .72, v, .34, .34, .04, '#c9ccc9', 8); B.fino.cyl(u, .36, v, .03, .16, .7, '#6d7072', 5); if (!gfx.low) for (const s of [-.6, .6]) { const U = u - Math.sin(a) * s, W = v + Math.cos(a) * s; B.fino.box(U, .45, W, .38, .04, .38, '#7a5638'); B.fino.box(U - Math.sin(a) * s * .3, .72, W + Math.cos(a) * s * .3, .36, .4, .05, '#7a5638'); for (const q of [-.15, .15]) B.fino.box(U + q, .22, W, .03, .44, .3, '#5a4030'); } }
@@ -182,7 +186,7 @@ const CERCA = [];
 escucha('luces', cam => { const p = cam.position; for (const m of CERCA) { const c = m.geometry.boundingSphere, d = Math.hypot(c.center.x - p.x, c.center.y - p.y, c.center.z - p.z); if (m.userData.cerca) m.visible = d < m.userData.cerca + c.radius; m.renderOrder = Math.min(d / 1000, .4) - .5; } });
 /* callejeo: las calles reales también son camino para la gente y salen en el plano */
 escucha('montar', () => {
-  for (const [name, c] of LATINA_CALLES) { const a = c[0], b = c[c.length - 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 26 || !name) continue; const A = { id: '', x: a[0], z: a[1], rb: 3, adj: [] }, Z = { id: '', x: b[0], z: b[1], rb: 3, adj: [] }, e = { name, hw: 2, a: A, b: Z, len, dx: (b[0] - a[0]) / len, dz: (b[1] - a[1]) / len, ped: 1, estrecha: true }; A.adj.push(e); Z.adj.push(e); EDGES.push(e); }
+  for (const [name, c] of LATINA_CALLES) { const a = c[0], b = c[c.length - 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 26 || !name) continue; const A = { id: '', x: a[0], z: a[1], rb: 3, cl: 3, adj: [] }, Z = { id: '', x: b[0], z: b[1], rb: 3, cl: 3, adj: [] }, e = { name, hw: 2, ac: 2, car: 0, med: 0, ap: 0, a: A, b: Z, len, dx: (b[0] - a[0]) / len, dz: (b[1] - a[1]) / len, ped: 1, estrecha: true }; A.adj.push(e); Z.adj.push(e); EDGES.push(e); }
 });
 
 export { ARBOLES_LATINA, construyeLatina, pisaLatina };

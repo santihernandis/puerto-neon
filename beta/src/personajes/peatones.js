@@ -9,7 +9,7 @@ import { Q } from '../motor/gfx.js';
 import { PLAZAS } from '../mundo/alumbrado.js';
 import { groundH } from '../mundo/world.js';
 import { animatePerson, makePerson } from './persona.js';
-import { EDGES, edgePt, isWater } from '../mundo/madrid.js';
+import { EDGES, andaPor, edgePt, isWater } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
 import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
 import { particle, tracer } from '../motor/efectos.js';
@@ -30,12 +30,19 @@ function makeNPC(x, z, shirt, pants, look) {
 // cuánta gente hay en la calle según la hora
 const gentio = () => Q().peds * (S.time > 1 && S.time < 6 ? .4 : S.time >= 22.5 || S.time <= 1 || S.time < 7.5 ? .65 : 1);
 const aLaVista = (x, z, d) => d < 95 && Math.abs(angDiff(Math.atan2(x - P.x, z - P.z), camYaw)) < .85 && !blockedLine({ x, z }, P);
+// la gente aparece donde se la ve: sobre todo en las calles y plazas que rodean al jugador
+const ALREDEDOR = { x: 1e9, z: 0, calles: [], plazas: [] };
+function alrededor() {
+  if (Math.hypot(ALREDEDOR.x - P.x, ALREDEDOR.z - P.z) < 12) return ALREDEDOR; Object.assign(ALREDEDOR, { x: P.x, z: P.z, calles: [], plazas: PLAZAS.filter(q => Math.hypot(q[0] - P.x, q[1] - P.z) < Q().pfar + Math.max(q[2], q[3])) });
+  for (const e of EDGES) { const t = Math.min(e.len, Math.max(0, (P.x - e.a.x) * e.dx + (P.z - e.a.z) * e.dz)), d = Math.hypot(e.a.x + e.dx * t - P.x, e.a.z + e.dz * t - P.z), R = Q().pfar + 10; if (d < R) { const m = Math.sqrt(R * R - d * d); ALREDEDOR.calles.push([e, Math.max(0, t - m), Math.min(e.len, t + m)]); for (let k = d < 15 ? 3 : d < 45 ? 1 : 0; k > 0; k--) ALREDEDOR.calles.push(ALREDEDOR.calles[ALREDEDOR.calles.length - 1]); } }
+  return ALREDEDOR;
+}
 function spawnPed(far) {
   for (let tries = 0; tries < 50; tries++) {
-    let sitio, x, z; const plz = Math.random() < .3 && pick(PLAZAS);
+    let sitio, x, z; const aqui = alrededor(), plz = Math.random() < .3 && aqui.plazas.length && pick(aqui.plazas);
     if (plz) { x = plz[0] + rand(-plz[2], plz[2]); z = plz[1] + rand(-plz[3], plz[3]); if (enCalzada(x, z)) continue; sitio = { plz }; }
-    else { const e = pick(EDGES), a = e.a.rb || 9, b = e.len - (e.b.rb || 9); if (b - a < 8) continue; const s = e.ped ? 1 : Math.random() < .5 ? 1 : -1, l = e.ped ? rand(-1, 1) * (e.estrecha ? 1.2 : 3) : rand(-1, 1), q = edgePt(e, rand(a, b), e.ped ? l : s * (e.hw + 1.9 + l * .22)); x = q.x; z = q.z; sitio = { e, s, l, dir: Math.random() < .5 ? 1 : -1 }; }
-    const d = Math.hypot(x - P.x, z - P.z); if ((far && (d < 34 || (tries < 40 && aLaVista(x, z, d)))) || d > Q().pfar + 40 || tapado(x, z, .6)) continue;
+    else { const c = aqui.calles.length && pick(aqui.calles); if (!c) return; const e = c[0], a = Math.max(c[1], e.a.cl || 5), b = Math.min(c[2], e.len - (e.b.cl || 5)); if (b - a < 8) continue; const s = e.ped ? 1 : Math.random() < .5 ? 1 : -1, l = rand(-1, 1), q = edgePt(e, rand(a, b), s * andaPor(e, l)); x = q.x; z = q.z; sitio = { e, s, l, dir: Math.random() < .5 ? 1 : -1 }; }
+    const d = Math.hypot(x - P.x, z - P.z); if ((far && (d < 34 || (tries < 40 && aLaVista(x, z, d)))) || d > Q().pfar + 20 || tapado(x, z, .6)) continue;
     const of = eligeOficio(), p = makeNPC(x, z, ...vestir(of)); nace(p, of, sitio); p.a = sitio.e ? Math.atan2(sitio.e.dx * sitio.dir, sitio.e.dz * sitio.dir) : rand(0, 6.28); peds.push(p); return;
   }
 }
@@ -100,4 +107,4 @@ function knock(p, dmg, byPlayer, imp) {
 }
 function ponOUT(v) { return OUT = v; }
 
-export { OUT, PED_COLORS, blastImp, gentio, knock, makeNPC, placeNPC, ponOUT, shotImp, spawnPed, updatePeds, walkTo };
+export { OUT, PED_COLORS, alrededor, blastImp, gentio, knock, makeNPC, placeNPC, ponOUT, shotImp, spawnPed, updatePeds, walkTo };

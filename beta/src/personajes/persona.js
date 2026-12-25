@@ -49,7 +49,7 @@ function makePerson(shirt, pants, hair, look) {
   armL.rotation.z = -.07; armR.rotation.z = .07;
   const hand = joint(0, -.32, elbR), u = g.userData = { legL, legR, armL, armR, kneeL, kneeR, elbL, elbR, torso, hand, woman, hombro: ch + .024 };
   if (!film) { u.neck = joint(0, 1.7, torso); u.neck.position.z = -.012; u.face = id; u.hat = cop ? 'policia' : soldier ? 'casco' : ''; u.head = new THREE.Mesh(headGeo(id, true, 'neutro', u.hat), skinMat); u.head.castShadow = true; u.neck.add(u.head); }
-  g.scale.setScalar(woman ? 1.02 : 1.07); return g;
+  g.scale.setScalar(woman ? .89 : .945); return g;
 }
 /* anda, corre o espera. La fase avanza con el tiempo que pasa, así que cambiar de velocidad no da saltos en las piernas */
 function animatePerson(g, t, speed, aiming) {

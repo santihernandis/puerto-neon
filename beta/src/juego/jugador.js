@@ -89,7 +89,7 @@ escucha('bajar', function exitCar(force) {
     if (!collide(q, .5, 0)) { P.x = p.x; P.z = p.z; ok = true; break; }
   }
   if (!ok) { P.x = c.x; P.z = c.z; }
-  if (c.type === 'lancha' && Math.abs(c.x - 60) < 16 && c.z < 336) { P.x = 60; P.z = clamp(c.z, 290, 320); }
+  if (c.type === 'lancha' && Math.abs(c.x + 82) < 16 && c.z < 452) { P.x = -82; P.z = clamp(c.z, 406, 436); }
   P.y = high ? alt : 0; P.vy = 0; P.air = high; P.a = c.a; if (high && !force) toast('¡Salto! El paracaídas se abre solo');
   if (taxi) { cambia.taxi(null); toast('Turno de taxi terminado'); }
 });

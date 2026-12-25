@@ -45,8 +45,8 @@ function update(dt) {
   if (P.car) { const c = P.car; P.x = c.x; P.z = c.z; P.y = c.y; P.a = c.a; if (c.type === 'moto') poseRider(P.mesh, c); }
   for (const c of [...cars]) if ((c.driver === 'npc' && !c.keep && dist(c, P) > 230) || (c.traffic && !c.driver && !c.used && !P.inside && dist(c, P) > 130)) removeCar(c);
   if (cars.filter(c => c.ai).length < Q().cars && Math.random() < dt * 2) spawnTraffic(true);
-  if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 60) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
-  if (peds.length < gentio() && Math.random() < dt * 2) spawnPed(true);
+  if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 30) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
+  if (peds.length < gentio() && Math.random() < dt * (P.car ? 9 : 4)) spawnPed(true);
   updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); avisa('compañía', dt); updateMetro(dt); updateBanco(dt); updateConserva(dt); avisa('vida', dt); avisa('vecinos', dt); updateFx(dt);
   updateCamera(dt); updateSky(dt);
   const t = target();
@@ -59,7 +59,7 @@ const GARAGE = i => { const p = curbAt('SBE TRI', .28 + i * .09, 1, -1.6); retur
 function parkedCars() {
   const put = (type, key, f, side, col) => { const p = curbAt(key, f, side, -1.5); spawnCar(type, p.x, p.z, p.along + (side > 0 ? 0 : Math.PI), col); };
   put('sedan', 'SBE TRI', .7, -1, '#3a86ff'); put('moto', 'SBE TRI', .6, -1, '#ff4fa3'); put('taxi', 'SOL CAN', .5, 1); put('deportivo', 'COL VEL', .6, -1, '#ffd166'); put('poli', 'TRI QUE', .62, 1); put('furgo', 'TIR LAV', .3, -1); put('moto', 'LAT PTO', .4, 1, '#06d6a0'); put('sedan', 'ATO RSE', .3, 1); put('moto', 'ALC RNE', .6, 1, '#ff8c42');
-  spawnCar('lancha', 67, 312, 0, '#ffffff'); { const b = { x: 212, z: -330 }; spawnCar('heli', b.x + 40, b.z + 12, 0); }
+  spawnCar('lancha', -75, 428, 0, '#ffffff'); { const b = { x: 146, z: -524 }; spawnCar('heli', b.x + 40, b.z + 12, 0); }
   for (const [t, x, z, a, col] of PARKED2) spawnCar(t, x, z, a, col).keep = true;
   S.garage.forEach((type, i) => spawnCar(type, ...GARAGE(i), CAR_TYPES[type].colores ? CAR_TYPES[type].colores[0] : '#c77dff'));
 }

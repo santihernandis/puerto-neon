@@ -1,8 +1,9 @@
 /* Lo que le pasa a una calle con los años: baches con hueco, badenes, parches, grietas, tapas, manchas y pintura gastada. */
+import { SHOPS } from '../contenido/locales.js';
 import { gfx, seeded } from '../motor/gfx.js';
 import { CALCO } from '../motor/pavimentos.js';
 import { HOYOS, convexo, cruces, enOtra, enVia } from './calzada.js';
-import { edgePt } from './madrid.js';
+import { carriles, edgeBy, edgePt, ejeCarril } from './madrid.js';
 const BACHES = [];       // {x, z, dx, dz, hw, lado, h}: franja que cruza la calle (o solo un carril)
 // calcomanía: cuadro n de la lámina, centrada en (t, o) de la calle; trozo = parte del cuadro que se usa
 function calca(b, e, n, t, o, largo, ancho, y, col, trozo, giro) {
@@ -37,14 +38,32 @@ function lomo(b, e, m) {
   const k = CALCO.pintura, U = [[.05, .05], [.2, .05], [.2, .25], [.05, .25]].map(([a, d]) => [(k % 4 + a) / 4, ((k >> 2) + d) / 4]); for (let o = -w + .2; o < w - .5; o += .95) for (const [a, c] of [[0, 1], [3, 2]]) cara(b.calco, [Q(a, o + .02, .012), Q(a, o + .66, .012), Q(c, o + .36, .01), Q(c, o + .32, .01)], '#ffffff', U);
 }
 
+// ejes de todos los carriles de una calle
+const ejes = e => [1, -1].flatMap(d => Array.from({ length: carriles(e, d) }, (_, k) => ejeCarril(e, d, k)));
+/* plazas de aparcamiento: tramos [t0, t1] a cada lado, sin pisar pasos de peatones, badenes, bocacalles ni la puerta del taller */
+const LARGO_AP = 5.8;
+function filasDe(e, s) {
+  if (e['filas' + s]) return e['filas' + s]; const a = e.a.cl + 9, z = e.len - e.b.cl - 9, m = (e.a.cl + e.len - e.b.cl) / 2 + 3, L = [];
+  const sirve = t => { for (const u of [.4, LARGO_AP / 2, LARGO_AP - .4]) { const p = edgePt(e, t + u, s * (e.hw - .5)), q = edgePt(e, t + u, s * (e.hw + 1)); if (enOtra(e, p.x, p.z) || enVia(q.x, q.z) || Math.abs(t + u - m) < 3.6) return false; } return !SHOPS.some(k => { if (!k.drive) return false; const [x, y] = k.at.split(' '); if (edgeBy(x, y) !== e) return false; const c = e.len * (e.a.id === x ? k.f : 1 - k.f); return k.side === s && Math.abs(t + LARGO_AP / 2 - c) < 13; }); };
+  let c = null; for (let t = a; t + LARGO_AP <= z; ) { if (sirve(t)) { if (c && Math.abs(c[1] - t) < .01) c[1] += LARGO_AP; else L.push(c = [t, t + LARGO_AP]); t += LARGO_AP; } else { c = null; t += 1; } } return e['filas' + s] = L;
+}
 const RAYA = ['#ffffff', '#ffffff', '#5c93d6', '#5fb488'];      // borde: blanca, o zona azul y verde de aparcamiento
 function envejece(b, e, i) {
-  const r = seeded(4000 + i * 13), hw = e.hw, a = (e.a.rb || 8) + 3, z = e.len - (e.b.rb || 8) - 3, L = z - a, K = b.calco, azar = (m, n) => m + r() * (n - m), lado = () => r() < .5 ? -1 : 1;
-  for (let t = a + 2; t < z - 2; t += 6) pinta_(K, e, r, t, t + 3, -.06, .06); if (hw > 5) { const c = RAYA[Math.round(e.len) % 4]; for (const s of [-1, 1]) for (let t = a; t < z; t += 3) pinta_(K, e, r, t, Math.min(z, t + 3), s * (hw - .72), s * (hw - .6), c); }
+  const r = seeded(4000 + i * 13), hw = e.hw, a = e.a.cl + 3, z = e.len - e.b.cl - 3, L = z - a, K = b.calco, azar = (m, n) => m + r() * (n - m), lado = () => r() < .5 ? -1 : 1;
+  // eje: doble línea si no hay mediana; entre carriles del mismo sentido, discontinua
+  const larga = (o, c) => { for (let t = a; t < z; t += 3) pinta_(K, e, r, t, Math.min(z, t + 3), o - .06, o + .06, c); }, corta_ = o => { for (let t = a + 2; t < z - 2; t += 7) pinta_(K, e, r, t, t + 2.6, o - .05, o + .05); };
+  if (!e.uni && !e.med) { if (e.car > 1) { larga(-.13); larga(.13); } else corta_(0); }
+  if (e.uni) for (let k = 1; k < e.car; k++) corta_((k - e.car / 2) * e.paso); else for (const s of [-1, 1]) for (let k = 1; k < e.car; k++) corta_(s * (e.med + k * e.paso));
+  if (e.med) for (const s of [-1, 1]) larga(s * (e.med + .18));
+  // aparcamiento en fila: raya del borde y una marca entre plaza y plaza, blanca o de zona azul o verde
+  if (e.ap) { const c = RAYA[Math.round(e.len) % 4]; for (const s of [-1, 1]) for (const [t0, t1] of filasDe(e, s)) { for (let t = t0; t < t1 - .1; t += LARGO_AP) pinta_(K, e, r, t, t + LARGO_AP, s * (hw - e.ap - .06), s * (hw - e.ap + .06), c); for (let t = t0; t < t1 + .1; t += LARGO_AP) pinta_(K, e, r, t - .06, t + .06, s * (hw - e.ap), s * (hw - .3), c); } }
+  else if (!e.ap) for (const s of [-1, 1]) larga(s * (hw - .4));
+  // flechas del sentido único, al entrar
+  if (e.uni && L > 20) for (let k = 0; k < e.car; k++) { const o = (k + .5 - e.car / 2) * e.paso; pinta_(K, e, r, a + 4, a + 6.4, o - .08, o + .08); for (const s of [-1, 1]) for (let j = 0; j < 4; j++) pinta_(K, e, r, a + 6.4 + j * .22, a + 6.75 + j * .22, o + s * (.42 - j * .11), o + s * (.56 - j * .11)); }
   for (const t of cruces(e)) for (let k = -hw + .5; k < hw - .6; k += 1) pinta_(K, e, r, t, t + 3, k, k + .5);
   if (L < 8) return;
   // rodadas: por donde pasan las ruedas, el asfalto está más oscuro y pulido
-  if (!gfx.flat) for (const s of hw > 5 ? [-1, 1] : [1, -1]) for (const o of [-.78, .78]) calca(K, e, 'rodada', (a + z) / 2, s * hw * .46 + o, L, .75, .036, '#ffffff', [.02, .2, .98, .8]);
+  if (!gfx.flat) for (const m of ejes(e)) for (const o of [-.78, .78]) calca(K, e, 'rodada', (a + z) / 2, m + o, L, .75, .036, '#ffffff', [.02, .2, .98, .8]);
   // zanja de una obra, a lo largo o cruzando
   if (r() < .6 && L > 24) { const l = azar(8, Math.min(26, L * .6)), t = azar(a + l / 2, z - l / 2), o = lado() * azar(.8, hw - 1.6); for (let k = 0; k < l; k += 3) calca(K, e, 'zanja', t - l / 2 + k + 1.5, o, 3, .95, .035); }
   if (r() < .4) calca(K, e, 'zanja', azar(a + 2, z - 2), 0, hw * 2 - .7, .8, .0355, '#ffffff', null, 1.5708);
@@ -52,7 +71,7 @@ function envejece(b, e, i) {
   for (let k = 0, n = Math.round(L / 15); k < n; k++) calca(K, e, r() < .72 ? 'grieta' : 'cuarteado', azar(a, z), azar(-hw + 1.2, hw - 1.2), azar(1.6, 3.6), azar(1.2, 2.4), .038, '#ffffff', null, azar(0, 6));
   for (let k = 0, n = Math.round(L / 30) + 1; k < n; k++) { calca(K, e, 'redonda', azar(a, z), lado() * hw * azar(.1, .5), .78, .78, .04, '#9a9a9a', null, azar(0, 6)); if (r() < .5) calca(K, e, 'cuadrada', azar(a, z), lado() * hw * .3, .95, .95, .04, '#9a9a9a'); }
   for (const s of [-1, 1]) for (let t = a + 5 + r() * 8; t < z; t += 27) { const q = edgePt(e, t, s * (hw - .5)); if (!enOtra(e, q.x, q.z)) calca(K, e, 'sumidero', t, s * (hw - .22), .62, .42, .046, '#8f8f8f'); }
-  for (let k = 0, n = Math.round(L / 22); k < n; k++) calca(K, e, 'aceite', azar(a, z), lado() * hw * .46, azar(.8, 1.9), azar(.7, 1.2), .039, '#ffffff', null, azar(0, 6)); if (r() < .3) calca(K, e, 'frenada', r() < .5 ? a + 4 : z - 4, lado() * hw * .46, 6, 2, .0395, '#ffffff', [.02, .02, .98, .98], 1.5708 * 0);
+  for (let k = 0, n = Math.round(L / 22); k < n; k++) calca(K, e, 'aceite', azar(a, z), r() < .5 || !e.ap ? ejes(e)[0] : lado() * (hw - 1), azar(.8, 1.9), azar(.7, 1.2), .039, '#ffffff', null, azar(0, 6)); if (r() < .3) calca(K, e, 'frenada', r() < .5 ? a + 4 : z - 4, ejes(e)[0], 6, 2, .0395, '#ffffff', [.02, .02, .98, .98], 1.5708 * 0);
   // registros de la acera
   const libre = (t, o) => { const q = edgePt(e, t, o); return !enVia(q.x, q.z, .4); };
   for (const s of [-1, 1]) for (let t = a + r() * 14; t < z; t += azar(11, 24)) { const q = r() < .6 ? .4 : .62; const o = s * (hw + azar(.7, 2.3)); if (libre(t, o)) calca(K, e, 'registro', t, o, q, q, .016, '#a2a2a2'); }
@@ -60,7 +79,7 @@ function envejece(b, e, i) {
 function pintaBaches(b, e, a, z) {
   if (z - a < 34) return; const pon = (t, lado, hw, h) => { const p = edgePt(e, t, 0); BACHES.push({ x: p.x, z: p.z, dx: e.dx, dz: e.dz, lado, hw, h }); };
   const m = (a + z) / 2 + 3; pon(m, 0, e.hw, 1); lomo(b, e, m);
-  for (const [f, s] of [[.24, 1], [.78, -1]]) { const t = a + (z - a) * f, l = s * e.hw * .48; if (z - a < 60 && s < 0) continue; pon(t, -l, 1.5, .85); socavon(b, e, t, l, seeded(Math.round(t * 7 + e.len))); }
+  for (const [f, s] of [[.24, 1], [.78, -1]]) { const t = a + (z - a) * f, l = ejes(e)[s > 0 ? 0 : ejes(e).length - 1]; if (z - a < 60 && s < 0) continue; pon(t, -l, 1.5, .85); socavon(b, e, t, l, seeded(Math.round(t * 7 + e.len))); }
 }
 
-export { BACHES, envejece, pintaBaches };
+export { BACHES, LARGO_AP, envejece, filasDe, pintaBaches };

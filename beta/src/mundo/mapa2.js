@@ -1,8 +1,9 @@
 /* Zonas fuera de la ciudad: base militar (este), aeródromo con rampas (oeste) e isla (sur), desplazados al nuevo mapa */
+import { MUDA } from '../nucleo/plano.js';
 import { gfx, lowSeg, seeded } from '../motor/gfx.js';
-const BX = 90, BZ = -132, AX = -342, AZ = -62;      // desplazamiento de la base y del aeródromo
-const BASE = { x0: 522, x1: 794, z0: -96, z1: 194, gate: 60 };
-const ISLAND = { x: 60, z: 430, r: 58 };
+const BX = 90 + MUDA.base[0], BZ = -132 + MUDA.base[1], AX = -342 + MUDA.campo[0], AZ = -62 + MUDA.campo[1];      // desplazamiento de la base y del aeródromo
+const BASE = { x0: 432 + BX, x1: 704 + BX, z0: 36 + BZ, z1: 326 + BZ, gate: 60.5 };
+const ISLAND = { x: -82, z: 546, r: 58 };
 // rampas de salto: centro, dirección, largo, ancho y altura
 const RAMPS = [[-120, 250, 0, 16, 8, 4.2], [-150, 150, Math.PI, 16, 8, 4.2], [-215, 262, Math.PI / 2, 20, 9, 5.5], [-70, 90, -Math.PI / 2, 16, 8, 3.6], [-70, 160, Math.PI, 16, 8, 4]]
   .map(([x, z, a, len, w, h]) => ({ x: x + AX, z: z + AZ, a, len, w, h, s: Math.sin(a), c: Math.cos(a) }));
@@ -19,7 +20,7 @@ const onIsland = (x, z) => Math.hypot(x - ISLAND.x, z - ISLAND.z) < ISLAND.r - 2
 const inBase = (x, z) => x > BASE.x0 && x < BASE.x1 && z > BASE.z0 && z < BASE.z1;
 
 const PARKED2 = [['caza', 500, 262, Math.PI / 2, '#7d8791'], ['caza', 500, 240, Math.PI / 2, '#5d6a5a'], ['tanque', 470, 128, 0, '#5f6b45'], ['tanque', 486, 128, 0, '#5f6b45'], ['helimil', 645, 140, Math.PI, '#4f5b3c'], ['jeep', 452, 172, Math.PI / 2, '#5f6b45'], ['jeep', 452, 214, Math.PI / 2, '#5f6b45'], ['jeep', 600, 122, 0, '#5f6b45']].map(([t, x, z, a, c]) => [t, x + BX, z + BZ, a, c])
-  .concat([['avioneta', -236, 110, 0, '#d9a63a'], ['avioneta', -236, 128, 0, '#c4473d'], ['heli', -222, 150, 0, '#e63946'], ['jeep', -170, 196, 0, '#b08a55'], ['moto', -176, 200, 0, '#e0562f']].map(([t, x, z, a, c]) => [t, x + AX, z + AZ, a, c]), [['lancha', 4, 392, Math.PI, '#e0b44a']]);
+  .concat([['avioneta', -236, 110, 0, '#d9a63a'], ['avioneta', -236, 128, 0, '#c4473d'], ['heli', -222, 150, 0, '#e63946'], ['jeep', -170, 196, 0, '#b08a55'], ['moto', -176, 200, 0, '#e0562f']].map(([t, x, z, a, c]) => [t, x + AX, z + AZ, a, c]), [['lancha', -138, 508, Math.PI, '#e0b44a']]);
 const GUARDS = [[440, 184], [440, 201], [470, 142], [492, 142], [540, 118], [600, 118], [520, 225], [640, 156], [660, 230], [570, 230]].map(([x, z]) => [x + BX, z + BZ]);
 // envoltorio que desplaza lo que se construye
 const shifted = (B, dx, dz) => ({
@@ -98,7 +99,7 @@ function zoneIsland(b, h, q) {
   }
   for (let k = 0; k < 20; k++) { const a = q() * 6.28, d = 14 + q() * 32, x = ISLAND.x + Math.cos(a) * d, z = ISLAND.z + Math.sin(a) * d; if (Math.hypot(x - X, z - Z + 14) > 11 && Math.hypot(x - X, z - Z + 50) > 9) h.tree(x, z, k % 4 !== 0); }
   slab(X, .9, Z - 14, 9, 3, 6, '#8d6a48', true); { const g = new THREE.ConeGeometry(8, 3, 4); g.rotateY(Math.PI / 4); g.scale(1, 1, .75); leaves.add(g, '#c2a25a', new THREE.Matrix4().makeTranslation(X, 5.3, Z - 14)); } props.box(X, 2.1, Z - 10.94, 1.4, 2.4, .1, '#3a2a1c');
-  for (let z = 382; z < 404; z += .8) wood.box(16, .05, z, 4, .14, .74, '#8d6a4b');
+  for (let z = 498; z < 520; z += .8) wood.box(-126, .05, z, 4, .14, .74, '#8d6a4b');
   for (let k = 0; k < 14; k++) { const a = q() * 6.28, g = new THREE.IcosahedronGeometry(1 + q() * 1.6, 0); g.translate(ISLAND.x + Math.cos(a) * (ISLAND.r - 3), -.1, ISLAND.z + Math.sin(a) * (ISLAND.r - 3)); props.add(g, '#77736b'); }
 }
 

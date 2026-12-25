@@ -10,7 +10,7 @@ function addSolid(x0, x1, z0, z1, h) { solids.push({ x0, x1, z0, z1, h, r: null,
 // altura del suelo: las aceras y parques están un poco más altas que la calzada
 function groundH(x, z) {
   const r = rampH(x, z); if (r) return r;
-  return z > 360 && Math.hypot(x - ISLAND.x, z - ISLAND.z) < ISLAND.r + 8 ? islandH(x, z) : 0;
+  return z > 470 && Math.hypot(x - ISLAND.x, z - ISLAND.z) < ISLAND.r + 8 ? islandH(x, z) : 0;
 }
 
 function signTex(text, color) {

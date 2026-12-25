@@ -4,7 +4,7 @@ import { Batch, M, partsMat } from '../motor/gfx.js';
 import { lampSpots } from '../motor/luces.js';
 import { EDGES, edgePt, isWater, nearestEdge } from './madrid.js';
 import { near } from '../motor/colisiones.js';
-const PLAZAS = [[-4, -14, 28, 6], [-74, 50, 22, 14], [-160, -190, 22, 11], [344, 30, 26, 6], [344, 120, 28, 30], [-256, -86, 22, 9], [-222, -22, 5, 30], [306, -246, 14, 14]];
+const PLAZAS = [[-178, -50.5, 42, 9], [-283, 45.5, 33, 21], [-412, -314.5, 33, 16.5], [344, 30, 26, 6], [344, 120, 28, 30], [-556, -158.5, 33, 13.5], [-505, -62.5, 7.5, 45], [287, -398.5, 21, 21]];
 // pie, brazo hacia (hx, hz) y farolillo colgado: el brazo sigue la calle aunque vaya en diagonal
 function farola(props, px, pz, hx, hz) {
   const C = '#27312d', L = Math.hypot(hx - px, hz - pz), a = Math.atan2(hx - px, hz - pz);
