@@ -39,7 +39,7 @@ function startRag(mesh, imp, opt) {
   const L = r.scale, full = { hf: .91, sw: .61, hd: 1.8, kk: 1 };
   r.spacers = SPACERS.map(([a, b, f]) => [p[a], p[b], f * L * (b[0] === 'f' && a[0] === 'h' && a !== 'hd' ? full.hf : a === 'hd' && b[0] === 'f' ? full.hd * .55 : a[0] === 's' ? full.sw : 1)]);
   rags.push(r);
-  if (rags.length > 14) { const i = rags.findIndex(x => !x.player); dropRag(i); }
+  if (rags.length > 14) { const i = rags.findIndex(x => !x.player); if (i >= 0) dropRag(i); }
   return r;
 }
 function dropRag(i) { const r = rags[i]; if (!r.player) scene.remove(r.mesh); if (r.pool) scene.remove(r.pool); rags.splice(i, 1); }
@@ -87,6 +87,7 @@ function poseRag(r) {
 function updateRags(dt) {
   for (let i = rags.length - 1; i >= 0; i--) {
     const r = rags[i]; r.t += dt;
+    if (r.vivo && r.t > 4) { dropRag(i); continue; }      // ya debería haberse levantado: su dueño ha desaparecido
     if (!r.player && (r.t > r.life || (r.t > 6 && dist(r.p.hL, P) > 130 && !P.inside))) { dropRag(i); continue; }
     if (!r.rest) {
       r.acc += dt; let m = 0, n = 0;

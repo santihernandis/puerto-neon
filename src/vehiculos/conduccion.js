@@ -56,7 +56,7 @@ function driveCar(c, dt) {
     c.v = c.v > t.max * sick ? Math.max(t.max * sick, c.v - 26 * dt) : Math.max(c.v, -10);
     const hand = input.c && c.type !== 'lancha';
     if (hand) c.v -= c.v * 1.3 * dt;
-    if (Math.abs(c.v) > .6 && c.type !== 'lancha') c.v -= clamp(pendiente(c.x, c.z, Math.sin(c.a), Math.cos(c.a), 2), -.5, .5) * 7 * dt;      // cuesta arriba cuesta; cuesta abajo se lanza
+    if (Math.abs(c.v) > .6 && c.type !== 'lancha') c.v -= clamp(pendiente(c.x, c.z, Math.sin(c.a), Math.cos(c.a), 2), -.5, .5) * 9.8 * dt;      // cuesta arriba cuesta; cuesta abajo se lanza
     conduce(c, dt, clamp(input.x + (c.tira || 0) * Math.min(1, Math.abs(c.v) / 12), -1, 1), hand); if (c.type === 'moto' && Math.abs(c.vs) > 11) return fallOff(Math.abs(c.v));      // si la moto se va de lado, al suelo
     if (c.type === 'lancha') {
       c.mesh.rotation.x = -Math.abs(c.v) * .004;
