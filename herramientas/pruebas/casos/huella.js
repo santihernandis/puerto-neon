@@ -7,7 +7,7 @@ const FUERA = `(() => { let s = 12345; Math.random = () => (s = (s * 16807) % 21
 // el Retiro se está rehaciendo a propósito: lo que cae dentro no cuenta; fuera, los vértices deben ser los mismos
 const ZONA = process.env.ZONA === '' ? null : [299.5, 388.5, -84.5, 202.5];
 // monumentos con modelo nuevo: cambia lo que se ve, pero sus choques sí se comparan
-const MONUMENTOS = [[224, 262, -61, -26], [197.5, 212.5, -77.5, -62.5], [282, 298, -103, -87], [-38, -2, 12, 30], [-21, -15, -16, -12], [17, 23, -18.5, -13.5], [-9, 17, -141, -117], [-87, -61, -99, -70], [74.5, 91.5, -74, -57], [-300, -231, -61, 82], [-231, -214.2, -53, 81.8]];
+const MONUMENTOS = [[224, 262, -61, -26], [197.5, 212.5, -77.5, -62.5], [282, 298, -103, -87], [-38, -2, 12, 30], [-21, -15, -16, -12], [17, 23, -18.5, -13.5], [-9, 17, -141, -117], [-87, -61, -99, -70], [74.5, 91.5, -74, -57], [-300, -231, -61, 82], [-231, -214.2, -53, 81.8], [-109.5, -38.5, 21.5, 78.5], [-144, -118, 36, 60]];
 // casas retiradas y estatuas nuevas delante del palacio: aquí los choques cambian a propósito
 const PLAZA_R = [[-231, -214, -53, 82], [-253, -234, 12.1, 45.9]];
 const MUNDO = `(() => { const Z = ${JSON.stringify(ZONA)}, en = (x, z, q) => x > q[0] && x < q[1] && z > q[2] && z < q[3], parque = (x, z) => Z && en(x, z, Z), dentro = (x, z) => Z && (en(x, z, Z) || ${JSON.stringify(MONUMENTOS)}.some(q => en(x, z, q))), mez = (a, v) => { v = Math.round(v * 1000) | 0; for (let i = 0; i < 4; i++) { a = Math.imul(a ^ (v & 255), 16777619); v >>= 8; } return a; }, txt = (a, t) => { for (const c of String(t)) a = Math.imul(a ^ c.charCodeAt(0), 16777619); return a; };
@@ -19,7 +19,7 @@ const SIMULA = `(() => { const r = []; semilla(99); paused = false; const nota =
   const u = n => { for (let i = 0; i < n; i++) { update(1 / 30); if (i % 10 === 0) updateHud(1); } }; skipTalk(); u(150); nota('calle'); input.y = -1; u(150); input.y = 0; nota('andar');
   const c = spawnCar('sedan', P.x + 3, P.z, 1); enterCar(c); input.a = true; u(200); input.a = false; nota('coche'); crime(50); u(300); nota('policia'); if (P.car) exitCar(true); clearWanted(); S.hp = 100; P.dead = 0; explode(spawnCar('sedan', P.x + 25, P.z, 0)); u(90); nota('explosion'); hurt(17); u(5); nota('herido'); return r; })()`;
 const FOTO = (x, y, z, a, b, c, h, dentro) => `(() => { paused = true; semilla(5); P.invul = 1; S.time = ${h}; ${dentro || ''} camera.fov = 60; camera.updateProjectionMatrix(); for (let i = 0; i < 2; i++) { camera.position.set(${x}, ${y}, ${z}); camera.lookAt(${a}, ${b}, ${c}); updateGfx(scene, camera, S.time, 1, ${x}, ${z}, false); renderer.render(scene, camera); } return renderer.domElement.toDataURL('image/png'); })()`;
-const VISTAS = { sol: FOTO(26, 6, -4, 75, 4, -25, 12), malasana: FOTO(-40, 40, -165, -40, 0, -260, 18.8), noche: FOTO(120, 5, 30, 160, 3, 0, 23), alto: FOTO(20, 170, 262, 20, 0, 190, 10) };
+const VISTAS = { sol: FOTO(26, 6, -4, 75, 4, -25, 12), malasana: FOTO(-40, 40, -165, -40, 0, -260, 18.8), noche: FOTO(120, 5, 30, 160, 3, 0, 23), alto: FOTO(50, 160, 275, 50, 0, 215, 10) };
 async function mira(raiz, calidad) {
   const b = await chromium.launch({ args: ARGS }), p = await b.newPage({ viewport: { width: 480, height: 270 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(FUERA); await p.addInitScript(q => localStorage.setItem('puertoNeonGfx', q), calidad); // three.js gasta azar con cada objeto que crea: sin esto, añadir un banco cambiaría el tráfico de toda la ciudad

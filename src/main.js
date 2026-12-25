@@ -28,6 +28,7 @@ import './mundo/cibeles.js';
 import './mundo/puerta.js';
 import './mundo/sol.js';
 import './mundo/palacio_real.js';
+import './mundo/mayor.js';
 import './mundo/arboleda.js';
 import './mundo/aire.js';
 import './mundo/sombras.js';

@@ -13,6 +13,7 @@ import { construyeCibeles } from './cibeles.js';
 import { construyePuerta } from './puerta.js';
 import { construyeSol } from './sol.js';
 import { construyePalacioReal, despejado } from './palacio_real.js';
+import { construyeMayor } from './mayor.js';
 import { plantaRetiro } from './arboleda.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
 import { solids } from '../motor/colisiones.js';
@@ -300,15 +301,15 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   disc(marks, 0, -1, .05, .9, .06, 1, '#c79a3a', 16); F = fr('solPlaza'); pave('solPlaza', '#d9cdb9'); sinDibujo(() => { horse(F, -14, 0, 3.4, '#6b5a3a'); F.box(24, .8, -2, 3.4, 1.6, 2.2, GRAN).solid(24, -2, 3.6, 2.4, 4); { const G = '#5d5037'; F.cyl(24.6, 3, -2, .2, .16, 3, '#5a4630', 7).ball(24.6, 5, -2, 1.1, .9, 1.1, '#54683a', 9).ball(23.4, 2.6, -2, .55, .8, .5, G, 9).ball(23.6, 3.7, -2, .38, .4, .36, G, 8).box(24, 3.3, -1.8, .9, .22, .22, G); } }); construyeSol();
   addSign('VERMUT LA GATA', '#ffd166', 12, 26, -26, 16, 0); { const f = frame(5, -23, 0); f.cyl(0, .5, 0, 2.6, 2.6, 1, STONE, 18).cyl(0, 1.02, 0, 2.2, 2.2, .05, '#4a93a8', 18).cyl(0, 1.4, 0, .3, .2, 1.4, STONE, 8).solid(0, 0, 4.6, 4.6, 1.4); }
   /* Plaza Mayor */
-  F = fr('plazaMayor'); pave('plazaMayor', '#c9bba6'); horse(F, 0, 0, 3, '#5a5f55');
+  F = fr('plazaMayor'); pave('plazaMayor', '#c9bba6'); sinDibujo(() => { horse(F, 0, 0, 3, '#5a5f55');
   for (const [u, v, w, d, front] of [[-20.5, 22.5, 27, 9, 's'], [20.5, 22.5, 27, 9, 's'], [-20.5, -22.5, 27, 9, 'n'], [20.5, -22.5, 27, 9, 'n'], [-29.5, 0, 9, 35.9, 0], [29.5, 0, 9, 35.9, 0]]) {
     const p = F.pt(u, v), o = obb(p[0], p[1], w / 2, d / 2, F.ang + (front === 's' ? Math.PI : 0)); building(o, 15, { style: 4, tint: '#d2694c', place: true, noShop: false }); const n = Math.round((front ? w : d) / 3.4);
     for (let i = 0; i <= n; i++) front ? F.box(u - w / 2 + w * i / n, 2.1, v - Math.sign(v) * 5.2, .55, 4.2, .55, STONE) : F.box(u - Math.sign(u) * 5.2, 2.1, -d / 2 + d * i / n, .55, 4.2, .55, STONE); if (front) for (const s of [-1, 1]) { const g = new THREE.ConeGeometry(2.6, 6, 4); g.rotateY(.785); g.translate(u + s * 9, 20.5, v); F.add(leaves, g, '#4b4f58'); }
   }
   for (const v of [22.5, -22.5]) { F.box(0, 11, v, 14.2, 8, 8.6, '#d2694c').box(0, 6.8, v, 14.2, .5, 9, STONE); }
-  for (let k = 0; k < 6; k++) { const u = -16 + (k % 3) * 16, v = k < 3 ? 12 : -12; F.cyl(u, 1.3, v, .05, .05, 2.6, '#eee', 6); const g = new THREE.ConeGeometry(1.9, .7, 8, 1, true); g.translate(u, 2.7, v); F.add(leaves, g, ['#f4efe2', '#b3392f'][k % 2]); F.cyl(u, .7, v, .7, .7, .08, '#ddd', 12); }
+  for (let k = 0; k < 6; k++) { const u = -16 + (k % 3) * 16, v = k < 3 ? 12 : -12; F.cyl(u, 1.3, v, .05, .05, 2.6, '#eee', 6); const g = new THREE.ConeGeometry(1.9, .7, 8, 1, true); g.translate(u, 2.7, v); F.add(leaves, g, ['#f4efe2', '#b3392f'][k % 2]); F.cyl(u, .7, v, .7, .7, .08, '#ddd', 12); } });
   /* Mercado */
-  F = fr('mercado'); F.box(0, .3, 0, 21, .6, 19, GRAN).solid(0, 0, 21, 19, 9); for (let i = 0; i <= 8; i++) for (const v of [9.3, -9.3]) F.cyl(-10 + i * 2.5, 3.2, v, .16, .16, 5.4, '#23382f', 8); for (const u of [-10, 10]) for (let i = 0; i <= 6; i++) F.cyl(u, 3.2, -9.3 + i * 3.1, .16, .16, 5.4, '#23382f', 8); F.box(0, 3, 0, 19.6, 5, 18, '#6c8d8f').box(0, 6, 0, 21.4, .5, 19.4, '#23382f').gable(0, 6.2, 0, 21.6, 3.4, 19.6, '#9c5338'); door(F, 9.5, { id: 'mercado', name: 'Mercado de San Miguel', icon: 'm', color: '#7dd87d' });
+  F = fr('mercado'); sinDibujo(() => { F.box(0, .3, 0, 21, .6, 19, GRAN).solid(0, 0, 21, 19, 9); for (let i = 0; i <= 8; i++) for (const v of [9.3, -9.3]) F.cyl(-10 + i * 2.5, 3.2, v, .16, .16, 5.4, '#23382f', 8); for (const u of [-10, 10]) for (let i = 0; i <= 6; i++) F.cyl(u, 3.2, -9.3 + i * 3.1, .16, .16, 5.4, '#23382f', 8); F.box(0, 3, 0, 19.6, 5, 18, '#6c8d8f').box(0, 6, 0, 21.4, .5, 19.4, '#23382f').gable(0, 6.2, 0, 21.6, 3.4, 19.6, '#9c5338'); }); construyeMayor({ b: B.shops, n: LOCALES.length }); door(F, 9.5, { id: 'mercado', name: 'Mercado de San Miguel', icon: 'm', color: '#7dd87d' });
   /* Cibeles: palacio, fuente y banco */
   sinDibujo(() => { building(box('cibeles'), 14, { style: 3, tint: '#f4efe4', place: true, noShop: true, flat: true }); fountain(NODES.CIB, 6.4, () => 0); }); construyeCibeles();
   F = fr('bancoV'); building(box('bancoV'), 15, { style: 3, tint: '#e6dcc8', place: true, noShop: true, flat: true }); F.columns(8, -12, 12, 1, 17, .55, 10, STONE).box(0, 11.6, 16.8, 27, 1.2, 2.4, STONE).gable(0, 12.2, 16, 27, 3, 5, STONE).dome(0, 15.4, 0, 6, 5, '#5b6b66'); door(F, 16, { id: 'banco', name: 'Banco de la Villa', icon: 'B', color: '#8dff9a' }, true); F.sign('BANCO DE LA VILLA', '#8dff9a', 0, 11.6, 18.1, 12);

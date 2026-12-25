@@ -87,4 +87,4 @@ function construyePalacioReal() {
 }
 escucha('luces', cam => { const p = cam.position; for (const [m, d] of REAL.menudo) { const s = m.geometry.boundingSphere, c = s.center; m.visible = Math.hypot(p.x - c.x, p.z - c.z) < (gfx.low ? d * .6 : d) + s.radius * .5; } });
 
-export { construyePalacioReal, despejado };
+export { construyePalacioReal, despejado, figuraOficio };
