@@ -12,7 +12,8 @@ const HUECOS = [      // [x, y, ancho, alto, medio punto] en una casilla de 256,
   [[62, 66, 132, 190, 1]], [[78, 62, 100, 166, 0]], [[46, 66, 70, 140, 1], [140, 66, 70, 140, 1]], [[92, 34, 72, 206, 1]], [[50, 30, 156, 226, 1]],
 ];
 function hueco(g, [x, y, w, h, arco], m) { const r = arco ? w / 2 : 0; g.beginPath(); g.moveTo(x - m, y + h + (m ? 4 : 0)); g.lineTo(x - m, y + r); if (arco) g.arc(x + r, y + r, r + m, Math.PI, 0); else { g.lineTo(x - m, y - m); g.lineTo(x + w + m, y - m); } g.lineTo(x + w + m, y + h + (m ? 4 : 0)); g.closePath(); }
-const laminaVanos = luz => canvasTex(256 * CELDAS, 256, (g, W, H) => {
+const LAMINAS_V = [];
+const laminaVanos = luz => LAMINAS_V[luz ? 1 : 0] || (LAMINAS_V[luz ? 1 : 0] = canvasTex(256 * CELDAS, 256, (g, W, H) => {
   g.fillStyle = luz ? '#000' : '#f6f3ec'; g.fillRect(0, 0, W, H);
   if (!luz) { g.strokeStyle = 'rgba(120,105,80,.28)'; g.lineWidth = 2; for (let y = 0; y < H; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x = (y / 32 % 2) * 32; x < W; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke(); } } }
   HUECOS.forEach((l, c) => { g.save(); g.translate(c * 256, 0); for (const q of l) { const [x, y, w, h, a] = q, r = a ? w / 2 : 0;
@@ -21,7 +22,7 @@ const laminaVanos = luz => canvasTex(256 * CELDAS, 256, (g, W, H) => {
     g.fillStyle = luz ? '#000' : c === 4 ? '#5b4028' : '#e9e2d2'; const n = c === 0 || c === 4 ? 3 : 2; for (let i = 1; i < n; i++) g.fillRect(x + w * i / n - 3, y, 6, h); for (let k = y + r; k < y + h; k += 46) g.fillRect(x, k - 2.5, w, 5); if (c === 4) { g.fillRect(x, y + 98, w, h); if (!luz) { g.strokeStyle = '#c9a045'; g.lineWidth = 3; for (let i = 0; i < 3; i++) g.strokeRect(x + 9 + i * 52, y + 110, 34, 104); } } g.restore();
     if (!luz && c && c < 3) { g.fillStyle = '#fffaf0'; g.fillRect(x - 18, y + h, w + 36, 11); g.fillStyle = 'rgba(90,75,50,.5)'; g.fillRect(x - 18, y + h + 11, w + 36, 5); }
     if (!luz && c === 1) { g.fillStyle = '#8b7c62'; g.beginPath(); g.moveTo(x - 24, y - 18); g.lineTo(x + w / 2, y - 52); g.lineTo(x + w + 24, y - 18); g.fill(); g.fillStyle = '#fffaf0'; g.beginPath(); g.moveTo(x - 14, y - 21); g.lineTo(x + w / 2, y - 45); g.lineTo(x + w + 14, y - 21); g.fill(); } } g.restore(); });
-}, true);
+}, true));
 
 /* ---------- palacio ---------- */
 function palacio(B) {
@@ -112,4 +113,4 @@ function construyeCibeles() {
 }
 escucha('luces', cam => { if (!CIBELES.gotas) return; const d = Math.hypot(cam.position.x - FUENTE_C.x, cam.position.z - FUENTE_C.z); CIBELES.gotas.visible = d < (gfx.low ? 60 : 130); for (const m of CIBELES.menudo) m.visible = d < (gfx.low ? 50 : 70); for (const m of CIBELES.balaustres) m.visible = d < 90; });
 
-export { construyeCibeles };
+export { CELDAS, construyeCibeles, laminaVanos };

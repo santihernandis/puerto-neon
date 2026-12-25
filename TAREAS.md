@@ -16,7 +16,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 2. **Monumentos**: rehacer el modelado de todos con el mismo espíritu. Versiones propias y reducidas, sin copiar rótulos ni marcas. Una parte por ronda, empezando por los más visibles:
    - [x] Plaza de la Cibeles: la fuente y el palacio (diseños propios)
    - [x] Puerta de Alcalá y su glorieta (diseño propio, con nido de cigüeñas)
-   - [ ] Sol y Gran Vía: edificio del reloj, estatua ecuestre y torres de la Gran Vía
+   - [x] Sol y Gran Vía: edificio del reloj, estatua ecuestre y torres de la Gran Vía
    - [ ] Palacio Real y catedral de la Almudena
    - [ ] Plaza Mayor y mercado de San Miguel
    - [ ] Museo del Prado y estación de Atocha

@@ -272,7 +272,7 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
   sun.target.position.set(fx, 0, fz); sun.position.set(fx + sv.x * 200, sv.y * 200, fz + sv.z * 200); sun.target.updateMatrixWorld();
   for (const [m, o, k] of lampMats) { if (k) { m.emissiveIntensity = n * o; if (m.userData.low) m.userData.low.emissiveIntensity = n * o; } else { m.opacity = n * o; m.visible = n > .02; } }
   waterNormal.offset.set(t * .012, t * .02);
-  if (!inside) { hemi.intensity *= 1 - n * .3; sun.intensity *= 1 - n * .35; } avisa('luces', camera, t, inside);
+  if (!inside) { hemi.intensity *= 1 - n * .3; sun.intensity *= 1 - n * .35; } avisa('luces', camera, t, inside, h);
 }
 
 scene.add(hemi, sun, sun.target, skyDome);
