@@ -23,7 +23,7 @@ function context() {
     return { label: isAir(P.car) && P.car.y > 6 ? 'Saltar en paracaídas' : 'Salir', run: () => exitCar() };
   }
   if (P.stun > 0 || ASALTO.on) return null;
-  if (P.air && !P.borde && !P.inside) return P.chute || P.y < 3 ? null : { label: 'Abrir paracaídas', run: abreParacaidas };
+  if (P.air && P.y >= 3 && !P.borde && !P.inside) return P.chute ? null : { label: 'Abrir paracaídas', run: abreParacaidas };
   if (P.inside) {
     const r = P.inside; if (r.contexto) return r.contexto();
     if (P.z > r.oz + r.D / 2 - 2.2 && Math.abs(P.x - r.ox) < 2.5) return { label: 'Salir a la calle', run: leave };

@@ -4,6 +4,8 @@ import { Batch, M, blobMat, bx, glassMat, paint, partsMat, smooth } from '../mot
 import { CROMO_C, Malla, NEGRO_C, POR_DEFECTO, chapa, detalles, habitaculo, parche, superficie } from './carroceria.js';
 import { ruedaCoche } from './ruedas.js';
 import { jeepParts, jetParts, propParts, tankParts } from './modelos_militares.js';
+import { heliParts, montaRotores } from './modelos_helicopteros.js';
+import { reactorParts } from './modelos_aviones.js';
 /* ---------- vehículos ---------- */
 
 // rueda con neumático, llanta de radios y disco; el eje va en X
@@ -96,19 +98,8 @@ function boatParts() {
   l.box(-.2, .85, 3.2, .1, .06, .06, '#e01020'); l.box(.2, .85, 3.2, .1, .06, .06, '#18c060');
   return partCache.lancha = { paint: p.geo(), glass: gl.geo(), parts: d.geo(), lights: l.geo(), wheels: [] };
 }
-function heliParts() {
-  if (partCache.heli) return partCache.heli;
-  const p = new Batch(), d = new Batch(), gl = new Batch(), l = new Batch();
-  p.ball(0, 1.65, 0, 1.15, 1.05, 2, '#fff', 20); p.ball(0, 2.55, -.5, .55, .35, 1.1, '#fff', 14); const t = new THREE.CylinderGeometry(.14, .5, 4.2, 14); t.rotateX(-Math.PI / 2); t.translate(0, 2, -3.4); p.add(t, '#fff');
-  p.add(sidePart(s => poly(s, [[-5.1, 1.9], [-5.9, 3.2], [-5.4, 3.2], [-4.6, 2]]), .12, .03, () => 1), '#fff'); p.box(0, 2.05, -4.7, 1.9, .07, .45, '#fff');
-  gl.ball(0, 1.75, .55, 1.06, .93, 1.62, '#fff', 20); d.box(0, 2.1, 1.35, .05, 1.1, 1.5, '#1a1b1d'); d.box(0, 1.35, .3, 2.34, .06, 2.4, '#e8e4dc');
-  for (const s of [-1, 1]) { d.cyl(s * 1.15, .08, .1, .06, .06, 3.8, '#3a3c40', 8, 'z'); for (const z of [-.8, 1]) { const g = new THREE.CylinderGeometry(.045, .045, 1, 6); g.rotateZ(s * .5); g.translate(s * .93, .5, z); d.add(g, '#3a3c40'); } }
-  d.cyl(0, 3, -.3, .09, .09, .5, '#55585c', 10); d.cyl(.16, 2.6, -5.35, .06, .06, .2, '#333', 8, 'x'); d.box(.24, 2.6, -5.35, .03, 1.5, .12, '#26282b'); d.box(.24, 2.6, -5.35, .03, .12, 1.5, '#26282b');
-  l.ball(0, .7, 1.2, .13, .1, .13, '#fff4d8', 8); l.ball(0, 3.25, -5.65, .07, .07, .07, '#e01020', 6);
-  return partCache.heli = { paint: p.geo(), glass: gl.geo(), parts: d.geo(), lights: l.geo(), wheels: [] };
-}
 function makeCar(type, color) {
-  const g = new THREE.Group(), u = g.userData, P = type === 'moto' ? bikeParts() : type === 'lancha' ? boatParts() : CAR_TYPES[type].heli ? heliParts() : type === 'tanque' ? tankParts() : type === 'caza' ? jetParts() : type === 'avioneta' ? propParts() : type === 'jeep' ? jeepParts() : carParts(type);
+  const g = new THREE.Group(), u = g.userData, P = type === 'moto' ? bikeParts() : type === 'lancha' ? boatParts() : CAR_TYPES[type].heli ? heliParts(type) : type === 'tanque' ? tankParts() : type === 'caza' ? jetParts() : type === 'avioneta' ? propParts() : type === 'reactor' ? reactorParts() : type === 'jeep' ? jeepParts() : carParts(type);
   separaLuces(P); const add = (geo, m, cast) => { const o = new THREE.Mesh(geo, m); o.castShadow = !!cast; o.receiveShadow = !!cast; g.add(o); return o; };
   u.paint = add(P.paint, paint(color), true); u.glass = add(P.glass, M(glassMat), true); u.detail = [add(P.parts, M(partsMat), true)]; u.fx = [add(P.lights, lightMat)]; u.focos = P.focos; if (P.atras) { u.atras = add(P.atras, MAT_PILOTO[0]); u.nivel = 0; u.fx.push(u.atras); }
   const rr = P.rueda ? P.rueda[1] : P.bike ? .4 : .42, gr = x => P.bike ? bikeWheel : P.rueda ? ruedaCoche(...P.rueda, Math.sign(x)) : carWheel;
@@ -120,7 +111,7 @@ function makeCar(type, color) {
     const b = add(blobGeo, blobMat); b.scale.set(P.bike ? 1.5 : P.turret ? 6 : P.ancho ? P.ancho * 1.68 : 3.3, 1, P.bike ? 3.4 : P.turret ? 9.5 : P.largo ? P.largo * 2.76 : 6.4); b.position.y = .035; b.renderOrder = 1;
   }
   if (type === 'poli') { const y = CAR_TYPES.poli.m.roof + .12; u.red = bx(g, -.33, y, -.3, .5, .12, .22, new THREE.MeshBasicMaterial({ color: 0xff1020, toneMapped: false })); u.blue = bx(g, .33, y, -.3, .5, .12, .22, new THREE.MeshBasicMaterial({ color: 0x1040ff, toneMapped: false })); u.fx.push(u.red, u.blue); u.red.castShadow = u.blue.castShadow = false; }
-  if (CAR_TYPES[type].heli) { const r = new THREE.Group(); r.position.set(0, 3.25, -.3); for (let k = 0; k < 2; k++) { const b = bx(r, 0, 0, 0, 9.4, .04, .3, '#26282b'); b.rotation.y = k * Math.PI / 2; } bx(r, 0, 0, 0, .5, .14, .5, '#55585c'); g.add(r); u.rotor = r; }
+  if (P.giran) montaRotores(g, P.giran, M(partsMat));
   return g;
 }
 

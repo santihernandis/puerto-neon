@@ -18,10 +18,10 @@ import { despejado } from './palacio_real.js';
 import { construyeConservatorio } from './conservatorio.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
 import { solids } from '../motor/colisiones.js';
-const WORLD = { x0: -1040, x1: 900, z0: -640, z1: 640 };
+const WORLD = { x0: -1790, x1: 900, z0: -640, z1: 640 };
 // tierra firme: rectángulos de esquinas redondeadas {centro, medias, radio}
 const CITY = { x: -85.75, z: -70, hw: 603, hd: 477, r: 165 };
-const LANDS = [CITY, { x: -524 + MUDA.campo[0], z: 72 + MUDA.campo[1], hw: 134, hd: 134, r: 40, green: true }, { x: 659 + MUDA.base[0], z: 49 + MUDA.base[1], hw: 153, hd: 162, r: 26, green: true }];
+const LANDS = [CITY, { x: -1232, z: -117, hw: 500, hd: 370, r: 60, green: true }, { x: 659 + MUDA.base[0], z: 49 + MUDA.base[1], hw: 153, hd: 162, r: 26, green: true }];
 const BRIDGES = [{ x0: -745, x1: -678, z0: 157.5, z1: 173.5 }, { x0: 507, x1: 576, z0: 52.5, z1: 68.5 }];
 const PIER = { x0: -86, x1: -78, z0: 402, z1: 438 }, LAKE = { x: 344, z: -22, hw: 26, hd: 17 };
 const landDist = (l, x, z) => { const a = Math.abs(x - l.x) - l.hw + l.r, b = Math.abs(z - l.z) - l.hd + l.r; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - l.r; };

@@ -1,5 +1,5 @@
 /* Lo que ocupa cada vehículo en planta: una caja girada con sus medidas. Con ella chocan los coches entre sí, sin círculos que se tocan antes de tiempo. */
-const MEDIDAS = { moto: [.34, 1.1], lancha: [1.25, 3.2], heli: [1.15, 2.4], helimil: [1.3, 3], tanque: [1.8, 3.4], jeep: [.98, 2.1], caza: [2.6, 6], avioneta: [2.4, 3.4] };
+const MEDIDAS = { moto: [.34, 1.1], lancha: [1.25, 3.2], heli: [1.15, 2.4], helimil: [1.3, 3], helicarga: [1.6, 5.2], tanque: [1.8, 3.4], jeep: [.98, 2.1], caza: [2.6, 6], avioneta: [2.4, 3.4], reactor: [2.2, 18] };
 const medidas = c => c.caja_ || (c.caja_ = c.t.m ? [c.t.m.W ? c.t.m.W / 2 : .91, c.t.m.L || 2.2] : MEDIDAS[c.type] || [.92, 2.2]);
 // media anchura y medio largo de o vistos desde el rumbo de c
 function estorbo(c, o) { const [w, l] = medidas(o), s = Math.abs(Math.sin(o.a - c.a)), k = Math.abs(Math.cos(o.a - c.a)); return [w * k + l * s, l * k + w * s]; }

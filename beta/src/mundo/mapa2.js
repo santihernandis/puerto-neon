@@ -1,6 +1,7 @@
 /* Zonas fuera de la ciudad: base militar (este), aeródromo con rampas (oeste) e isla (sur), desplazados al nuevo mapa */
 import { MUDA } from '../nucleo/plano.js';
 import { gfx, lowSeg, seeded } from '../motor/gfx.js';
+import { REACTORES, construyeAeropuerto } from './aeropuerto.js';
 const BX = 90 + MUDA.base[0], BZ = -132 + MUDA.base[1], AX = -342 + MUDA.campo[0], AZ = -62 + MUDA.campo[1];      // desplazamiento de la base y del aeródromo
 const BASE = { x0: 432 + BX, x1: 704 + BX, z0: 36 + BZ, z1: 326 + BZ, gate: 60.5 };
 const ISLAND = { x: -82, z: 546, r: 58 };
@@ -19,8 +20,9 @@ function islandH(x, z) { const d = Math.hypot(x - ISLAND.x, z - ISLAND.z); retur
 const onIsland = (x, z) => Math.hypot(x - ISLAND.x, z - ISLAND.z) < ISLAND.r - 2;
 const inBase = (x, z) => x > BASE.x0 && x < BASE.x1 && z > BASE.z0 && z < BASE.z1;
 
-const PARKED2 = [['caza', 500, 262, Math.PI / 2, '#7d8791'], ['caza', 500, 240, Math.PI / 2, '#5d6a5a'], ['tanque', 470, 128, 0, '#5f6b45'], ['tanque', 486, 128, 0, '#5f6b45'], ['helimil', 645, 140, Math.PI, '#4f5b3c'], ['jeep', 452, 172, Math.PI / 2, '#5f6b45'], ['jeep', 452, 214, Math.PI / 2, '#5f6b45'], ['jeep', 600, 122, 0, '#5f6b45']].map(([t, x, z, a, c]) => [t, x + BX, z + BZ, a, c])
-  .concat([['avioneta', -236, 110, 0, '#d9a63a'], ['avioneta', -236, 128, 0, '#c4473d'], ['heli', -222, 150, 0, '#e63946'], ['jeep', -170, 196, 0, '#b08a55'], ['moto', -176, 200, 0, '#e0562f']].map(([t, x, z, a, c]) => [t, x + AX, z + AZ, a, c]), [['lancha', -138, 508, Math.PI, '#e0b44a']]);
+const PARKED2 = [['caza', 500, 262, Math.PI / 2, '#7d8791'], ['caza', 500, 240, Math.PI / 2, '#5d6a5a'], ['tanque', 470, 128, 0, '#5f6b45'], ['tanque', 486, 128, 0, '#5f6b45'], ['helimil', 645, 140, Math.PI, '#4f5b3c'], ['helicarga', 625, 172, Math.PI / 2, '#6d7358'], ['jeep', 452, 172, Math.PI / 2, '#5f6b45'], ['jeep', 452, 214, Math.PI / 2, '#5f6b45'], ['jeep', 600, 122, 0, '#5f6b45']].map(([t, x, z, a, c]) => [t, x + BX, z + BZ, a, c])
+  .concat([['heli', -222, 150, 0, '#e63946'], ['jeep', -170, 196, 0, '#b08a55'], ['moto', -176, 200, 0, '#e0562f']].map(([t, x, z, a, c]) => [t, x + AX, z + AZ, a, c]), [['lancha', -138, 508, Math.PI, '#e0b44a']]);
+PARKED2.push(...REACTORES);
 const GUARDS = [[440, 184], [440, 201], [470, 142], [492, 142], [540, 118], [600, 118], [520, 225], [640, 156], [660, 230], [570, 230]].map(([x, z]) => [x + BX, z + BZ]);
 // envoltorio que desplaza lo que se construye
 const shifted = (B, dx, dz) => ({
@@ -31,6 +33,7 @@ const shifted = (B, dx, dz) => ({
 // b: lotes de geometría de la ciudad; h: ayudas de construcción
 function buildOutskirts(b, h) {
   const q = seeded(808);
+  construyeAeropuerto(b, h);
   zoneBase(b, h, BX, BZ, q); zoneField(b, h, AX, AZ, q); zoneIsland(b, h, q);
 }
 function zoneBase(b0, h0, dx, dz, q) {
@@ -72,7 +75,7 @@ function zoneField(b0, h0, dx, dz, q) {
   asphalt.floor(-262, -205, 96, 176, .006, 14, '#c4c0b4');
   slab(-262, 0, 118, 1, 7, 34, '#b7593f', true); slab(-245, 0, 100.5, 34, 7, 1, '#b7593f', true); slab(-245, 0, 135.5, 34, 7, 1, '#b7593f', true); slab(-245, 7, 118, 36, .5, 37, '#d8d4c4');
   slab(-190, 0, 116, 12, 4, 9, '#e6dcc4', true); slab(-190, 4, 116, 14, .4, 11, '#3f8f94'); slab(-190, 4.4, 116, 5, 3, 5, '#2b3b44');
-  h.addSign('AERÓDROMO CASA DE CAMPO', '#ffd166', -190, 3, 120.65, 9); props.cyl(-205, 4, 150, .08, .06, 8, '#d5d8db', 6); { const g = new THREE.ConeGeometry(.6, 3, 8, 1, true); g.rotateZ(Math.PI / 2 + .15); g.translate(-203.4, 7.6, 150); leaves.add(g, '#e0562f'); }
+  h.addSign('CAMPO DE ACROBACIAS', '#ffd166', -190, 3, 120.65, 9); props.cyl(-205, 4, 150, .08, .06, 8, '#d5d8db', 6); { const g = new THREE.ConeGeometry(.6, 3, 8, 1, true); g.rotateZ(Math.PI / 2 + .15); g.translate(-203.4, 7.6, 150); leaves.add(g, '#e0562f'); }
   // rampas
   for (const r of RAMPS) {
     const P = (f, l, y) => [r.x + r.s * f + r.c * l, y, r.z + r.c * f - r.s * l], L = r.len / 2, W = r.w / 2, uv = [[0, 0], [1, 0], [1, 1], [0, 1]];

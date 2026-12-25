@@ -8,6 +8,6 @@ const COTAS_SUELTAS = [[-559, -62.5, 646.2], [-580, -296.5, 646.4], [344, -22, 6
   // la vega del río: donde la ciudad baja hasta el agua
   [-688, 165.5, 584], [-688, 255.5, 584], [-622, 345.5, 588], [-472, 407, 588], [-322, 407, 586], [-172, 402.5, 585], [-82, 402.5, 585], [23, 402.5, 586], [143, 407, 600]];
 // terrenos llanos ya en metros del juego: aeródromo a ras de agua, base en su meseta y playa del sur, el punto más bajo de la ciudad
-const LLANOS = [{ x0: -1060, x1: -728, h: 0 }, { x0: 565, x1: 930, h: 14 }, { x0: -184, x1: 20, z0: 379, h: .4 }];
+const LLANOS = [{ x0: -1840, x1: -728, h: 0 }, { x0: 565, x1: 930, h: 14 }, { x0: -184, x1: 20, z0: 379, h: .4 }];
 
 export { COTAS, COTAS_SUELTAS, COTA_MAR, ESCALA_ALTURA, LLANOS };

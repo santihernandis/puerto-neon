@@ -9,6 +9,7 @@ import { MAT_PILOTO, isAir } from './modelos.js';
 import { WORLD } from '../mundo/madrid.js';
 import { enMar } from '../mundo/relieve.js';
 import { rampH } from '../mundo/mapa2.js';
+import { giraRotores } from './modelos_helicopteros.js';
 import { Snd } from '../motor/audio.js';
 import { medidas, solape } from './cajas.js';
 import { puertasCoche } from './puertas.js';
@@ -42,7 +43,7 @@ function driveCar(c, dt) {
     const air = c.y > .5;
     c.v += clamp((air ? -input.y * t.max : 0) - c.v, -t.acc * dt, t.acc * dt);
     if (air) c.a -= input.x * t.turn * dt;
-    c.mesh.userData.rotor.rotation.y += dt * 30;
+    giraRotores(c.mesh, dt);
     c.mesh.rotation.x = c.v * .006;
   } else if (c.caja) mece(c, input.x);      // volcado: solo se puede balancear
   else if (c.airT > .12) {

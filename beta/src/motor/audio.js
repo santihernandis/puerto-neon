@@ -69,7 +69,7 @@ const Snd = (() => {
     engine(speed, kind, rpm) {
       if (!ac) return;
       const t = ac.currentTime, active = on && speed >= 0;
-      engine.frequency.setTargetAtTime(kind === 'heli' ? 48 + speed : rpm ? (kind === 'moto' ? 62 : 38) + rpm * (kind === 'moto' ? 190 : 118) + speed * .6 : 40 + speed * 4.2, t, .08);
+      engine.frequency.setTargetAtTime(kind === 'heli' || kind === 'helimil' ? 48 + speed : kind === 'helicarga' ? 36 + speed : rpm ? (kind === 'moto' ? 62 : 38) + rpm * (kind === 'moto' ? 190 : 118) + speed * .6 : 40 + speed * 4.2, t, .08);
       engineGain.gain.setTargetAtTime(active ? .07 : 0, t, .1);
     },
     siren(level) {
