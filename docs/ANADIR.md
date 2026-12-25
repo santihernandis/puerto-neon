@@ -48,3 +48,7 @@ Todo está en `src/contenido/habitantes.js`:
 - **Suceso** (`SUCESOS`): gravedad de 0 a 5 y alcance. Desde cualquier capa: `avisa('suceso', 'choque', x, z, { autor: false })`. La reacción se decide en `percepcion.js`.
 
 La memoria (`memoria.js`) guarda como mucho 10 recuerdos graves durante 10 minutos, ligados al barrio y a la ropa.
+
+## Un barrio con planta real
+
+`herramientas/datos/latina.py` convierte edificios de OpenStreetMap (descargados de Overture Maps) en `src/contenido/barrio_latina.js`: contorno, plantas, medianeras, tejado y choques. `src/mundo/latina.js` los levanta. Para otro barrio: nuevas zonas en `ZONAS`, su archivo de datos y sus reglas de fachada. Mantén la atribución ODbL.

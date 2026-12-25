@@ -41,3 +41,9 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 ## Habitantes (pedido el 25 de diciembre)
 - [x] Repaso de fallos de la gente de la calle
 - [x] Comportamiento con motivo visible, reacción proporcional, rasgos propios y memoria breve, sin estorbar al jugador
+
+## Edificios de Madrid (pedido el 25 de diciembre)
+- [x] La Latina con planta y alturas de OpenStreetMap (72 edificios; plantas reales en 44, estimadas en 28)
+- [ ] Afinar cada fachada con las fotos del Catastro, si se permite el acceso
+- [ ] Comercios que se abren, con interiores generados
+- [ ] Más barrios

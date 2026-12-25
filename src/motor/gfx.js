@@ -73,7 +73,7 @@ function std(p, env) {
 function lowOf(m) {
   if (!m.isMeshStandardMaterial) return m;
   const u = m.userData; if (u.low) return u.low;
-  const l = u.low = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side });
+  const l = u.low = new THREE.MeshLambertMaterial({ color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest });
   if (m.metalness > .4) l.color = m.color.clone().multiplyScalar(1.25);
   if (m.polygonOffset) { l.polygonOffset = true; l.polygonOffsetFactor = m.polygonOffsetFactor; l.polygonOffsetUnits = m.polygonOffsetUnits; }
   l.userData.hi = m; return l;

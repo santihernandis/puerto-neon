@@ -36,6 +36,8 @@ Usa [three.js](https://threejs.org) r128 (licencia MIT), incluido en `three.min.
 
 Usa [PeerJS](https://peerjs.com) 1.5.5 (licencia MIT), incluido en `peerjs.min.js`; solo se descarga al entrar en el modo online.
 
+La planta, parte de las alturas y algunos colores de los edificios de La Latina vienen de [OpenStreetMap](https://www.openstreetmap.org/copyright): © colaboradores de OpenStreetMap, vía Overture Maps, licencia ODbL 1.0. La base derivada (`src/contenido/barrio_latina.js`) se ofrece con esa misma licencia. Fachadas, tiendas y rótulos son diseño propio.
+
 ## Comprobar un cambio
 
 `herramientas/revision/capturar.js` genera `revision.html`, una web de un solo archivo que se abre con doble clic. Compara dos versiones del juego: imágenes con una barra para deslizar entre el antes y el después, sonidos, comportamientos medidos y pruebas.

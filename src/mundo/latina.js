@@ -3,6 +3,7 @@
 import { escucha } from '../nucleo/eventos.js';
 import { LATINA_CALLES, LATINA_EDIFICIOS, LATINA_ZONAS } from '../contenido/barrio_latina.js';
 import { Batch, M, canvasTex, gfx, groundTex, lampMats, seeded, std } from '../motor/gfx.js';
+import { lampSpots } from '../motor/luces.js';
 import { city } from './world.js';
 import { EDGES } from './madrid.js';
 import { solids } from '../motor/colisiones.js';
@@ -45,7 +46,7 @@ function lamina(luz) {
     const cierre = (c, p) => { R(luz ? '#000' : c, 0, 0, w, h); if (luz) return; for (let q = 0; q < h; q += 8) { R('rgba(255,255,255,.16)', 0, q, w, 3); R('rgba(0,0,0,.26)', 0, q + 6, w, 2); } if (p) { g.lineWidth = 7; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { g.strokeStyle = ['#c9457f', '#3f8fa8', '#e0b04a'][k]; g.beginPath(); g.moveTo(14, 90 + k * 24); g.bezierCurveTo(44, 50 + k * 26, 70, 150 - k * 10, 114, 84 + k * 26); g.stroke(); } } };
     cel(14, () => cierre('#8e9498')); cel(15, () => cierre('#7d8a86', 1)); cel(19, () => { cierre('#5d6a72'); if (!luz) R('#e6e0d0', 40, 26, 48, 22); });
     /* barandillas de forja, con fondo transparente */
-    const reja = rica => { if (luz) return; const c = '#17181a'; for (let i = 0; i < 9; i++) R(c, i * 16 - 2.5, 0, 5, h); for (const y of [0, h - 16, h * .12]) R(c, 0, y, w, 9); if (rica) { g.strokeStyle = c; g.lineWidth = 5; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(16 + i * 32, h * .5, 12, 0, 7); g.stroke(); g.beginPath(); g.arc(16 + i * 32, h * .5 - 30, 7, 0, 7); g.arc(16 + i * 32, h * .5 + 30, 7, 0, 7); g.stroke(); } } };
+    const reja = rica => { if (luz) return; const c = '#17181a'; const nb = gfx.low ? 5 : 9; for (let i = 0; i < nb; i++) R(c, i * w / (nb - 1) - 2, 0, 4 + !gfx.low, h); for (const y of [0, h - 16, h * .12]) R(c, 0, y, w, 9); if (rica && !gfx.low) { g.strokeStyle = c; g.lineWidth = 5; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(16 + i * 32, h * .5, 12, 0, 7); g.stroke(); g.beginPath(); g.arc(16 + i * 32, h * .5 - 30, 7, 0, 7); g.arc(16 + i * 32, h * .5 + 30, 7, 0, 7); g.stroke(); } } };
     cel(16, () => reja(false)); cel(17, () => reja(true));
     cel(18, () => { hoja(0, 0, w, h * .72, '#f2eee4', [.24]); R(luz ? '#000' : '#f2eee4', 0, h * .72, w, h * .28); if (!luz) { R('rgba(0,0,0,.16)', 12, h * .77, w - 24, h * .18); R('#f7f4ec', 16, h * .79, w - 32, h * .14); } });
   }, true, true);
@@ -60,7 +61,7 @@ const DATO = { '#FFFFFF': '#ece5d6', '#FFFF00': '#dcb673', '#FF0000': '#b5614a',
 const ZOCALOS = ['#a39a8c', '#b3a996', '#968e82', '#c2b59e'];
 
 function construyeLatina() {
-  const B = { pared: new Batch(), carp: new Batch(), carpN: new Batch(), teja: new Batch(), menudo: new Batch(), hierro: new Batch(), rot: new Batch(), suelo: new Batch() }, plano = gfx.flat, bajo = gfx.low, u8 = 6;
+  const B = { pared: new Batch(), carp: new Batch(), carpN: new Batch(), teja: new Batch(), menudo: new Batch(), fino: new Batch(), moldura: new Batch(), hierro: new Batch(), rot: new Batch(), suelo: new Batch() }, plano = gfx.flat, bajo = gfx.low, u8 = 6;
   const celda = (n, e = .012) => { const i = n % COL, j = n / COL | 0, a = (i + e) / COL, b = (i + 1 - e) / COL, c = 1 - (j + 1 - e) / FIL, d = 1 - (j + e) / FIL; return [[a, c], [b, c], [b, d], [a, d]]; };
   LATINA_EDIFICIOS.forEach(([, n, color, anillos, uso, , id, , techo, choques], num) => {
     const r = seeded(num * 131 + 17), H = altoDe(n), el = L => L[r() * L.length | 0], pared = color ? DATO[color] || color : REVOCOS[(num * 7 + (r() * 3 | 0)) % REVOCOS.length], base = el(ZOCALOS), claro = el(['#efe7d6', '#e2d6c0', '#f4efe3', pared]), iglesia = /church|religious/.test(uso);
@@ -74,7 +75,11 @@ function construyeLatina() {
       T.forEach((k, it) => {
         const L = k.d, dx = (k.b[0] - k.a[0]) / L, dz = (k.b[1] - k.a[1]) / L, nx = -dz, nz = dx, P = (u, y, f) => [k.a[0] + dx * u + nx * f, y, k.a[1] + dz * u + nz * f];
         const muro = (u0, u1, y0, y1, f, c, s) => { if (u1 - u0 > .005 && y1 - y0 > .005) B.pared.quad(P(u0, y0, f), P(u1, y0, f), P(u1, y1, f), P(u0, y1, f), [[u0 / u8, y0 / u8], [u1 / u8, y0 / u8], [u1 / u8, y1 / u8], [u0 / u8, y1 / u8]], c, s); };
-        const pieza = (b, u, y, f, w, h, p, c) => { const g = new THREE.BoxGeometry(w, h, p), q = P(u, y, f); g.rotateY(-Math.atan2(dz, dx)); g.translate(...q); b.add(g, c); };
+        const pieza = (b, u, y, f, w, h, p, c) => {
+          const a = u - w / 2, e = u + w / 2, g = y - h / 2, t = y + h / 2, d = f + p / 2, o = f - p / 2, U = [[0, 0], [w / u8, 0], [w / u8, h / u8], [0, h / u8]]; b.quad(P(a, g, d), P(e, g, d), P(e, t, d), P(a, t, d), U, c);
+          if (h > .06 || p > .2) b.quad(P(a, t, d), P(e, t, d), P(e, t, o), P(a, t, o), U, c).quad(P(a, g, o), P(e, g, o), P(e, g, d), P(a, g, d), U, c);
+          if (w < 3 && p > .05) b.quad(P(a, g, o), P(a, g, d), P(a, t, d), P(a, t, o), U, c).quad(P(e, g, d), P(e, g, o), P(e, t, o), P(e, t, d), U, c);
+        };
         if (k.t < 0) { const h0 = altoDe(-k.t); if (h0 < H - .1) muro(0, L, h0, H, 0, '#b9ab96', [.86, .86, 1, 1]); return; }
         if (k.t === 2) {      // patio de luces
           const nv = L > 1.8 ? Math.max(1, Math.round(L / 3)) : 0; muro(0, L, 0, H, 0, '#e2dacb', [.5, .5, 1, 1]); if (!plano || !hoyo) for (let j = 1; j < n; j++) for (let i = 0; i < nv; i++) { const u = L * (i + .5) / nv, y = suelo_(j) + 1; const f = .03; (r() < .4 ? B.carp : B.carpN).quad(P(u - .4, y, f), P(u + .4, y, f), P(u + .4, y + 1.25, f), P(u - .4, y + 1.25, f), celda(HUECO.patio[0]), '#ffffff', [.8, .8, 1, 1]); } return;
@@ -96,31 +101,31 @@ function construyeLatina() {
           }
           hu.forEach(([a, b, p, q, cel, tipo], i) => {
             const enc = tipo === 'tienda' ? r() < .85 : tipo === 'cierre' ? false : r() < .42; (enc ? B.carp : B.carpN).quad(P(a, p, f0), P(b, p, f0), P(b, q, f0), P(a, q, f0), celda(cel), '#ffffff', plano ? null : [.92, .92, .78, .78]); const m_ = (a + b) / 2, w = b - a;
-            if (j && estilo.recercado && !bajo) { pieza(B.pared, m_, q + .09, .03, w + .36, .17, .1, claro); for (const s of [-1, 1]) pieza(B.pared, m_ + s * (w / 2 + .08), (p + q) / 2, .025, .15, q - p, .07, claro); }
-            if (tipo === 'ventana') pieza(B.pared, m_, p - .05, .08, w + .24, .1, .26, claro);
+            if (j && estilo.recercado && !bajo) { pieza(B.moldura, m_, q + .09, .03, w + .36, .17, .1, claro); for (const s of [-1, 1]) pieza(B.moldura, m_ + s * (w / 2 + .08), (p + q) / 2, .025, .15, q - p, .07, claro); }
+            if (tipo === 'ventana') pieza(B.moldura, m_, p - .05, .08, w + .24, .1, .26, claro);
             if (tipo === 'balcon' && !(estilo.corrido && j === 1)) { const v = j === 1 ? .62 : ult ? .3 : .46; balcon(m_, w + .52, p, v, i); }
             if (tipo === 'tienda' || tipo === 'cierre') {
               const t = (num * 3 + i * 5 + it) % ROTULOS.length, u0 = t % 2 / 2, v1 = 1 - (t >> 1) / 8, uv = [[u0 + .004, v1 - .121], [u0 + .496, v1 - .121], [u0 + .496, v1 - .004], [u0 + .004, v1 - .004]], ww = Math.min(pasoU * .94, 2.5); if (tipo === 'tienda') { B.rot.quad(P(m_ - ww / 2, y0 + 2.86, .1), P(m_ + ww / 2, y0 + 2.86, .1), P(m_ + ww / 2, y0 + 3.3, .1), P(m_ - ww / 2, y0 + 3.3, .1), uv, '#ffffff'); if (!plano) pieza(B.menudo, m_, y0 + 3.08, .04, ww + .06, .5, .1, '#3a2a20'); }
               if (tipo === 'tienda' && !plano && r() < .34) { const c1 = el(['#8c2f2f', '#2f5d50', '#b98a3a', '#33507a', '#e0d6c0']), A1 = P(m_ - ww / 2, 2.84, .12), B1 = P(m_ + ww / 2, 2.84, .12), C1 = P(m_ + ww / 2, 2.4, 1.05), D1 = P(m_ - ww / 2, 2.4, 1.05), U = [[0, 0], [1, 0], [1, 1], [0, 1]]; B.menudo.quad(D1, C1, B1, A1, U, c1, [.9, .9, 1, 1]).quad(P(m_ - ww / 2, 2.2, 1.05), P(m_ + ww / 2, 2.2, 1.05), C1, D1, U, c1, [.75, .75, .85, .85]); }
-              else if (tipo === 'tienda' && !bajo && r() < .4) { pieza(B.menudo, a - .16, 2.6, .18, .03, .03, .34, '#1d1e20'); pieza(B.menudo, a - .16, 2.43, .3, .13, .22, .13, '#e8c987'); pieza(B.menudo, a - .16, 2.56, .3, .18, .04, .18, '#1d1e20'); pieza(B.menudo, a - .16, 2.31, .3, .15, .03, .15, '#1d1e20'); }
+              else if (tipo === 'tienda' && !bajo && r() < .4) { pieza(B.fino, a - .16, 2.6, .18, .03, .03, .34, '#1d1e20'); pieza(B.fino, a - .16, 2.43, .3, .13, .22, .13, '#e8c987'); pieza(B.fino, a - .16, 2.56, .3, .18, .04, .18, '#1d1e20'); pieza(B.fino, a - .16, 2.31, .3, .15, .03, .15, '#1d1e20'); }
             }
             if (tipo === 'portal' && !plano) { pieza(B.pared, m_, q + .14, .06, w + .56, .28, .2, claro); for (const s of [-1, 1]) pieza(B.pared, m_ + s * (w / 2 + .14), q / 2, .05, .26, q, .16, claro); }
           });
           if (j === 1 && estilo.corrido && N && !(ult && estilo.ventanaArriba)) balcon(L / 2, Math.max(1.5, L - .5), y0 + .1, .62, 0);
           if (j && !plano) pieza(B.pared, L / 2, y0 + (j === 1 ? 0 : -.02), .04, L, j === 1 ? .24 : .1, j === 1 ? .2 : .1, j === 1 ? claro : pared);
-          if (!j && !bajo && estilo.sillares) for (let q = .7; q < 3.6; q += .7) { let u0 = 0; for (const [a, b, , t] of [...hu, [L, L, 0, 9]]) { if (t < q) continue; if (a - u0 > .1) pieza(B.pared, (u0 + a) / 2, q, .001, a - u0, .03, .012, '#8f877a'); u0 = b; } }
+          if (!j && !bajo && estilo.sillares) for (let q = .7; q < 3.6; q += .7) { let u0 = 0; for (const [a, b, , t] of [...hu, [L, L, 0, 9]]) { if (t < q) continue; if (a - u0 > .1) pieza(B.moldura, (u0 + a) / 2, q, .001, a - u0, .03, .012, '#8f877a'); u0 = b; } }
         }
         if (!plano) pieza(B.pared, L / 2, .3, .035, L, .6, .08, '#8d867a');
         if (!bajo) for (const s of [0, L]) if (r() < .35) pieza(B.menudo, s ? L - .12 : .12, H / 2, .1, .1, H - .2, .1, '#6b6a66');      // bajantes
         // alero de madera con canecillos
         const vu = .52, G = P(0, H + .02, 0), I = P(L, H + .02, 0), Q = [[0, 0], [L / 2.2, 0], [L / 2.2, .25], [0, .25]]; B.teja.quad(P(-.02, H - .16, vu), P(L + .02, H - .16, vu), I, G, Q, '#ffffff'); B.menudo.quad(P(-.02, H - .3, vu), P(L + .02, H - .3, vu), P(L + .02, H - .16, vu), P(-.02, H - .16, vu), Q, '#5a4030'); B.menudo.quad(P(0, H - .24, 0), P(L, H - .24, 0), P(L, H - .3, vu), P(0, H - .3, vu), Q, '#4a3527', [.7, .7, .9, .9]);
-        if (!bajo) for (let q = .25; q < L; q += .5) pieza(B.menudo, q, H - .34, .22, .1, .12, .42, '#4d3728');
+        if (!bajo) for (let q = .25; q < L; q += .5) pieza(B.fino, q, H - .34, .22, .1, .12, .42, '#4d3728');
         // ropa tendida y aire acondicionado
         if (!bajo && N > 1 && r() < .3) { const j = 2 + (r() * Math.max(1, n - 3) | 0); if (j < J) for (let q = 0; q < 5; q++) { const U = pasoU * .8 + q * .42; if (U > L - .5) break; const c1 = el(['#ece7da', '#c9505a', '#4f7fa8', '#e0b445', '#ece7da', '#5b7a5a']), h1 = .5 + r() * .35, y = suelo_(j) + .15; B.menudo.quad(P(U, y - h1, .78), P(U + .36, y - h1, .78), P(U + .36, y, .78), P(U, y, .78), [[0, 0], [1, 0], [1, 1], [0, 1]], c1); } }
         function balcon(m_, w, y, v, i) {
-          const cel = celda(j1(y) ? HUECO.rejaRica : estilo.reja, 0), rep = Math.max(1, Math.round(w / 1.05)), a = m_ - w / 2, b = m_ + w / 2, h = .98; pieza(B.pared, m_, y - .06, v / 2, w, .12, v, '#b7ad9b'); if (!plano) for (const s of [-1, 1]) { pieza(B.menudo, m_ + s * (w / 2 - .22), y - .17, v * .42, .035, .09, v * .8, '#26282b'); pieza(B.menudo, m_ + s * (w / 2 - .22), y - .27, .06, .035, .2, .05, '#26282b'); };
+          const cel = celda(j1(y) ? HUECO.rejaRica : estilo.reja, 0), rep = Math.max(1, Math.round(w / 1.05)), a = m_ - w / 2, b = m_ + w / 2, h = .98; pieza(B.pared, m_, y - .06, v / 2, w, .12, v, '#b7ad9b'); if (!plano) for (const s of [-1, 1]) { pieza(B.fino, m_ + s * (w / 2 - .22), y - .17, v * .42, .035, .09, v * .8, '#26282b'); pieza(B.fino, m_ + s * (w / 2 - .22), y - .27, .06, .035, .2, .05, '#26282b'); };
           for (let q = 0; q < rep; q++) B.hierro.quad(P(a + w * q / rep, y, v - .03), P(a + w * (q + 1) / rep, y, v - .03), P(a + w * (q + 1) / rep, y + h, v - .03), P(a + w * q / rep, y + h, v - .03), cel, '#ffffff'); if (v > .35) { const lado = [[cel[0][0], cel[0][1]], [cel[0][0] + (cel[1][0] - cel[0][0]) * v, cel[0][1]], [cel[0][0] + (cel[1][0] - cel[0][0]) * v, cel[2][1]], [cel[0][0], cel[2][1]]]; B.hierro.quad(P(a, y, 0), P(a, y, v - .03), P(a, y + h, v - .03), P(a, y + h, 0), lado, '#ffffff'); B.hierro.quad(P(b, y, v - .03), P(b, y, 0), P(b, y + h, 0), P(b, y + h, v - .03), lado, '#ffffff'); }
-          if (!bajo) pieza(B.menudo, m_, y + h, v - .03, w, .045, .05, '#17181a'); if (r() < (bajo ? .15 : .32)) for (let q = 0; q < (bajo ? 1 : 3); q++) { const U = a + .25 + r() * (w - .5), t = P(U, y + .34, v + .02); B.menudo.ball(...t, .2, .2, .15, el(['#4f7a3a', '#3f6632', '#6b8f45']), 5); if (!bajo) { B.menudo.ball(t[0], t[1] + .13, t[2], .1, .07, .1, el(['#c23f4a', '#d9607a', '#e08a3a']), 4); pieza(B.menudo, U, y + .13, v - .1, .26, .24, .2, '#a65f3e'); } }
+          pieza(B.menudo, m_, y + h, v - .03, w, .045, .05, '#17181a'); if (r() < (bajo ? .15 : .32)) for (let q = 0; q < (bajo ? 1 : 3); q++) { const U = a + .25 + r() * (w - .5), t = P(U, y + .34, v + .02); B.fino.ball(...t, .2, .2, .15, el(['#4f7a3a', '#3f6632', '#6b8f45']), 5); if (!bajo) { B.fino.ball(t[0], t[1] + .13, t[2], .1, .07, .1, el(['#c23f4a', '#d9607a', '#e08a3a']), 4); pieza(B.fino, U, y + .13, v - .1, .26, .24, .2, '#a65f3e'); } }
         }
         function j1(y) { return y < PLANTA_BAJA + 1; }
       });
@@ -133,32 +138,44 @@ function construyeLatina() {
   /* suelo de adoquín y arquitectura menuda de la calle */
   LATINA_ZONAS.forEach(Z => { const s = new THREE.Shape(Z.map(p => new THREE.Vector2(p[0], -p[1]))), g = new THREE.ShapeGeometry(s), uv = g.attributes.uv, p = g.attributes.position; g.rotateX(-Math.PI / 2); for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 5, p.getZ(i) / 5); g.translate(0, .045, 0); B.suelo.add(g, '#ffffff'); });
   for (const [, c] of LATINA_CALLES) for (let i = 1; i < c.length; i++) { const [a, b] = [c[i - 1], c[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L * .14, nz = (b[0] - a[0]) / L * .14; if (L > .5) B.suelo.quad([a[0] + nx, .055, a[1] + nz], [b[0] + nx, .055, b[1] + nz], [b[0] - nx, .055, b[1] - nz], [a[0] - nx, .055, a[1] - nz], [[0, .012], [L / 5, .012], [L / 5, .04], [0, .04]], '#e6e0d6'); }
-  plazuela(B);
+  farolillos(B); plazuela(B);
   pinta(B);
 }
 /* huecos anchos: arbolado, terrazas y una fuente de caño */
 const libreDe = (x, z, m) => enLatina(x, z) && !solids.some(s => x > s.x0 - m && x < s.x1 + m && z > s.z0 - m && z < s.z1 + m && (!s.r || (Math.abs((x - s.r.cx) * s.r.c + (z - s.r.cz) * s.r.s) < s.r.hw + m && Math.abs((z - s.r.cz) * s.r.c - (x - s.r.cx) * s.r.s) < s.r.hd + m)));
+const aCalle = (x, z) => Math.min(...LATINA_CALLES.flatMap(([, c]) => c.slice(1).map((b, i) => { const a = c[i], X = b[0] - a[0], Z = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * X + (z - a[1]) * Z) / (X * X + Z * Z))); return Math.hypot(a[0] + X * t - x, a[1] + Z * t - z); })));
+// farolillos de pared a lo largo de las calles estrechas
+function farolillos(B) {
+  let lado = 1; for (const [, c] of LATINA_CALLES) for (let i = 1; i < c.length; i++) { const [a, b] = [c[i - 1], c[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
+    for (let t = 5; t < L - 2; t += 12) { const x = a[0] + dx * t, z = a[1] + dz * t; if (!enLatina(x, z)) continue; lado = -lado; for (const s of [lado, -lado]) { let d = 0; while (d < 6 && libreDe(x - dz * s * d, z + dx * s * d, 0)) d += .1; if (d >= 6 || d < .8 || !enLatina(x - dz * s * d, z + dx * s * d)) continue; const X = x - dz * s * (d - .75), Z = z + dx * s * (d - .75), g = new THREE.BoxGeometry(.05, .05, .8); g.rotateY(Math.atan2(-dz * s, dx * s)); g.translate(X - dz * s * .38, 4.98, Z + dx * s * .38); B.menudo.add(g, '#1d2321'); B.menudo.cyl(X, 4.84, Z, .04, .22, .14, '#1d2321', 6); B.menudo.cyl(X, 4.39, Z, .11, .07, .07, '#1d2321', 6); lampSpots.push([X, Z]); break; } } }
+}
 const ARBOLES_LATINA = [], FUENTE_L = { x: -128, z: 106 };
 const pilar = (x, z, r, h) => solids.push({ x0: x - r, x1: x + r, z0: z - r, z1: z + r, h });
 function plazuela(B) {
   const m = B.menudo, G = '#b9b0a0', { x, z } = FUENTE_L; ARBOLES_LATINA.length = 0;
   B.suelo.cyl(x, .1, z, 2.3, 2.3, .2, '#d8d0c2', 8); B.pared.cyl(x, .42, z, 1.5, 1.6, .5, G, 8); m.cyl(x, .69, z, 1.3, 1.3, .05, '#4f7f8c', 8); B.pared.cyl(x, 1.4, z, .34, .42, 1.7, G, 8); B.pared.cyl(x, 2.3, z, .5, .4, .16, '#a59c8c', 8); B.pared.ball(x, 2.62, z, .3, .3, .3, G, 8); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { m.box(x + a * .48, 1.5, z + b * .48, .06 + Math.abs(a) * .28, .06, .06 + Math.abs(b) * .28, '#6f5a33'); m.box(x + a * .68, 1.08, z + b * .68, .035, .82, .035, '#cfe6ee'); } pilar(x, z, 1.6, 2.6);
   const r = seeded(88), puestos = [[x, z, 5]], cabe = (X, Z, d) => libreDe(X, Z, 1.9) && puestos.every(p => Math.hypot(p[0] - X, p[1] - Z) > d + p[2]);
-  for (let Z = 84; Z < 220; Z += 7.2) for (let X = -196; X < -58; X += 7.2) { if (!cabe(X, Z, 2.4)) continue; const arbol = ((X * 5 + Z * 3) / 7.2 | 0) % 3; if (arbol) { ARBOLES_LATINA.push([r() < .3 ? 'amor' : 'platano', X, Z, .62 + r() * .14]); puestos.push([X, Z, 2]); m.box(X, .06, Z, 1.5, .07, 1.5, '#5b4a38'); pilar(X, Z, .3, 4); } else { terraza(X, Z, r); puestos.push([X, Z, 2.4]); } }
+  for (let Z = 84; Z < 220; Z += 7.2) for (let X = -196; X < -58; X += 7.2) { if (!cabe(X, Z, 2.4)) continue; if (aCalle(X, Z) < 2.6 || !libreDe(X, Z, 3)) continue; const arbol = ((X * 5 + Z * 3) / 7.2 | 0) % 3; if (arbol) { ARBOLES_LATINA.push([r() < .3 ? 'amor' : 'platano', X, Z, .62 + r() * .14]); puestos.push([X, Z, 2]); m.box(X, .06, Z, 1.5, .07, 1.5, '#5b4a38'); pilar(X, Z, .3, 4); } else { terraza(X, Z, r); puestos.push([X, Z, 2.4]); } }
+  /* farolas de pie donde no llegan los farolillos */
+  for (let Z = 80; Z < 224; Z += 4) for (let X = -198; X < -56; X += 4) if (libreDe(X, Z, 1.3) && puestos.every(p => Math.hypot(p[0] - X, p[1] - Z) > 2.6) && lampSpots.every(l => Math.hypot(l[0] - X, l[1] - Z) > 12) && aCalle(X, Z) > 1.8) { const C = '#27312d'; m.cyl(X, .12, Z, .26, .3, .24, C, 8); m.cyl(X, .5, Z, .13, .2, .6, C, 8); m.cyl(X, 2.5, Z, .055, .085, 3.9, C, 7); m.cyl(X, 4.39, Z, .13, .07, .1, C, 6); m.cyl(X, 4.84, Z, .04, .24, .14, C, 6); lampSpots.push([X, Z]); pilar(X, Z, .2, 4); }
   function terraza(X, Z, r) {
     const c = ['#efe6d2', '#8c2f2f', '#2f5d50'][r() * 3 | 0]; m.cyl(X, 1.35, Z, .035, .035, 2.7, '#5a4030', 5); { const g = new THREE.ConeGeometry(1.75, .6, 8, 1, true); g.translate(X, 2.8, Z); m.add(g, c); } pilar(X, Z, .45, 1);
-    for (const a of [.4, 2.5, 4.6]) { const u = X + Math.cos(a) * 1.15, v = Z + Math.sin(a) * 1.15; m.cyl(u, .72, v, .34, .34, .04, '#c9ccc9', 8); m.cyl(u, .36, v, .03, .16, .7, '#6d7072', 5); if (!gfx.low) for (const s of [-.6, .6]) { const U = u - Math.sin(a) * s, W = v + Math.cos(a) * s; m.box(U, .45, W, .38, .04, .38, '#7a5638'); m.box(U - Math.sin(a) * s * .3, .72, W + Math.cos(a) * s * .3, .36, .4, .05, '#7a5638'); for (const q of [-.15, .15]) m.box(U + q, .22, W, .03, .44, .3, '#5a4030'); } }
+    for (const a of [.4, 2.5, 4.6]) { const u = X + Math.cos(a) * 1.15, v = Z + Math.sin(a) * 1.15; B.fino.cyl(u, .72, v, .34, .34, .04, '#c9ccc9', 8); B.fino.cyl(u, .36, v, .03, .16, .7, '#6d7072', 5); if (!gfx.low) for (const s of [-.6, .6]) { const U = u - Math.sin(a) * s, W = v + Math.cos(a) * s; B.fino.box(U, .45, W, .38, .04, .38, '#7a5638'); B.fino.box(U - Math.sin(a) * s * .3, .72, W + Math.cos(a) * s * .3, .36, .4, .05, '#7a5638'); for (const q of [-.15, .15]) B.fino.box(U + q, .22, W, .03, .44, .3, '#5a4030'); } }
   }
 }
 const pend = (a, b, c) => { const n = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])], l = Math.hypot(...n); return l < 1e-3 ? [0, 1] : [n[0] / l, n[1] / l]; };
 function pinta(B) {
+  const plano_ = gfx.flat; if (plano_) for (const k of ['p', 'n', 'c', 'u']) for (const v of B.carpN[k]) B.hierro[k].push(v);      // en mínima, ventanas apagadas y rejas van juntas
   const map = lamina(false), luz = lamina(true), S = THREE, carp = std({ map, emissiveMap: luz, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, roughness: .42, metalness: .1 }, 1.2), carpN = std({ map, vertexColors: true, roughness: .42, metalness: .1 }, 1.2); lampMats.push([carp, 1, true]);
   const rot = std({ map: laminaMuestras(), vertexColors: true, roughness: .7, emissive: 0xffffff, emissiveIntensity: 0 }, .6); rot.emissiveMap = rot.map; lampMats.push([rot, .35, true]);
-  const pon = (b, m, som, lado) => { if (b.p.length) city.add(b.chunks(M(m), som, 0, lado || 48)); };
-  pon(B.pared, std({ map: groundTex('#f4f1ea', .06, .2), vertexColors: true, roughness: .93 }, .7), true); pon(B.carp, carp, false); pon(B.carpN, carpN, false); pon(B.teja, std({ map: tejaTex(), vertexColors: true, roughness: .9, side: S.DoubleSide }, .6), true); pon(B.menudo, std({ vertexColors: true, roughness: .75, side: S.DoubleSide }, .7), true);
-  pon(B.hierro, std({ map, vertexColors: true, roughness: .6, alphaTest: .35, side: S.DoubleSide }, .5), false); pon(B.rot, rot, false);
+  const media = gfx.flat ? 42 : gfx.low ? 60 : 95, fina = gfx.low ? 12 : gfx.quality === 'alta' ? 30 : 20, pon = (b, m, som, cerca) => { if (!b.p.length || gfx.flat && cerca === fina) return; const g = b.chunks(M(m), som, 0, cerca === fina ? 22 : 36); g.name = 'latina_' + Object.keys(B).find(k => B[k] === b); city.add(g); for (const x of g.children) { x.geometry.computeBoundingSphere(); x.userData.cerca = cerca; CERCA.push(x); } }; CERCA.length = 0;
+  const revoco = std({ map: groundTex('#f4f1ea', .06, .2), vertexColors: true, roughness: .93 }, .7), menudo = std({ vertexColors: true, roughness: .75, side: S.DoubleSide }, .7); pon(B.pared, revoco, true); pon(B.moldura, revoco, false, fina); pon(B.fino, menudo, false, fina); pon(B.carp, carp, false); if (!plano_) pon(B.carpN, carpN, false); pon(B.teja, std({ map: tejaTex(), vertexColors: true, roughness: .9, side: S.DoubleSide }, .6), true); pon(B.menudo, menudo, !gfx.low, media);
+  pon(B.hierro, std({ map, vertexColors: true, roughness: .6, alphaTest: gfx.low ? .5 : .35, side: S.DoubleSide }, .5), false, plano_ ? 0 : media); pon(B.rot, rot, false);
   pon(B.suelo, std({ map: groundTex('#a29a8d', .16, .3, (g, w) => { const r = seeded(4), k = w / 20; for (let j = 0; j < 20; j++) for (let i = -1; i < 20; i++) { const x = i * k + (j % 2) * k / 2, y = j * k; g.fillStyle = `rgba(${r() < .5 ? '30,26,22' : '255,250,240'},${r() * .16})`; g.fillRect(x, y, k, k); g.fillStyle = 'rgba(38,32,26,.42)'; g.fillRect(x, y, k, 2); g.fillRect(x, y, 2, k); } }), vertexColors: true, roughness: .92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, .6), false);
 }
+// lo menudo solo se dibuja de cerca; y se pinta de delante hacia atrás, para no calcular la luz de lo que queda tapado
+const CERCA = [];
+escucha('luces', cam => { const p = cam.position; for (const m of CERCA) { const c = m.geometry.boundingSphere, d = Math.hypot(c.center.x - p.x, c.center.y - p.y, c.center.z - p.z); if (m.userData.cerca) m.visible = d < m.userData.cerca + c.radius; m.renderOrder = Math.min(d / 1000, .4) - .5; } });
 /* callejeo: las calles reales también son camino para la gente y salen en el plano */
 escucha('montar', () => {
   for (const [name, c] of LATINA_CALLES) { const a = c[0], b = c[c.length - 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 26 || !name) continue; const A = { id: '', x: a[0], z: a[1], rb: 3, adj: [] }, Z = { id: '', x: b[0], z: b[1], rb: 3, adj: [] }, e = { name, hw: 2, a: A, b: Z, len, dx: (b[0] - a[0]) / len, dz: (b[1] - a[1]) / len, ped: 1, estrecha: true }; A.adj.push(e); Z.adj.push(e); EDGES.push(e); }
