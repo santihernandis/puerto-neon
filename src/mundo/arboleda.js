@@ -3,6 +3,7 @@
 import { Batch, Q, canvasTex, clamp01, gfx, groundTex, lin, seeded, skyU } from '../motor/gfx.js';
 import { LAKE } from './madrid.js';
 import { enColumnata } from './retiro.js';
+import { CIPRESES, JARDINERAS, enLaguna, enPalacio } from './palacio.js';
 const ANCHA = 0, AGUJA = 1, FLOR = 2, HIERBA = 3;      // casillas de la lámina de hojas
 
 /* ---------- lámina de hojas ---------- */
@@ -91,6 +92,12 @@ const ESPECIES = {
   },
 };
 
+ESPECIES.calvo = (x, z, k) => {      // ciprés de los pantanos: tronco acampanado que sale del agua y copa de pluma, verde y cobre
+  const T = ['#b0703c', '#8f8a48', '#c07f45'], c = '#7d5f4a'; tronco([x, -.1, z], [x, 1.5 * k, z], .62 * k, .3 * k, c, 9); tronco([x, 1.5 * k, z], [x, 9.6 * k, z], .3 * k, .06, c); if (!gfx.low) for (let i = 0; i < 5; i++) { const a = i * 1.26 + x; tronco([x + Math.cos(a) * .85 * k, -.1, z + Math.sin(a) * .85 * k], [x + Math.cos(a) * .2 * k, 1.3 * k, z + Math.sin(a) * .2 * k], .15 * k, .1 * k, c, 5); }
+  [[3.6, 1.75], [5.3, 1.5], [7, 1.15], [8.7, .75], [10, .42]].forEach(([y, r], i) => copa(x, y * k, z, r * k, 1.05 * k, r * k, 20 - i * 3, 1.15 * k, AGUJA, T, true));
+};
+const helecho = (x, z, i) => { if (i % 3) copa(x, 1.25, z, .75, .65, .75, 16, .95, ANCHA, ['#6b8f45', '#7da050'], true); else { tronco([x, .6, z], [x, 3, z], .12, .08, '#7a6552', 6); copa(x, 3.4, z, 1.1, .6, 1.1, 18, 1.2, AGUJA, ['#6f9a4c', '#80a85a'], false); } };
+
 /* ---------- jardinería ---------- */
 function seto(x, z, w, d, h, col) {
   col = col || '#5a7f45'; const g = new THREE.BoxGeometry(w, h, d); g.translate(x, h / 2, z); const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (Math.abs(n.getX(i)) > .5 ? p.getZ(i) : p.getX(i)) / 1.3, (Math.abs(n.getY(i)) > .5 ? p.getZ(i) : p.getY(i)) / 1.3);
@@ -125,7 +132,7 @@ const PLANTADOS = [];
 function plantaRetiro(city, addSolid, suelo, bancos) {
   V.ho = new Batch(); V.ma = new Batch(); V.fo = new Batch(); V.r = seeded(2411); PLANTADOS.length = 0; const baja = gfx.low;
   const enPaseo = (x, z, m) => PASEOS.some(p => x > p[0] - m && x < p[1] + m && z > p[2] - m && z < p[3] + m);
-  const reservado = (x, z, m) => (Math.abs(x - LAKE.x) < LAKE.hw + 2 + m && Math.abs(z - LAKE.z) < LAKE.hd + 2 + m) || enColumnata(x, z) || enColumnata(x - m, z) || (Math.abs(x - 344) < 15 + m && Math.abs(z - 92) < 11 + m) || Math.hypot(x - 344, z - 153) < 8 + m || Math.hypot(x - ROSALEDA.x, z - ROSALEDA.z) < ROSALEDA.r + 1.5 + m || PARTERRE.some(p => Math.abs(x - p[0]) < 10.6 + m && Math.abs(z - p[1]) < 10.2 + m) || (Math.abs(x - 329) < 8 && z < -38 && z > -44);
+  const reservado = (x, z, m) => (Math.abs(x - LAKE.x) < LAKE.hw + 2 + m && Math.abs(z - LAKE.z) < LAKE.hd + 2 + m) || enColumnata(x, z) || enColumnata(x - m, z) || enPalacio(x, z, m) || enLaguna(x, z, 3.2 + m) || Math.hypot(x - 344, z - 153) < 8 + m || Math.hypot(x - ROSALEDA.x, z - ROSALEDA.z) < ROSALEDA.r + 1.5 + m || PARTERRE.some(p => Math.abs(x - p[0]) < 10.6 + m && Math.abs(z - p[1]) < 10.2 + m) || (Math.abs(x - 329) < 8 && z < -38 && z > -44);
   const planta = (esp, x, z, k, sep) => { x += azar(-.35, .35); z += azar(-.35, .35); if (x < 301.5 || x > 386.5 || z < -82.5 || z > 200.5 || enPaseo(x, z, .8) || reservado(x, z, .6) || bancos.some(b => Math.hypot(b[0] - x, b[1] - z) < 1.8) || PLANTADOS.some(p => Math.hypot(p.x - x, p.z - z) < (sep || 4))) return false; ESPECIES[esp](x, z, k * azar(.9, 1.12)); PLANTADOS.push({ x, z, esp }); addSolid(x - .35, x + .35, z - .35, z + .35, 5); return true; };
   rosaleda(suelo, addSolid); parterre(suelo, addSolid);
   /* alamedas a los dos lados de los paseos largos */
@@ -135,7 +142,8 @@ function plantaRetiro(city, addSolid, suelo, bancos) {
   /* grupos: pinar al norte, cedros en la pradera, árboles del amor en los cruces */
   for (const [e, x, z, k] of [['pino', 326, -62, 1.1], ['pino', 332, -72, 1], ['pino', 322, -75, .95], ['pino', 358, -62, 1.05], ['pino', 364, -73, 1.1], ['pino', 355, -76, .9], ['cedro', 358.5, 33, 1.15], ['castano', 360, 48, 1], ['platano', 357, 16, .95], ['cedro', 326, 76, 1], ['pino', 325, 108, 1], ['pino', 363, 78, 1], ['cedro', 362, 108, 1.05]]) planta(e, x, z, k);
   for (const [x, z] of [[320.5, 9.5], [337.5, 9.5], [320.5, 56.5], [367.5, 9.5], [350.5, 56.5], [350.5, 68.5], [337.5, 68.5], [320.5, 68.5], [337.5, 117], [350.5, 117], [367.5, 117], [309, 2.5], [321, 192], [334, 189], [354, 189], [367, 192], [306, -30], [306, -14]]) planta('amor', x, z, 1, 3.4);
-  for (const [x, z] of [[328, 81], [328, 87], [328, 97], [328, 103], [360, 81], [360, 87], [360, 97], [360, 103]]) planta('cipres', x, z, 1, 3);
+  for (const [x, z] of [[329, 75], [329, 81], [329, 87], [329, 93], [359, 75], [359, 81], [359, 87], [359, 93]]) planta('cipres', x, z, 1, 3);
+  for (const [x, z, k] of CIPRESES) { ESPECIES.calvo(x, z, k); PLANTADOS.push({ x, z, esp: 'calvo' }); addSolid(x - .4, x + .4, z - .4, z + .4, 5); } JARDINERAS.forEach(([x, z], i) => helecho(x, z, i));
   /* setos bajos en los bordes del paseo central */
   for (const [z0, z1] of [[8, 58], [184, 198]]) for (let z = z0; z < z1; z += 10) for (const x of [340.3, 347.7]) if (!bancos.some(b => Math.abs(b[0] - x) < 2 && b[1] > z && b[1] < z + 8)) seto(x, z + 4, .55, 7.6, .42);
   /* pradera: hierba alta y margaritas, solo si el móvil puede */

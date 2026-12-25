@@ -161,4 +161,4 @@ function construyeEstanque(city, addSolid, piedraMapa) {
   lagoU.caja.value.set(X, Z, W, D); const g = new THREE.PlaneGeometry(W * 2, D * 2); g.rotateX(-Math.PI / 2); const m = LAGO.m = new THREE.Mesh(g, lagoMat); m.position.set(X, AGUA, Z); m.onBeforeRender = reflejo; lagoMat.defines = gfx.flat ? { LIGERO: 1 } : {}; city.add(m);
 }
 
-export { AGUA, MUELLE, construyeEstanque, enColumnata, recorta };
+export { AGUA, MUELLE, construyeEstanque, enColumnata, lagoU, recorta };

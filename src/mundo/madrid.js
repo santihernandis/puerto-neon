@@ -1,12 +1,13 @@
 /* Centro de Madrid en miniatura: plano de calles, monumentos, manzanas y agua alrededor */
 import { clamp } from '../nucleo/utiles.js';
 import { SHOPS } from '../contenido/locales.js';
-import { Batch, M, canvasTex, clamp01, cloudField, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
+import { Batch, canvasTex, clamp01, cloudField, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
 import { portales } from '../motor/luces.js';
 import { farola, pintaBaches } from './alumbrado.js';
 import { LOCALES, MEZCLA, TONES, facadeMat, shopMat, zonaDe } from './fachadas.js';
 import { addSign, addSolid, city, groundH, places, ponWindowMat, rng } from './world.js';
 import { MUELLE, construyeEstanque, recorta } from './retiro.js';
+import { construyePalacio, enLaguna } from './palacio.js';
 import { plantaRetiro } from './arboleda.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
 import { solids } from '../motor/colisiones.js';
@@ -22,7 +23,7 @@ const onPier = (x, z) => inRect(PIER, x, z) || (Math.abs(x - 16) < 2.4 && z > 38
 const inLake = (x, z) => Math.abs(x - LAKE.x) < LAKE.hw && Math.abs(z - LAKE.z) < LAKE.hd && !inRect(MUELLE, x, z);
 function isWater(x, z) {
   if (x > 1500) return false;
-  if (landDist(CITY, x, z) < 0) return inLake(x, z);
+  if (landDist(CITY, x, z) < 0) return inLake(x, z) || enLaguna(x, z);
   return landDist(LANDS[1], x, z) > 0 && landDist(LANDS[2], x, z) > 0 && !BRIDGES.some(b => inRect(b, x, z)) && !onPier(x, z) && !(z > 360 && onIsland(x, z));
 }
 const inCity = (x, z) => landDist(CITY, x, z) < -4;
@@ -334,8 +335,7 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   F = fr('torres'); [[-40, 84, '#a9c2cf'], [-14, 98, '#cfd8dc'], [12, 104, '#9fb4c0'], [38, 90, '#c3d2da']].forEach(([u, h, c], i) => { const p = F.pt(u, 0); building(obb(p[0], p[1], 8, 7, F.ang), h, { style: 2, tint: c, place: true, noShop: true, flat: true }); i === 0 ? F.box(0 + u, h + 4, 0, 1.6, 8, 12, '#d8dcde') : i === 1 ? F.cyl(u, h + 3, 0, 6, 5, 6, '#8d9aa2', 18) : i === 2 ? F.box(u - 3, h + 3, 0, 9, 6, 13, '#8fa6b2') : F.gable(u, h, 0, 15, 8, 13, '#aebfc8'); });
   /* Retiro */
   F = frame(344, 59, 0); for (const [x0, x1, z0, z1] of [[300, 388, -84, LAKE.z - LAKE.hd], [300, 388, LAKE.z + LAKE.hd, 202], [300, LAKE.x - LAKE.hw, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd], [LAKE.x + LAKE.hw, 388, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd]]) flatQuad(grass, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], .016, 12, '#d2dabf'); for (const [x0, x1, z0, z1] of [[312, 376, -48, -42], [312, 376, 0, 6], [312, 318, -48, 180], [370, 376, -48, 180], [312, 376, 60, 65], [312, 376, 120, 126], [341, 347, 0, 200], [341, 347, -84, -42], [300, 388, 176, 181]]) sand.floor(x0, x1, z0, z1, .03, 9, '#e8dccb');
-  construyeEstanque(city, addSolid, groundTex('#f1ede4', .1, .16));
-  { const f = frame(344, 92, 0), I = '#e8eeee'; for (let i = 0; i <= 6; i++) for (const v of [-7, 7]) { if (i === 3 && v > 0) continue; f.cyl(-12 + i * 4, 3, v, .13, .13, 6, I, 6); } for (const u of [-12, 12]) for (let i = 1; i < 4; i++) f.cyl(u, 3, -7 + i * 3.5, .13, .13, 6, I, 6); for (const v of [-7, 7]) f.box(0, 6.1, v, 24.4, .25, .25, I); for (const u of [-12, 12]) f.box(u, 6.1, 0, .25, .25, 14.4, I); const glassB = new Batch(), sg = (u, y, v, w, h, d) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(u, y, v); glassB.add(g, '#ffffff', f.M); }; sg(0, 3, -7, 24, 6, .05); sg(-7, 3, 7, 10, 6, .05); sg(7, 3, 7, 10, 6, .05); sg(12, 3, 0, .05, 6, 14); sg(-12, 3, 0, .05, 6, 14); for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(24, .05, 7.8); g.rotateX(s * .42); g.translate(0, 7.6, s * 3.5); glassB.add(g, '#ffffff', f.M); } const d = new THREE.SphereGeometry(4, 14, 6, 0, 6.2832, 0, 1.57); d.translate(0, 8.2, 0); glassB.add(d, '#ffffff', f.M); city.add(glassB.mesh(M(std({ color: lin('#bfe0e6'), roughness: .08, metalness: .3, transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false }, 1.4)))); f.solid(0, -7, 24, .4, 6).solid(-7, 7, 10, .4, 6).solid(7, 7, 10, .4, 6).solid(12, 0, .4, 14, 6).solid(-12, 0, .4, 14, 6); for (const u of [-8, 8]) f.ball(u, .8, -3, 1.2, .9, 1.2, '#4d7436', 8, leaves); walk.floor(332, 356, 85, 99, .045, 4); }
+  const caliza = groundTex('#f1ede4', .1, .16); construyeEstanque(city, addSolid, caliza); construyePalacio(city, addSolid, caliza, p => flatQuad(sand, p, .036, 9, '#e8dccb'));
   { const f = frame(344, 153, 0); f.cyl(0, .6, 0, 5, 5, 1.2, STONE, 20).cyl(0, 3.4, 0, 1, .7, 4.6, STONE, 8).solid(0, 0, 8, 8, 6).ball(0, 6.6, 0, .5, 1, .5, '#4d5a50', 8); }
   for (let k = 0, n = 0; k < 400 && n < (gfx.low ? 44 : 84); k++) { const x = 303 + q() * 82, z = -80 + q() * 278; if (Math.abs(x - LAKE.x) < LAKE.hw + 12 && Math.abs(z - LAKE.z) < LAKE.hd + 5) continue; if ((x > 310 && x < 320) || (x > 368 && x < 378) || Math.abs(x - 344) < 5 || [-45, 3, 62.5, 123, 178].some(t => Math.abs(z - t) < 5) || (Math.abs(x - 344) < 15 && Math.abs(z - 92) < 11) || Math.hypot(x - 344, z - 153) < 8) continue; for (let j = 0; j < (gfx.low ? 2 : 4); j++) q(); n++; }      // aquí ya no se planta: solo gasta el mismo azar para que el resto de la ciudad no cambie
   const bancos = [[320, 20, 1.57], [320, 80, 1.57], [368, 40, -1.57], [335, 4, 0], [352, 124, 0], [330, -44, 0]]; for (const [x, z, a] of bancos) bench(x, z, a); plantaRetiro(city, addSolid, { disc: (x, z, r0, r1) => disc(sand, x, z, r0 || .05, r1, .026, 9, '#e8dccb', 28), franja: (a, b, c, d) => sand.floor(a, b, c, d, .024, 9, '#e8dccb') }, bancos);
