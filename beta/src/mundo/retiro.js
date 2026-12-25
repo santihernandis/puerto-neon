@@ -1,6 +1,7 @@
 /* El Retiro: estanque grande con agua viva, columnata, escalinata y embarcadero. Diseño propio: no reproduce el monumento real. */
 import { escucha } from '../nucleo/eventos.js';
 import { scene } from '../motor/escena.js';
+import { alturaDe } from '../motor/relieve.js';
 import { Batch, M, gfx, lampMats, lin, lowSeg, skyDome, skyU, std, waterNormal } from '../motor/gfx.js';
 import { LAKE } from './madrid.js';
 const AGUA = -.34, MUELLE = { x0: 322, x1: 336, z0: -39.6, z1: -35 };      // nivel del agua, algo por encima del mar (-0,45), que pasa por debajo; embarcadero que se pisa
@@ -65,13 +66,13 @@ function reflejo(renderer, scene, camera) {
   const media = gfx.quality !== 'alta', W = media ? 320 : 512; if (!LAGO.rt || LAGO.rt.width !== W) { if (LAGO.rt) LAGO.rt.dispose(); LAGO.rt = new THREE.WebGLRenderTarget(W, W >> 1, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }); lagoU.refl.value = LAGO.rt.texture; LAGO.n = 0; }
   if (LAGO.n++ % 3) return;      // no hace falta en cada fotograma: las ondas disimulan el retraso
   if (!LAGO.fuera) LAGO.fuera = sinReflejo(scene);
-  const c = LAGO.cam, e = camera.matrixWorld.elements; if (e[13] < AGUA + .05) return;
+  const AGUA_ = AGUA + alturaDe(LAKE.x, LAKE.z), c = LAGO.cam, e = camera.matrixWorld.elements; if (e[13] < AGUA_ + .05) return;
   // cámara simétrica respecto al agua: misma vista con la altura cambiada de signo
-  c.matrixAutoUpdate = false; c.matrixWorld.copy(camera.matrixWorld); const m = c.matrixWorld.elements; for (const i of [1, 5, 9]) m[i] = -m[i]; for (const i of [4, 5, 6]) m[i] = -m[i]; m[13] = 2 * AGUA - m[13];
+  c.matrixAutoUpdate = false; c.matrixWorld.copy(camera.matrixWorld); const m = c.matrixWorld.elements; for (const i of [1, 5, 9]) m[i] = -m[i]; for (const i of [4, 5, 6]) m[i] = -m[i]; m[13] = 2 * AGUA_ - m[13];
   c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.near = camera.near; c.far = camera.far; c.fov = camera.fov; c.aspect = camera.aspect; c.updateProjectionMatrix();
   lagoU.rm.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
   // recorta lo que queda bajo el agua inclinando el plano cercano
-  LAGO.plano.setComponents(0, 1, 0, -AGUA + .02).applyMatrix4(c.matrixWorldInverse); const pl = LAGO.p.set(LAGO.plano.normal.x, LAGO.plano.normal.y, LAGO.plano.normal.z, LAGO.plano.constant), P = c.projectionMatrix.elements, q = LAGO.q;
+  LAGO.plano.setComponents(0, 1, 0, -AGUA_ + .02).applyMatrix4(c.matrixWorldInverse); const pl = LAGO.p.set(LAGO.plano.normal.x, LAGO.plano.normal.y, LAGO.plano.normal.z, LAGO.plano.constant), P = c.projectionMatrix.elements, q = LAGO.q;
   q.set((Math.sign(pl.x) + P[8]) / P[0], (Math.sign(pl.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); pl.multiplyScalar(2 / pl.dot(q)); P[2] = pl.x; P[6] = pl.y; P[10] = pl.z + 1; P[14] = pl.w; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
   const antes = renderer.getRenderTarget(), som = renderer.shadowMap.autoUpdate, tono = renderer.toneMapping, x = c.updateMatrixWorld; c.updateMatrixWorld = () => {};
   const fondo = scene.background, cielo = skyDome.visible, alfa = renderer.getClearAlpha(); scene.background = null; skyDome.visible = false; renderer.setClearAlpha(0); const aj = ajenos(scene); for (const m of LAGO.fuera) m.visible = false; for (const m of aj) m.visible = false; LAGO.dentro = true; LAGO.m.visible = false; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(LAGO.rt); renderer.clear(); renderer.render(scene, c);

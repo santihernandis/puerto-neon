@@ -7,6 +7,8 @@ import { Q, gfx, initGfx } from '../motor/gfx.js';
 import { city, places } from '../mundo/world.js';
 import { buildInterior } from './interiores.js';
 import { buildCity, curbAt } from '../mundo/madrid.js';
+import { aplicaRelieve, preparaRelieve } from '../mundo/relieve.js';
+import { construyeCosta } from '../mundo/costa.js';
 import { PARKED2 } from '../mundo/mapa2.js';
 import { indexSolids } from '../motor/colisiones.js';
 import { updateFx } from '../motor/efectos.js';
@@ -59,9 +61,9 @@ function parkedCars() {
 }
 function initGame(canvas) {
   initGfx(canvas); ponRenderer(gfx.renderer);
-  buildCity(); scene.add(city); indexSolids();
+  preparaRelieve(); buildCity(); construyeCosta(); scene.add(city); indexSolids();
   ['casa', 'armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao'].forEach((id, i) => buildInterior(id, i, scene));
-  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); avisa('montar vecinos'); scene.add(chute, spot); avisa('montar'); montaLuces();
+  buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); avisa('montar vecinos'); scene.add(chute, spot); avisa('montar'); montaLuces(); aplicaRelieve();
 }
 function startGame() {
   const home = places.find(p => p.id === 'casa');

@@ -4,10 +4,12 @@ import { aporta, avisa, resize } from '../nucleo/eventos.js';
 import { OUTFITS } from '../contenido/ropa.js';
 import { P, S, T, camYaw, cars, cops, mate, peds } from '../nucleo/estado.js';
 import { camera, renderer, scene } from '../motor/escena.js';
+import { alturaDe } from '../motor/relieve.js';
 import { blobMat, gfx, sv, updateGfx } from '../motor/gfx.js';
 import { groundH } from '../mundo/world.js';
 import { personGeos } from '../personajes/persona.js';
 import { isWater } from '../mundo/madrid.js';
+import { enMar } from '../mundo/relieve.js';
 import { collide } from '../motor/colisiones.js';
 import { clerks } from '../juego/robos.js';
 import { LOOKS, MOODS, VISEME, clothTex, filmMats, makeActor, plain } from '../personajes/rostro.js';
@@ -50,7 +52,7 @@ const personShared = g => Object.values(personGeos).some(l => l.includes(g));
 const SLOTS = [[-.56, 0], [.56, 0], [-.05, -.95], [.95, -.85], [-1, -.85]];
 // busca un hueco despejado cerca, con sitio para la cámara y la luz de cara
 function cineSpot() {
-  const C = CINE, ins = P.inside; C.air = !ins && (P.y > 3 || isWater(P.x, P.z)); C.y = ins ? 0 : C.air ? Math.max(P.y, 1) : 0;
+  const C = CINE, ins = P.inside; C.air = !ins && (P.y > 3 || enMar(P.x, P.z)); C.y = ins ? 0 : C.air ? Math.max(P.y, 1) : 0;
   const free = (x, z, r) => {
     if (ins) { if (Math.abs(x - ins.ox) > ins.W / 2 - r || Math.abs(z - ins.oz) > ins.D / 2 - r) return false; return !collide({ x, z }, r, 0, ins.boxes); }
     return !isWater(x, z) && !collide({ x, z }, r, 0) && !cars.some(c => Math.hypot(c.x - x, c.z - z) < r + 1.9);
@@ -133,7 +135,7 @@ function cineFrame(dt) {
   const bl = sh.kind === 'dos' ? .006 : .014; C.u.r.value.set(bl / Math.max(asp, .6), bl); C.u.dim.value = ins ? .8 : .88;
   if (C.bg-- <= 0) {
     C.bg = gfx.flat ? 12 : 1; const b = C.back, W2 = r.domElement.width, H2 = r.domElement.height, k = gfx.flat ? .4 : .5; if (C.rt.width !== (W2 * k | 0) || C.rt.height !== (H2 * k | 0)) C.rt.setSize(Math.max(2, W2 * k | 0), Math.max(2, H2 * k | 0));
-    b.position.set(c.position.x + C.x, c.position.y + C.y, c.position.z + C.z); b.quaternion.copy(c.quaternion); b.fov = c.fov * 1.25; b.aspect = asp; b.far = camera.far; b.updateProjectionMatrix();
+    b.position.set(c.position.x + C.x, c.position.y + C.y + alturaDe(C.x, C.z), c.position.z + C.z); b.quaternion.copy(c.quaternion); b.fov = c.fov * 1.25; b.aspect = asp; b.far = camera.far; b.updateProjectionMatrix();
     updateGfx(scene, b, S.time, T, C.x, C.z, ins); r.setRenderTarget(C.rt); r.clear(); r.render(scene, b); if (gfx.flat) { C.rt2.setSize(C.rt.width, C.rt.height); r.setRenderTarget(C.rt2); r.render(C.quad, C.flatCam); } r.setRenderTarget(null);
   }
   r.autoClear = false; r.clear(); r.render(gfx.flat ? C.copy : C.quad, C.flatCam); r.clearDepth(); r.render(C.scene, c); r.autoClear = true;

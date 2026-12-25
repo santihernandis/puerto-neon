@@ -11,7 +11,7 @@ import { Q } from '../motor/gfx.js';
 import { groundH } from '../mundo/world.js';
 import { animatePerson, makePerson } from '../personajes/persona.js';
 import { makeCar } from '../vehiculos/modelos.js';
-import { isWater } from '../mundo/madrid.js';
+import { enMar } from '../mundo/relieve.js';
 import { Snd } from '../motor/audio.js';
 import { back, closePanel, openPanel } from '../motor/paneles.js';
 import { nameTag, tracer } from '../motor/efectos.js';
@@ -129,7 +129,7 @@ function netFrame(dt) {       // también corre con el menú abierto
     if (r.ct !== r.type) { if (r.cm) scene.remove(r.cm); r.cm = r.type ? makeCar(r.type, r.col) : null; if (r.cm) { r.cm.rotation.order = 'YXZ'; scene.add(r.cm); } r.ct = r.type; }
     if (r.gun !== r.w) { const h = r.mesh.userData.hand; while (h.children.length) h.remove(h.children[0]); const g = weaponModel(r.w); if (g) { g.scale.setScalar(.72); h.add(g); } r.gun = r.w; }
     if (!r.tag || r.tagN !== r.name) { if (r.tag) scene.remove(r.tag); r.tag = nameTag(r.name, r.tint); r.tagN = r.name; }
-    const water = isWater(r.x, r.z) && r.x < 1500, g = r.x > 1500 ? 0 : Math.max(0, groundH(r.x, r.z)), d = dist(r, P); r.mesh.visible = !r.type || r.type === 'moto'; if (d > Q().far) r.mesh.visible = false;
+    const water = enMar(r.x, r.z) && r.x < 1500, g = r.x > 1500 ? 0 : Math.max(0, groundH(r.x, r.z)), d = dist(r, P); r.mesh.visible = !r.type || r.type === 'moto'; if (d > Q().far) r.mesh.visible = false;
     if (r.cm) {
       r.cm.position.set(r.x, r.y + (r.type === 'lancha' ? -.35 : CAR_TYPES[r.type].air ? g : 0), r.z); r.cm.rotation.set(r.pi, r.a, r.ro); const u = r.cm.userData; u.wheels.forEach(w => { w.rotation.x += r.speed * dt / .42; }); if (u.rotor) u.rotor.rotation[CAR_TYPES[r.type].plane ? 'z' : 'y'] += dt * 28; if (u.turret) u.turret.rotation.y = r.tu;
       if (r.type === 'moto') poseRider(r.mesh, { x: r.x, y: r.y, z: r.z, a: r.a, mesh: r.cm });

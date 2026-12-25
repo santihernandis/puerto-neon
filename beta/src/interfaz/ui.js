@@ -5,6 +5,7 @@ import { WEAPONS } from '../contenido/armas.js';
 import { CAST } from '../contenido/personajes.js';
 import { NET, P, S, camYaw, cambia, cars, cops, hidden, input, melee_, mission, paused, peds, started, taxi, wanted } from '../nucleo/estado.js';
 import { camera, renderer, scene } from '../motor/escena.js';
+import { alzaCamara } from '../motor/relieve.js';
 import { Q, QUALITY, applyPixelRatio, gfx, guessQuality, setQuality, updateGfx } from '../motor/gfx.js';
 import { LZ } from '../motor/luces.js';
 import { places } from '../mundo/world.js';
@@ -84,7 +85,7 @@ function drawMapBase() {
   const g = mapBase.getContext('2d'), s = MAP.s; g.setTransform(s, 0, 0, s, -MAP.x0 * s, -MAP.z0 * s);
   const rect = (x0, z0, x1, z1, c) => { g.fillStyle = c; g.fillRect(x0, z0, x1 - x0, z1 - z0); }, disc = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); };
   rect(-705, -735, 900, 900, '#1f8aa6');
-  for (const l of LANDS) { g.fillStyle = l.green ? '#5f8f55' : '#d3ccc0'; g.beginPath(); g.moveTo(l.x - l.hw + l.r, l.z - l.hd); g.arcTo(l.x + l.hw, l.z - l.hd, l.x + l.hw, l.z + l.hd, l.r); g.arcTo(l.x + l.hw, l.z + l.hd, l.x - l.hw, l.z + l.hd, l.r); g.arcTo(l.x - l.hw, l.z + l.hd, l.x - l.hw, l.z - l.hd, l.r); g.arcTo(l.x - l.hw, l.z - l.hd, l.x + l.hw, l.z - l.hd, l.r); g.fill(); }
+  for (const orilla of [1, 0]) for (const l of LANDS) { g.fillStyle = orilla ? '#e3cf9f' : l.green ? '#5f8f55' : '#d3ccc0'; g.strokeStyle = '#e3cf9f'; g.lineWidth = 26; g.beginPath(); g.moveTo(l.x - l.hw + l.r, l.z - l.hd); g.arcTo(l.x + l.hw, l.z - l.hd, l.x + l.hw, l.z + l.hd, l.r); g.arcTo(l.x + l.hw, l.z + l.hd, l.x - l.hw, l.z + l.hd, l.r); g.arcTo(l.x - l.hw, l.z + l.hd, l.x - l.hw, l.z - l.hd, l.r); g.arcTo(l.x - l.hw, l.z - l.hd, l.x + l.hw, l.z - l.hd, l.r); g.closePath(); if (orilla) g.stroke(); g.fill(); }
   for (const b of BRIDGES) rect(b.x0, b.z0, b.x1, b.z1, '#55555f'); disc(ISLAND.x, ISLAND.z, ISLAND.r, '#f2d492'); disc(ISLAND.x, ISLAND.z, 38, '#63b85c'); rect(PIER.x0, PIER.z0, PIER.x1, PIER.z1, '#9c6b43'); rect(-10, 268, 130, 288, '#f2d492');
   rect(BASE.x0, BASE.z0, BASE.x1, BASE.z1, '#8c8f7c'); rect(532, 156, 786, 184, '#4a4a55'); rect(-642, 114, -402, 146, '#6b6b70'); rect(-604, 34, -547, 114, '#7d7d80'); for (const r of RAMPS) disc(r.x, r.z, 6, '#c98a3a');
   for (const [x0, z0, x1, z1] of [[300, -84, 388, 202], [-298, -202, -246, -154], [-282, -100, -230, -72], [-186, -203, -134, -177]]) rect(x0, z0, x1, z1, '#63b85c'); rect(LAKE.x - LAKE.hw, LAKE.z - LAKE.hd, LAKE.x + LAKE.hw, LAKE.z + LAKE.hd, '#1f8aa6');
@@ -292,7 +293,7 @@ function loop(now) {
   netFrame(Math.min(.1, (now - prev) / 1000 || 0));
   const dt = Math.min(.05, (now - prev) / 1000 || 0), lastFrame = prev; prev = now;
   if (!started) { // vista aérea de portada
-    const a = now / 14000; camera.position.set(60 + Math.sin(a) * 230, 105, -40 + Math.cos(a) * 230); camera.lookAt(60, 0, -40);
+    const a = now / 14000; camera.position.set(60 + Math.sin(a) * 230, 105, -40 + Math.cos(a) * 230); camera.lookAt(60, 0, -40); alzaCamara(camera, 60, -40);
     updateGfx(scene, camera, 18.7, now / 1000, 60, -40, false);
   } else if (CINE.on) { cineFrame(dt); return;
   } else if (!paused) {

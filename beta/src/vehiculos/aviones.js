@@ -1,7 +1,8 @@
 /* Vuelo de los aviones. */
 import { angDiff, clamp, rand } from '../nucleo/utiles.js';
 import { input } from '../nucleo/estado.js';
-import { WORLD, isWater } from '../mundo/madrid.js';
+import { WORLD } from '../mundo/madrid.js';
+import { enMar } from '../mundo/relieve.js';
 function drivePlane(c, dt) {
   const t = c.t, m = c.mesh; c.pitch = c.pitch || 0; c.roll = c.roll || 0;
   const gas = input.a, brake = input.b, air = c.y > .3;
@@ -17,7 +18,7 @@ function drivePlane(c, dt) {
   const py = c.y; c.y += Math.sin(c.pitch) * c.v * dt - (1 - lift) * (air ? 9 : 0) * dt; c.vy = (c.y - py) / dt;
   if (!air && c.pitch < .02) c.y = 0;
   if (c.y > 170) c.y = 170;
-  if (c.y <= 0) { c.y = 0; if (air) { if (isWater(c.x, c.z) || c.vy < -11 || Math.abs(c.roll) > .7) { wreck(c); return; } c.pitch = 0; } }
+  if (c.y <= 0) { c.y = 0; if (air) { if (enMar(c.x, c.z) || c.vy < -11 || Math.abs(c.roll) > .7) { wreck(c); return; } c.pitch = 0; } }
   m.rotation.x = -c.pitch; m.rotation.z = c.roll * .9; if (m.userData.rotor) m.userData.rotor.rotation.z += (6 + c.v) * dt;
   if (m.userData.burner) { m.userData.burner.visible = gas; m.userData.burner.scale.z = rand(.85, 1.1); }
 }

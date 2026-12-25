@@ -2,10 +2,12 @@
 import { clamp, dist, pick, rand } from '../nucleo/utiles.js';
 import { avisa, stunt } from '../nucleo/eventos.js';
 import { P, S, T, cars, input, moon, wanted } from '../nucleo/estado.js';
+import { desnivel, pendiente } from '../motor/relieve.js';
 import { Q } from '../motor/gfx.js';
 import { groundH } from '../mundo/world.js';
 import { isAir } from './modelos.js';
-import { WORLD, isWater } from '../mundo/madrid.js';
+import { WORLD } from '../mundo/madrid.js';
+import { enMar } from '../mundo/relieve.js';
 import { rampH } from '../mundo/mapa2.js';
 import { Snd } from '../motor/audio.js';
 import { aplasta, choque, dent, golpe } from './choques.js';
@@ -40,6 +42,7 @@ function driveCar(c, dt) {
     c.v = c.v > t.max * sick ? Math.max(t.max * sick, c.v - 26 * dt) : Math.max(c.v, -10);
     const hand = input.c && c.type !== 'lancha';
     if (hand) c.v -= c.v * 1.3 * dt;
+    if (Math.abs(c.v) > .6 && c.type !== 'lancha') c.v -= clamp(pendiente(c.x, c.z, Math.sin(c.a), Math.cos(c.a), 2), -.5, .5) * 7 * dt;      // cuesta arriba cuesta; cuesta abajo se lanza
     conduce(c, dt, input.x, hand); if (c.type === 'moto' && Math.abs(c.vs) > 11) return fallOff(Math.abs(c.v));      // si la moto se va de lado, al suelo
     if (c.type === 'lancha') {
       c.mesh.rotation.x = -Math.abs(c.v) * .004;
@@ -59,7 +62,7 @@ function moveCar(c, dt) {
   let hit = false;
   if (c.type === 'lancha') {
     c.x = clamp(c.x, WORLD.x0, WORLD.x1); c.z = clamp(c.z, WORLD.z0, WORLD.z1);
-    if (!isWater(c.x + Math.sin(c.a) * 2.5 * Math.sign(c.v || 1), c.z + Math.cos(c.a) * 2.5 * Math.sign(c.v || 1)) || !isWater(c.x, c.z)) { c.x = ox; c.z = oz; hit = true; }
+    if (!enMar(c.x + Math.sin(c.a) * 2.5 * Math.sign(c.v || 1), c.z + Math.cos(c.a) * 2.5 * Math.sign(c.v || 1)) || !enMar(c.x, c.z)) { c.x = ox; c.z = oz; hit = true; }
   } else {
     const rad = c.type === 'moto' ? .8 : c.t.air ? 2 : c.t.big ? 1.9 : 1.35, f = c.type === 'moto' ? .8 : c.t.big ? 1.8 : 1.4;
     for (const off of [f, -f]) {
@@ -67,10 +70,12 @@ function moveCar(c, dt) {
       if (collide(p, rad, c.y + .3)) { const ex = p.x - px, ez = p.z - pz, el = Math.hypot(ex, ez) || 1; c.x += ex; c.z += ez; hit = [px - ex / el * rad, pz - ez / el * rad, ex / el, ez / el]; }
     }
     c.x = clamp(c.x, WORLD.x0, WORLD.x1); c.z = clamp(c.z, WORLD.z0, WORLD.z1);
-    if (!c.t.air && isWater(c.x, c.z)) { c.x = ox; c.z = oz; hit = true; }
-    if (c.t.heli && c.y <= 0 && isWater(c.x, c.z)) { wreck(c); }
+    if (!c.t.air && enMar(c.x, c.z)) { c.x = ox; c.z = oz; hit = true; }
+    const dh = desnivel(ox, oz, c.x, c.z), an = Math.hypot(c.x - ox, c.z - oz); if (c.t.air && an < 20) { if (c.y > .3 || dh > an * .9 + .05) { c.y += dh; if (c.y < 0) { if (c.y < -1.2) { c.y = 0; wreck(c); } else c.y = 0; } } else if (-dh > an * .9 + .05) { c.x = ox; c.z = oz; c.v *= -.2; } }
+    if (c.t.heli && c.y <= 0 && enMar(c.x, c.z)) { wreck(c); }
     if (!c.t.air) {      // rampas y saltos
       const f = rampH(c.x, c.z);
+      if (an < 8) { if (c.y > f + .06 || dh > an * .8 + .04) c.y += dh; else if (-dh > an * .9 + .04) { c.x = ox; c.z = oz; c.v *= -.3; } }      // cortados: se cae, no se sube
       if (f - c.y > 1.1) { c.x = ox; c.z = oz; c.v *= -.3; }
       else if (c.y > f + .06) { c.vy -= (moon ? 7 : 20) * dt; c.y += c.vy * dt; c.airT += dt; if (c.y <= f) { c.y = f; stunt(c, c.airT); if (c.vy < -13 && c === P.car) { Snd.crash(.3); damageCar(c, (-c.vy - 13) * 2); } c.vy = 0; c.airT = 0; } }
       else { c.vy = clamp((f - (c.fl || 0)) / dt, 0, 15); c.y = f; c.airT = 0; }

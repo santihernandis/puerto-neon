@@ -2,6 +2,7 @@
 import { $, clamp, dist, sstep } from '../nucleo/utiles.js';
 import { escucha, primera } from '../nucleo/eventos.js';
 import { P, T, cars, started, wanted } from '../nucleo/estado.js';
+import { alturaDe, pendiente } from '../motor/relieve.js';
 import { gfx } from '../motor/gfx.js';
 import { ANCHO, LUZ_MAX, LZ, RAYOS, destello, lampSpots, lzFin, lzMalla, lzMat, lzVer, mancha, medidaLuces, montaDestellos, montaFarolillos, portales } from '../motor/luces.js';
 import { farolasPlaza } from '../mundo/alumbrado.js';
@@ -38,7 +39,7 @@ function updateLuces(cam, t, inside) {
   if (!LZ.sa || !started && !LZ.halos) return; const n = gfx.night, r = gfx.renderer, dt = clamp(t - lzT, 0, .1); lzT = t; medidaLuces();
   LZ.cristal.color.setRGB(.62, .6, .54).lerp(lzCol, n); lightMat.color.setScalar(.6 + n * .6);
   if (inside || n < .02) { apagaLuces(); ojos(dt, 0); return; }
-  const W = LZ.w.value, L = LZ.lado, tx = L / LZ.px; cam.getWorldDirection(lzV); const hl = Math.hypot(lzV.x, lzV.z) || 1, ad = cam.position.y > 40 ? 0 : L * .36;
+  const W = LZ.w.value, L = LZ.lado, tx = L / LZ.px; cam.getWorldDirection(lzV); const hl = Math.hypot(lzV.x, lzV.z) || 1, ad = cam.position.y - alturaDe(cam.position.x, cam.position.z) > 40 ? 0 : L * .36;
   W.set(Math.round((cam.position.x + lzV.x / hl * ad - L / 2) / tx) * tx, Math.round((cam.position.z + lzV.z / hl * ad - L / 2) / tx) * tx, 1 / L, n);
   const S_ = LZ.sueltas, C = LZ.conos, D = LZ.dest; S_.n = C.n = D.n = 0; let ciego = 0; lzK++;
   const dentro = (x, z, m) => x > W.x - m && x < W.x + L + m && z > W.y - m && z < W.y + L + m, h = innerHeight; LZ.halos.visible = D.mesh.visible = true;
@@ -46,11 +47,11 @@ function updateLuces(cam, t, inside) {
   for (const c of lista) {
     i++; const poli = c.type === 'poli' && wanted && c.driver && !c.dead; if (c.burn) mancha(S_, c.x, c.z, 13, [0, 0, 0, .7 + Math.random() * .4]);
     const on = conFaros(c); if (!on && !poli) continue;
-    const s = Math.sin(c.a), q = Math.cos(c.a), moto = c.type === 'moto', z0 = moto ? 1.02 : 2.3, fx = c.x + s * z0, fz = c.z + q * z0, y = c.mesh.position.y + alturaFaro(c) + (c.sp || 0) * z0, pit = (c.sp || 0) - Math.min(0, c.tilt || 0), cerca = dentro(c.x, c.z, 30);
+    const s = Math.sin(c.a), q = Math.cos(c.a), moto = c.type === 'moto', z0 = moto ? 1.02 : 2.3, fx = c.x + s * z0, fz = c.z + q * z0, al0 = alturaDe(c.x, c.z), y = al0 + c.mesh.position.y + alturaFaro(c) + (c.sp || 0) * z0, pit = (c.sp || 0) - Math.min(0, c.tilt || 0) + Math.atan(pendiente(c.x, c.z, s, q, 1.5)), cerca = dentro(c.x, c.z, 30);
     if (on && cerca && C.n / ((RAYOS - 1) * 3) < LUZ_MAX - 1) {
       if (!c.rayos || (lzK + i) % 5 === 0) rayosDe(c, fx, fz);
       // con el morro arriba el haz llega más lejos y se aclara; al frenar se acorta
-      const al = clamp(13 * (1 + pit * 14), 5, 34), fu = (c.tuerto ? .55 : 1) * clamp(1.15 - pit * 4, .55, 1.4) * (moto ? 1.1 : .85), k = moto ? [0, 0, al, fu * .5] : [c.tuerto ? .66 : -.66, .66, al, fu * (c.tuerto ? .5 : 1)], m = [fx, fz, s, q], R = c.rayos;
+      const al = clamp(13 * (1 + (c.sp || 0) * 14), 5, 34), fu = (c.tuerto ? .55 : 1) * clamp(1.15 - (c.sp || 0) * 4, .55, 1.4) * (moto ? 1.1 : .85), k = moto ? [0, 0, al, fu * .5] : [c.tuerto ? .66 : -.66, .66, al, fu * (c.tuerto ? .5 : 1)], m = [fx, fz, s, q], R = c.rayos;
       const punta = (j, d) => { const a = c.a + (j / (RAYOS - 1) - .5) * 2 * ANCHO; return [fx + Math.sin(a) * d, fz + Math.cos(a) * d]; }; const ox = fx - s * 1.1, oz = fz - q * 1.1;
       for (let j = 0; j < RAYOS - 1; j++) { const a = punta(j, R[j]), b = punta(j + 1, R[j + 1]); lzVer(C, ox, oz, k, m); lzVer(C, a[0], a[1], k, m); lzVer(C, b[0], b[1], k, m); }
     }
@@ -66,7 +67,7 @@ function updateLuces(cam, t, inside) {
       const s0 = c.vis * (.24 + .3 * frente * frente + I * .9), tam = clamp((.05 + .035 * frente + I * .34) * (.35 + .65 / (1 + d / 50)) + .5 / d, .012, .62); for (const o of moto ? [0] : c.tuerto ? [.66] : [-.66, .66]) destello(fx + ex * o, y, fz + ez * o, [1, .93, .8], tam, Math.min(1, s0));
       if (I > .1 && c !== P.car) { lzV.copy(lzM).project(cam); if (lzV.z < 1 && Math.abs(lzV.x) < 1.15 && Math.abs(lzV.y) < 1.15) { const b = clamp(I * (.25 + .75 * lejos) * (d < 7 ? d / 7 : 1) * 1.15, 0, 1); if (b > ciego) { ciego = b; LZ.px_ = (lzV.x + 1) * 50; LZ.py_ = (1 - lzV.y) * 50; } } }
     } else if (on && frente < -.1) for (const o of moto ? [0] : [-.66, .66]) destello(c.x - s * (z0 + .1) + ex * o, y + .05, c.z - q * (z0 + .1) + ez * o, [1, .07, .04], clamp((freno ? .05 : .026) + (freno ? .55 : .3) / d, .008, .2), c.vis * (freno ? .8 : .34) * -frente);
-    if (poli) { const f = Math.floor(T * 5) % 2; destello(c.x, c.mesh.position.y + 1.9, c.z, f ? [1, .08, .1] : [.12, .25, 1], .06 + 1.2 / (d + 6), c.vis * .9); }
+    if (poli) { const f = Math.floor(T * 5) % 2; destello(c.x, al0 + c.mesh.position.y + 1.9, c.z, f ? [1, .08, .1] : [.12, .25, 1], .06 + 1.2 / (d + 6), c.vis * .9); }
   }
   for (let j = LZ.breves.length - 1; j >= 0; j--) { const b = LZ.breves[j]; if ((b.t -= dt) <= 0) { LZ.breves.splice(j, 1); continue; } const u = b.t / b.T; mancha(S_, b.x, b.z, b.r, [0, 0, 0, b.k * u * u]); }
   if (started && spot.visible) { const X = P.inside ? P.back : P; mancha(S_, X.x, X.z, 11, [0, 0, 0, 1.2]); }
