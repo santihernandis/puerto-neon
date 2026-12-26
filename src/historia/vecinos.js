@@ -63,7 +63,7 @@ function talkVecino(v) {
 }
 
 /* ---------- metro y trenes ---------- */
-const nearMetro = () => !P.car && !P.inside && METRO.find(m => dist(m, P) < 3.4);
+const nearMetro = () => !P.car && !P.inside && P.y < 1.5 && METRO.find(m => dist(m, P) < 3.4);
 function travel(x, z, a, msg) { P.x = x; P.z = z; P.a = cambia.camYaw(a || 0); P.y = 0; P.inside = null; mate.ride = false; mate.room = null; mate.x = x + 1.5; mate.z = z; collide(P, .55, 0); S.time = (S.time + .3) % 24; toast(msg); save(); }
 function openMetro(st) {
   if (wanted > 2) return toast('Han cerrado la estación por la policía');

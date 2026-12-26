@@ -10,6 +10,7 @@ import { medidas } from '../vehiculos/cajas.js';
 import { blockedLine, collide, inSolid, near, pisoDe } from '../motor/colisiones.js';
 import { tracer } from '../motor/efectos.js';
 import { damageCar } from '../vehiculos/danos.js';
+import { altoPiso, forjado } from './pisos.js';
 import { shotImp, walkTo } from './peatones.js';
 import { bubble } from './gestos.js';
 import { guia } from './vida_calle.js';
@@ -23,7 +24,7 @@ function grita(k, que, espera = 2.2) {
 /* ---------- líneas de tiro ---------- */
 // ¿hay una pared grande justo en medio? Mira cada medio metro, para que las esquinas cuenten
 function tapaTiro(a, b) {
-  if (blockedLine(a, b)) return true; if (a.room || b.room || a.inside || b.inside) return false;
+  if (blockedLine(a, b) || forjado(a, b)) return true; if (a.room || b.room || a.inside || b.inside) return false;
   const n = Math.ceil(dist(a, b) / .55); for (let i = 1; i < n; i++) { const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n; for (const s of near(x, z)) if (s.big && s.h > 1.9 && inSolid(s, x, z)) return true; } return false;
 }
 // el parapeto como una caja con su centro, medidas y giro, sea coche o murete
@@ -34,7 +35,7 @@ const aMundo = (q, x, z) => ({ x: q.x + x * q.c - z * q.s, z: q.z + x * q.s + z 
 function tapa(o, a, b) { const q = cajaDe(o), [ax, az] = enCaja(q, a.x, a.z), [bx, bz] = enCaja(q, b.x, b.z); for (let i = 1; i < 40; i++) { const k = i / 40; if (Math.abs(ax + (bx - ax) * k) < q.w && Math.abs(az + (bz - az) * k) < q.l) return true; } return false; }
 const vale = c => !c.dead && !c.burn && c !== P.car && c.y < 1 && Math.abs(c.v) < 1 && !c.t.air && c.type !== 'moto' && c.type !== 'lancha';
 /* ---------- elegir sitio ---------- */
-const cabeAhi = (x, z) => { const p = { x, z }; return !collide(p, .38, 0) && !cars.some(c => !c.dead && c.y < 1 && Math.abs(c.x - x) < 7 && Math.abs(c.z - z) < 7 && (([a, b]) => Math.abs(a) < medidas(c)[0] + .3 && Math.abs(b) < medidas(c)[1] + .3)(enCaja(cajaDe(c), x, z))); };
+const cabeAhi = (x, z) => { const p = { x, z }; return !collide(p, .38, P.suelo > 1 && !P.inside ? P.suelo : 0) && !cars.some(c => !c.dead && c.y < 1 && Math.abs(c.x - x) < 7 && Math.abs(c.z - z) < 7 && (([a, b]) => Math.abs(a) < medidas(c)[0] + .3 && Math.abs(b) < medidas(c)[1] + .3)(enCaja(cajaDe(c), x, z))); };
 const ocupado_c = (k, p) => { for (const l of [cops, peds]) for (const o of l) if (o !== k && o.cob && T - o.cob.vivo < 1 && o.cob.x !== undefined && Math.hypot(o.cob.x - p.x, o.cob.z - p.z) < 1.25) return true; return false; };
 function buscaCobertura(k, foe) {
   const quiere = k.hp < 32 ? 24 : k.boss ? 11 : 14, viejo = k.cob; let mejor = null, nota = 1e9;
@@ -66,7 +67,7 @@ function bala(k, o) {
 /* ---------- el plan de cada uno ---------- */
 const encara = (k, o, dt) => { k.a += clamp(Math.atan2(Math.sin(Math.atan2(o.x - k.x, o.z - k.z) - k.a), Math.cos(Math.atan2(o.x - k.x, o.z - k.z) - k.a)), -9 * dt, 9 * dt); };
 const muevete = (k, x, z, v, dt) => k.room ? walkTo(k, x, z, v, dt) : guia(k, x, z, v, dt);
-function recula(k, v, dt) { const x = k.x, z = k.z; k.x -= Math.sin(k.a) * v * dt; k.z -= Math.cos(k.a) * v * dt; if (!k.room) collide(k, .5, 0); k.speed = Math.hypot(k.x - x, k.z - z) / dt; }
+function recula(k, v, dt) { const x = k.x, z = k.z; k.x -= Math.sin(k.a) * v * dt; k.z -= Math.cos(k.a) * v * dt; if (!k.room) collide(k, .5, altoPiso(k)); k.speed = Math.hypot(k.x - x, k.z - z) / dt; }
 /* o: { arma, dano, acierto, rafaga, cada, boca } */
 function tirotea(k, dt, o) {
   const c = k.cob && T - k.cob.vivo < 1.5 ? k.cob : (k.cob = { modo: 'busca', t: 0, n: 0, tiros: 0, visto: T, hp: k.hp }), d = dist(k, P); c.vivo = T; c.t -= dt; c.mira = (c.mira || 0) - dt; k.cool -= dt; k.speed = 0; k.aim = false; k.pose = null;

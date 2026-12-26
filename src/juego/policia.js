@@ -13,6 +13,7 @@ import { vira } from '../vehiculos/dinamica.js';
 import { blockedLine, collide } from '../motor/colisiones.js';
 import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
 import { laneAt } from '../vehiculos/trafico.js';
+import { altoPiso, mismaPlanta, pisaPlanta, rutaPiso } from '../personajes/pisos.js';
 import { makeNPC, placeNPC, walkTo } from '../personajes/peatones.js';
 import { busted } from './jugador.js';
 import { DET, alto, daElAlto } from './detencion.js';
@@ -67,7 +68,7 @@ function updatePolice(dt) {
   if (report && (report.t -= dt) <= 0) { const r = report; report = null; toast(r.law ? 'Una patrulla lo ha visto todo' : 'Un testigo ha llamado a la policía'); crime(r.n); }
   if (!wanted) { cambia.heat(Math.max(0, heat - dt)); Snd.siren(0); return; }
   // el agente que hacía la ronda deja de pasear y se une
-  for (const p of [...peds]) if (p.agente && !p.down && dist(p, P) < 40 && !P.inside) { peds.splice(peds.indexOf(p), 1); scene.remove(p.mesh); const k = makeCop(p.x, p.z, null); k.a = p.a; k.hp = Math.max(20, p.hp + 20); k.cool = 1.4; bubble(k, pick(DICHOS.agente), 'ira'); }
+  for (const p of [...peds]) if (p.agente && !p.down && dist(p, P) < 40 && !P.inside && mismaPlanta(p, P)) { peds.splice(peds.indexOf(p), 1); scene.remove(p.mesh); const k = makeCop(p.x, p.z, null); k.y = p.y; k.a = p.a; k.hp = Math.max(20, p.hp + 20); k.cool = 1.4; bubble(k, pick(DICHOS.agente), 'ira'); }
   // si estás en un local, la policía acude a la puerta
   const W = P.inside ? P.back : P, pc = P.car, home = P.inside && P.inside.id === 'casa';
   const stopped = pc && pc.y < 1 && pc.type !== 'lancha' && !pc.t.big && !pc.t.air && Math.abs(pc.v) < 5, reach = !pc || stopped;
@@ -119,6 +120,7 @@ function updatePolice(dt) {
   for (const k of [...cops]) {
     if (!cops.includes(k) || caida(k, dt) || sinEquilibrio(k, dt)) continue;
     if (k.wait > 0) { k.wait -= dt; k.mesh.visible = k.wait <= 0; continue; }
+    const via = !P.dead && !pc && rutaPiso(k, P); if (via) { k.aim = false; k.pose = k.cob = null; k.pull = 0; if (dist(k, P) < 40) { nearest = Math.min(nearest, dist(k, P)); seen = true; } walkTo(k, via.x, via.z, 5.2, dt); collide(k, .4, altoPiso(k)); pisaPlanta(k); placeNPC(k, dt); continue; }
     const same = (k.room || null) === (P.inside || null), aimAt = same ? P : W, d = dist(k, aimAt); nearest = Math.min(nearest, k.room ? 3 : d);
     if (d > (k.soldier ? 130 : 90)) { if (k.soldier) { cops.splice(cops.indexOf(k), 1); continue; } scene.remove(k.mesh); cops.splice(cops.indexOf(k), 1); continue; }
     if (P.dead) { k.speed = 0; k.aim = P.arrest && k !== DET.agente; k.pose = P.arrest ? k === DET.agente ? 'esposa' : 'apunta' : 'alerta'; placeNPC(k, dt); continue; }
@@ -146,7 +148,7 @@ function updatePolice(dt) {
     else { k.pull = 0; k.aim = false; if (d > 5) walkTo(k, P.x, P.z, 5.6, dt); else face(P); }
     if (k.room && k.room.paso) { collide(k, .4, 0, k.room.fijas); k.room.paso(k); }
     else if (k.room) { const r = k.room; k.x = clamp(k.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); k.z = clamp(k.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5); collide(k, .5, 0, r.boxes); }
-    else collide(k, .5, 0);
+    else { collide(k, .5, altoPiso(k)); pisaPlanta(k); }
     for (const o of cops) if (o !== k && o.room === k.room) { const e = dist(o, k); if (e < 1 && e > .01) { k.x += (k.x - o.x) / e * (1 - e) * .5; k.z += (k.z - o.z) / e * (1 - e) * .5; } }
     if (grab && !da) { k.cool -= dt; if (k.aim && k.cool <= 0 && T - (P.tiro || -99) < 10) { k.cool = rand(1, 1.9); bala(k, { arma: k.soldier ? 'fusil' : 'pistola', dano: 5 + wanted, acierto: .5, boca: muzzle }); if (P.dead) return; } }
     placeNPC(k, dt);

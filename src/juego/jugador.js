@@ -18,6 +18,7 @@ import { poseRider } from '../vehiculos/vehiculos.js';
 import { driveCar } from '../vehiculos/conduccion.js';
 import { agacha, remata, sacude, tambaleo } from '../personajes/cuerpo.js';
 import { PED_COLORS, makeNPC } from '../personajes/peatones.js';
+import { intentaTrepar, trepa } from '../personajes/trepar.js';
 import { clearWanted, makeCop } from './policia.js';
 import { attack, holdWeapon } from './combate.js';
 import { cuerpoRendido, rendicion, sueltaDet } from './detencion.js';
@@ -47,7 +48,7 @@ function die(title, where, cost, imp) {
   const arrest = where === 'poli';
   if (P.car) exitCar(true);
   P.arrest = arrest; P.dead = arrest ? 3 : 2.3; P.stun = 0; S.hp = 0; Snd.fail(); toast(`${title}\n-${cost} €`, 4);
-  if (!arrest) { P.mesh.visible = true; P.rag = startRag(P.mesh, imp || { x: rand(-1.5, 1.5), y: .4, z: rand(-1.5, 1.5), kind: 'shot' }, { player: true, room: P.inside, vx: Math.sin(P.a) * P.speed * .7, vz: Math.cos(P.a) * P.speed * .7 }); }
+  if (!arrest) { P.mesh.visible = true; P.rag = startRag(P.mesh, imp || { x: rand(-1.5, 1.5), y: .4, z: rand(-1.5, 1.5), kind: 'shot' }, { player: true, room: P.inside, y: P.inside ? 0 : P.suelo || 0, vx: Math.sin(P.a) * P.speed * .7, vz: Math.cos(P.a) * P.speed * .7 }); }
   if (mission) failMission('');
   cambia.taxi(null);
   P.after = { where, cost }; chute.visible = false; P.chute = P.air = false; if (NET.on && !arrest) netDied();
@@ -137,7 +138,7 @@ function updatePlayer(dt) {
   if (rendicion(dt)) return;
   if (!P.inside && vuela(dt, cEdge)) { updateHead(P.mesh, 2, 'miedo', null, dt); holdWeapon(true); if (P.gun) P.gun.visible = false; return; }
   if (P.gun) P.gun.visible = true;
-  const swim = !P.inside && enMar(P.x, P.z), x0 = P.x, z0 = P.z;
+  if (trepa(dt, cEdge)) return; const swim = !P.inside && P.y < 1 && enMar(P.x, P.z), x0 = P.x, z0 = P.z;
   let firme = P.inside ? P.y === 0 : P.y <= (P.suelo || 0) + .02; let jx = input.x, jy = input.y, m = Math.min(1, Math.hypot(jx, jy));
   // CORRER: mantener pulsado, o un toque para dejarlo puesto hasta que te pares
   if (input.b && !P.bWas) { P.bT = T; P.bOn = P.run; P.run = true; } else if (!input.b && P.bWas && (T - P.bT > .3 || P.bOn)) P.run = false; P.bWas = input.b;
@@ -154,7 +155,7 @@ function updatePlayer(dt) {
     P.vx = P.vx || 0; P.vz = P.vz || 0; const ex = tx - P.vx, ez = tz - P.vz, e = Math.hypot(ex, ez), q = Math.min(1, (aire ? 10 : swim ? 14 : sp ? v0 > 5 ? 24 : 32 : 27) * dt / (e || 1)); P.vx += ex * q; P.vz += ez * q; P.x += P.vx * dt; P.z += P.vz * dt;
   }
   const va = Math.hypot(P.vx, P.vz), tras = tambaleo(P, dt); P.speed = va < .05 ? 0 : va;
-  if (cEdge && firme && !swim && (!P.salto || P.salto.fase === 'suelo')) pideSalto(P.speed, moon);
+  if (cEdge && firme && !swim && (!P.salto || P.salto.fase === 'suelo')) { if (intentaTrepar()) return; pideSalto(P.speed, moon); }
   if (swim) P.salto = null; else if (pasoSalto(dt, firme, P.golpeS)) P.vy = P.salto.v0;
   if (!P.inside && P.y > 1.5) pisaTejado(P, x0, z0); const bajo = P.inside || swim ? 0 : soporte(P.x, P.z, P.y); if (firme && bajo > 0 && P.vy <= 0 && P.y - bajo < .5) P.y = bajo;
   P.vy -= (moon ? 7 : 20.5) * dt;

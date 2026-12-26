@@ -15,7 +15,7 @@ import { leave } from './acciones.js';
 import { dropRag, rags } from '../personajes/ragdoll.js';
 import { POSES, bubble, genio, hablar, nearPed } from '../personajes/gestos.js';
 // orden de la línea circular, color, revestimiento y mural de cada parada
-const PARADAS = [['Plaza de España', '#d8743c', 'panel', 'cometas'], ['Tribunal', '#7b5ea7', 'ladrillo', 'gatos'], ['Colón', '#2f7fb5', 'panel', 'velas'], ['Ventas', '#b5482f', 'ladrillo', 'arcos'], ['Retiro', '#3f8f5a', 'azulejo', 'arboles'], ['Banco', '#b8923a', 'panel', 'monedas'], ['Atocha', '#3d9a8b', 'ladrillo', 'palmeras'], ['Lavapiés', '#c94f7c', 'azulejo', 'ropa'], ['La Latina', '#cf9a2b', 'azulejo', 'flores'], ['Ópera', '#8c3548', 'panel', 'ondas'], ['Sol', '#e0a52a', 'azulejo', 'sol'], ['Gran Vía', '#3f5fb0', 'azulejo', 'torres']];
+const PARADAS = [['Plaza de España', '#d8743c', 'panel', 'cometas'], ['Aeropuerto', '#2f8f9a', 'panel', 'aviones'], ['Tribunal', '#7b5ea7', 'ladrillo', 'gatos'], ['Colón', '#2f7fb5', 'panel', 'velas'], ['Ventas', '#b5482f', 'ladrillo', 'arcos'], ['Retiro', '#3f8f5a', 'azulejo', 'arboles'], ['Banco', '#b8923a', 'panel', 'monedas'], ['Atocha', '#3d9a8b', 'ladrillo', 'palmeras'], ['Lavapiés', '#c94f7c', 'azulejo', 'ropa'], ['La Latina', '#cf9a2b', 'azulejo', 'flores'], ['Ópera', '#8c3548', 'panel', 'ondas'], ['Sol', '#e0a52a', 'azulejo', 'sol'], ['Gran Vía', '#3f5fb0', 'azulejo', 'torres']];
 const MX = 3860, LARGO = 28, PISO = 4.2, PUERTAS = [-22.4, -17, -11.6, -5.4, 0, 5.4, 11.6, 17, 22.4], TORNOS = [-3.75, -2.25, -.75, .75, 2.25, 3.75];
 const boveda = z => 3 + 3.3 * Math.sqrt(Math.max(0, 1 - ((z + 3.45) / 8.05) ** 2));
 const arco = z => { const k = Math.abs(z + 3.45) / 3.95; return k >= 1 ? 1.4 : 1.4 + 3 * Math.sqrt(1 - k * k); };
@@ -93,6 +93,7 @@ function texturasMetro() {
   ];
 }
 const DIBUJA = {
+  aviones(g) { g.strokeStyle = '#ffffff'; for (let i = 0; i < 6; i++) { const x = 90 + i * 168, y = 90 + (i % 2) * 70; g.lineWidth = 3; g.setLineDash([10, 9]); g.beginPath(); g.moveTo(x - 90, y + 46); g.quadraticCurveTo(x - 40, y + 30, x - 18, y + 8); g.stroke(); g.setLineDash([]); g.save(); g.translate(x, y); g.rotate(-.45); g.fillStyle = ['#e8735a', '#f2c66d', '#2b3f5c'][i % 3]; g.beginPath(); g.moveTo(34, 0); g.lineTo(-26, -17); g.lineTo(-14, 0); g.lineTo(-26, 17); g.closePath(); g.fill(); g.restore(); } },
   sol(g, c) { for (let k = 0; k < 40; k++) { g.save(); g.translate(512, 256); g.rotate(k * .157); g.fillStyle = ['#e0a52a', '#d8743c', '#f3d27a'][k % 3]; g.fillRect(70, -9, 520, 18); g.restore(); } g.fillStyle = '#f6c945'; g.beginPath(); g.arc(512, 256, 84, 0, 7); g.fill(); },
   torres(g) { const r = seeded(3); for (let i = 0; i < 20; i++) { const h = 70 + r() * 150; g.fillStyle = ['#22386e', '#3f5fb0', '#16254a'][i % 3]; g.fillRect(i * 52, 256 - h, 46, h); g.fillStyle = '#ffd98a'; for (let y = 0; y < h / 20 - 1; y++) for (let x = 0; x < 3; x++) if (r() < .55) g.fillRect(i * 52 + 7 + x * 13, 264 - h + y * 20, 7, 11); } },
   cometas(g) { const r = seeded(6); for (let i = 0; i < 13; i++) { const x = 50 + i * 78, y = 60 + r() * 120; g.strokeStyle = '#7a4a2a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 40, y + 70, x - 10, 256); g.stroke(); g.fillStyle = ['#d8743c', '#2f7fb5', '#e8c04a'][i % 3]; g.beginPath(); g.moveTo(x, y - 34); g.lineTo(x + 22, y); g.lineTo(x, y + 40); g.lineTo(x - 22, y); g.fill(); } },
@@ -207,14 +208,14 @@ function tren(t) {
   g.position.z = t.i ? -5.275 : -1.625; g.rotation.y = t.i ? Math.PI : 0; return g;
 }
 /* ---------- decoración de cada parada ---------- */
-function dibujaLinea(g, w, h) { g.fillStyle = '#f7f3e8'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff4fa3'; g.fillRect(30, 30, w - 60, 9); PARADAS.forEach((p, i) => { const x = 50 + i * (w - 100) / 11, y = METROI.i === i; g.fillStyle = y ? '#ff4fa3' : '#fff'; g.strokeStyle = '#1d2430'; g.lineWidth = 5; g.beginPath(); g.arc(x, 34, y ? 14 : 9, 0, 7); g.fill(); g.stroke(); letrero(g, p[0], x, 70, y ? 17 : 14, '#1d2430', 'center', 84); }); }
+function dibujaLinea(g, w, h) { g.fillStyle = '#f7f3e8'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff4fa3'; g.fillRect(30, 30, w - 60, 9); PARADAS.forEach((p, i) => { const x = 50 + i * (w - 100) / (PARADAS.length - 1), y = METROI.i === i; g.fillStyle = y ? '#ff4fa3' : '#fff'; g.strokeStyle = '#1d2430'; g.lineWidth = 5; g.beginPath(); g.arc(x, 34, y ? 14 : 9, 0, 7); g.fill(); g.stroke(); letrero(g, p[0], x, 70, y ? 17 : 14, '#1d2430', 'center', 84); }); }
 const repinta = (t, f) => { const c = t.image, g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); f(g, c.width, c.height); t.needsUpdate = true; };
 function decora(i) {
   const [n, col, tipo, dib] = PARADAS[i]; METROI.i = i; METROI.place = { name: 'Metro · ' + n, id: 'metro' }; const st = METROI.st = METRO.find(m => m.name === n);
   MT.mPared.map = MT[tipo]; MT.mPared.needsUpdate = true; MT.banda.color.copy(lin(col));
   repinta(MT.nombre, (g, w, h) => { g.fillStyle = '#1d2430'; g.fillRect(0, 0, w, h); g.fillStyle = col; g.fillRect(0, h - 26, w, 26); pastilla(g, 92, 84, 58); letrero(g, n, 180, 88, 98, '#fff', 'left', w - 210); });
   repinta(MT.mural, (g, w, h) => { const c = new THREE.Color(col).lerp(new THREE.Color('#f3ead2'), .72); g.fillStyle = c.getStyle(); g.fillRect(0, 0, w, h); DIBUJA[dib](g, col); g.fillStyle = 'rgba(60,50,40,.22)'; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 1.5, h); for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 1.5); });
-  repinta(MT.mapa, (g, w, h) => { g.fillStyle = '#f7f3e8'; g.fillRect(0, 0, w, h); letrero(g, 'Línea N · Circular', 90, 44, 38, '#1d2430'); pastilla(g, 48, 42, 28); const X = m => 100 + (m.x + 215) / 640 * (w - 230), Z = m => 110 + (m.z + 265) / 500 * (h - 170), pts = PARADAS.map(p => METRO.find(m => m.name === p[0])); g.strokeStyle = '#ff4fa3'; g.lineWidth = 13; g.lineJoin = 'round'; g.beginPath(); pts.forEach(m => g.lineTo(X(m), Z(m))); g.closePath(); g.stroke(); pts.forEach((m, k) => { const y = k === i; g.fillStyle = y ? '#1d2430' : '#fff'; g.strokeStyle = '#1d2430'; g.lineWidth = 6; g.beginPath(); g.arc(X(m), Z(m), y ? 18 : 12, 0, 7); g.fill(); g.stroke(); letrero(g, y ? m.name + ' · estás aquí' : m.name, X(m) + 24, Z(m) - 18, y ? 27 : 23, '#1d2430'); }); });
+  repinta(MT.mapa, (g, w, h) => { g.fillStyle = '#f7f3e8'; g.fillRect(0, 0, w, h); letrero(g, 'Línea N · Circular', 90, 44, 38, '#1d2430'); pastilla(g, 48, 42, 28); const X = m => m.x < -900 ? 60 : 210 + (m.x + 457) / 823 * (w - 390), Z = m => m.x < -900 ? 105 : 125 + (m.z + 349) / 652 * (h - 175), pts = PARADAS.map(p => METRO.find(m => m.name === p[0])); g.strokeStyle = '#ff4fa3'; g.lineWidth = 13; g.lineJoin = 'round'; g.beginPath(); pts.forEach(m => g.lineTo(X(m), Z(m))); g.closePath(); g.stroke(); pts.forEach((m, k) => { const y = k === i; g.fillStyle = y ? '#1d2430' : '#fff'; g.strokeStyle = '#1d2430'; g.lineWidth = 6; g.beginPath(); g.arc(X(m), Z(m), y ? 18 : 12, 0, 7); g.fill(); g.stroke(); letrero(g, y ? m.name + ' · estás aquí' : m.name, X(m) + 24, Z(m) - 18, y ? 27 : 23, '#1d2430'); }); });
   if (MT.mapaTren) repinta(MT.mapaTren, (g, w, h) => { g.scale(w / 1024, h / 96); dibujaLinea(g, 1024, 96); }); METROI.pt = 0;
 }
 /* ---------- viajeros ---------- */
@@ -255,7 +256,7 @@ function entraMetro(st) {
 function dt0Metro() { METROI.cielo.material.color.copy(gfx.night > .5 ? lin('#141a33') : lin('#cfe6f5')); METROI.boxes = METROI.fijas.concat(METROI.alas.map(a => a.box)); }
 function apagaMetro() { METROI.vivo = false; if (METROI.g) METROI.g.visible = false; vacia(true); for (const o of [P, mate]) { o.mx = undefined; o.tr = 0; } for (const t of TR) t.st = 'lejos'; if ($('sub').dataset.metro) { $('sub').textContent = ''; $('sub').dataset.metro = ''; } }
 function megafonia(txt) { $('sub').textContent = ''; const b = document.createElement('b'); b.textContent = 'Megafonía: '; b.style.color = '#ff8fc4'; $('sub').append(b, txt); avisa('subtítulo', 3 + txt.length * .05); Snd.metro('aviso'); setTimeout(() => { if (P.inside === METROI) Voz.di('megafonia', txt, 'metro'); }, 750); }
-const siguiente = t => PARADAS[(METROI.i + t.d + 12) % 12][0];
+const siguiente = t => PARADAS[(METROI.i + t.d + PARADAS.length) % PARADAS.length][0];
 function lleva(t, dx) { for (const o of [P, mate, ...peds, ...cops]) if (o.tr === t.i + 1 && (o === P ? P.inside === METROI : o.room === METROI)) { o.x += dx; if (o.mx !== undefined) o.mx += dx; } }
 function mueveTren(t, dt) {
   const mio = P.inside === METROI && P.tr === t.i + 1 && !P.dead; t.t -= dt; const x0 = t.x;
@@ -268,7 +269,7 @@ function mueveTren(t, dt) {
   t.g.position.x = t.x; for (const [h, s] of t.hojas) h.position.x = s * .7 * t.ab;
 }
 function parte(t) {      // el jugador se va en este tren
-  METROI.sig = METROI.pide === null ? (METROI.i + t.d + 12) % 12 : METROI.pide; METROI.directo = METROI.pide !== null; METROI.pide = null; P.back = bocaDe(METRO.find(m => m.name === PARADAS[METROI.sig][0]));
+  METROI.sig = METROI.pide === null ? (METROI.i + t.d + PARADAS.length) % PARADAS.length : METROI.pide; METROI.directo = METROI.pide !== null; METROI.pide = null; P.back = bocaDe(METRO.find(m => m.name === PARADAS[METROI.sig][0]));
   if (METROI.colado && Math.random() < .5) setTimeout(() => { if (P.inside === METROI && P.tr && !paused && !P.dead) revisor(); }, 5200);
 }
 function alTunel(t) {

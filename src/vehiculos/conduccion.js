@@ -16,7 +16,7 @@ import { puertasCoche } from './puertas.js';
 import { aplasta, choque, dent, golpe } from './choques.js';
 import { muelles } from './suspension.js';
 import { conduce, dinamica, empujon, inclina, mece } from './dinamica.js';
-import { collide, soporte } from '../motor/colisiones.js';
+import { collide, pisaTejado, soporte } from '../motor/colisiones.js';
 import { burst, particle } from '../motor/efectos.js';
 import { escondido } from '../motor/oclusion.js';
 import { fallOff, poseRider, removeCar, throwRider } from './vehiculos.js';
@@ -85,12 +85,13 @@ function moveCar(c, dt) {
       const p = { x: c.x + Math.sin(c.a) * off, z: c.z + Math.cos(c.a) * off }, px = p.x, pz = p.z;
       if (collide(p, rad, c.y + .3)) { const ex = p.x - px, ez = p.z - pz, el = Math.hypot(ex, ez) || 1; c.x += ex; c.z += ez; hit = [px - ex / el * rad, pz - ez / el * rad, ex / el, ez / el]; }
     }
+    if (c.y > 1.6 && pisaTejado(c, ox, oz)) c.v *= -.2;
     c.x = clamp(c.x, WORLD.x0, WORLD.x1); c.z = clamp(c.z, WORLD.z0, WORLD.z1);
     if (!c.t.air && enMar(c.x, c.z)) { c.x = ox; c.z = oz; hit = true; }
     const dh = desnivel(ox, oz, c.x, c.z), an = Math.hypot(c.x - ox, c.z - oz); if (c.t.air && an < 20) { if (c.y > .3 || dh > an * .9 + .05) { c.y += dh; if (c.y < 0) { if (c.y < -1.2) { c.y = 0; wreck(c); } else c.y = 0; } } else if (-dh > an * .9 + .05) { c.x = ox; c.z = oz; c.v *= -.2; } }
     if (c.t.heli && c.y <= 0 && enMar(c.x, c.z)) { wreck(c); }
     if (!c.t.air) {      // rampas y saltos
-      const f = rampH(c.x, c.z);
+      const f = Math.max(rampH(c.x, c.z), c.y > 1.6 ? soporte(c.x, c.z, c.y, .9) : 0);      // un tejado es suelo
       if (an < 8) { if (c.y > f + .06 || dh > an * .8 + .04) c.y += dh; else if (-dh > an * .9 + .04) { c.x = ox; c.z = oz; c.v *= -.3; } }      // cortados: se cae, no se sube
       if (f - c.y > 1.1) { c.x = ox; c.z = oz; c.v *= -.3; }
       else if (c.y > f + .06) { c.vy -= (moon ? 7 : 20) * dt; c.y += c.vy * dt; c.airT += dt; if (c.y <= f) { c.y = f; stunt(c, c.airT); if (c.vy < -13 && c === P.car) { Snd.crash(.3); damageCar(c, (-c.vy - 13) * 2); } c.vy = 0; c.airT = 0; } }

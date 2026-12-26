@@ -3,6 +3,7 @@
 import { clamp, rand } from '../nucleo/utiles.js';
 import { P } from '../nucleo/estado.js';
 import { collide } from '../motor/colisiones.js';
+import { altoPiso } from './pisos.js';
 const CADERA = .98, ALTO_H = 1.55, L1 = .29, L2 = .32;
 // muelle de cada articulación: [rigidez, freno]
 const TENSION = { tx: [130, 13], tz: [130, 13], ty: [110, 12], nx: [120, 9], nz: [120, 9], aLx: [70, 6.5], aLz: [70, 6.5], aRx: [70, 6.5], aRz: [70, 6.5], eLx: [80, 7], eRx: [80, 7], mx: [46, 5], mz: [46, 5] }, ART = Object.keys(TENSION);
@@ -22,7 +23,7 @@ function sacude(mesh, imp, zona) {
 // pasos hacia atrás para no caer; devuelve la velocidad del traspié, para que se muevan las piernas
 function tambaleo(p, dt) {
   const d = p.mesh && p.mesh.userData.din; if (!d || !(d.kx || d.kz)) return 0; const s = Math.hypot(d.kx, d.kz); if (s < .15) { d.kx = d.kz = 0; return 0; }
-  p.x += d.kx * dt; p.z += d.kz * dt; const q = Math.exp(-3.6 * dt); d.kx *= q; d.kz *= q; if (!p.room && p !== P) collide(p, .5, 0); return s;
+  p.x += d.kx * dt; p.z += d.kz * dt; const q = Math.exp(-3.6 * dt); d.kx *= q; d.kz *= q; if (!p.room && p !== P) collide(p, .5, altoPiso(p)); return s;
 }
 
 /* cinemática inversa de dos huesos: lleva la muñeca a H (coordenadas de la persona) con el codo hacia «polo» */

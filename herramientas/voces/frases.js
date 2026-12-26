@@ -23,6 +23,7 @@ const valor = n => ts.isObjectLiteralExpression(n) ? Object.fromEntries(n.proper
 const D = {}; (function ve(n) { if (ts.isVariableDeclaration(n) && ['ST', 'CUÑAS', 'NOTICIA'].includes(n.name.text)) D[n.name.text] = valor(n.initializer); ts.forEachChild(n, ve); })(lee('src/motor/radio.js'));
 for (const s of D.ST) if (s.hosts) { for (const c of s.charla) for (const [q, t] of c) mete(q, t, '', 'radio'); for (const t of s.jingle.concat(s.name + '. ' + s.lema + '.')) mete('anuncio', t, '', 'radio'); for (const k in D.NOTICIA) for (const t of D.NOTICIA[k]) mete(Object.keys(s.hosts)[0], t, '', 'radio'); }
 for (const t of D.CUÑAS) mete('anuncio', t, '', 'radio');
+(function ve(n) { if (ts.isVariableDeclaration(n) && n.name.text === 'AVISOS') valor(n.initializer).forEach(t => mete('megafonia', t, '', 'terminal')); ts.forEachChild(n, ve); })(lee('src/juego/viajeros.js'));
 (function ve(n) { if (ts.isVariableDeclaration(n) && n.name.text === 'PARADAS') valor(n.initializer).forEach(p => mete('megafonia', 'Próxima parada: ' + p[0] + '.', '', 'metro')); if (ts.isCallExpression(n) && n.expression.text === 'megafonia' && cad(n.arguments[0])) mete('megafonia', cad(n.arguments[0]), '', 'metro'); ts.forEachChild(n, ve); })(lee('src/juego/metro.js'));
 if (require.main === module) { console.log(JSON.stringify([...out.values()], null, 1)); if (sueltas.length) console.error('Sin texto fijo:\n' + sueltas.join('\n')); }
 module.exports = { frases: [...out.values()], clave };

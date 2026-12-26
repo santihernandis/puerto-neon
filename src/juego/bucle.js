@@ -29,7 +29,6 @@ import { montaLuces } from './luces_calle.js';
 import { updateRags } from '../personajes/ragdoll.js';
 import { buildClerks, clerks, updateRob } from './robos.js';
 import { guards, updateBase, updateCopter, updateRockets } from './militar.js';
-import { construyeAzoteas } from './azoteas.js';
 import { buildDeals, updateDeals } from './negocios.js';
 import { updateBubbles } from '../personajes/gestos.js';
 import { updateMetro } from './metro.js';
@@ -66,7 +65,7 @@ function parkedCars() {
 }
 function initGame(canvas) {
   initGfx(canvas); ponRenderer(gfx.renderer);
-  preparaRelieve(); buildCity(); construyeCosta(); scene.add(city); indexSolids(); construyeAzoteas();
+  preparaRelieve(); buildCity(); construyeCosta(); scene.add(city); indexSolids();
   ['casa', 'armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao', 'conservatorio'].forEach((id, i) => buildInterior(id, i, scene));
   buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); avisa('montar vecinos'); avisa('montar'); montaLuces(); aplicaRelieve(); preparaOclusion([city, ...scene.children.filter(o => o !== city && o.userData.fijo)]);
 }
