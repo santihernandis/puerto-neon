@@ -16,7 +16,7 @@ import { puertasCoche } from './puertas.js';
 import { aplasta, choque, dent, golpe } from './choques.js';
 import { muelles } from './suspension.js';
 import { conduce, dinamica, empujon, inclina, mece } from './dinamica.js';
-import { collide } from '../motor/colisiones.js';
+import { collide, soporte } from '../motor/colisiones.js';
 import { burst, particle } from '../motor/efectos.js';
 import { escondido } from '../motor/oclusion.js';
 import { fallOff, poseRider, removeCar, throwRider } from './vehiculos.js';
@@ -39,8 +39,8 @@ function driveCar(c, dt) {
   if (t.plane) drivePlane(c, dt);
   else if (t.heli) {
     const up = input.a ? 1 : input.b ? -1 : 0;
-    c.y = clamp(c.y + up * 14 * dt, 0, 130);
-    const air = c.y > .5;
+    const b = soporte(c.x, c.z, c.y, .9); c.y = clamp(c.y + up * 14 * dt, b, 330);
+    const air = c.y > b + .5;
     c.v += clamp((air ? -input.y * t.max : 0) - c.v, -t.acc * dt, t.acc * dt);
     if (air) c.a -= input.x * t.turn * dt;
     giraRotores(c.mesh, dt);
@@ -71,7 +71,7 @@ function moveCar(c, dt) {
   if (c.burn) { c.burn -= dt; particle(c.x + rand(-.8, .8), c.y + 1.6, c.z + rand(-.8, .8), pick(['#ff5400', '#ffbd00', '#444']), rand(.3, .8), 0, 4, 0, .5); if (c.burn <= 0) { explode(c); return; } }
   else if (c.hp < c.t.hp * .4 && Math.random() < (c.ko ? .35 : .15)) particle(c.x + Math.sin(c.a) * 1.8, c.y + 1.5, c.z + Math.cos(c.a) * 1.8, '#888', rand(.3, .7), 0, 3, 0, .8);
   if (!c.driver && !c.ai) { c.v -= c.v * (c.suelto ? .55 : 2) * dt; if (c.suelto && Math.abs(c.v) < 1) c.suelto = 0;      // sin nadie, pero lanzado, sigue rodando un trecho
-   if (isAir(c) && c.y > 0) { const hi = c.y > 5; c.vy = Math.max(-26, (c.vy || 0) - 12 * dt); c.y = Math.max(0, c.y + c.vy * dt); if (c.y <= 0) { if (hi || c.vy < -9) wreck(c); c.vy = 0; } } }
+   if (isAir(c) && c.y > 0) { const b = soporte(c.x, c.z, c.y, .9), hi = c.y - b > 5; c.vy = Math.max(-26, (c.vy || 0) - 12 * dt); c.y = Math.max(b, c.y + c.vy * dt); if (c.y <= b) { if (hi || c.vy < -9) wreck(c); c.vy = 0; } } }
   const ox = c.x, oz = c.z; dinamica(c, dt);
   if (c.kx || c.kz) { c.x += c.kx * dt; c.z += c.kz * dt; const q = Math.exp(-4 * dt); c.kx *= q; c.kz *= q; if (Math.abs(c.kx) + Math.abs(c.kz) < .1) c.kx = c.kz = 0; } if (c.giro) { c.a += c.giro * dt; c.giro *= Math.exp(-5 * dt); if (Math.abs(c.giro) < .02) c.giro = 0; }
   const hv = c.t.plane ? c.v * Math.cos(c.pitch || 0) : c.v; c.x += Math.sin(c.a) * hv * dt; c.z += Math.cos(c.a) * hv * dt;

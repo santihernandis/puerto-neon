@@ -2,13 +2,14 @@
 import { dist } from '../nucleo/utiles.js';
 import { P, cars, mission, peds } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
+import { soporte } from '../motor/colisiones.js';
 import { removeCar, spawnCar } from './vehiculos.js';
 import { alcance } from './trafico.js';
 import { enPantalla } from '../personajes/peatones.js';
 const OLVIDO = 10, HUIDA = 120, FIJOS_V = [], ESPECIAL = new Set(['caza', 'tanque', 'jeep', 'heli', 'helimil', 'helicarga']); let relojO = 0;
-function traePuesto(p) { p.c = spawnCar(p.type, p.x, p.z, p.a, p.col); p.c.puesto = p; return p.c; }
+function traePuesto(p) { p.c = spawnCar(p.type, p.x, p.z, p.a, p.col); p.c.puesto = p; if (p.alto) p.c.y = soporte(p.x, p.z, 400); return p.c; }
 // vehículo con sitio propio: el garaje, la base, el aeropuerto, el embarcadero…
-function ponPuesto(type, x, z, a, col) { const p = { type, x, z, a, col, c: null }; FIJOS_V.push(p); return traePuesto(p); }
+function ponPuesto(type, x, z, a, col, alto) { const p = { type, x, z, a, col, alto, c: null }; FIJOS_V.push(p); return traePuesto(p); }
 // el vehículo de ese tipo que haya por el mapa; si su sitio está descargado, lo trae
 function delMapa(type, vale = () => true) { const p = cars.find(c => c.type === type && !c.dead && vale(c)); if (p) return p; const f = FIJOS_V.find(q => q.type === type && vale(q)); return f && traePuesto(f); }
 const deLaMision = o => !!mission && Object.values(mission).some(v => v === o || Array.isArray(v) && v.includes(o));

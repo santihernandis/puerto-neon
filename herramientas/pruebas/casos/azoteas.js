@@ -1,0 +1,15 @@
+// Tejados: subir, andar, petos, caerse, saltar en paracaídas y posar el helicóptero
+(async()=>{const {b,p,errs}=await require('../navegador').abrir('minima');
+console.log(await p.evaluate(`(()=>{paused=true;const L=[],dt=1/60,ok=(c,t)=>L.push((c?'OK    ':'MAL   ')+t);const paso=n=>{for(let i=0;i<n;i++){paused=false;update(dt);paused=true}};S.time=12;for(const q of peds.splice(0))scene.remove(q.mesh);Q().peds=0;Q().cars=0;for(const c of [...cars])if(!c.puesto)removeCar(c);SIGUE.libre=true;P.invul=0;
+const quieto=()=>{input.x=input.y=0;input.a=input.b=input.c=false;P.car=null;P.air=P.chute=P.borde=false;P.stun=P.dead=0;P.vx=P.vz=P.vy=P.wg=0;P.salto=null;P.run=P.bWas=false;S.hp=100};
+const con=solids.filter(s=>s.portal);ok(con.length>600,'se puede subir a '+con.length+' edificios');
+const mal=[];for(const s of con){const q=s.salida,y=cimaDe(s,q.x,q.z)+techoDe(s,q.x,q.z);if(Math.abs(soporte(q.x,q.z,y+.1)-y)>.3)mal.push(s.techo.t)}ok(mal.length<con.length*.01,'la salida de todos pisa firme (fallan '+mal.length+')');
+const de=t=>con.filter(s=>s.techo.t===t&&s.h<30).sort((a,b)=>Math.hypot(a.portal.x,a.portal.z)-Math.hypot(b.portal.x,b.portal.z))[2],va=s=>{quieto();P.x=s.portal.x;P.z=s.portal.z;P.y=P.suelo=0;paso(2);const c=primera('acción en la calle');if(c)c.run();paso(3);return c};
+for(const t of ['aguas','plano','mansarda','lista']){const s=de(t),c=va(s),y=P.y;paso(60);ok(c&&/azotea/.test(c.label)&&y>s.h-3&&Math.abs(P.y-y)<.3,'tejado '+t+': sube a '+y.toFixed(1)+' m y se queda')}
+{const s=de('plano');va(s);let sale=0;for(const a of [0,1.6,3.1,4.7]){quieto();cambia.camYaw(a);input.y=-1;paso(200);if(P.suelo<s.h-3)sale++}ok(!sale,'el peto no deja caerse andando');const c=(va(s),primera('acción en la calle'));c.run();paso(2);ok(/Bajar/.test(c.label)&&P.y===0,'y se baja por la puerta')}
+{const s=de('aguas');va(s);cambia.camYaw(0);input.y=-1;input.b=true;let n=0;while(P.y>.01&&n++<900)paso(1);ok(n<900&&(S.hp<100||P.dead),'del tejado inclinado se cae, y duele (vida '+S.hp.toFixed(0)+')');P.dead=0;S.hp=100}
+const T1=con.find(s=>s.torre===2),c=va(T1);ok(c&&/helipuerto/.test(c.label)&&P.y>200,'ascensor hasta '+P.y.toFixed(0)+' m');const xs=con.filter(s=>s.torre!==undefined).length;ok(xs===4,'las cuatro torres');
+quieto();cambia.camYaw(0);P.a=0;input.y=-1;let n=0;while(!P.air&&n++<600)paso(1);ok(P.air,'por el borde se cae al vacío');input.y=0;paso(50);input.c=true;paso(2);input.c=false;n=0;while(P.air&&n++<6000)paso(1);ok(n<6000&&!P.dead&&S.hp>60,'con paracaídas llega al suelo entero (vida '+S.hp.toFixed(0)+')');
+quieto();const X=(T1.x0+T1.x1)/2,Z=(T1.z0+T1.z1)/2,h=spawnCar('heli',X,Z,0);h.y=T1.h+15;enterCar(h);input.b=true;paso(150);const y=h.y;input.b=false;avisa('bajar');paso(5);ok(Math.abs(y-cimaDe(T1,X,Z))<.5&&!P.car&&Math.abs(P.y-y)<1,'el helicóptero se posa y se sale andando');enterCar(h);input.a=true;paso(60);ok(h.y>y+8,'y vuelve a despegar');input.a=false;exitCar(true);
+{const f=FIJOS_V.find(p=>p.alto);ok(f&&soporte(f.x,f.z,400)>200,'hay un helicóptero esperando en una torre')}
+quieto();return L.join('\\n')})()`));console.log('ERR',[...new Set(errs)].slice(0,5));await b.close()})();

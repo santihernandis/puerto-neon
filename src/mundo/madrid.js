@@ -17,6 +17,7 @@ import { enLaguna } from './palacio.js';
 import { antePuerta } from './jardin.js';
 import { despejado } from './palacio_real.js';
 import { construyeConservatorio } from './conservatorio.js';
+import { tejaTex } from './latina.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
 import { solids } from '../motor/colisiones.js';
 const WORLD = { x0: -1790, x1: 900, z0: -640, z1: 640 };
@@ -130,9 +131,10 @@ const METRO = [['Sol', ...alMundo(22, -13)], ['Gran Vía', 'LUI GAL', .3, -1], [
   .map(m => typeof m[1] === 'string' ? Object.assign(curbAt(m[1], m[2], m[3], 2.4), { name: m[0] }) : { name: m[0], x: m[1], z: m[2], a: 0 });
 
 /* ---------- construcción ---------- */
+const TEJAS = ['#ffffff', '#f3e2d6', '#ffeadb', '#e6d2c6'];      // la teja va en la textura; esto solo la varía de una casa a otra
 function buildCity() {
   const r = rng(12345), q = rng(555);
-  const B = {}; for (const k of ['asphalt', 'walk', 'grass', 'sand', 'marks', 'props', 'leaves', 'shade', 'shops', 'wood', 'calco']) B[k] = new Batch(); trazaVias(); Object.assign(B.calco, { asf: new Batch(), agua: new Batch() });
+  const B = {}; for (const k of ['asphalt', 'walk', 'grass', 'sand', 'marks', 'props', 'leaves', 'shade', 'shops', 'wood', 'calco', 'teja']) B[k] = new Batch(); trazaVias(); Object.assign(B.calco, { asf: new Batch(), agua: new Batch() });
   const { asphalt, walk, grass, sand, marks, props, leaves, shade, shops, wood } = B, facades = TONES.map(() => new Batch());
   const signDefs = [];
   const flatQuad = (b, p, y, s, col) => { const a = (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]) - (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]); if (a < 0) p = [p[0], p[3], p[2], p[1]]; const v = p.map(t => [t[0], y, t[1]]); b.quad(v[0], v[1], v[2], v[3], p.map(t => [t[0] / s, t[1] / s]), col || '#ffffff'); };
@@ -224,20 +226,22 @@ function buildCity() {
       if (y0 && shop) { const su = Math.max(1, Math.round(len / 5)) / LOCALES.length, w = s0 / LOCALES.length; shops.quad([a[0], 0, a[1]], [e[0], 0, e[1]], [e[0], y0, e[1]], [a[0], y0, a[1]], [[w, 0], [w + su, 0], [w + su, 1], [w, 1]], '#ffffff', [.7, .7, 1, 1]); } else if (y0) wall(0, y0, .885, .886, [.6, .6, .85, .85]); };
     const c = [F.pt(-W, D), F.pt(W, D), F.pt(W, -D), F.pt(-W, -D)]; side(c[0], c[1], true); side(c[1], c[2], true); side(c[2], c[3]); side(c[3], c[0], true);
     if (y0) F.box(0, y0, 0, W * 2 + .5, .26, D * 2 + .5, '#d8cfbf'); F.box(0, h, 0, W * 2 + .8, .4, D * 2 + .8, '#d8cfbf');
-    const own = !opt.flat && !opt.place, near3 = !gfx.low && y0, cw = W * 2 / cells(W * 2), uAt = k => -W + cw * (k + .5);
+    let cup; const own = !opt.flat && !opt.place, near3 = !gfx.low && y0, cw = W * 2 / cells(W * 2), uAt = k => -W + cw * (k + .5);
     if (own && style === 6) {                       // mansarda de pizarra con buhardillas
       const P = (u, y, v) => { const p = F.pt(u, v); return [p[0], y, p[1]]; }, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], Y = h + .2, i = 1.3, T = ['#5b636d', '#4f5862', '#69717a'][(fq() * 3) | 0], ring = [[-W, D], [W, D], [W, -D], [-W, -D]], inn = ring.map(([u, v]) => [u - Math.sign(u) * i, v - Math.sign(v) * i]);
       for (let k = 0; k < 4; k++) { const [a, e, f, g] = [ring[k], ring[(k + 1) % 4], inn[(k + 1) % 4], inn[k]]; leaves.quad(P(a[0], Y, a[1]), P(e[0], Y, e[1]), P(f[0], Y + 3, f[1]), P(g[0], Y + 3, g[1]), uv, T, k % 2 ? [.85, .85, .95, .95] : null); } leaves.quad(P(-W + i, Y + 3, D - i), P(W - i, Y + 3, D - i), P(W - i, Y + 3, -D + i), P(-W + i, Y + 3, -D + i), uv, '#7a7f84');
       for (let k = 0; k < cells(W * 2); k++) { F.box(uAt(k), h + 1.5, D - .5, 1.3, 1.9, 1.3, '#efe9dd'); F.box(uAt(k), h + 1.5, D + .17, .8, 1.3, .06, '#26313a'); F.box(uAt(k), h + 2.5, D - .45, 1.6, .16, 1.6, '#4f5862'); }
     } else if (h < 30 && style !== 2 && style !== 7 && !opt.flat && !(own && (style === 5 || style === 3))) {      // tejado de teja a cuatro aguas
-      const rh = Math.min(W, D) * .42, R = Math.max(0, W - D), P = (u, y, v) => { const p = F.pt(u, v); return [p[0], y, p[1]]; }, T = ['#b0603f', '#a65a3c', '#bb6e4b', '#9c5338'][(q() * 4) | 0], uv = [[0, 0], [1, 0], [1, 1], [0, 1]], Y = h + .2;
-      leaves.quad(P(-W, Y, D), P(W, Y, D), P(R, Y + rh, 0), P(-R, Y + rh, 0), uv, T); leaves.quad(P(W, Y, -D), P(-W, Y, -D), P(-R, Y + rh, 0), P(R, Y + rh, 0), uv, T, [.85, .85, .9, .9]); leaves.quad(P(W, Y, D), P(W, Y, -D), P(R, Y + rh, 0), P(R, Y + rh, 0), uv, T, [.92, .92, 1, 1]); leaves.quad(P(-W, Y, -D), P(-W, Y, D), P(-R, Y + rh, 0), P(-R, Y + rh, 0), uv, T, [.92, .92, 1, 1]);
+      const rh = Math.min(W, D) * .42, R = Math.max(0, W - D), P = (u, y, v) => { const p = F.pt(u, v); return [p[0], y, p[1]]; }, T = (q() * 4) | 0, Y = h + .2;
+      const cu = Math.hypot(D, rh) / 2.2, cv = Math.hypot(W - R, rh) / 2.2, uF = [[-W / 2.2, 0], [W / 2.2, 0], [R / 2.2, cu], [-R / 2.2, cu]], uL = [[-D / 2.2, 0], [D / 2.2, 0], [0, cv], [0, cv]], K = TEJAS[T];
+      B.teja.quad(P(-W, Y, D), P(W, Y, D), P(R, Y + rh, 0), P(-R, Y + rh, 0), uF, K); B.teja.quad(P(W, Y, -D), P(-W, Y, -D), P(-R, Y + rh, 0), P(R, Y + rh, 0), uF, K, [.92, .92, .96, .96]); B.teja.quad(P(W, Y, D), P(W, Y, -D), P(R, Y + rh, 0), P(R, Y + rh, 0), uL, K, [.95, .95, 1, 1]); B.teja.quad(P(-W, Y, -D), P(-W, Y, D), P(-R, Y + rh, 0), P(-R, Y + rh, 0), uL, K, [.95, .95, 1, 1]);
       if (q() < .6) F.box(W * .4, h + rh * .7, -D * .4, .9, 1.8, .9, '#c9a184');
-    } else { F.box(0, h + .6, D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(0, h + .6, -D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(W, h + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(-W, h + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(W * .3, h + 1.5, -D * .2, 3.2, 2.8, 3, '#b9b3a8');
+    } else { const lo = own && style === 5 ? .4 : 0, s2 = ['#a5583f', '#8f8a80', '#9c6048', '#7f7c76'][c0]; F.box(0, h + lo + .205, 0, W * 2 - .3, .03, D * 2 - .3, s2); if (near3) { const n = Math.floor(W * 2 / 3); for (let k = 1; k < n; k++) F.box(-W + W * 2 * k / n, h + lo + .222, 0, .05, .02, D * 2 - .3, '#6b5a50'); for (let k = 1; k < 5; k++) F.box(0, h + lo + .222, -D + D * 2 * k / 5, W * 2 - .3, .02, .05, '#6b5a50'); } const pz = -D * .2 + 1.53; F.box(W * .3, h + 1.25, pz, 1.1, 2.1, .06, '#4b5a52'); F.box(W * .3 + .38, h + 1.2, pz + .05, .06, .16, .06, '#c9ccce'); F.box(W * .3, h + 2.4, pz + .3, 1.6, .08, .7, '#8d8a82');
+      F.box(0, h + lo + .6, D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(0, h + lo + .6, -D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(W, h + lo + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(-W, h + lo + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(W * .3, h + 1.5, -D * .2, 3.2, 2.8, 3, '#b9b3a8');
       if (own && !gfx.low) { if (style === 7) { F.cyl(-W * .4, h + 1.3, -D * .3, .8, .8, 1.7, '#9aa0a4', 10); F.box(W * .1, h + 2.6, D * .2, .05, 4, .05, '#6d7276'); for (let k = 0; k < 3; k++) F.box(W * .1, h + 3.4 + k * .45, D * .2, 1.4 - k * .3, .04, .04, '#6d7276'); } else if (style === 2 || style === 3) for (let k = 0; k < 3; k++) F.box(-W * .5 + k * 2.4, h + 1, -D * .35, 1.7, 1.4, 1.7, '#a7abad'); } }
     if (own && style === 5) {                       // templete con cúpula en la esquina
       F.box(0, h + .35, 0, W * 2 + 1.3, .5, D * 2 + 1.3, '#eadfc9'); if (near3) for (let k = 0; k < W; k++) F.ball(-W + 1 + k * 2, h + 1.4, D + .1, .28, .42, .28, '#eadfc9', 6);
-      if (fq() < .55) { const s = fq() < .5 ? -1 : 1, R = Math.min(2.7, W * .5), u = s * (W - R), v = D - R, c = ['#8c4a3c', '#5d6b70', '#7f8a62', '#a88a4a'][(fq() * 4) | 0]; F.cyl(u, h + 2.6, v, R, R, 4.4, '#efe5d1', 12); for (let k = 0; k < 6; k++) F.box(u + Math.sin(k * 1.047) * R, h + 2.7, v + Math.cos(k * 1.047) * R, .8, 2.6, .8, '#33404a'); F.cyl(u, h + 4.9, v, R + .35, R + .35, .4, '#e0d4bc', 12); F.dome(u, h + 5, v, R, R * 1.25, c); F.cyl(u, h + 5.6 + R * 1.25, v, .12, .2, 1.6, '#cdb980', 6); }
+      if (fq() < .55) { const s = fq() < .5 ? -1 : 1, R = Math.min(2.7, W * .5), u = s * (W - R), v = D - R; cup = [u, v, R]; const c = ['#8c4a3c', '#5d6b70', '#7f8a62', '#a88a4a'][(fq() * 4) | 0]; F.cyl(u, h + 2.6, v, R, R, 4.4, '#efe5d1', 12); for (let k = 0; k < 6; k++) F.box(u + Math.sin(k * 1.047) * R, h + 2.7, v + Math.cos(k * 1.047) * R, .8, 2.6, .8, '#33404a'); F.cyl(u, h + 4.9, v, R + .35, R + .35, .4, '#e0d4bc', 12); F.dome(u, h + 5, v, R, R * 1.25, c); F.cyl(u, h + 5.6 + R * 1.25, v, .12, .2, 1.6, '#cdb980', 6); }
     }
     // miradores blancos en columna
     if (near3 && !opt.place && (style === 6 || (style === 5 && fq() < .4)) && nf > 3) for (let k = 0; k < cells(W * 2); k++) if ((k + c0) % 2) { const H2 = (nf - 2) * fh, Y = y0 + fh, w = Math.min(cw * .82, 3), t = style === 6 ? '#f4f1ea' : '#e6dac2'; F.box(uAt(k), Y + H2 / 2, D + .42, w, H2, .84, t); for (let j = 0; j < nf - 2; j++) { F.box(uAt(k), Y + j * fh + fh * .6, D + .86, w * .84, fh * .55, .04, '#2c3842'); for (const s of [-1, 1]) F.box(uAt(k) + s * w * .16, Y + j * fh + fh * .6, D + .88, .07, fh * .55, .05, t); F.box(uAt(k), Y + j * fh + .1, D + .5, w + .22, .16, 1, t); } F.box(uAt(k), Y + H2 + .1, D + .46, w + .3, .25, 1.05, t); }
@@ -247,7 +251,8 @@ function buildCity() {
     if (y0 && !opt.place && q() < .5) { const g = new THREE.BoxGeometry(4, .08, 1.3); g.rotateX(.36); g.translate((q() - .5) * W, 3.4, D + .7); F.add(props, g, ['#8c2f2f', '#2f5d50', '#b98a3a', '#33507a'][(q() * 4) | 0]); }
     const S2 = (u0_, v0_, u1, v1, du, dv) => { const P = (u, v) => { const p = F.pt(u, v); return [p[0], .055, p[1]]; }; shade.quad(P(u1, v1), P(u0_, v0_), P(u0_ + du - dv * .0, v0_ + dv), P(u1 + du, v1 + dv), [[.5, .5], [.5, .5], [1, .5], [1, .5]], '#ffffff'); };
     S2(-W, D, W, D, 0, 2.2); S2(W, D, W, -D, 2.2, 0); S2(-W, -D, -W, D, -2.2, 0);
-    F.solid(0, 0, W * 2, D * 2, h); solids[solids.length - 1].opaco = h; return F;
+    F.solid(0, 0, W * 2, D * 2, h); const hecho = solids[solids.length - 1]; hecho.opaco = h;
+    hecho.techo = own && style === 6 ? { t: 'mansarda' } : h < 30 && style !== 2 && style !== 7 && !opt.flat && !(own && (style === 5 || style === 3)) ? { t: 'aguas' } : { t: 'plano', cup, lo: own && style === 5 ? .4 : 0 }; return F;
   };
   const door = (F, v, sp, noCanopy) => {   // portal de un local
     F.box(0, 1.75, v + .1, 4.2, 3.5, .3, '#3a3734'); if (!noCanopy) { F.box(0, 4.05, v + 1, 9, .3, 2.2, '#2f2d2c'); F.box(0, 4.05, v + 2.12, 9, .32, .06, sp.color); }
@@ -257,14 +262,14 @@ function buildCity() {
   };
 
   // para monumentos con modelo propio en otro archivo: conserva choques, reservas y azar de la pieza, pero no lo que dibujaba
-  const sinDibujo = f => { const L = [...new Set([...Object.values(B), ...facades])].filter(b => b && b.p), n = L.map(b => [b.p.length, b.n.length, b.c.length, b.u.length]); f(); L.forEach((b, i) => { [b.p.length, b.n.length, b.c.length, b.u.length] = n[i]; }); };
+  const sinDibujo = f => { const L = [...new Set([...Object.values(B), ...facades])].filter(b => b && b.p), n = L.map(b => [b.p.length, b.n.length, b.c.length, b.u.length]); const ns = solids.length; f(); for (const s of solids.slice(ns)) if (s.techo) s.techo = { t: 'liso' }; L.forEach((b, i) => { [b.p.length, b.n.length, b.c.length, b.u.length] = n[i]; }); };
   // lo que se levanta dentro de f está en coordenadas del plano: al acabar se lleva a su sitio y crece entero, con choques, puertas y luces
   const enPlano = f => {
     const L = [...new Set([...Object.values(B), ...facades])].filter(b => b && b.p), n = L.map(b => b.p.length), nc = city.children.length, ns = solids.length, np = places.length, nl = lampSpots.length, no = portales.length; f();
     L.forEach((b, i) => { for (let k = n[i]; k < b.p.length; k += 3) { b.p[k] = enX(b.p[k]); b.p[k + 1] *= ESC; b.p[k + 2] = enZ(b.p[k + 2]); } });
     const A = new THREE.Matrix4().makeScale(ESC, ESC, ESC).setPosition(enX(0), 0, enZ(0)), hechas = new Set(), crece = o => { o.updateMatrix(); const quieta = o.matrix.equals(new THREE.Matrix4()); if (!quieta || o.isPoints) { if (o.matrixAutoUpdate) { o.position.applyMatrix4(A); o.scale.multiplyScalar(ESC); } else o.matrix.premultiply(A); return; } if (o.geometry && !hechas.has(o.geometry)) { hechas.add(o.geometry); o.geometry.applyMatrix4(A); o.geometry.computeBoundingSphere(); } for (const c of o.children) crece(c); };
     for (const o of city.children.slice(nc)) o.matrixAutoUpdate || !o.isGroup || o.children.every(c => !c.matrixAutoUpdate) ? crece(o) : o.matrix.premultiply(A);
-    for (const o of solids.slice(ns)) { o.x0 = enX(o.x0); o.x1 = enX(o.x1); o.z0 = enZ(o.z0); o.z1 = enZ(o.z1); if (o.h) o.h *= ESC; if (o.opaco) o.opaco *= ESC; if (o.r) o.r = { ...o.r, cx: enX(o.r.cx), cz: enZ(o.r.cz), hw: o.r.hw * ESC, hd: o.r.hd * ESC }; }
+    for (const o of solids.slice(ns)) { o.x0 = enX(o.x0); o.x1 = enX(o.x1); o.z0 = enZ(o.z0); o.z1 = enZ(o.z1); if (o.h) o.h *= ESC; if (o.opaco) o.opaco *= ESC; if (o.techo) o.techo.k = ESC; if (o.r) o.r = { ...o.r, cx: enX(o.r.cx), cz: enZ(o.r.cz), hw: o.r.hw * ESC, hd: o.r.hd * ESC }; }
     for (const p of places.slice(np)) { p.x = enX(p.x); p.z = enZ(p.z); } for (const l of [lampSpots.slice(nl), portales.slice(no)]) for (const p of l) { p[0] = enX(p[0]); p[1] = enZ(p[1]); }
   };
   enPlano(() => buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B, q, r, facades, sinDibujo }));
@@ -311,6 +316,7 @@ function buildCity() {
   city.add(marks.chunks(flat(null, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   city.add(props.chunks(flat(null), true, 0, gfx.low ? 0 : 48), wood.mesh(flat(null), true), leaves.chunks(flat(null, { side: THREE.DoubleSide }), true), shops.chunks(shopMat(), true));
   facades.forEach((b, i) => { const m = b.chunks(facadeMat(i, 11 + i * 7), true, 0); if (i === 0) ponWindowMat(m.material); city.add(m); });
+  city.add(B.teja.chunks(flat(tejaTex(), { side: THREE.DoubleSide }), true));
   city.add(shade.chunks(new THREE.MeshBasicMaterial({ color: 0, map: radialTex, transparent: true, opacity: .5, depthWrite: false }), false, 1));
   // agua
   const waterMat = std({ color: lin('#1d6f86'), roughness: .2, metalness: .25, normalMap: waterNormal, normalScale: new THREE.Vector2(.55, .55), transparent: true, opacity: .93 }, 1.1);
