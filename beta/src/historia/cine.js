@@ -10,6 +10,7 @@ import { groundH } from '../mundo/world.js';
 import { personGeos } from '../personajes/persona.js';
 import { isWater } from '../mundo/madrid.js';
 import { enMar } from '../mundo/relieve.js';
+import { Voz } from '../motor/voces.js';
 import { collide, pisoDe } from '../motor/colisiones.js';
 import { clerks } from '../juego/robos.js';
 import { LOOKS, MOODS, VISEME, clothTex, filmMats, makeActor, plain } from '../personajes/rostro.js';
@@ -95,18 +96,18 @@ function cineFrame(dt) {
   if (C.queue.length) { cinePlace(C.queue.shift()); if (C.cast.length > 1 && !C.other) C.other = C.cast[1]; if (C.queue.length) { r.setClearColor(0); r.clear(); return; } C.t = 0; }
   const l = C.line, choice = l && l.choice; if (C.who) cinePlace(C.who); const sp = CINE.actors[C.who] || CINE.actors[C.cast[0]]; if (!sp) return;
   let ot = C.actors[C.other]; if (!ot || ot === sp || !C.cast.includes(C.other)) { const o = C.cast.find(k => k !== sp.id); ot = o ? C.actors[o] : null; }
-  if (l && !choice) { C.lt += dt; if (C.typed < C.text.length) { C.typed = Math.min(C.text.length, C.typed + dt * 27); $('dlgText').textContent = l[1].slice(0, Math.ceil(C.typed)); } }
-  const talking = l && !choice && C.typed < C.text.length;
+  if (l && !choice) { C.lt += dt; if (C.typed < C.text.length) { C.typed = Math.min(C.text.length, Voz.quien === C.who && Voz.modo === 'cine' ? Voz.esperando && C.lt < 2.5 ? C.typed : Math.max(C.typed, Voz.avance * C.text.length) : C.typed + dt * 27); $('dlgText').textContent = l[1].slice(0, Math.ceil(C.typed)); } }
+  const suena = l && !choice && Voz.modo === 'cine' && !Voz.esperando, talking = suena || l && !choice && !Voz.esperando && C.typed < C.text.length;
   if (C.cut) { C.cut = false; if (choice) { cineShot('medio', C.actors.nico && C.cast.includes('nico') ? 'nico' : ot ? ot.id : sp.id); C.actors[C.shot.id].thinks = true; } else if (C.first && ot && !C.air) { cineShot('dos', sp.id); C.first = false; } else if (!C.shot || C.shot.id !== sp.id || C.shot.kind === 'dos') cineShot(['cerca', 'cerca', 'medio', C.air || !ot || sp.slot > 1 || ot.slot > 1 ? 'cerca' : 'hombro'][Math.random() * 4 | 0], sp.id); }
   if (C.shot.kind === 'dos' && C.shot.t > 2.1 && l && !choice) cineShot('cerca', sp.id);
-  else if (l && !choice && !talking && ot && !C.react && C.lt > C.text.length / 27 + 1.5) { C.react = true; cineShot('cerca', ot.id); }
+  else if (l && !choice && !talking && ot && !C.react && C.lt > Math.max(C.text.length / 27, Voz.dura(C.who, l[1])) + 1.5) { C.react = true; cineShot('cerca', ot.id); }
   const sh = C.shot; sh.t += dt; const sub = C.actors[sh.id];
   // actuación
   for (const id of C.cast) {
     const a = C.actors[id], me = a === sp && !choice, u = a.u, n = a.noise, t = C.t, mood = me ? C.mood : choice ? (a === sub ? 'duda' : 'neutro') : REACT[C.mood] || 'neutro', m = MOODS[mood], want = {};
     a.body.visible = sh.kind !== 'cerca' && sh.kind !== 'medio' || a === sub;
     const g = me ? 1 : .75; for (const k in m) want[k] = k === 'lid' ? 1 + (m[k] - 1) * g : m[k] * g; 
-    if (me && talking) { const v = VISEME[C.text[C.typed | 0]] || { jaw: .16, wide: .15 }, dyn = .55 + .3 * Math.sin(t * 5 + n); for (const k in v) want[k] = (want[k] || 0) * (k === 'press' ? 0 : .5) + v[k] * dyn; want.press = v.press ? v.press * .8 : 0; want.smileL = (want.smileL || 0) * .7; want.smileR = (want.smileR || 0) * .7; const em = Math.max(0, Math.sin(t * 2.1 + n)) ** 4 * .45; want.browUpL = (want.browUpL || 0) + em; want.browUpR = (want.browUpR || 0) + em; }
+    if (me && talking) { const v = VISEME[C.text[suena ? Voz.avance * C.text.length | 0 : C.typed | 0]] || { jaw: .16, wide: .15 }, dyn = suena ? .12 + 1.05 * Voz.fuerza : .55 + .3 * Math.sin(t * 5 + n); for (const k in v) want[k] = (want[k] || 0) * (k === 'press' ? 0 : .5) + v[k] * dyn; want.press = v.press ? v.press * .8 : 0; want.smileL = (want.smileL || 0) * .7; want.smileR = (want.smileR || 0) * .7; const em = Math.max(0, Math.sin(t * 2.1 + n)) ** 4 * .45; want.browUpL = (want.browUpL || 0) + em; want.browUpR = (want.browUpR || 0) + em; }
     else want.jaw = Math.min(want.jaw || 0, .1);
     const b = me ? ot : sp; let yaw = 0, pit = 0; if (b && b !== a) { yaw = angDiff(Math.atan2(b.x - a.x, b.z - a.z), a.face); pit = (b.body.scale.y - a.body.scale.y) * .8; } else if (!b) yaw = .25;
     const away = me && (mood === 'triste' || mood === 'duda' || mood === 'cansado') && Math.sin(t * .8 + n) > .25 ? 1 : 0; yaw = clamp(yaw - away * .35 * Math.sign(yaw || 1), -1.1, 1.1); pit -= away * .16;

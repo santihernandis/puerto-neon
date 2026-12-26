@@ -80,7 +80,7 @@ const Snd = (() => {
     },
     music(v) { musicOn = v; Radio.start(v); },
     nextStation() { return Radio.next(); },
-    toggle() { on = !on; if (ac) on ? ac.resume() : ac.suspend(); if (!on && window.speechSynthesis) speechSynthesis.cancel(); return on; },
+    toggle() { on = !on; if (ac) on ? ac.resume() : ac.suspend(); return on; },
     get enabled() { return on; },
     pause(p) { if (ac) p ? ac.suspend() : on && ac.resume(); },
   };

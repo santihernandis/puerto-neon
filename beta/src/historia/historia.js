@@ -9,6 +9,7 @@ import { groundH } from '../mundo/world.js';
 import { animatePerson } from '../personajes/persona.js';
 import { isWater } from '../mundo/madrid.js';
 import { enMar } from '../mundo/relieve.js';
+import { Voz } from '../motor/voces.js';
 import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
 import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
@@ -27,11 +28,13 @@ import { conmigo, misionDeDos } from './vidas.js';
 let scene_ = null;
 // lines: [quién, texto] o {choice:[[texto, función]]}
 escucha('escena', function talkScene(lines, done) {
-  if (P.car) P.car.v *= .2; scene_ = { lines, i: -1, done }; cambia.paused(true); releaseAll(); Radio.frame(0, true, true); Snd.engine(-1); Snd.siren(0); $('dlg').classList.add('on'); cineStart(lines); nextLine();
+  if (P.car) P.car.v *= .2; scene_ = { lines, i: -1, done }; cambia.paused(true); releaseAll(); Radio.frame(0, true, true); Snd.engine(-1); Snd.siren(0); $('dlg').classList.add('on'); cineStart(lines); oyeEscena(0); nextLine();
 });
+// baja con antelación las frases que vienen
+function oyeEscena(i) { const l = scene_.lines.slice(i, i + 3).filter(Array.isArray); Voz.prepara(l); }
 function nextLine() {
   const s = scene_; if (!s) return; const l = s.lines[++s.i];
-  cineLine(l); if (!l) { scene_ = null; cineEnd(); $('dlg').classList.remove('on'); cambia.paused(false); if (s.done) s.done(); return; }
+  cineLine(l); if (!l || l.choice) Voz.calla(); else { Voz.di(l[0], l[1], 'cine'); oyeEscena(s.i + 1); } if (!l) { scene_ = null; cineEnd(); $('dlg').classList.remove('on'); cambia.paused(false); if (s.done) s.done(); return; }
   document.body.classList.toggle('elige', !!l.choice); const box = $('dlgChoices'); box.textContent = ''; $('dlgNext').style.display = l.choice ? 'none' : '';
   if (l.choice) { l.choice.forEach(([t, f], k) => { const b = document.createElement('button'); b.className = 'btn' + (k ? '' : ' main'); b.textContent = t; b.onclick = e => { e.stopPropagation(); const more = f(); if (more) s.lines.splice(s.i + 1, 0, ...more); nextLine(); }; box.appendChild(b); }); return; }
   const c = CAST[l[0]] || [l[0], '#fff']; $('dlgWho').textContent = c[0]; $('dlgWho').style.color = c[1]; $('dlgFace').textContent = c[0].replace(/^(La|El|Don|Inspectora) /, '')[0]; $('dlgFace').style.background = c[1]; $('dlgText').textContent = CINE.on ? '' : l[1];
@@ -42,7 +45,7 @@ function tapTalk() { if (!scene_ || scene_.lines[scene_.i].choice) return; if (c
 // salta hasta la siguiente decisión
 $('dlgSkip').addEventListener('click', e => { e.stopPropagation(); while (scene_ && !scene_.lines[scene_.i].choice) nextLine(); });
 let subT = 0;
-function sub(who, text) { const c = CAST[who]; $('sub').innerHTML = ''; const b = document.createElement('b'); b.textContent = c[0].split(' ')[0] + ': '; b.style.color = c[1]; $('sub').append(b, text); subT = 2 + text.length * .05; }
+function sub(who, text) { const c = CAST[who]; $('sub').innerHTML = ''; const b = document.createElement('b'); b.textContent = c[0].split(' ')[0] + ': '; b.style.color = c[1]; $('sub').append(b, text); subT = Math.max(2 + text.length * .05, Voz.dura(who, text) + .6); if (Voz.modo !== 'cine') Voz.di(who, text, 'calle'); }
 
 /* ---------- compañera ---------- */
 const hasMate = () => S.vera && !S.veraGone;

@@ -112,12 +112,12 @@ function manoDe(M, X, l, col, h, D, d) {
 
 /* pelo largo: mechones que nacen en la coronilla, rodean la cabeza y caen; las puntas cuelgan de su propio hueso */
 function melena(M, f, D) {
-  const N = Math.max(14, Math.round(46 * D)), R = Math.max(6, Math.round(12 * D)), c = lin(f.hair), largo = f.melena, r = (() => { let s = (f.v || 0) * 97 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), rizo = f.rizo || 0;
+  const N = Math.max(14, Math.round(46 * D)), R = Math.max(6, Math.round(12 * D)), c = lin(f.hair), raiz = f.roots ? lin(f.roots).lerp(c, .3) : c, largo = f.melena, r = (() => { let s = (f.v || 0) * 97 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), rizo = f.rizo || 0;
   const capa = (K, dentro) => { for (let i = 0; i < K; i++) {
     const u = (i + .5) / K, a = 1.0 + (6.283 - 2.0) * u + (r() - .5) * .08, atras = sstep(1.1, 2.4, Math.abs(a > 3.1416 ? a - 6.283 : a)), L = largo * (.9 + r() * .16) * (.86 + .18 * atras), fase = a * 2.2 + r() * .9, tono = (dentro ? .6 : .86) + r() * .24, an = (dentro ? .034 : .021) + r() * .007, hondo = r() * .004;
     M.paño(R, 3, false, (j, k) => {
       const v = j / (R - 1), y = .322 - v * (L + .05), cae = sstep(.05, -.04, y), ca = Math.cos(a), base = ((dentro ? .11 : .119) - hondo) * (y > .18 ? Math.sqrt(Math.max(.012, 1 - ((y - .18) / .148) ** 2)) : 1) + .005 * monte(v, .45, .2), hx = Math.sin(a) * (base + .004) * (1 - .06 * cae), hz = ca * (ca > 0 ? base * .78 : base * 1.27) + .008 - .012 * cae * (ca < .2 ? 1 : 0), ancho = an * (1 - .8 * sstep(.55, 1, v)) * (.7 + .3 * sstep(0, .2, v)), o = (k / 3 - .5) * 2, on = (.0025 + rizo * .02) * rizada(v * (6 + rizo * 9) + fase, 1, 0) * sstep(.2, .6, v), rad = 1 + (on + .005 * (1 - o * o)) / .12, T = a + Math.PI / 2;
-      const x = hx * rad + Math.sin(T) * o * ancho, z = hz * rad + Math.cos(T) * o * ancho, w = sstep(.1, -.16, y); return [x, 1.7 + y, z, cmul(c, tono * (1 - .14 * Math.abs(o)) * (.74 + .42 * monte(v, .3, .13) + .14 * v)), [[CUE, 1 - w], [MEL, w]]];
+      const x = hx * rad + Math.sin(T) * o * ancho, z = hz * rad + Math.cos(T) * o * ancho, w = sstep(.1, -.16, y); return [x, 1.7 + y, z, cmul(f.roots ? raiz.clone().lerp(c, sstep(.12, .5, v)) : c, tono * (1 - .14 * Math.abs(o)) * (.74 + .42 * monte(v, .3, .13) + .14 * v)), [[CUE, 1 - w], [MEL, w]]];
     }, true, true);
   } }; capa(Math.round(N * .5), true); capa(N, false);
 }

@@ -40,7 +40,7 @@ function makePerson(shirt, pants, hair, look) {
   const torso = joint(0, 0, g), pierna = s => { const a = joint(s * .098, .96, g), k = joint(0, -.45, a); return [a, k, joint(0, -.42, k)]; }, brazo = s => { const a = joint(s * hombro, 1.55, g); return [a, joint(0, -.29, a)]; };
   const [legL, kneeL, pieL] = pierna(-1), [legR, kneeR, pieR] = pierna(1), [armL, elbL] = brazo(-1), [armR, elbR] = brazo(1), neck = joint(0, 1.7, torso), melena = joint(0, .1, neck), pelvis = joint(0, 0, g); neck.position.z = -.012;
   const hand = joint(0, -.32, elbR), u = g.userData = { legL, legR, armL, armR, kneeL, kneeR, pieL, pieR, elbL, elbR, torso, pelvis, hand, woman, hombro, estilo: estiloDe(v, woman, base.age || 0) };
-  const huesos = [pelvis, torso, armL, elbL, armR, elbR, legL, kneeL, pieL, legR, kneeR, pieR, neck, melena], ropa = { ...prendas(f, v, woman, cop, soldier, named), cloth: shirt, pants: pants, skin, woman, v, ...peloDe(base, v, woman, soldier || cop), hair: base.hair };
+  const huesos = [pelvis, torso, armL, elbL, armR, elbR, legL, kneeL, pieL, legR, kneeR, pieR, neck, melena], ropa = { ...prendas(f, v, woman, cop, soldier, named), cloth: shirt, pants: pants, skin, woman, v, ...peloDe(base, v, woman, soldier || cop), hair: base.hair, roots: base.roots };
   // las prendas iguales comparten geometría: menos memoria y sin tirones al aparecer
   const key = JSON.stringify(ropa) + (film ? 'F' : ''), geo = personGeos[key] || (personGeos[key] = [viste(ropa, film ? 1 : 0)]), doble = !film && !gfx.low;
   const m = u.piel = new THREE.SkinnedMesh(geo[0], doble ? telaLejos() : telaMat()); m.castShadow = m.receiveShadow = true; g.add(m);
