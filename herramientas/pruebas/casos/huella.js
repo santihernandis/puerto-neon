@@ -1,8 +1,8 @@
 /* Huella del juego con azar fijo: mundo, simulación e imágenes. Sirve para demostrar que un cambio interno no altera nada.
-   node huella.js            compara esta versión con la de referencia (por defecto 08d855c, la primera con el Retiro nuevo; REF=<commit o rama> la cambia) */
+   node huella.js            compara esta versión con la de referencia (por defecto 63b1b9a, la primera con los tejados y la terminal; REF=<commit o rama> la cambia) */
 'use strict';
 const { chromium } = require('playwright'), { servir, ARGS, RAIZ, SALIDA } = require('../navegador'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
-const REPO = path.resolve(__dirname, '../../..'), REF = process.env.REF || '08d855c';
+const REPO = path.resolve(__dirname, '../../..'), REF = process.env.REF || '63b1b9a';
 const FUERA = `(() => { let s = 12345; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; window.semilla = n => { s = n; }; let t = 1000; performance.now = () => t; Date.now = () => 1.7e12 + t; window.requestAnimationFrame = () => 0; window.setInterval = () => 0; window.LLANO = true; })()`;
 // con ZONA=1 se deja fuera lo que cae en el Retiro y en los monumentos; sin ella se compara todo
 const ZONA = process.env.ZONA === '1' ? [299.5, 388.5, -84.5, 202.5] : null;

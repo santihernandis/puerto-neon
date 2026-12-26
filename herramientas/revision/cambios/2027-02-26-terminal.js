@@ -3,7 +3,7 @@ const base = `S.time=12;paused=true;P.car&&exitCar(true);clearWanted();for(const
 const pon=(x,z,a)=>{P.x=x;P.z=z;P.a=a||0;P.y=typeof soporte==='undefined'?0:soporte(x,z,400);P.suelo=P.y;paso(4);return alturaDe(x,z)};
 const mira=(dx,y,dz,tx,m,tz,v)=>{const C=()=>CAP.pinta(P.x+dx,y,P.z+dz,P.x+tx,m,P.z+tz,v);C();C()};`;
 const e = (titulo, mira, codigo) => ({ titulo, mira, calidad: 'alta', compresion: .34, foco: [50, 50], codigo: `(()=>{${base}${codigo}})()` });
-const lugar = (x, y, z, cam, a, v) => `const pide=(x,y,z)=>{P.x=x;P.z=z;P.y=P.suelo=typeof MECANICAS==='undefined'?0:y;P.a=${a || 0};if(typeof MECANICAS!=='undefined'){let t=performance.now()/1000;for(let i=0;i<40;i++){paused=false;update(1/30);avisa('luces',camera,t+=1/30,false);paused=true}}};pide(${x},${y},${z});const C=()=>CAP.pinta(${cam.join(',')},${v || 58});C();C()`;
+const lugar = (x, y, z, cam, a, v) => `const pide=(x,y,z)=>{P.x=x;P.z=z;P.y=P.suelo=typeof MECANICAS==='undefined'?0:y;P.a=${a || 0};if(typeof MECANICAS!=='undefined'){vaciaV();let t=performance.now()/1000;for(let i=0;i<40;i++){paused=false;update(1/30);avisa('luces',camera,t+=1/30,false);paused=true}}};pide(${x},${y},${z});const C=()=>CAP.pinta(${cam.join(',')},${v || 58});C();C()`;
 const X = -1230;
 module.exports = {
   titulo: 'Tejados como suelo y terminal del aeropuerto',
