@@ -133,7 +133,7 @@ function moveCar(c, dt) {
   if (c.alzaY || c.alza) { c.alzaY = (c.alzaY || 0) + ((c.alza || 0) - (c.alzaY || 0)) * Math.min(1, dt * 8); c.mesh.position.y += c.alzaY; c.alza = 0; if (c.alzaY < .01) c.alzaY = 0; }
   if (c.sy) c.mesh.position.y += Math.max(-.05, c.sy);
   c.mesh.rotation.y = c.a; inclina(c);
-  const far = dist(c, P), cubierto = c.tapado = c !== P.car && !c.t.air && escondido(c.x, c.mesh.position.y, c.z, 4, 4), show = c.mesh.visible = far < Q().far && !cubierto, det = far < Q().lod;
+  const far = dist(c, P), cubierto = c.tapado = c !== P.car && !c.atraco && !c.t.air && escondido(c.x, c.mesh.position.y, c.z, 4, 4), show = c.mesh.visible = far < Q().far && !cubierto, det = far < Q().lod;
   c.lejano = show && esLejano(c, far); if (c.lejano) c.mesh.visible = false; if (c.puertas) puertasCoche(c, dt);
   if (c.rider) { c.rider.visible = far < Q().pfar; if (c.rider.visible) poseRider(c.rider, c); }
   if (c.det !== det) { c.det = det; for (const d of c.mesh.userData.detail) d.visible = det; }

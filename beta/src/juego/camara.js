@@ -7,6 +7,7 @@ import { alzaCamara } from '../motor/relieve.js';
 import { updateGfx } from '../motor/gfx.js';
 import { city, groundH } from '../mundo/world.js';
 import { inSolid, near } from '../motor/colisiones.js';
+import { vistaActo } from './robo.js';
 import { sigueCamara } from './camara_sigue.js';
 /* ---------- tiempo y cámara ---------- */
 function updateSky(dt) {
@@ -19,6 +20,7 @@ function updateSky(dt) {
     P.inside.dancers.forEach((d, n) => { d.rotation.y = Math.sin(T * 3 + n) * 1.5; d.position.y = (d.userData.y0 || 0) + Math.abs(Math.sin(T * 6 + n)) * (d.userData.y0 ? .06 : .25); const u = d.userData; u.armL.rotation.x = -2 + Math.sin(T * 7 + n); u.armR.rotation.x = -2 - Math.sin(T * 7 + n); });
   }
 }
+let camActo = 0;      // cuánto manda el encuadre de un robo
 let camCerca = 0;      // cuánto se acerca la cámara a una situación
 let camSala = 0;       // a qué distancia ha quedado del jugador
 // dentro de un local: la misma cámara libre que en la calle, sin atravesar paredes, techo ni muebles altos
@@ -45,6 +47,8 @@ function updateCamera(dt) {
   if (P.inside) return camaraSala(P.inside, dt);
   if (c && camIdle > 1.2 && Math.abs(c.v) > 1) cambia.camYaw(camYaw + (angDiff(c.a + (c.v < -3 ? Math.PI : 0), camYaw) * Math.min(1, dt * (c.t.plane ? 5 : c.t.big ? .8 : 3))));
   let d = c ? (c.t.lejos || (c.t.plane ? 19 + c.v * .05 : c.t.heli ? 18 : c.t.big ? 14 : 11 + Math.abs(c.v) * .08)) : 7.5;
+  const va = vistaActo(); camActo = clamp(camActo + (va ? dt * 2.2 : -dt * 1.4), 0, 1);      // al robar un coche la cámara se acerca y busca el lado bueno, salvo que la lleve el dedo
+  if (va && camIdle > .8) { cambia.camYaw(camYaw + angDiff(va.a, camYaw) * Math.min(1, dt * 3.2)); cambia.camPitch(camPitch + (.24 - camPitch) * Math.min(1, dt * 2)); } if (camActo && (va || !c)) d += ((va ? va.cerca : 5) - d) * camActo * camActo * (3 - 2 * camActo);
   if (camera.aspect < 1) d *= 1.4;
   const ty = P.y + (c ? 2 : 1.8);
   const dx = -Math.sin(camYaw) * Math.cos(camPitch), dz = -Math.cos(camYaw) * Math.cos(camPitch), dy = Math.sin(camPitch);
