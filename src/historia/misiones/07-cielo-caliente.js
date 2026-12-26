@@ -1,9 +1,10 @@
-import { P, cars } from '../../nucleo/estado.js';
+import { P } from '../../nucleo/estado.js';
 import { Snd } from '../../motor/audio.js';
 import { spawnCar } from '../../vehiculos/vehiculos.js';
+import { delMapa } from '../../vehiculos/olvido.js';
 import { mision } from '../../juego/encargos.js';
 import { hoop } from '../ayudas.js';
-const jetHome = () => cars.find(c => c.type === 'caza' && !c.dead);
+const jetHome = () => delMapa('caza');
 mision({ name: '7 · Cielo caliente', duo: true, pay: 8000, brief: 'Una compradora paga una fortuna por un caza de la Base Fuerte Manzanares. Con eso se financia lo que viene. Con velocidad, joystick arriba para despegar.',
   intro: [['vera', 'Ambulancias, furgonetas, motos… Un caza no será tan distinto.'], ['nico', 'Es completamente distinto.', 'miedo'], ['vera', 'Pues sujétate completamente.', 'alegre']],
   start(m) { m.pts = [[488, 50, 60.5], [300, 70, -40], [-7, 85, -119.5], [-307, 70, 0.5], [-667, 50, 165.5]]; m.i = 0; m.target = jetHome() || { x: 647.75, z: 118.5 }; },

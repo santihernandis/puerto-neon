@@ -9,6 +9,8 @@ const OLVIDO = 10, HUIDA = 120, FIJOS_V = [], ESPECIAL = new Set(['caza', 'tanqu
 function traePuesto(p) { p.c = spawnCar(p.type, p.x, p.z, p.a, p.col); p.c.puesto = p; return p.c; }
 // vehículo con sitio propio: el garaje, la base, el aeropuerto, el embarcadero…
 function ponPuesto(type, x, z, a, col) { const p = { type, x, z, a, col, c: null }; FIJOS_V.push(p); return traePuesto(p); }
+// el vehículo de ese tipo que haya por el mapa; si su sitio está descargado, lo trae
+function delMapa(type, vale = () => true) { const p = cars.find(c => c.type === type && !c.dead && vale(c)); if (p) return p; const f = FIJOS_V.find(q => q.type === type && vale(q)); return f && traePuesto(f); }
 const deLaMision = o => !!mission && Object.values(mission).some(v => v === o || Array.isArray(v) && v.includes(o));
 // el último que has llevado te espera un par de minutos, o mientras estés dentro de un sitio
 const teEspera = c => c === P.ultimo && !c.dead && dist(c, P) < 260 && (P.inside || c.solo < HUIDA);
@@ -26,4 +28,4 @@ function descarga(dt) {
   if (!P.inside) for (let i = peds.length - 1; i >= 0; i--) { const p = peds[i]; p.sinVer = p.room || dist(p, P) < 35 || enPantalla(p.x, p.z) ? 0 : (p.sinVer || 0) + t; if (p.sinVer > OLVIDO && !p.keep && !p.thug && !deLaMision(p)) { scene.remove(p.mesh); peds.splice(i, 1); } }
 }
 
-export { descarga, ponPuesto };
+export { delMapa, descarga, ponPuesto };

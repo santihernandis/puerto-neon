@@ -92,3 +92,15 @@ Los nodos y los monumentos se escriben en coordenadas del plano. `alMundo(x, z)`
 Salen solos (`src/mundo/semaforos.js`) en todo cruce sin glorieta al que llegan coches por dos o más calles, si se juntan tres, o dos con una de sentido único. Al añadir una calle en `madrid.js` no hay que hacer nada más. `luzDe(nodo, calle)` dice qué luz ve quien llega; `espera()` en `trafico.js` decide si se para: rojo, glorieta ocupada o calle de salida llena.
 
 Los peatones tienen su propio turno, con todos los coches en rojo, cuando alguien lo pide (`pidePaso`, `pasoAbierto`). Quien cree o quite gente en la calle debe preguntar antes a `enPantalla(x, z)`: nadie aparece ni desaparece a la vista. Los vecinos que se alejan pasan a transeúntes sencillos (`deLejos`) y al revés (`deVerdad`).
+
+## Voces
+Las frases se graban antes y se guardan en `voces/<quien>_<clave>.mp3`; el juego las baja de una en una. Al añadir o cambiar una frase:
+1. `node herramientas/voces/frases.js > frases.json` saca todas las frases habladas del código.
+2. `python herramientas/voces/graba.py` graba solo las que faltan y comprueba con un reconocedor que se entienden. Las voces y su carácter están en `reparto.py`.
+3. `python herramientas/voces/empaqueta.py tomas frases.json` escribe los mp3 y `src/contenido/voces.js` (duración y movimiento de labios).
+4. `node herramientas/pruebas/casos/voces.js` avisa si alguna frase se ha quedado sin audio.
+
+Una frase sin audio no rompe nada: sale solo el texto. Las cifras cuentan como `#`, así que un importe variable comparte grabación.
+
+## Descargar lo que no se ve
+`src/vehiculos/olvido.js` quita lo que lleva 10 s sin verse. Un vehículo que deba volver a su sitio se crea con `ponPuesto`; el que use una misión tiene que estar referenciado por ella.

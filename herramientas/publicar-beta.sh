@@ -7,7 +7,7 @@ RAIZ=$(cd "$(dirname "$0")/.." && pwd); cd "$RAIZ"
 node herramientas/analisis/importes.js --comprobar
 REV=$(git rev-parse --short HEAD); TMP=$(mktemp -d); trap 'git worktree remove --force "$TMP/main" 2>/dev/null || true; rm -rf "$TMP"' EXIT
 git fetch -q origin main; git worktree add -q --detach "$TMP/main" FETCH_HEAD
-D="$TMP/main/beta"; rm -rf "$D"; mkdir "$D"; cp -r index.html src librerias estilos "$D/"; [ -d revision ] && cp -r revision "$D/revision"
+D="$TMP/main/beta"; rm -rf "$D"; mkdir "$D"; cp -r index.html src librerias estilos "$D/"; [ -d voces ] && cp -r voces "$D/voces"; [ -d revision ] && cp -r revision "$D/revision"
 python3 - "$D/index.html" "$REV" <<'PY'
 import re, sys
 p, rev = sys.argv[1:]; s = open(p).read()

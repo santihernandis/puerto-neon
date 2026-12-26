@@ -13,9 +13,9 @@ S.vera=true;
 // caza
 {const c=jetHome();c.x=602.75;c.z=170.5;c.a=Math.PI/2;at(c);step(330,i=>{S.hp=100;c.hp=c.t.hp;P.invul=9;input.a=true;input.y=c.v>32?-1:0});L.push('caza altura '+c.y.toFixed(0)+' x '+c.x.toFixed(0)+' v '+c.v.toFixed(0));rel();exitCar();step(20);abreParacaidas();step(60);L.push('paracaidas y '+P.y.toFixed(0)+' abierto '+P.chute);P.y=0;P.air=false;P.chute=false;clearWanted()}
 // lancha
-{P.x=-80;P.z=430;P.y=0;const c=cars.find(k=>k.type==='lancha'&&k.z<456);at(c);c.a=0;input.a=true;step(160);rel();L.push('lancha z '+c.z.toFixed(0)+' x '+c.x.toFixed(0)+' agua '+isWater(c.x,c.z));exitCar(true);step(5);L.push('a pie en '+P.x.toFixed(0)+','+P.z.toFixed(0)+' agua '+isWater(P.x,P.z))}
+{P.x=-80;P.z=430;P.y=0;const c=delMapa('lancha',k=>k.z<456);at(c);c.a=0;input.a=true;step(160);rel();L.push('lancha z '+c.z.toFixed(0)+' x '+c.x.toFixed(0)+' agua '+isWater(c.x,c.z));exitCar(true);step(5);L.push('a pie en '+P.x.toFixed(0)+','+P.z.toFixed(0)+' agua '+isWater(P.x,P.z))}
 // tanque
-{clearWanted();const c=cars.find(k=>k.type==='tanque');at(c);const e=spawnCar('sedan',c.x+Math.sin(c.a)*14,c.z+Math.cos(c.a)*14,0);camYaw=c.a;input.e=true;step(60,()=>{S.hp=100;c.hp=c.t.hp});rel();L.push('cañon '+(e.dead||!cars.includes(e)));exitCar(true);clearWanted()}
+{clearWanted();const c=delMapa('tanque');at(c);const e=spawnCar('sedan',c.x+Math.sin(c.a)*14,c.z+Math.cos(c.a)*14,0);camYaw=c.a;input.e=true;step(60,()=>{S.hp=100;c.hp=c.t.hp});rel();L.push('cañon '+(e.dead||!cars.includes(e)));exitCar(true);clearWanted()}
 // rampa
 {const r=RAMPS[0],c=spawnCar('deportivo',r.x-Math.sin(r.a)*40,r.z-Math.cos(r.a)*40,r.a);at(c);c.v=34;input.a=true;let my=0;step(90,()=>{my=Math.max(my,c.y)});rel();L.push('rampa salto '+my.toFixed(1));exitCar(true)}
 // nadar y muerte
