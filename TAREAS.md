@@ -93,7 +93,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Salto creíble.** Con referencia de cómo salta la gente: flexión previa, impulso de brazos, piernas recogidas, aterrizaje que amortigua; distinto parado y corriendo.
 - [x] **Movimiento con peso.** El jugador no gira al instante: velocidad de giro limitada según lo rápido que va, arranque, frenada e inclinación en las curvas. Sin que los controles se sientan torpes.
 - [x] **Moto a alta velocidad.** Ahora gira demasiado poco cuando va rápido: más giro, tumbando.
-- [ ] **Aeropuerto grande (varias rondas).** Terminal propia en el espíritu de la T4 (cubierta ondulada, pilares inclinados de color, luz cenital), diseño y compañías inventados.
+- [x] **Aeropuerto grande (varias rondas).** Terminal propia en el espíritu de la T4 (cubierta ondulada, pilares inclinados de color, luz cenital), diseño y compañías inventados.
   - [x] Edificio de varias plantas con escaleras mecánicas y ascensor; parada de metro propia.
   - [x] Vida: cola en facturación, control, familias despidiéndose, retrasos, carritos, tiendas, megafonía con voz.
   - [x] Finger transitable e interior del avión (cabina de pasajeros y de mando); pasar a pilotarlo, también con pasajeros a bordo, con sus reacciones y la respuesta policial.
