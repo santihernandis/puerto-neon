@@ -24,6 +24,7 @@ import { cuerpoRendido, rendicion, sueltaDet } from './detencion.js';
 import { failMission } from './encargos.js';
 import { rumboPalanca } from './camara_sigue.js';
 import { dropRag, rags, startRag } from '../personajes/ragdoll.js';
+import { frenaSalto, pasoSalto, pideSalto, poseSalto } from '../personajes/salto.js';
 import { choqueGente } from '../personajes/equilibrio.js';
 import { robbable, startRob } from './robos.js';
 import { chute, vuela } from './paracaidas.js';
@@ -142,14 +143,22 @@ function updatePlayer(dt) {
   if (input.b && !P.bWas) { P.bT = T; P.bOn = P.run; P.run = true; } else if (!input.b && P.bWas && (T - P.bT > .3 || P.bOn)) P.run = false; P.bWas = input.b;
   P.still = m < .12 ? (P.still || 0) + dt : 0; if (P.still > .6 && !input.b) P.run = false; const sprint = P.run;
   const cuesta = !P.inside && !swim && P.y === 0 && P.speed > .5 ? clamp(1 - pendiente(P.x, P.z, Math.sin(P.a), Math.cos(P.a)) * .9, .7, 1.12) : 1, sp = cuesta * (m < .12 ? 0 : swim ? (sprint ? 5 : 3.5) : sprint ? 10.5 : 5.6 * Math.max(.45, m));
-  // el cuerpo pesa: tarda un instante en arrancar, en frenar y en darse la vuelta (mucho menos en el aire)
-  { let tx = 0, tz = 0; if (sp) { const ry = rumboPalanca(), vx = Math.sin(ry) * -jy - Math.cos(ry) * jx, vz = Math.cos(ry) * -jy + Math.sin(ry) * jx, want = Math.atan2(vx, vz), g = angDiff(want, P.a), w = clamp(g * 13, -12, 12) * dt; P.a += Math.abs(w) > Math.abs(g) ? g : w; tx = Math.sin(want) * sp; tz = Math.cos(want) * sp; }
-    P.vx = P.vx || 0; P.vz = P.vz || 0; const ex = tx - P.vx, ez = tz - P.vz, e = Math.hypot(ex, ez), q = Math.min(1, (P.y > 0 ? 12 : swim ? 14 : sp ? 42 : 34) * dt / (e || 1)); P.vx += ex * q; P.vz += ez * q; P.x += P.vx * dt; P.z += P.vz * dt; }
+  // el cuerpo pesa: cuanto más rápido va, más le cuesta girar, y avanza hacia donde mira. Para darse la vuelta corriendo hay que frenar antes
+  {
+    let tx = 0, tz = 0, w = 0; const v0 = Math.hypot(P.vx || 0, P.vz || 0), aire = P.y > 0, apunta = P.aimT > 0;
+    if (sp) {
+      const ry = rumboPalanca(), vx = Math.sin(ry) * -jy - Math.cos(ry) * jx, vz = Math.cos(ry) * -jy + Math.sin(ry) * jx, want = Math.atan2(vx, vz), g = angDiff(want, P.a), tope = aire ? 1.2 : v0 < 5.6 ? 10 - v0 * .62 : Math.max(2.7, 6.5 - (v0 - 5.6) * .78);
+      w = clamp(g * 9, -tope, tope); const hacia = apunta ? want : P.a + g * clamp(1 - (v0 - 3.5) / 4.5, 0, 1), falta = Math.abs(g), v = sp * frenaSalto() * (apunta ? 1 : falta < .5 ? 1 : clamp(1 - (falta - .5) * .62, .12, 1)); tx = Math.sin(hacia) * v; tz = Math.cos(hacia) * v;
+    }
+    P.wg = (P.wg || 0) + clamp(w - (P.wg || 0), -(v0 > 6 ? 34 : 75) * dt, (v0 > 6 ? 34 : 75) * dt); if (!apunta || sp) P.a += P.wg * dt;
+    P.vx = P.vx || 0; P.vz = P.vz || 0; const ex = tx - P.vx, ez = tz - P.vz, e = Math.hypot(ex, ez), q = Math.min(1, (aire ? 10 : swim ? 14 : sp ? v0 > 5 ? 24 : 32 : 27) * dt / (e || 1)); P.vx += ex * q; P.vz += ez * q; P.x += P.vx * dt; P.z += P.vz * dt;
+  }
   const va = Math.hypot(P.vx, P.vz), tras = tambaleo(P, dt); P.speed = va < .05 ? 0 : va;
-  if (cEdge && P.y === 0 && !swim) P.vy = moon ? 9 : 7.5;
-  P.vy -= (moon ? 7 : 22) * dt;
+  if (cEdge && P.y === 0 && !swim && (!P.salto || P.salto.fase === 'suelo')) pideSalto(P.speed, moon);
+  if (swim) P.salto = null; else if (pasoSalto(dt, P.y === 0, P.golpeS)) P.vy = P.salto.v0;
+  P.vy -= (moon ? 7 : 20.5) * dt;
   if (P.y > 0 && P.y + P.vy * dt <= 0 && P.vy < -19 && !swim) hurt((-P.vy - 17) * 6); if (P.dead) return;
-  P.y = Math.max(0, P.y + P.vy * dt); if (P.y === 0) P.vy = 0;
+  P.y = Math.max(0, P.y + P.vy * dt); if (P.y === 0) { if (P.vy < -2) P.golpeS = -P.vy; P.vy = 0; }
   if (P.inside && P.inside.paso) { collide(P, .4, P.y, P.inside.boxes); P.inside.paso(P); }
   else if (P.inside) {
     const r = P.inside;
@@ -173,9 +182,9 @@ function updatePlayer(dt) {
   P.mesh.visible = true;
   P.mesh.position.set(P.x, P.y + (swim ? -1.75 : P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)), P.z);
   P.mesh.rotation.set(0, P.a, 0, 'YXZ');
-  P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, P.y > 0 ? 0 : Math.max(P.speed, tras * 1.3), P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt);
+  P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, P.y > 0 ? 0 : Math.max(P.speed, tras * 1.3), P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt); const ws = poseSalto(P.mesh);
   updateHead(P.mesh, 1, P.aimT > 0 ? 'enfado' : S.hp < 30 ? 'cansado' : 'neutro', null, dt);
-  for (const k of ['golpeo', 'saca', 'recoge']) P[k] = Math.max(0, (P[k] || 0) - dt); holdWeapon(); if (P.recoge && !swim) agacha(P.mesh, Math.sin(P.recoge / .55 * Math.PI)); P.quieto = P.y > 0 || swim;
+  for (const k of ['golpeo', 'saca', 'recoge']) P[k] = Math.max(0, (P[k] || 0) - dt); holdWeapon(); if (P.recoge && !swim) agacha(P.mesh, Math.sin(P.recoge / .55 * Math.PI)); P.quieto = P.y > 0 || swim || ws > .5;
   remata(P.mesh, dt, P, P.aimT > 0 && !WEAPONS[S.weapon].melee);
   P.zoom = input.e && S.weapon === 'franco' && !P.inside; if (P.zoom) { P.a = camYaw; P.aimT = .1; }
   if (S.hp < 50 && T - (P.lastHurt || 0) > 8) S.hp = Math.min(50, S.hp + dt * 3);

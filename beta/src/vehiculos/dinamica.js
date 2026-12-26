@@ -25,11 +25,11 @@ const agarre = c => {
 const tumba = (c, a, dt) => { const n = dt > .02 ? 2 : 1, h = dt / n; c.ml = c.ml || 0; c.mlv = c.mlv || 0; for (let i = 0; i < n; i++) { c.mlv += ((a - c.ml) * 34 - c.mlv * 10.5) * h; c.mlv = clamp(c.mlv, -2.4, 2.4); c.ml += c.mlv * h; } };
 /* volante del jugador: el coche tarda en empezar a girar y en dejar de hacerlo, y si le falta agarre se va de lado */
 function conduce(c, dt, volante, freno) {
-  const t = c.t, q = apoyo(c), v = c.v, av = Math.abs(v), k = Math.min(1, av / t.max), mu = agarre(c), mano = freno && !t.big && c.type !== 'lancha', moto = c.type === 'moto', gs = moto ? 4 - 1.2 * k : 6.5 - 2.5 * k;
+  const t = c.t, q = apoyo(c), v = c.v, av = Math.abs(v), k = Math.min(1, av / t.max), moto = c.type === 'moto', extra = moto ? 1 + .95 * k * k : 1, mu = agarre(c) * extra, mano = freno && !t.big && c.type !== 'lancha', gs = moto ? 4.2 - .6 * k : 6.5 - 2.5 * k;
   c.st = (c.st || 0) + clamp(volante - (c.st || 0), -dt * gs, dt * gs);
   let w = -c.st * t.turn * (S.hero ? 1.12 : 1) * (t.big ? .55 : clamp(av / 9, 0, 1)) * (v < 0 ? -1 : 1) * (mano ? 1.7 : 1);
   /* la moto no gira con el manillar sino con el cuerpo: primero se tumba, con su peso, y gira tanto como esté tumbada */
-  if (moto) { tumba(c, c.st * Math.atan(mu / G) * clamp(av / 13, 0, 1) * (v < 0 ? 0 : 1), dt); c.mlT = T; const b = clamp((av - 3) / 6, 0, 1), giro = -G * Math.tan(c.ml) / Math.max(av, 5) * (mano ? 1.5 : 1); w = w * (1 - b) + giro * b; }
+  if (moto) { tumba(c, c.st * Math.min(1.02, Math.atan(mu / G)) * clamp(av / 13, 0, 1) * (v < 0 ? 0 : 1), dt); c.mlT = T; const b = clamp((av - 3) / 6, 0, 1), giro = -G * extra * Math.tan(clamp(c.ml, -.93, .93)) / Math.max(av, 5) * (mano ? 1.5 : 1); w = w * (1 - b) + giro * b; }
   if (!t.big) { const m = mu * (mano ? 1.5 : c.type === 'lancha' ? 6 : 1) / Math.max(av, 4); w = clamp(w, -m, m); }
   c.wr = (c.wr || 0) + clamp(w - (c.wr || 0), -q.par * dt, q.par * dt); const da = c.wr * dt; c.a += da;
   const vs = c.vs || 0; c.vs = vs - v * da; c.v += vs * da;      // la velocidad conserva su dirección aunque el morro gire
