@@ -194,6 +194,7 @@ for (const [id, k] of [['bA', 'a'], ['bB', 'b'], ['bC', 'c'], ['bD', 'd'], ['bE'
 }
 let ctx = null;
 $('bUse').addEventListener('pointerdown', e => { e.preventDefault(); if (ctx && !paused) ctx.run(); });
+$('bUse2').addEventListener('pointerdown', e => { e.preventDefault(); if (ctx && ctx.also && !paused) ctx.also.run(); });
 $('mini').addEventListener('pointerdown', openMap);
 $('menuBtn').onclick = openMenu; $('chatBtn').onclick = openChat; $('heroBtn').onclick = () => { if (!paused) swapHero(); };
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -235,7 +236,7 @@ function updateHud(dt) {
   redT -= dt; const red = redT > 0; if (last.red !== red) { last.red = red; $('hud').style.boxShadow = red ? 'inset 0 0 70px 20px #e6394699' : 'none'; }
   ctx = context();
   Radio.frame(dt, !!scene_ || paused, !!scene_); const rs = Radio.on && !scene_ ? '' : 'none'; if ($('radio').style.display !== rs) $('radio').style.display = rs; if (!rs) { const so = Radio.playing, el = $('radio').children; if (last.rn !== Radio.name) el[0].textContent = '📻 ' + (last.rn = Radio.name); const tx = Radio.line || (so ? `${so[0]} · ${so[1]}` : 'Toca para encenderla'); if (last.rt !== tx) el[1].textContent = last.rt = tx; }
-  set('bUse', 'textContent', ctx ? ctx.label : '');
+  set('bUse', 'textContent', ctx ? ctx.label : ''); const otra = ctx && ctx.also; set('bUse2', 'textContent', otra ? otra.label : ''); if (last.otra !== !!otra) { last.otra = !!otra; $('bUse2').style.display = otra ? '' : 'none'; }
   const ped = ctx && ctx.ped; if (last.acts !== !!ped) { last.acts = !!ped; $('acts').style.display = ped ? 'flex' : 'none'; } const use = ctx && !ped ? '' : 'none'; if ($('bUse').style.display !== use) $('bUse').style.display = use;
   hudT -= dt; if (hudT > 0) return; hudT = Q().hud;
   const c = P.car;

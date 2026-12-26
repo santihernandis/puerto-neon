@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.BETA='8bbf385';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
+<script>window.BETA='461941c';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
 <title>BETA · Madrid Neón</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="estilos/juego.css?v=17">
@@ -23,7 +23,7 @@
   <div id="acts" style="display:none"><button id="aHabla" type="button"><b>💬</b>Hablar</button><button id="aProvoca" type="button"><b>😤</b>Provocar</button><button id="aAtraca" type="button"><b>🔫</b>Atracar</button></div><button id="radio" type="button" style="display:none" aria-label="Cambiar de emisora"><b></b><span></span></button><div id="bubbles"></div>
   <button class="pad" id="bA"></button><button class="pad" id="bB"></button>
   <button class="pad" id="bC"></button><button class="pad" id="bD"></button>
-  <button class="pad" id="bE"></button><button class="pad" id="bUse"></button>
+  <button class="pad" id="bE"></button><button class="pad" id="bUse"></button><button class="pad" id="bUse2" style="display:none"></button>
 </div>
 <div class="screen on" id="title">
   <h1>MADRID<br>NEÓN</h1>
@@ -110,7 +110,7 @@
 "./src/vehiculos/modelos_militares.js":"./src/vehiculos/modelos_militares.js?v=3889ef70",
 "./src/vehiculos/modelos_helicopteros.js":"./src/vehiculos/modelos_helicopteros.js?v=d2fc4299",
 "./src/vehiculos/modelos_aviones.js":"./src/vehiculos/modelos_aviones.js?v=60c25464",
-"./src/contenido/voces.js":"./src/contenido/voces.js?v=e5f83817",
+"./src/contenido/voces.js":"./src/contenido/voces.js?v=e99d30a3",
 "./src/motor/voces.js":"./src/motor/voces.js?v=780352d1",
 "./src/motor/radio.js":"./src/motor/radio.js?v=de561b78",
 "./src/motor/audio.js":"./src/motor/audio.js?v=b0491190",
@@ -147,7 +147,7 @@
 "./src/juego/detencion.js":"./src/juego/detencion.js?v=4732f94f",
 "./src/juego/robo.js":"./src/juego/robo.js?v=9e10788c",
 "./src/juego/subir.js":"./src/juego/subir.js?v=38418efa",
-"./src/juego/acciones.js":"./src/juego/acciones.js?v=f687f130",
+"./src/juego/acciones.js":"./src/juego/acciones.js?v=fa1a5dfd",
 "./src/juego/encargos.js":"./src/juego/encargos.js?v=8a6f478c",
 "./src/juego/camara_sigue.js":"./src/juego/camara_sigue.js?v=d285cba8",
 "./src/juego/camara.js":"./src/juego/camara.js?v=67ef2823",
@@ -174,6 +174,9 @@
 "./src/juego/azoteas.js":"./src/juego/azoteas.js?v=addbf414",
 "./src/juego/terminal_viva.js":"./src/juego/terminal_viva.js?v=52ca568a",
 "./src/juego/viajeros.js":"./src/juego/viajeros.js?v=f48607bc",
+"./src/contenido/avion.js":"./src/contenido/avion.js?v=1874244a",
+"./src/juego/avion_cabina.js":"./src/juego/avion_cabina.js?v=4dbc9b97",
+"./src/juego/avion.js":"./src/juego/avion.js?v=54af0622",
 "./src/juego/negocios.js":"./src/juego/negocios.js?v=9095152e",
 "./src/juego/armas.js":"./src/juego/armas.js?v=145eb597",
 "./src/personajes/rostro.js":"./src/personajes/rostro.js?v=20425d7b",
@@ -214,9 +217,9 @@
 "./src/historia/vidas.js":"./src/historia/vidas.js?v=90dab074",
 "./src/interfaz/pruebas.js":"./src/interfaz/pruebas.js?v=a1ba82e9",
 "./src/interfaz/sin_zoom.js":"./src/interfaz/sin_zoom.js?v=e6280a21",
-"./src/interfaz/ui.js":"./src/interfaz/ui.js?v=c74e0536",
+"./src/interfaz/ui.js":"./src/interfaz/ui.js?v=f6daa0b7",
 "./src/interfaz/tiendas.js":"./src/interfaz/tiendas.js?v=1b0ed066",
-"./src/main.js":"./src/main.js?v=7ac46d21"
+"./src/main.js":"./src/main.js?v=fca7666b"
 }}</script>
 <script>
 // adelanta la descarga; los móviles sin mapa de módulos cargan los archivos sin versión y no deben bajarlos dos veces
@@ -224,6 +227,6 @@ if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.
 </script>
 <script type="module">import './src/main.js';</script>
 <!-- fin de módulos -->
-<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA 8bbf385</div>
+<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA 461941c</div>
 </body>
 </html>
