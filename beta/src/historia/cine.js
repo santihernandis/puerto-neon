@@ -24,7 +24,7 @@ function moodOf(who, t) {
   if (/malditos|quema|cobra|fuera|traidor|matones|vendieron|falsos|ladron/.test(s)) return 'enfado';
   if (/^¿.*(que|como|quien)/.test(t.toLowerCase()) || /\?$/.test(t)) return 'duda';
   if (/!/.test(t)) return 'sorpresa'; if (/…|bueno,/.test(s)) return 'ironia';
-  return { nico: 'serio', vera: 'ironia', chata: 'orgullo', robles: 'serio', marques: 'orgullo', wifi: 'alegre', paca: 'calido', anselmo: 'calido', julian: 'calido', samira: 'calido', maruja: 'calido' }[who] || 'neutro';
+  return { nico: 'serio', vera: 'ironia', chata: 'orgullo', robles: 'serio', marques: 'orgullo', regina: 'orgullo', wifi: 'alegre', paca: 'calido', anselmo: 'calido', julian: 'calido', samira: 'calido', maruja: 'calido' }[who] || 'neutro';
 }
 const REACT = { alegre: 'calido', calido: 'calido', triste: 'triste', enfado: 'serio', sorpresa: 'duda', miedo: 'duda', ironia: 'ironia', duda: 'neutro', serio: 'serio', orgullo: 'neutro' };
 

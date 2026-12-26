@@ -54,7 +54,7 @@ function rumboBanco(o, tx, tz) {
   if (s === d) return [tx, tz];
   const p = SIG[d.id][s.id]; if (!p) return [tx, tz];
   const l = Math.sign(honda(p, (s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2)), e = larga(p, x, z);
-  return Math.abs(e) > .3 && !(p.tipo === 'hueco' && Math.abs(e) < 1) ? va(p, l * 1.15) : va(p, -l * 1.1);
+  return Math.abs(e) > .45 && !(p.tipo === 'hueco' && Math.abs(e) < 1) ? va(p, l * 1.15) : va(p, -l * 1.1);
 }
 /* ---------- hueco para la cámara ---------- */
 function hastaDonde(x, y, z, dx, dy, dz, max, bultos) {      // cuánto se puede alejar sin atravesar nada
