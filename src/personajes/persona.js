@@ -31,7 +31,7 @@ function estiloDe(v, woman, age) { const r = k => { const x = Math.sin((v + 1) *
 function makePerson(shirt, pants, hair, look) {
   const g = new THREE.Group(), cop = shirt === '#1c2f66', soldier = shirt === '#56633f', player = hair === '#2b1b12', film = look && look.film;
   // cada persona usa una ficha de rasgos (rostro.js): la misma cara y ropa dentro y fuera de las escenas
-  let id = look && look.id || (player ? 'nico' : 'v' + ((look && !film ? look.v : Math.random() * NPC_N) | 0)); const base = LOOKS[id], named = look && look.id || film;
+  let id = look && look.id || (player ? 'nico' : 'v' + ((look && !film ? look.v % NPC_N : Math.random() * NPC_N) | 0)); const base = LOOKS[id], named = look && look.id || film;
   if (named && base.cloth) { shirt = base.cloth; pants = base.pants; }
   const top = cop ? 'policia' : soldier ? 'militar' : base.top, f = named && base.cloth ? base : { ...base, cloth: shirt, under: base.under || '#e9e5dc', top }, v = base.v;
   const skin = base.skin, woman = !!base.woman;
