@@ -1,9 +1,9 @@
 /* El banco en marcha: controles, sospecha, alarma, guardias, botín y salida por el montacargas.
-   Obra propia: el Banco de la Villa no existe. El plano está en contenido/banco.js. */
+   El plano está en contenido/banco.js y lo de cada zona, en src/juego/banco/. */
 import { $, angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
 import { crime, primera, save, toast } from '../nucleo/eventos.js';
-import { BOTIN_B, CONTROLES, GENTE_B, SOTANO } from '../contenido/banco.js';
-import { P, S, T, armed, camPitch, camYaw, cambia, cops, mission, peds, wanted } from '../nucleo/estado.js';
+import { CONTROLES, FALSAS_B, RAMPAS_B, SITIOS_B, SOTANO } from '../contenido/banco.js';
+import { P, S, T, armed, camPitch, camYaw, cambia, cops, peds, wanted } from '../nucleo/estado.js';
 import { camera, scene } from '../motor/escena.js';
 import { lin } from '../motor/gfx.js';
 import { LS } from '../motor/luz_sala.js';
@@ -16,19 +16,20 @@ import { clerks, talk } from './robos.js';
 import { weaponModel } from './armas.js';
 import { bubble, genio, hablar, nearPed } from '../personajes/gestos.js';
 import { OX_B, PUE, SAL, alturaB, hastaDonde, pasoBanco, puertaB, rumboBanco, salaDe, seVe, seguroAqui, tapado_ } from './banco_plano.js';
-import { OB, levantaBanco } from './banco_obra.js';
-import { MUE, amuebla, pintaMonitores } from './banco_muebles.js';
-const BK = { id: 'banco', ox: OX_B, oz: 0, W: 56, D: 60, boxes: [], fijas: [], dancers: [], gente: true, vault: { x: OX_B + 4, z: -48.4 }, vivo: false, sus: 0, alarma: false, tomado: {}, golpe: null };
+import { OB, levantaBanco, veSalas } from './banco_obra.js';
+import { ZONAS_B, primeraB, todasB } from './banco/registro.js';
+import { KIT, creaKit } from './banco/kit.js';
+const BK = { id: 'banco', ox: OX_B, oz: 0, W: 72, D: 158, boxes: [], fijas: [], dancers: [], gente: true, vault: { x: OX_B + SITIOS_B.boveda[0], z: SITIOS_B.boveda[1] }, vivo: false, sus: 0, alarma: false, tomado: {}, golpe: null };
 const enBanco = o => (o === P ? P.inside : o.room) === BK, zonaB = o => { const s = salaDe(o.x - OX_B, o.z); return s ? s.zona : 0; };
 BK.piso = (x, z) => alturaB(x - OX_B, z); BK.paso = o => pasoBanco(BK, o); BK.rumbo = rumboBanco; BK.donde = () => { const s = salaDe(P.x - OX_B, P.z); return s ? ' · ' + s.n : ''; }; BK.tapa = (a, b) => tapado_(a, b); BK.pisable = (x, z) => seguroAqui(x - OX_B, z);
 
 /* ---------- entrar y salir ---------- */
-function preparaBanco(sc, dependiente) { BK.g = new THREE.Group(); BK.g.position.set(OX_B, 0, 0); BK.g.visible = false; sc.add(BK.g); BK.clerk = dependiente; BK.clerkShirt = '#2f6b4f'; dependiente.position.set(OX_B - 4, 0, 7.6); sc.add(dependiente); return BK; }
+function preparaBanco(sc, dependiente) { BK.g = new THREE.Group(); BK.g.position.set(OX_B, 0, 0); BK.g.visible = false; sc.add(BK.g); BK.clerk = dependiente; BK.clerkShirt = '#2f6b4f'; dependiente.position.set(OX_B - 3, 0, 14.3); sc.add(dependiente); return BK; }
 BK.alEntrar = () => {
-  if (!OB.grupos.length) { levantaBanco(BK.g, amuebla); BK.boxes = BK.fijas = MUE.cajas; BK.focos = OB.focos; BK.luzZ = [-64.5, 30.5]; BK.claraboya = [-8.75, 13.3, 8.75, 19.9, 7.4]; BK.tapaLuz = (a, b) => { const p = salaDe(a.x - OX_B, a.z), q = salaDe(b.x - OX_B, b.z); if (!q) return true; if (p === q) return false; return !p || !p.px.some(d => (d.a === q || d.b === q) && seVe(d)) || tapado_(a, b); }; }
+  if (!OB.raiz) { levantaBanco(BK.g, () => todasB('amuebla', BK.kit = creaKit(OB))); BK.boxes = BK.fijas = KIT.cajas; BK.focos = OB.focos; BK.luzZ = [-112.5, 45.5]; BK.claraboya = [-10, 21, 10, 33, 9.4]; BK.tapaLuz = (a, b) => { const p = salaDe(a.x - OX_B, a.z), q = salaDe(b.x - OX_B, b.z); if (!q) return true; if (p === q) return false; return !p || !p.px.some(d => (d.a === q || d.b === q) && seVe(d)) || tapado_(a, b); }; }
   vaciaBanco(); BK.g.visible = BK.vivo = true; Object.assign(BK, { sus: 0, alarma: false, tarjeta: false, clave: null, uniforme: false, autoriza: false, camOff: 0, laserOff: 0, fuerza: null, golpe: null, visto: 0, arcoT: 0, pt: 0, cd: undefined, codigo: String(1000 + Math.random() * 9000 | 0) }); P.mx = undefined; cambia.camPitch(.24);
   for (const p of PUE) { p.abierta = false; p.probada = false; if (p.hoja || p.eje3) p.k = 0; } if (BK.vaciada && T - BK.vaciada > 600) BK.vaciada = 0;
-  for (const f of GENTE_B) empleaB(f);
+  for (const z of ZONAS_B) for (const f of z.gente || []) empleaB(f); todasB('alEntrar', BK);
 };
 function empleaB(f) {
   const g = f.q === 'guardia', e = f.q === 'empleado', p = makeNPC(OX_B + f.r[0][0], f.r[0][1], g ? '#2b3340' : e ? pick(['#d8d2c6', '#cfe0ea', '#2f5d50']) : pick(PED_COLORS), g ? '#1b1f27' : pick(['#2c2d31', '#2b3f5c', '#4a3b33']));
@@ -38,16 +39,16 @@ function gorra(m) { const q = new THREE.Group(), u = m.userData; if (!u.neck) re
 function vaciaBanco() { for (const l of [peds, cops]) for (let i = l.length - 1; i >= 0; i--) if (l[i].room === BK) { scene.remove(l[i].mesh); l.splice(i, 1); } for (let i = rags.length - 1; i >= 0; i--) if (rags[i].room === BK && !rags[i].player) dropRag(i); }
 function apagaBanco() {
   let n = 0; for (const k of [...cops]) if (k.vigilante && !k.room && ++n > 2) { scene.remove(k.mesh); cops.splice(cops.indexOf(k), 1); }
-  vaciaBanco(); BK.vivo = BK.g.visible = BK.alarma = false; BK.golpe = BK.fuerza = null; if (BK.gorra) { BK.gorra.parent.remove(BK.gorra); BK.gorra = null; } P.mx = undefined; panelVig(false); tiñe(0); $('rob').style.display = 'none';
+  todasB('apaga', BK); vaciaBanco(); BK.vivo = BK.g.visible = BK.alarma = false; BK.golpe = BK.fuerza = null; if (BK.gorra) { BK.gorra.parent.remove(BK.gorra); BK.gorra = null; } P.mx = undefined; panelVig(false); tiñe(0); $('rob').style.display = 'none';
 }
 /* ---------- alarma y sospecha ---------- */
 function suenaAlarma(porque, grave) {
-  if (BK.alarma || !BK.vivo) return; BK.alarma = true; BK.at = 0; BK.sus = 1; Snd.alarm(); toast('¡ALARMA!\n' + porque, 3); crime(grave || 45);
+  if (BK.alarma || !BK.vivo) return; BK.alarma = true; BK.at = 0; BK.sus = 1; Snd.alarm(); toast('¡ALARMA!\n' + porque, 3); crime(grave || 45); todasB('alarma', BK);
   for (const p of [...peds]) if (p.room === BK) { if (p.agente) alerta(p); else if (!p.down) { p.f = { q: p.f.q, r: [[p.x - OX_B, p.z, p.a, Math.random() < .5 ? 'cubre' : 'manos', 1e9]] }; p.i = 0; p.t = 1e9; p.act = null; } }
 }
 BK.suena = suenaAlarma;
 // una llamada falsa se lleva arriba al vigilante de la antesala
-BK.distrae = () => { for (const p of peds) if (p.room === BK && p.agente && p.f === GENTE_B[5]) { p.f = { q: 'guardia', r: [[-22, 3, 1.57, 'habla', 1e9]] }; p.i = 0; p.t = 1e9; p.ido = true; bubble(p, '¿Que han dejado un coche en doble fila? Voy.'); } };
+BK.distrae = () => { for (const p of peds) if (p.room === BK && p.agente && p.f.id === 'antesala') { p.f = { q: 'guardia', r: [[-22, 9.5, 1.57, 'habla', 1e9]] }; p.i = 0; p.t = 1e9; p.ido = true; bubble(p, '¿Que han dejado un coche en doble fila? Voy.'); } };
 function alerta(p) {      // el vigilante pasa a actuar como un agente más
   peds.splice(peds.indexOf(p), 1); Object.assign(p, { act: null, cop: true, vigilante: true, agente: false, hold: 0, pull: 0, cool: rand(1.2, 2.2), flee: 0, pose: null }); const g = weaponModel('pistola'); g.scale.setScalar(.72); p.mesh.userData.hand.add(g); cops.push(p); bubble(p, pick(['¡Quieto ahí!', '¡Al suelo!', '¡Alto, seguridad!']), 'ira');
 }
@@ -82,7 +83,7 @@ function muevePuertas(dt) {
   for (const p of PUE) {
     if (p.eje3) { p.k = clamp(p.k + (p.abierta ? dt * .55 : -dt), 0, 1); p.eje3.rotation.y = -p.k * p.k * (3 - 2 * p.k) * 1.9; p.volante.rotation.z = p.k * 9 + (BK.fuerza && BK.fuerza.p === p ? T * 2 : 0); continue; }
     if (p.persiana) { p.ps = clamp((p.ps || 0) + (BK.alarma ? dt : -dt) * 1.2, 0, 1); p.persiana.scale.y = .06 + p.ps * 1.5; p.persiana.position.y = 2.72 - p.ps * .75; continue; } if (!p.hoja) continue;
-    const libre = p.tipo === 'libre' || p.abierta, ab = libre && (cerca(p, P, 1.9)) || peds.some(o => o.room === BK && !(o.f && o.f.q === 'cliente') && cerca(p, o, 1.5)) || cops.some(o => o.room === BK && cerca(p, o, 1.5)); p.k = clamp(p.k + (ab ? dt * 3.4 : -dt * 2.4), 0, 1); p.hoja.position.x = -p.k * (p.w - .2); p.hoja.scale.x = 1 - p.k * .55; if (p.led && !p.abierta) p.led.color.copy(lin(p.k > .3 ? '#5fe08a' : '#ff4b4b'));
+    const libre = p.tipo === 'libre' || p.abierta, ab = p.tipo === 'rejilla' ? cerca(p, P, 1.5) && !!P.agachado : p.tipo === 'oculta' ? p.abierta : libre && (cerca(p, P, 1.9)) || peds.some(o => o.room === BK && !(o.f && o.f.q === 'cliente') && cerca(p, o, 1.5)) || cops.some(o => o.room === BK && cerca(p, o, 1.5)); p.k = clamp(p.k + (ab ? dt * 3.4 : -dt * 2.4), 0, 1); if (p.gira) p.hoja.rotation.y = -p.k * 1.45; else if (p.tipo === 'rejilla') p.hoja.position.y = p.k * .95; else { p.hoja.position.x = -p.k * (p.w - .2); p.hoja.scale.x = 1 - p.k * .55; } if (p.led && !p.abierta) p.led.color.copy(lin(p.k > .3 ? '#5fe08a' : '#ff4b4b'));
   }
 }
 function fuerzaP(p) { const c = CONTROLES[p.tipo], g = BK.golpe; BK.fuerza = { p, t: 0, n: c[3] * (g && g.plan === 'bruto' ? .4 : 1) }; if (p.tipo === 'boveda' && T > BK.camOff) suenaAlarma('Los sensores han notado el taladro', 60); }
@@ -107,38 +108,42 @@ function consola() {
   const h = f => () => { closePanel(); f(); Snd.metro('pago'); };
   openPanel('Consola de seguridad', 'Aquí manda quien se sienta.\nTodo lo que toques vuelve solo a su sitio.', [{ t: 'Congelar las cámaras · 90 s', main: T > BK.camOff, off: T < BK.camOff, f: h(() => { BK.camOff = T + 90; toast('Cámaras congeladas: 90 s'); }) }, { t: 'Autorizar tu mano en el lector del sótano', main: !BK.autoriza, off: BK.autoriza, f: h(() => { BK.autoriza = true; toast('Mano autorizada'); }) }, { t: 'Cortar los láseres · 75 s', off: T < BK.laserOff, f: h(() => { BK.laserOff = T + 75; toast('Láseres apagados: 75 s'); }) }, back('Dejarlo como estaba')]);
 }
+// botín suelto: [x, z, qué se lee en el botón, mínimo, máximo, texto al cogerlo]; cada zona aporta el suyo en «botin»
 function cogeBotin(id, b) { BK.tomado[id] = T; const n = Math.round(rand(b[3], b[4]) / 10) * 10; S.money += n; Snd.coin(); P.recoge = .55; toast(`${b[5]}\n+${n} €`); crime(BK.alarma ? 6 : 3); save(); }
 BK.contexto = () => {
-  if (P.y > .6) return null; const x = P.x - OX_B, z = P.z, c = (a, b, r) => Math.hypot(x - a, z - b) < r, o = (label, run) => ({ label, run }), m = mission && mission.d.bank;
-  if (z > 27.4 && Math.abs(x) < 2.6) return o('Salir a la calle', () => primera('salir de sala'));
+  if (P.y > .6) return null; const x = P.x - OX_B, z = P.z, c = (a, b, r) => Math.hypot(x - a, z - b) < r, en = (id, r) => c(...SITIOS_B[id], r), o = (label, run) => ({ label, run });
+  if (z > 42.4 && Math.abs(x) < 2.6) return o('Salir a la calle', () => primera('salir de sala'));
   let p = null, d = 2; for (const q of PUE) if (CONTROLES[q.tipo] && !q.abierta && q.k < .5) { const e = Math.hypot(q.x - x, q.z - z); if (e < (q.tipo === 'boveda' ? 2.8 : d)) { p = q; d = e; } } if (p) { const a = accionPuerta(p); if (a) return a; }
-  if (c(-16.3, -20, 1.9)) return o('Salir por el montacargas', () => { const e = curbAt('CIB NEP', .5, 1, 1.4); P.back = { x: e.x, z: e.z, a: e.along }; Snd.metro('puertas'); primera('salir de sala'); toast('Callejón de atrás del banco'); });
-  if (!BK.tarjeta && c(...MUE.tarjeta, 2)) return o('Coger la tarjeta de empleado', () => { BK.tarjeta = true; P.recoge = .55; Snd.metro('pago'); const g = peds.find(q => q.room === BK && q.f.id === 'gestor'); if (g && dist(g, P) < 6 && g.pose === 'banco') { BK.sus = Math.min(.9, BK.sus + .45); bubble(g, 'Perdone… ¿eso no es mío?', 'ira'); } toast('Tarjeta de empleado.\nAbre el acceso de personal, recuento y control', 3); });
-  if (!BK.clave && c(...MUE.nota, 2.2)) return o('Mirar la nota de la mesa', () => { BK.clave = BK.codigo; toast(`«Clave del sótano: ${BK.codigo}.\nNo apuntar en ningún sitio.»`, 4); });
-  if (c(20.6, -5.4, 2)) return o('Consola de seguridad', consola); if (!BK.uniforme && c(-16.4, -6.6, 1.7)) return o('Coger gorra y acreditación', () => { BK.uniforme = true; BK.gorra = gorra(P.mesh); toast('Gorra y acreditación de vigilante.\nDe lejos, cuelas', 3); });
-  if (c(-23.4, -5.6, 1.5) && S.hp < 100) return o('Tomar un café', () => { S.hp = Math.min(100, S.hp + 20); Snd.metro('pago'); toast('Café de máquina. Cura más el susto que el sabor'); });
-  for (const id in BOTIN_B) if (!cogido(id) && c(BOTIN_B[id][0], BOTIN_B[id][1], 1.9)) return o(BOTIN_B[id][2], () => cogeBotin(id, BOTIN_B[id]));
-  if (!m && BK.abierta('camara') && salaDe(x, z) && salaDe(x, z).id === 'camara') { const i = [0, 1, 2, 3, 4].find(k => !BK.tomado['saca' + k]); if (i !== undefined) return o(`Llenar una bolsa (${5 - i})`, () => { BK.tomado['saca' + i] = T; const n = Math.round(rand(110, 190)) * 10; S.money += n; Snd.coin(); P.recoge = .55; toast(`+${n} €`); crime(8); if (i === 4) { BK.vaciada = T; toast('Ya no cabe nada más. ¡Fuera!'); } save(); }); }
-  if (c(-13.6, 11.4, 1.6)) return o('Mirar el saldo', () => toast(`Saldo disponible: ${S.money} €.\nEl banco le recuerda que podría ser más`)); if (c(-20, 17.4, 3.4) && x > -23) return o('Ver la maqueta', () => toast('Maqueta de seguridad: arco, tarjeta, clave, mano y cámara.\nY un montacargas que sube del sótano', 4.5));
-  const k = clerks.find(q => q.room === BK), v = nearPed(); if (k && dist(k, P) < 4.2 && z > 9) return o('Ventanilla', () => talk(BK.place)); return v ? { label: 'Hablar', ped: v, run: () => hablar(v) } : null;
+  const suyo = primeraB('contexto', x, z, o, c, BK); if (suyo) return suyo;
+  const lib = puertaB('libreria'); if (!lib.abierta && Math.hypot(lib.x - x, lib.z - z) < 2) return o(z > lib.z ? 'Tirar de un libro' : 'Empujar la librería', () => { lib.abierta = true; Snd.metro('puertas'); toast('La librería gira.\nEl director también tenía prisa por irse'); });
+  if (en('montacargas', 1.9)) return o('Salir por el montacargas', () => { const e = curbAt('CIB NEP', .5, 1, 1.4); P.back = { x: e.x, z: e.z, a: e.along }; Snd.metro('puertas'); primera('salir de sala'); toast('Callejón de atrás del banco'); });
+  if (!BK.tarjeta && en('tarjeta', 1.9)) return o('Coger la tarjeta de empleado', () => { BK.tarjeta = true; P.recoge = .55; Snd.metro('pago'); const g = peds.find(q => q.room === BK && q.f.id === 'gestor'); if (g && dist(g, P) < 6 && g.pose === 'banco') { BK.sus = Math.min(.9, BK.sus + .45); bubble(g, 'Perdone… ¿eso no es mío?', 'ira'); } toast('Tarjeta de empleado.\nAbre casi todo, menos lo que importa', 3); });
+  if (!BK.clave && en('nota', 2)) return o('Mirar la nota de la mesa', () => { BK.clave = BK.codigo; toast(`«Clave del sótano: ${BK.codigo}.\nNo apuntar en ningún sitio.»`, 4); });
+  if (!puertaB('director').abierta && en('timbre', 1.7)) return o('Pulsar el botón de la secretaria', () => { abreP(puertaB('director')); toast('Bzzzz. El director recibe'); });
+  if (en('consola', 2)) return o('Consola de seguridad', consola); if (!BK.uniforme && en('uniforme', 1.7)) return o('Coger gorra y acreditación', () => { BK.uniforme = true; BK.gorra = gorra(P.mesh); toast('Gorra y acreditación de vigilante.\nDe lejos, cuelas', 3); });
+  if (en('cafe', 1.5) && S.hp < 100) return o('Tomar un café', () => { S.hp = Math.min(100, S.hp + 20); Snd.metro('pago'); toast('Café de máquina. Cura más el susto que el sabor'); });
+  for (const y of ZONAS_B) for (const id in y.botin || {}) if (!cogido(id) && c(y.botin[id][0], y.botin[id][1], 1.9)) return o(y.botin[id][2], () => cogeBotin(id, y.botin[id]));
+  if (en('saldo', 1.6)) return o('Mirar el saldo', () => toast(`Saldo disponible: ${S.money} €.\nEl banco le recuerda que podría ser más`)); if (en('maqueta', 3) && x > -26) return o('Ver la maqueta', () => toast('Maqueta de seguridad: tarjeta, clave, mano, láseres y cámara.\nY un montacargas que sube del archivo', 4.5));
+  for (const q of FALSAS_B) if (c(q[0], q[1], 1.5)) return o('Probar la puerta', () => { Snd.metro('cierra'); toast(q[4]); });
+  const k = clerks.find(q => q.room === BK), v = nearPed(); if (k && z > 16 && z < 18.6 && Math.abs(x + 3) < 9.6) return o('Ventanilla', () => talk(BK.place)); return v ? { label: 'Hablar', ped: v, run: () => hablar(v) } : null;
 };
 // el siguiente control sin pasar, para las indicaciones de la misión
-BK.falta = () => { const p = ['personal', 'sotano', 'mano'].map(puertaB).find((q, i) => !q.abierta && P.z > [9, 1, -26][i]); return p ? `${CONTROLES[p.tipo][0].toLowerCase()} de 5, ${CONTROLES[p.tipo][1].toLowerCase()}` : 'galería de láseres'; };
+BK.falta = () => { const p = ['personal', 'seguridad', 'sotano', 'mano'].map(puertaB).find(q => !q.abierta && P.z > q.z); return p ? CONTROLES[p.tipo][1].toLowerCase() : 'galería de láseres'; };
 /* ---------- cada fotograma ---------- */
 function monitores(g, w, h) {
-  g.fillStyle = '#0b1114'; g.fillRect(0, 0, w, h); const on = T > BK.camOff; for (let i = 0; i < 6; i++) { const x = i % 3 * w / 3 + 5, y = (i / 3 | 0) * h / 2 + 5, W = w / 3 - 10, H = h / 2 - 10, c = OB.camaras[i], r = 10; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.fillStyle = on ? '#13262b' : '#22282c'; g.fillRect(x, y, W, H); const q = (a, b) => [x + W / 2 + (a - c.x) * W / 2 / r, y + H / 2 + (b - c.z) * H / 2 / r];
-    g.strokeStyle = '#4d8f96'; g.lineWidth = 2; for (const s of SAL) { const [a, b] = q(s.x0 + OX_B, s.z0), [e, f] = q(s.x1 + OX_B, s.z1); g.strokeRect(a, b, e - a, f - b); } if (on) { for (const p of [...peds, ...cops, P]) if (enBanco(p)) { const [a, b] = q(p.x, p.z); g.fillStyle = p === P ? '#ff5a4a' : p.agente || p.cop ? '#4db8ff' : '#e9cf86'; g.beginPath(); g.arc(a, b, 5, 0, 7); g.fill(); } } g.fillStyle = on ? '#9fe0e6' : '#8a8d8c'; g.font = '700 15px system-ui, sans-serif'; g.fillText(on ? 'CÁM ' + (i + 1) : 'IMAGEN CONGELADA', x + 8, y + 18); g.restore(); }
+  g.fillStyle = '#0b1114'; g.fillRect(0, 0, w, h); const on = T > BK.camOff; for (let i = 0; i < 6; i++) { const nc = (i + (T / 9 | 0) * 6) % OB.camaras.length, x = i % 3 * w / 3 + 5, y = (i / 3 | 0) * h / 2 + 5, W = w / 3 - 10, H = h / 2 - 10, c = OB.camaras[nc], r = 13; g.save(); g.beginPath(); g.rect(x, y, W, H); g.clip(); g.fillStyle = on ? '#13262b' : '#22282c'; g.fillRect(x, y, W, H); const q = (a, b) => [x + W / 2 + (a - c.x) * W / 2 / r, y + H / 2 + (b - c.z) * H / 2 / r];
+    g.strokeStyle = '#4d8f96'; g.lineWidth = 2; for (const s of SAL) { const [a, b] = q(s.x0 + OX_B, s.z0), [e, f] = q(s.x1 + OX_B, s.z1); g.strokeRect(a, b, e - a, f - b); } if (on) { for (const p of [...peds, ...cops, P]) if (enBanco(p)) { const [a, b] = q(p.x, p.z); g.fillStyle = p === P ? '#ff5a4a' : p.agente || p.cop ? '#4db8ff' : '#e9cf86'; g.beginPath(); g.arc(a, b, 5, 0, 7); g.fill(); } } g.fillStyle = on ? '#9fe0e6' : '#8a8d8c'; g.font = '700 15px system-ui, sans-serif'; g.fillText(on ? 'CÁM ' + (nc + 1) : 'IMAGEN CONGELADA', x + 8, y + 18); g.restore(); }
 }
 function updateBanco(dt) {
   if (P.inside !== BK) { if (BK.vivo) apagaBanco(); return; } const x = P.x - OX_B, z = P.z;
-  muevePuertas(dt); sigueFuerza(dt); OB.grupos[0].visible = z > -16; OB.grupos[1].visible = z < -3.9 || z < 3 && x > -1 && x < 9;
+  muevePuertas(dt); sigueFuerza(dt); veSalas(x, z); todasB('cada', dt, x, z, BK);
   const camOn = T > BK.camOff && !(BK.golpe && BK.golpe.plan === 'sigilo'); for (const c of OB.camaras) { if (camOn && !c.ve) c.a = c.a0 + Math.sin(T * .55 + c.x) * c.ba; c.c.rotation.set(.5, c.a, 0); c.v.rotation.y = c.a; c.v.visible = camOn; c.m.color.copy(lin(c.ve ? '#ff2a3a' : '#ff8a4a')); c.luz.color.copy(lin(camOn ? '#ff4b4b' : '#3a4044')); }
-  const corta = T < BK.laserOff || BK.golpe && BK.golpe.plan !== 'bruto'; OB.haces.forEach((h, i) => { h.visible = !corta && (T + i * .8) % 3 < 1.75; if (h.visible && !P.dead && Math.abs(z - h.z) < .3 && Math.abs(x - 4) < 3 && !(BK.lt > T)) { BK.lt = T + 1.2; S.hp = Math.max(1, S.hp - 8); Snd.metro('cierra'); suenaAlarma('Has cortado un haz láser'); } });
+  const corta = T < BK.laserOff || BK.golpe && BK.golpe.plan !== 'bruto'; OB.haces.forEach((h, i) => { h.visible = !corta && (T + i * .8) % 3 < 1.75; if (h.visible && !P.dead && Math.abs(z - h.z) < .3 && Math.abs(x - 5) < 4 && !(BK.lt > T)) { BK.lt = T + 1.2; S.hp = Math.max(1, S.hp - 8); Snd.metro('cierra'); suenaAlarma('Has cortado un haz láser'); } });
   // arco detector: pita si llevas armas de fuego o de golpe
-  const lado = z > 24 ? 1 : 0, arco = puertaB('arco'); if (BK.lado !== undefined && lado !== BK.lado && !lado && Object.keys(S.ammo).some(k => S.ammo[k] > 0) && !(BK.golpe && BK.golpe.plan !== 'bruto')) { BK.arcoT = T + 2.5; Snd.metro('cierra'); const g = peds.find(p => p.room === BK && p.agente && p.f.r.length === 1); if (g && !BK.alarma) { bubble(g, pick(['Pita usted más que un tren. Las manos donde las vea.', 'Eso no son las llaves. No lo saque y tan amigos.', 'Pase, pero le tengo fichado.']), 'ira'); BK.sus = Math.max(BK.sus, .28); } } BK.lado = lado; if (arco.luz) arco.luz.material.color.copy(lin(T < BK.arcoT ? '#ff3040' : '#5fe08a'));
+  const lado = z > 38 ? 1 : 0, arco = puertaB('arco'); if (BK.lado !== undefined && lado !== BK.lado && !lado && Object.keys(S.ammo).some(k => S.ammo[k] > 0) && !(BK.golpe && BK.golpe.plan !== 'bruto')) { BK.arcoT = T + 2.5; Snd.metro('cierra'); const g = peds.find(p => p.room === BK && p.f.id === 'arco'); if (g && !BK.alarma) { bubble(g, pick(['Pita usted más que un tren. Las manos donde las vea.', 'Eso no son las llaves. No lo saque y tan amigos.', 'Pase, pero le tengo fichado.']), 'ira'); BK.sus = Math.max(BK.sus, .28); } } BK.lado = lado; if (arco.luz) arco.luz.material.color.copy(lin(T < BK.arcoT ? '#ff3040' : '#5fe08a'));
   if (BK.alarma) { BK.at += dt; if (BK.at % 1.1 < dt) Snd.alarm(); tiñe(.12 + .88 * Math.pow(.5 + .5 * Math.sin(BK.at * 5.5), 2)); if (!wanted && BK.at > 3) { BK.alarma = false; BK.sus = 0; } } else { tiñe(0); sospecha(dt); }
   for (const p of peds) if (p.room === BK && p.agente && (p.act && /huye|manos|cubre/.test(p.act.k) || p.flee > 0 || p.hp < p.hp0)) { suenaAlarma('Un vigilante ha dado el aviso'); if (peds.includes(p)) alerta(p); break; }
-  panelVig(true); if ((BK.pt -= dt) < 0) { BK.pt = .4; if (z < 6 && x > 10 && z > -10) pintaMonitores(monitores); }
+  panelVig(true); if ((BK.pt -= dt) < 0) { BK.pt = .4; if (KIT.monitores && z < -3 && x > 13 && z > -17) { const im = KIT.monitores.image; monitores(im.getContext('2d'), im.width, im.height); KIT.monitores.needsUpdate = true; } }
 }
 BK.camara = () => {
   const h = BK.piso(P.x, P.z) + P.y, ty = h + 1.62, cp = Math.cos(camPitch), dx = -Math.sin(camYaw) * cp, dz = -Math.cos(camYaw) * cp, dy = Math.sin(camPitch) * .8, D = camera.aspect < 1 ? 5.6 : 4.8, altos = BK.boxes.filter(b => b.h > 1.5 && Math.abs(b.x0 - P.x) < 14 && Math.abs(b.z0 - P.z) < 14); let d = hastaDonde(P.x - OX_B, ty, P.z, dx, dy, dz, D, altos);
@@ -147,7 +152,7 @@ BK.camara = () => {
 };
 BK.mini = (g, proj) => {
   const abajo = BK.piso(P.x, P.z) < SOTANO / 2; g.fillStyle = '#14181b'; g.fillRect(0, 0, 224, 224); const caja = (x0, z0, x1, z1, c) => { g.fillStyle = c; g.beginPath(); [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].forEach(q => g.lineTo(...proj(OX_B + q[0], q[1]))); g.fill(); };
-  for (const s of SAL) if (s.id === 'escalera' || (s.y < -1) === abajo) caja(s.x0 + .15, s.z0 + .15, s.x1 - .15, s.z1 - .15, ['#a5a08f', '#7d8a86', '#8a6a6a'][s.zona]); for (const p of PUE) if (p.tipo !== 'vidrio' && p.tipo !== 'ventanilla') { const w = p.w / 2, e = p.eje === 'z' ? [w, .3] : [.3, w]; caja(p.x - e[0], p.z - e[1], p.x + e[0], p.z + e[1], CONTROLES[p.tipo] && !p.abierta ? '#ff4b4b' : '#d8d2c6'); } caja(-2, 28.6, 2, 30.4, '#5fc98a');
+  for (const s of SAL) if (RAMPAS_B[s.id] || (s.y < -1) === abajo) caja(s.x0 + .15, s.z0 + .15, s.x1 - .15, s.z1 - .15, ['#a5a08f', '#7d8a86', '#8a6a6a'][s.zona]); for (const p of PUE) if (p.tipo !== 'vidrio' && p.tipo !== 'ventanilla' && p.tipo !== 'oculta') { const w = p.w / 2, e = p.eje === 'z' ? [w, .3] : [.3, w]; caja(p.x - e[0], p.z - e[1], p.x + e[0], p.z + e[1], CONTROLES[p.tipo] && !p.abierta ? '#ff4b4b' : '#d8d2c6'); } if (!abajo) caja(-2, 43.4, 2, 45, '#5fc98a');
   const punto = (p, c, r) => { const q = proj(p.x, p.z); g.fillStyle = c; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); }; for (const p of peds) if (p.room === BK) punto(p, p.agente ? '#4db8ff' : '#ffd166', p.agente ? 6 : 4); for (const p of cops) if (p.room === BK) punto(p, '#4d8dff', 7);
 };
 
