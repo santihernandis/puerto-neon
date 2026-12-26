@@ -40,6 +40,7 @@ import './mundo/madrid.js';
 import './mundo/relieve.js';
 import './mundo/costa.js';
 import './mundo/retiro.js';
+import './mundo/parque_nuevo.js';
 import './mundo/palacio.js';
 import './mundo/jardin.js';
 import './mundo/cibeles.js';

@@ -19,10 +19,14 @@
     suceso('disparo',344,60);ok('El ruido asusta a los animales',F.susto&&F.susto.x===344);
     // por cada puerta se entra y se sale andando, y un coche cabe
     const C=CONTORNO,mal2=[],est=[];for(const g of PUERTASJ)for(const s of [1,-1]){const h=g.l==='o'||g.l==='e',b=h?C[g.l==='o'?'x0':'x1']:C[g.l==='n'?'z0':'z1'],d=(g.l==='o'||g.l==='n'?1:-1)*s,x0=h?b-d*4:g.c,z0=h?g.c:b-d*4;va(x0,z0,h?(d>0?Math.PI/2:-Math.PI/2):(d>0?0:Math.PI),2.2);const q=h?P.x:P.z;if((q-b)*d<1)mal2.push(g.l+g.c+(s>0?' entrar':' salir'));for(const u of [-1.6,0,1.6])for(let k=-3;k<=3;k++){const o=h?{x:b+k,z:g.c+u}:{x:g.c+u,z:b+k};if(collide(o,.9,0))est.push(g.l+g.c)}}
-    ok('Se entra y se sale por las once puertas',!mal2.length&&PUERTASJ.length===11,mal2.join());ok('Por las puertas cabe un coche',!est.length,[...new Set(est)].join());
-    va(300.6-3,30,Math.PI/2,2);ok('La verja para a quien va andando',P.x<300.6);
+    ok('Se entra y se sale por las trece puertas',!mal2.length&&PUERTASJ.length===13,mal2.join());ok('Por las puertas cabe un coche',!est.length,[...new Set(est)].join());
+    va(C.x0-3,30,Math.PI/2,2);ok('La verja para a quien va andando',P.x<C.x0);
     // desde cualquier hueco libre del parque se llega a una puerta
     const W=89,D=287,lib=new Uint8Array(W*D),vis=new Uint8Array(W*D);for(let i=0;i<W;i++)for(let j=0;j<D;j++){lib[j*W+i]=!collide({x:300+i,z:-84+j},.38,0)?1:0}const cola=[(3+84)*W+4];vis[cola[0]]=1;while(cola.length){const c=cola.pop(),i=c%W,j=c/W|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const x=i+a,z=j+b,k=z*W+x;if(x>=0&&x<W&&z>=0&&z<D&&lib[k]&&!vis[k]){vis[k]=1;cola.push(k)}}}let presos=0,ej='';for(let k=0;k<W*D;k++){const x=300+k%W,z=-84+(k/W|0);if(lib[k]&&!vis[k]&&x>301&&x<387&&z>-83&&z<201){presos++;ej+=x+','+z+' '}}ok('No hay rincones sin salida',presos<30,presos+' puntos aislados '+ej.slice(0,260));
+    // lo nuevo: se llega andando a los tres gatos escondidos (cueva, laberinto e isla) desde el paseo central
+    const llega=(tx,tz)=>{const x0=C.x0+.5,z0=C.z0+.5,P2=.5,an=Math.ceil((C.x1-C.x0-1)/P2),al=Math.ceil((C.z1-C.z0-1)/P2),vis2=new Uint8Array(an*al),ix=(x,z)=>Math.round((z-z0)/P2)*an+Math.round((x-x0)/P2),cola2=[ix(344,30)];vis2[cola2[0]]=1;while(cola2.length){const c=cola2.pop(),i=c%an,j=c/an|0;if(Math.hypot(x0+i*P2-tx,z0+j*P2-tz)<1.3)return true;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b,k=v*an+u;if(u>=0&&u<an&&v>=0&&v<al&&!vis2[k]&&!collide({x:x0+u*P2,z:z0+v*P2},.35,0)){vis2[k]=1;cola2.push(k)}}}return false};
+    for(const [n,x,z] of [['Se llega a la cueva de la cascada',345,-143.5],['Se llega al centro del laberinto',288,99.5],['Se llega a la isla',352,241]])ok(n,llega(x,z)&&!isWater(x,z));
+    va(299,244,Math.PI/2,9);ok('Se cruza el puente hasta la isla',P.x>346);
     const kq=QUIOSCOS[0];S.money=10;S.hp=50;P.car=null;P.x=kq.x+Math.sin(kq.a)*2.7;P.z=kq.z+Math.cos(kq.a)*2.7;const ac=primera('acción en la calle');if(ac)ac.run();ok('El quiosco vende y devuelve salud',ac&&S.money===7&&S.hp===75,ac&&ac.label);
     ok('Farolas del parque fuera de árboles y de obstáculos',FAROLAS.length>30&&FAROLAS.every(f=>PLANTADOS.every(a=>Math.hypot(a.x-f[0],a.z-f[1])>.9)));
     // ocio: remar, devolver la barca, tirarse al agua, sentarse

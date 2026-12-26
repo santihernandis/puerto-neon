@@ -4,8 +4,9 @@ import { LOCALES } from './fachadas.js';
 import { addSign, addSolid, city } from './world.js';
 import { FACE, LAKE, MARKS_, NODES, PIER, edgeBy, edgePt, nearestEdge, obb } from './madrid.js';
 import { construyeEstanque } from './retiro.js';
+import { construyeParque } from './parque_nuevo.js';
 import { construyePalacio } from './palacio.js';
-import { amueblaRetiro, ocupado } from './jardin.js';
+import { CONTORNO, amueblaRetiro, ocupado } from './jardin.js';
 import { construyeCibeles } from './cibeles.js';
 import { construyePuerta } from './puerta.js';
 import { construyeSol } from './sol.js';
@@ -76,10 +77,11 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
 /* ---------- el parque, la playa y el Rastro: ya en coordenadas del mundo ---------- */
 function buildParque({ frame, tree, disc, flatQuad, B, q }) {
   const { props, leaves, grass, sand, wood } = B;
-  for (const [x0, x1, z0, z1] of [[300, 388, -84, LAKE.z - LAKE.hd], [300, 388, LAKE.z + LAKE.hd, 202], [300, LAKE.x - LAKE.hw, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd], [LAKE.x + LAKE.hw, 388, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd]]) flatQuad(grass, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], .016, 12, '#d2dabf'); for (const [x0, x1, z0, z1] of [[312, 376, -48, -42], [312, 376, 0, 6], [312, 318, -48, 180], [370, 376, -48, 180], [312, 376, 60, 65], [312, 376, 120, 126], [341, 347, 0, 200], [341, 347, -84, -42], [300, 388, 176, 181]]) sand.floor(x0, x1, z0, z1, .03, 9, '#e8dccb');
+  for (const [x0, x1, z0, z1] of [[CONTORNO.x0, CONTORNO.x1, CONTORNO.z0, LAKE.z - LAKE.hd], [CONTORNO.x0, CONTORNO.x1, LAKE.z + LAKE.hd, CONTORNO.z1], [CONTORNO.x0, LAKE.x - LAKE.hw, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd], [LAKE.x + LAKE.hw, CONTORNO.x1, LAKE.z - LAKE.hd, LAKE.z + LAKE.hd]]) flatQuad(grass, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], .016, 12, '#d2dabf'); for (const [x0, x1, z0, z1] of [[312, 376, -48, -42], [312, 376, 0, 6], [312, 318, -48, 180], [370, 376, -48, 180], [312, 376, 60, 65], [312, 376, 120, 126], [341, 347, 0, 200], [341, 347, -84, -42], [300, 388, 176, 181]]) sand.floor(x0, x1, z0, z1, .03, 9, '#e8dccb');
   const caliza = groundTex('#f1ede4', .1, .16); construyeEstanque(city, addSolid, caliza); construyePalacio(city, addSolid, caliza, p => flatQuad(sand, p, .036, 9, '#e8dccb'));
   for (let k = 0, n = 0; k < 400 && n < (gfx.low ? 44 : 84); k++) { const x = 303 + q() * 82, z = -80 + q() * 278; if (Math.abs(x - LAKE.x) < LAKE.hw + 12 && Math.abs(z - LAKE.z) < LAKE.hd + 5) continue; if ((x > 310 && x < 320) || (x > 368 && x < 378) || Math.abs(x - 344) < 5 || [-45, 3, 62.5, 123, 178].some(t => Math.abs(z - t) < 5) || (Math.abs(x - 344) < 15 && Math.abs(z - 92) < 11) || Math.hypot(x - 344, z - 153) < 8) continue; for (let j = 0; j < (gfx.low ? 2 : 4); j++) q(); n++; }      // aquí ya no se planta: solo gasta el mismo azar para que el resto de la ciudad no cambie
-  construyeLatina(); const tierra = { disc: (x, z, r0, r1) => disc(sand, x, z, r0 || .05, r1, .026, 9, '#e8dccb', 28), franja: (a, b, c, d) => sand.floor(a, b, c, d, .024, 9, '#e8dccb') }; amueblaRetiro(city, addSolid, tierra, caliza); plantaRetiro(city, addSolid, tierra, ocupado());
+  construyeLatina(); const tierra = { disc: (x, z, r0, r1) => disc(sand, x, z, r0 || .05, r1, .026, 9, '#e8dccb', 28), franja: (a, b, c, d) => sand.floor(a, b, c, d, .024, 9, '#e8dccb') }; amueblaRetiro(city, addSolid, tierra, caliza); construyeParque(city, addSolid);
+  for (const p of [[341, 347, -112, -84], [292, 398, -107, -101], [292, 298, -154, -101], [392, 398, -154, -101], [341, 347, 200, 216], [290, 398, 209, 215], [297, 303, 209, 272], [387, 393, 209, 272]]) tierra.franja(...p); plantaRetiro(city, addSolid, tierra, ocupado());
   anilloVerde({ grass, sand, tree, q });
   /* playa de Madrid y embarcadero */
   sand.floor(-184, 20, 376, 404, .02, 16); for (let z = PIER.z0; z < PIER.z1; z += .8) wood.box(-82, .02, z + .4, 8, .14, .74, ['#8d6a4b', '#7d5d41', '#97755a'][(q() * 3) | 0]); for (let z = PIER.z0; z < PIER.z1; z += 5) for (const x of [-85.8, -78.2]) wood.cyl(x, -.5, z, .18, .18, 3.2, '#5d4531', 8);

@@ -14,6 +14,7 @@ import { addSign, addSolid, city, groundH, places, ponWindowMat, rng } from './w
 import { buildLandmarks, buildParque } from './monumentos.js';
 import { MUELLE, recorta } from './retiro.js';
 import { enLaguna } from './palacio.js';
+import { antePuerta } from './jardin.js';
 import { despejado } from './palacio_real.js';
 import { construyeConservatorio } from './conservatorio.js';
 import { buildOutskirts, onIsland } from './mapa2.js';
@@ -121,7 +122,7 @@ const reserved = [], placed = [];
 for (const k in MARKS_) { const m = MARKS_[k]; reserved.push(Object.assign(obb(...alMundo(m[0], m[1]), m[2] * ESC, m[3] * ESC, FACE[m[4]]), { id: k })); }
 // suelos que el relieve deja llanos: plazas, monumentos, glorietas y las dos aguas del Retiro
 reserved.push(Object.assign(obb(...alMundo(CONSERVA.x - 2.8, CONSERVA.z - 2.9), 13.5 * ESC, 15 * ESC, -CONSERVA.giro), { id: 'conserva' }));
-const explanadas = () => [...reserved.filter(o => !/retiro|playa|debod|torres/.test(o.id)), ...['debod', 'torres'].map(k => { const o = reserved.find(r => r.id === k); return Object.assign({}, o, { hw: o.hw * .8, hd: o.hd * .7 }); }), ...Object.values(NODES).filter(n => n.rb).map(n => obb(n.x, n.z, n.rb - 2, n.rb - 2)), obb(344, -22, 40, 27), obb(344, 96, 34, 34)];
+const explanadas = () => [...reserved.filter(o => !/retiro|playa|debod|torres/.test(o.id)), ...['debod', 'torres'].map(k => { const o = reserved.find(r => r.id === k); return Object.assign({}, o, { hw: o.hw * .8, hd: o.hd * .7 }); }), ...Object.values(NODES).filter(n => n.rb).map(n => obb(n.x, n.z, n.rb - 2, n.rb - 2)), obb(344, -22, 40, 27), obb(344, 96, 34, 34), obb(345, -130, 36, 26), obb(345, 241, 45, 27)];
 const roadBoxes = EDGES.filter(e => !e.quiet).map(e => ({ cx: (e.a.x + e.b.x) / 2, cz: (e.a.z + e.b.z) / 2, hw: e.len / 2 + e.hw, hd: e.hw + e.ac, c: e.dx, s: e.dz, e }));
 const rbs = Object.values(NODES).filter(n => n.rb);
 const SPECIAL = SHOPS;
@@ -191,6 +192,7 @@ function buildCity() {
 
   /* árboles */
   function tree(x, z, palm) {
+    if (antePuerta(x, z)) return;      // nada delante de las puertas del Retiro
     const y = groundH(x, z);
     if (palm) {
       const lean = (q() - .5) * 1.4, H = 7.4 + q() * 2.4; let px = x;
