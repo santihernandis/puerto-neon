@@ -24,7 +24,7 @@ function makePerson(shirt, pants, hair, look) {
     lathe(B, [[0, .9], [hip * .7, .91], [hip, .98], [hip * .99, 1.03], [wa + .01, 1.14]], 1, .74, pants);
     lathe(B, [[wa + .015, 1.12], [wa + .01, 1.2], [wa + (ch - wa) * .45, 1.3], [ch * .985, 1.38], [ch, 1.42], [ch, 1.48], [ch * .97, 1.55], [ch * .84, 1.6], [ch * .57, 1.64], [.07, 1.67]], 1.04, .68, shirt);
     if (woman) for (let i = 0; i < B.p.length; i += 3) if (B.p[i + 2] > 0) B.p[i + 2] += bustAt(B.p[i], B.p[i + 1]);
-    for (const s of [-1, 1]) B.ball(s * (ch - .012), 1.535, 0, .088, .083, .08, shirt, film ? 26 : 12);
+    for (const s of [-1, 1]) B.ball(s * (ch - .022), 1.535, 0, .08, .078, .075, shirt, film ? 26 : 12);
     lathe(B, [[wa + .019, 1.1], [wa + .019, 1.145]], 1.04, .72, '#2a2420'); B.box(0, 1.122, wa * .72 + .016, .045, .036, .01, '#a89a78');
     clothes(B, f, hq, film); return B;
   };
@@ -37,6 +37,7 @@ function makePerson(shirt, pants, hair, look) {
   };
   const arm = s => {
     const a = joint(s * (ch + .024), 1.55, g); mk(() => { const up = lathe(new Batch(), [[.045, -.1], [.058, -.14], [.05, -.3], [0, -.31]], slim, 1, skin);
+      up.ball(0, -.004, 0, .075 * slim, .075, .076, shirt, film ? 24 : 12);      // el hombro va con el brazo: al moverlo no queda una bola suelta en el tronco
       return lathe(up, [[0, .068], [.03, .062], [.052, .043], [.066, .008], [.07, -.05], [.066, -.14], [.06, long ? -.31 : -.17]], slim, 1.02, shirt); }, a);
     const e = joint(0, -.29, a); mk(() => { const b = lathe(new Batch(), [[0, .02], [.05, 0], [.048, -.08], [.034, -.25], [0, -.26]], slim, 1, skin); if (long) lathe(b, [[.055, .01], [.053, -.1], [.042, -.23]], slim, 1.02, shirt);
       if (!hq) { b.ball(0, -.32, .005, .032, .07, .045, skin, 7); b.ball(s * -.02, -.3, .04, .013, .035, .015, skin, 5); return b; }

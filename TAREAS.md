@@ -80,3 +80,6 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] Retiro rehecho: más cosas, secretos, cascadas y agua de lago.
 - [x] **Retiro, correcciones.** Fuera los árboles sencillos (los ponía `anilloVerde`) y laberinto sin copas encima, con setos de hojas.
 - [x] **Robo de coches creíble.** Coreografía de verdad entre los dos cuerpos: manos que agarran donde deben, pies plantados, peso, arrastre y caída.
+- [x] **Sentarse y hombros.** Entrada y bajada del coche rehechas, el hombro se mueve con el brazo y tiene límites humanos (`coreografia.js`, `persona.js`).
+- [x] **Haces de los faros.** Cada haz se suma a los demás y la sombra sale de un barrido por coche (`haces.js`); prueba `faros`.
+- [ ] **Memoria.** En alta el juego ocupa ~1,5 GB; Safari ha recargado la página por ello. Primer candidato: las copias de la geometría que quedan en memoria tras subirlas a la gráfica (~500 MB).

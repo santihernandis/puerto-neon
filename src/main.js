@@ -96,6 +96,7 @@ import './juego/acciones.js';
 import './juego/encargos.js';
 import './juego/camara_sigue.js';
 import './juego/camara.js';
+import './juego/haces.js';
 import './juego/luces_calle.js';
 import './juego/barcas.js';
 import './juego/cisnes.js';

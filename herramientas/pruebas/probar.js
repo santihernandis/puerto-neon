@@ -6,7 +6,7 @@ const { spawn } = require('child_process'), fs = require('fs'), os = require('os
 const n = (re, t) => (t.match(re) || []).length;
 const CASOS = [
   { id: 'huella', t: 'Fuera del Retiro y de los monumentos nuevos, igual que la referencia', a: ['huella'], veta: [/^FALLA/m] },
-  { id: 'conducir', t: 'Conducción: tráfico sin choques ni apariciones, reacciones al golpe, puertas, forcejeo, caída, motos, faros y batería', a: ['conducir'], pide: [t => n(/^OK /gm, t) === 45], veta: [/^MAL/m] },
+  { id: 'conducir', t: 'Conducción: tráfico sin choques ni apariciones, reacciones al golpe, puertas, forcejeo, caída, motos, faros y batería', a: ['conducir'], pide: [t => n(/^OK /gm, t) === 49], veta: [/^MAL/m] },
   { id: 'foco', t: 'Foco del helicóptero: sigue con retraso, alumbra, hace sombra, lo cortan los edificios y de día se apaga', a: ['foco_heli'], pide: [t => n(/^OK /gm, t) === 13], veta: [/^FALLA/m] },
   { id: 'fichas', t: 'Fichas de contenido completas y piezas nuevas que aparecen solas', a: ['fichas'], pide: [t => n(/^OK /gm, t) === 12], veta: [/^MAL/m] },
   { id: 'publicado', t: 'Tal como se publica: portada, enlaces directos y móviles antiguos', a: ['publicado'], pide: [t => n(/^OK /gm, t) === 5], veta: [/^MAL/m] },
@@ -37,6 +37,7 @@ const CASOS = [
   { id: 'presencia_calle', t: 'Nadie aparece ni desaparece a la vista, a pie', a: ['presencia', 'calle'], pide: [t => n(/^OK /gm, t) === 3], veta: [/^MAL/m] },
   { id: 'presencia_coche', t: 'Nadie aparece ni desaparece a la vista, en coche', a: ['presencia', 'coche'], pide: [t => n(/^OK /gm, t) === 3], veta: [/^MAL/m] },
   { id: 'presencia_paso', t: 'Los peatones esperan su semáforo y cruzan por el paso', a: ['presencia', 'paso'], pide: [t => n(/^OK /gm, t) === 6], veta: [/^MAL/m] },
+  { id: 'faros', t: 'Haces de los faros: se suman, sombra recta y sin escalones', a: ['faros'], pide: [t => n(/^OK /gm, t) === 8], veta: [/^MAL/m] },
   { id: 'deslumbre', t: 'De noche: tráfico moderado y deslumbre suave', a: ['deslumbre'], pide: [t => n(/^OK /gm, t) === 7], veta: [/^MAL/m] },
   { id: 'choques', t: 'Abolladuras, taller y tanque', a: ['calle', 'coche'], pide: [t => n(/^OK /gm, t) === 4], veta: [/^MAL/m] },
   { id: 'policia_coche', t: 'Persecución en coche sin patrullas que exploten', a: ['calle', 'poli', 'coche'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },
