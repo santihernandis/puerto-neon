@@ -8,7 +8,7 @@ module.exports = {
     { titulo: 'La cascada', mira: 'La peña, la caída de agua y el estanque.', calidad: 'media', compresion: .4, foco: [50, 50], codigo: foto([345, 6, -104], [345, 4, -138], 60) },
     { titulo: 'Lago de las garzas', mira: 'El puente de madera hasta la isla.', calidad: 'media', compresion: .4, foco: [50, 50], codigo: foto([296, 9, 262], [345, 0, 240], 60) },
     { titulo: 'Laberinto', mira: 'Hay un premio en el centro.', calidad: 'media', compresion: .4, foco: [50, 50], codigo: foto([264, 26, 78], [292, 0, 104], 55) },
-    { titulo: 'Arroyo', mira: 'El agua corre y se cruza por los puentecillos.', calidad: 'media', compresion: .4, foco: [50, 50], codigo: foto([397, 3, -52], [401, 0, -20], 65) },
+    { titulo: 'Arroyo', mira: 'El agua corre y se cruza por los puentecillos.', calidad: 'media', compresion: .4, foco: [50, 50], codigo: foto([401.5, 8, -62], [401, 0, -34], 60) },
   ],
   datos: [], manual: [['Gatos de cristal', 'Hay uno en la cueva, otro en el laberinto y otro en la isla']],
 };
