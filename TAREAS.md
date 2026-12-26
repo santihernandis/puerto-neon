@@ -86,9 +86,9 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Brazos al subir al coche.** Los vehículos sin puerta modelada usan también `robo.js` (guiones `monta` y `desmonta`), subir a una moto vacía ya no da error y los codos caen hacia atrás.
 - [x] **Gente más realista.** Cuerpo de una sola malla cosida al esqueleto (`figura.js`), prendas con caída (`vestuario.js`), pelo largo y coletas con inercia, andar de talón y puntera, detalle máximo solo de cerca.
 - [x] **Descargar lo que no se ve.** Vehículos, personas y objetos sueltos que lleven 10 s sin verse se quitan del todo (caso: helicóptero robado que seguía en la calle 10 min después de morir y empezar misión). Excepciones: lo que usa la misión en curso, el último vehículo del jugador un rato y el garaje.
-- [ ] **Combate con cobertura.** Quien dispara busca esquinas y coches, se agacha, asoma para tirar, cambia de sitio y se retira; nadie avanza en línea recta como un zombi.
-- [ ] **Detención por pasos.** Solo se acerca la policía, a distancia prudente y apuntando con las dos manos (rodillas flexionadas, hombros encogidos), dando el alto a voces. El jugador sube las manos poco a poco, las lleva a la nuca, clava una rodilla y luego la otra; solo entonces está detenido y vienen a esposarle. Antes de eso puede escapar.
-- [ ] **Registrar a los caídos armados.** El jugador se agacha, toca el cuerpo y saca munición, algo de dinero o un arma. La policía siempre suelta una pistola con pocas balas.
+- [x] **Combate con cobertura.** Quien dispara busca esquinas y coches, se agacha, asoma para tirar, cambia de sitio y se retira; nadie avanza en línea recta como un zombi.
+- [x] **Detención por pasos.** Solo se acerca la policía, a distancia prudente y apuntando con las dos manos (rodillas flexionadas, hombros encogidos), dando el alto a voces. El jugador sube las manos poco a poco, las lleva a la nuca, clava una rodilla y luego la otra; solo entonces está detenido y vienen a esposarle. Antes de eso puede escapar.
+- [x] **Registrar a los caídos armados.** El jugador se agacha, toca el cuerpo y saca munición, algo de dinero o un arma. La policía siempre suelta una pistola con pocas balas.
 - [ ] **Azoteas y cuatro torres.** Poder subir a las cuatro torres (ascensor y en helicóptero), con helipuerto para aterrizar y salto en paracaídas. Caminar por los tejados de los edificios: suelo firme, petos, y caída si te sales.
 - [ ] **Salto creíble.** Con referencia de cómo salta la gente: flexión previa, impulso de brazos, piernas recogidas, aterrizaje que amortigua; distinto parado y corriendo.
 - [ ] **Movimiento con peso.** El jugador no gira al instante: velocidad de giro limitada según lo rápido que va, arranque, frenada e inclinación en las curvas. Sin que los controles se sientan torpes.
@@ -100,4 +100,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
   - [ ] Todos los aviones de la plataforma, pilotables.
   - [ ] Arco de misiones con motivo que acaba estrellando un avión contra una de las cuatro torres, como lo pide la persona dueña: la torre es la sede de la organización villana (inventada) y en el avión viaja su cúpula. Las misiones previas presentan a unos y otros. El jugador salta en paracaídas antes del choque. La torre queda dañada y luego en obras (andamios, grúas) y se guarda en la partida.
 - [x] **Vera, con el pelo largo.** Mantiene su color y su estilo; melena con movimiento en la calle y en las escenas.
-- [x] **Voces grabadas.** 308 frases y 21 voces inventadas para historia, calle, radio y metro, con labios a la par.
+- [x] **Voces grabadas.** 342 frases y 24 voces inventadas para historia, calle, radio y metro, con labios a la par.

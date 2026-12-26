@@ -11,5 +11,5 @@ def una(f):
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-codec:a', 'libmp3lame', '-b:a', '48k', f'{D}/{f["id"]}.mp3'], input=w.astype('<f4').tobytes(), check=True)
     return f['id'], round(len(w) / sr, 2), ''.join('0123456789abcdefghijklmnopqrstuvwxyz'[i] for i in e)
 r = [x for x in ThreadPoolExecutor(4).map(una, F) if x]
-open(R + '/src/contenido/voces.js', 'w').write("/* Generado por herramientas/voces: frase → [segundos, fuerza de la voz cada 50 ms, de 0 a z] */\nconst GRABADAS = {\n" + '\n'.join(f"  {i}: [{d}, '{e}']," for i, d, e in r) + "\n};\n\nexport { GRABADAS };\n")
+open(R + '/src/contenido/voces.js', 'w').write("/* Generado por herramientas/voces: frase → [segundos, fuerza de la voz cada 50 ms, de 0 a z] */\nconst GRABADAS = {\n" + '\n'.join('  ' + ' '.join(f"{i}: [{d}, '{e}']," for i, d, e in r[k:k + 4]) for k in range(0, len(r), 4)) + "\n};\n\nexport { GRABADAS };\n")
 print(len(r), 'de', len(F), 'frases,', round(sum(x[1] for x in r) / 60, 1), 'min,', sum(os.path.getsize(f'{D}/{x[0]}.mp3') for x in r) // 1000, 'KB'); vivos = {x[0] + '.mp3' for x in r}; print('sobran:', [f for f in os.listdir(D) if f not in vivos])

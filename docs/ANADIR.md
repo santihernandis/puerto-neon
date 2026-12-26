@@ -104,3 +104,9 @@ Una frase sin audio no rompe nada: sale solo el texto. Las cifras cuentan como `
 
 ## Descargar lo que no se ve
 `src/vehiculos/olvido.js` quita lo que lleva 10 s sin verse. Un vehículo que deba volver a su sitio se crea con `ponPuesto`; el que use una misión tiene que estar referenciado por ella.
+
+## Combate y detención
+- `src/personajes/cobertura.js`: quien dispara llama a `tirotea(k, dt, { arma, dano, acierto, rafaga, cada })` cada fotograma y el módulo decide si va, se esconde, asoma o avanza (`k.cob.modo`).
+- `src/juego/detencion.js`: `alto(k)` dice si un agente da el alto en vez de disparar; `rendicion` lleva los pasos del jugador (`DET.r`).
+- `src/juego/registro.js`: al caer alguien armado se emite `cae armado`; lo que suelta se decide ahí.
+- Los gritos están en `src/contenido/gritos.js` y se graban como cualquier otra voz.

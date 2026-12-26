@@ -23,5 +23,8 @@ VOCES = {
  'fermin': ('Voz masculina de 74 años, español, marido resignado, voz cascada, lenta y apagada.' + ES, 80, 180),
  'anuncio': ('Voz masculina de 40 años, español, locutor de anuncios de radio, brillante, exagerada y muy entusiasta.' + ES, 90, 210),
  'megafonia': ('Voz femenina de 35 años, española, megafonía del metro, neutra, clara, amable y pausada, dicción perfecta.' + ES, 160, 250),
+ 'agente': ('Voz masculina de 38 años, español, policía de calle, grave y potente, da órdenes a gritos con autoridad y tensión.' + ES, 95, 230),
+ 'agenta': ('Voz femenina de 34 años, española, policía de calle, firme y potente, da órdenes a gritos con autoridad y tensión.' + ES, 170, 340),
+ 'maton': ('Voz masculina de 32 años, español, matón de barrio, áspera y chulesca, grita nervioso en mitad de un tiroteo.' + ES, 95, 240),
 }
 ANIMO = {'': '', 'enfado': 'Lo dice enfadado, apretando los dientes.', 'triste': 'Lo dice con tristeza, voz apagada.', 'alegre': 'Lo dice contento, sonriendo.', 'ironia': 'Lo dice con ironía, seco.', 'miedo': 'Lo dice asustado, con la respiración agitada.', 'orgullo': 'Lo dice con orgullo, pecho hinchado.', 'calido': 'Lo dice con cariño, voz suave.', 'serio': 'Lo dice muy serio, cortante.', 'sorpresa': 'Lo dice sorprendido.', 'cansado': 'Lo dice agotado, sin fuerzas.'}

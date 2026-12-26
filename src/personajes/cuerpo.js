@@ -61,6 +61,7 @@ function remata(mesh, dt, o, encara) {
   /* 2. qué arma lleva y cómo */
   const gun = u.hand.children.find(g => g.userData.muz && g.visible), G = gun && AGARRE[gun.userData.kind], larga = G && G.r, libre = o.manosLibres; if (dt > 0) d.ap += ((encara && G ? 1 : 0) - d.ap) * Math.min(1, dt * 13); else if (encara && G) d.ap = 1; const ap = suave(clamp(d.ap, 0, 1)), pw = o.pw || 0, w = libre || !G ? 0 : larga ? 1 - pw * (1 - ap) : ap;
   const kick = mesh.kick || 0, gp = o.golpeo > 0 ? 1 - o.golpeo / o.golpeoT : -1, izq = o.puño ? -1 : 1;
+  d.en = (d.en || 0) + (((o.pose === 'apunta' || o.pose === 'rodilla') && ap > .3 ? 1 : 0) - (d.en || 0)) * Math.min(1, dt * 8);      // apuntando, los hombros se encogen
   /* 3. torso: gira sobre la cadera, no sobre los pies */
   const T = u.torso; T.rotation.x += O.tx - kick * .2 * ap; T.rotation.z += O.tz; T.rotation.y += O.ty; if (w && larga) T.rotation.y += (G.g * ap + .18 * (1 - ap) - T.rotation.y) * w; else if (w) T.rotation.y *= 1 - w;
   if (gp >= 0) T.rotation.y += (o.bate ? -.9 + 1.9 * suave(clamp(gp * 2, 0, 1)) : izq * -.62 * Math.sin(Math.min(1, gp * 1.7) * Math.PI)) * (1 - suave(clamp(gp * 3 - 2, 0, 1)));
@@ -70,7 +71,7 @@ function remata(mesh, dt, o, encara) {
   if (u.melena) { const v = d.vx * Math.sin(a) + d.vz * Math.cos(a); u.melena.rotation.set(clamp(-(T.rotation.x + u.neck.rotation.x) * .7 + O.mx + clamp(v, 0, 9) * .045, -.04 - T.rotation.x * .2, 1.1), -u.neck.rotation.y * .35, clamp(O.mz - (T.rotation.z + u.neck.rotation.z) * .8, -.5, .5)); }
   /* 4. brazos: nacen en el hombro del torso y heredan su giro */
   for (const [s, b, c, kx, kz, ke] of [[-1, u.armL, u.elbL, 'aLx', 'aLz', 'eLx'], [1, u.armR, u.elbR, 'aRx', 'aRz', 'eRx']]) {
-    b.rotation.x += O[kx]; b.rotation.z += O[kz]; c.rotation.x = Math.min(.05, c.rotation.x + O[ke]); b.position.set(s * h, ALTO_H, 0).applyQuaternion(qT).add(T.position); q1.copy(b.quaternion); b.quaternion.copy(qT).slerp(q2.identity(), .35).multiply(q1);
+    b.rotation.x += O[kx]; b.rotation.z += O[kz]; c.rotation.x = Math.min(.05, c.rotation.x + O[ke]); b.position.set(s * h * (1 - d.en * .05), ALTO_H + d.en * .032, d.en * .03).applyQuaternion(qT).add(T.position); q1.copy(b.quaternion); b.quaternion.copy(qT).slerp(q2.identity(), .35).multiply(q1);
   }
   /* 5. manos: al dolor, al puñetazo, al arma */
   if (d.dolor > 0 && !libre) {
@@ -87,6 +88,8 @@ function remata(mesh, dt, o, encara) {
     alcanza(u.armR, u.elbR, m, POLO_D, w); muneca(u.armR, u.elbR, m); orienta(u, dir);
     const k = d.dolor > 0 ? 0 : larga ? w : ap; if (k > .01) { m.addScaledVector(dir, G.f); m.y += larga ? .012 : -.03; if (!larga) m.x -= .035; alcanza(u.armL, u.elbL, m, POLO_I, k); }
   }
+  // manos a la nuca, a la espalda para las esposas, o las del agente que las pone: [separación, alto, fondo, codos]
+  if (o.manosEn) for (const [k, x, y, z, px, py, pz] of o.manosEn) if (k > .01) for (const s of [1, -1]) { v2.set(0, CADERA, 0); vH.set(s * x, y, z).sub(v2).applyQuaternion(qT).add(v2); vH.y += T.position.y; alcanza(s > 0 ? u.armR : u.armL, s > 0 ? u.elbR : u.elbL, vH.clone(), new THREE.Vector3(s * px, py, pz), suave(clamp(k, 0, 1))); }
   /* 6. desenfundar: la mano va a la espalda o a la cadera, cambia de arma y vuelve */
   if (o.saca > 0) { const k = Math.sin(clamp(o.saca / .44, 0, 1) * Math.PI), f = FUNDA[o.sacaL ? 'larga' : 'corta']; situa(vH, f); v2.set(0, CADERA, 0); vH.sub(v2).applyQuaternion(qT).add(v2); alcanza(u.armR, u.elbR, vH, o.sacaL ? v1.set(1, .7, .4).clone() : v1.set(.5, .1, -1).clone(), suave(k)); }
   if (o.recoge > 0) { const k = Math.sin(clamp(o.recoge / .55, 0, 1) * Math.PI); alcanza(u.armR, u.elbR, vH.set(.12, .5, .42), POLO_D, k); }

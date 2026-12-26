@@ -27,6 +27,7 @@ const CASOS = [
   { id: 'vecinos', t: 'Vecinos, metro rápido, trenes, locales y atracos', a: ['vecinos_locales'], pide: [t => n(/ENCARGO SUPERADO|-> [123] /g, t) >= 12, /arena victorias [1-9]/, /heroe [01]/], veta: [/^contexto|sin encargo|^METRO /m] },
   { id: 'vehiculos', t: 'Coche, huida, puentes, caza, lancha, tanque y partida antigua', a: ['vehiculos'], pide: [/sacado\/detenido 1/, /caza altura [1-9]\d/, /lancha .*agua true/, /cañon true|cañon false/, /rampa salto [2-9]/, /reaparece en .* hp 100/, /"m":7777,"w":"metra","mi":0/] },
   { id: 'controles', t: 'Teclado, botones, radio y trato con la gente', a: ['calle', 'ctrl'], pide: [t => n(/^OK /gm, t) >= 8], veta: [/^MAL/m] },
+  { id: 'combate', t: 'Combate: cobertura, detención por pasos y registro de caídos', a: ['combate'], pide: [t => n(/^OK /gm, t) === 17], veta: [/^MAL/m] },
   { id: 'habitantes', t: 'Habitantes: motivos, caminos, reacción según la gravedad, rasgos y memoria', a: ['habitantes'], pide: [t => n(/^OK /gm, t) === 14], veta: [/^MAL/m] },
   { id: 'gente_provocar', t: 'Reacciones según el carácter: al provocar', a: ['calle', 'gente', 'provocar'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },
   { id: 'gente_trato', t: 'Reacciones según el carácter: al hablar y al atracar', a: ['calle', 'gente', 'hablar,atracar'], pide: [t => n(/^OK /gm, t) === 1], veta: [/^MAL/m] },

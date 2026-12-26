@@ -14,6 +14,7 @@ for (const f of lista('src/historia').concat(lista('src/contenido'), lista('src/
   if (ts.isCallExpression(n) && n.expression.text === 'sub' && cad(n.arguments[0])) for (const x of textos(n.arguments[1])) mete(cad(n.arguments[0]), x, '', f);
   if (ts.isObjectLiteralExpression(n) && f.endsWith('vidas.js')) { const g = k => (n.properties.find(p => p.name && p.name.text === k) || {}).initializer, q = g('who'), t = cad(g('di')); if (q && t) mete(cad(q) || ['nico', 'vera'][+q.getText()], t, '', f); }
   if (ts.isVariableDeclaration(n) && ['BANTER', 'ADIOS', 'EN_CASA'].includes(n.name.text)) for (const p of n.initializer.properties) p.initializer.elements.forEach(e => mete(p.name.text, cad(e), '', f));
+  if (ts.isVariableDeclaration(n) && n.name.text === 'GRITOS') for (const q of n.initializer.properties) for (const g of q.initializer.properties) g.initializer.elements.forEach(e => mete(q.name.text, cad(e), '', f));
   if (ts.isVariableDeclaration(n) && n.name.text === 'CHATA') n.initializer.elements.forEach(e => mete('chata', cad(e), '', f));
   ts.forEachChild(n, ve);
 })(lee(f));

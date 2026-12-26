@@ -9,13 +9,14 @@ import { luzBreve } from '../motor/luces.js';
 import { groundH } from '../mundo/world.js';
 import { animatePerson } from '../personajes/persona.js';
 import { Snd } from '../motor/audio.js';
-import { blockedLine, pisoDe } from '../motor/colisiones.js';
+import { pisoDe } from '../motor/colisiones.js';
 import { burst, tracer } from '../motor/efectos.js';
 import { throwRider } from '../vehiculos/vehiculos.js';
 import { damageCar } from '../vehiculos/danos.js';
 import { remata } from '../personajes/cuerpo.js';
 import { blastImp, knock, shotImp } from '../personajes/peatones.js';
 import { outdoors } from './bucle.js';
+import { parapeto, tapaTiro } from '../personajes/cobertura.js';
 import { clerks } from './robos.js';
 import { lockOn, shell } from './militar.js';
 import { muzzle, weaponModel } from './armas.js';
@@ -76,7 +77,7 @@ function attack() {
     return;
   }
   if (!S.ammo[S.weapon]) { toast('Sin munición. Ve a la armería'); S.weapon = 'punos'; return; }
-  S.ammo[S.weapon]--; holdWeapon(true); P.saca = 0; if (S.weapon !== 'granada') Snd.shot(S.weapon);
+  P.tiro = T; S.ammo[S.weapon]--; holdWeapon(true); P.saca = 0; if (S.weapon !== 'granada') Snd.shot(S.weapon);
   if (S.weapon === 'cohete') {
     if (!(input.x || input.y)) P.a = camYaw;
     fireRocket(); return;
@@ -92,7 +93,7 @@ function attack() {
     const d = dist(t, P); if (d > w.range) continue;
     const off = Math.abs(angDiff(Math.atan2(t.x - P.x, t.z - P.z), aim)); if (off > (zoom ? .09 : P.car ? 1.3 : .75)) continue;
     let s = d + off * 18; if (!t.t && !(t.cop || t.thug)) s += 6; if (t.t) s += 12;
-    if (s < score && !blockedLine(P, t)) { score = s; best = t; }
+    if (s < score && !tapaTiro(P, t)) { score = s; best = t; }
   }
   if (best) P.a = Math.atan2(best.x - P.x, best.z - P.z); else P.a = aim;
   const suelo = pisoDe(P.inside, P.x, P.z);
@@ -101,7 +102,9 @@ function attack() {
   const mz = !P.car && !zoom && muzzle(P.gun, P, S.weapon); if (S.weapon === 'escopeta') for (let i = 0; i < 4; i++) tracer(mz || { x: P.x + Math.sin(P.a), y: P.y + 1.4, z: P.z + Math.cos(P.a) }, { x: end.x + rand(-.8, .8), y: end.y + rand(-.4, .4), z: end.z + rand(-.8, .8) });
   else tracer(mz || { x: P.x + Math.sin(P.a), y: P.y + 1.4, z: P.z + Math.cos(P.a) }, end);
   netSend({ k: 'shot', x: P.x, y: P.y + 1.4, z: P.z, X: end.x, Y: end.y, Z: end.z });
-  if (best) { if (best.remote) netHit(best, w.dmg, shotImp(P, best, 2.8)); else if (best.rider) throwRider(best, shotImp(P, best, 3), true); else if (best.t) damageCar(best, w.dmg * .45, true); else knock(best, w.dmg, true, shotImp(P, best, S.weapon === 'escopeta' ? 6.5 : 2.8)); }
+  const tras = best && !best.t && parapeto(best);
+  if (tras && Math.random() < .85) { burst(end.x, .9, end.z, ['#ffd27a', '#b8b2a4'], 5, 3, .06); if (tras.t) damageCar(tras, w.dmg * .12, true); }      // agachado tras algo: la bala se la lleva el parapeto
+  else if (best) { if (best.remote) netHit(best, w.dmg, shotImp(P, best, 2.8)); else if (best.rider) throwRider(best, shotImp(P, best, 3), true); else if (best.t) damageCar(best, w.dmg * .45, true); else knock(best, w.dmg, true, shotImp(P, best, S.weapon === 'escopeta' ? 6.5 : 2.8)); }
   avisa('suceso', 'disparo', P.x, P.z); crime(best && !best.thug ? 2 : 1);
   if (mission && mission.thugs) cambia.heat(Math.min(heat, 10));
 }
