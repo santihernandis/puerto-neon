@@ -99,4 +99,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
   - [ ] Finger transitable e interior del avión (cabina de pasajeros y de mando); pasar a pilotarlo, también con pasajeros a bordo, con sus reacciones y la respuesta policial.
   - [ ] Todos los aviones de la plataforma, pilotables.
   - [ ] Arco de misiones con motivo que acaba estrellando un avión contra una de las cuatro torres, como lo pide la persona dueña: la torre es la sede de la organización villana (inventada) y en el avión viaja su cúpula. Las misiones previas presentan a unos y otros. El jugador salta en paracaídas antes del choque. La torre queda dañada y luego en obras (andamios, grúas) y se guarda en la partida.
-- [ ] **Vera, con el pelo largo.** Mantiene su color y su estilo; melena con movimiento en la calle y en las escenas.
+- [x] **Vera, con el pelo largo.** Mantiene su color y su estilo; melena con movimiento en la calle y en las escenas.
