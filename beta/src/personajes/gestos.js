@@ -27,6 +27,20 @@ const POSES = {
   graba: (t) => ({ aR: [-1.35 + .02 * s_(t * 2), -.14], eR: [-.45], aL: [-1.25, .2], eL: [-.65], lean: -.03, kR: .15 }),
   huye: (t, n) => ({ aR: [-1.7 + .8 * s_(t * 13 + n), .5], eR: [-.9], aL: [-1.7 - .8 * s_(t * 13 + n), -.5], eL: [-.9], lean: .2, tw: .1 * s_(t * 11), back: s_(t * 1.7 + n) > .55 ? 1 : 0 }),
   cubre: (t, n) => ({ aR: [-2.5, -.35], eR: [-1.9 + .03 * s_(t * 29)], aL: [-2.5, .35], eL: [-1.9], lean: .42, nod: .5, lL: -1.55, lR: -1.25, kL: 2.2, kR: 2.1, down: .5, hip: .008 * s_(t * 35 + n) }),
+  // tiro y detención
+  apunta: (t, n) => ({ lean: .1, lL: -.42, kL: .55, lR: .16, kR: .42, down: .055 + .004 * s_(t * 2 + n), nod: .06 }),
+  rodilla: () => ({ lean: .06, lL: -1.5, kL: 1.5, lR: .04, kR: 1.52, down: .45, nod: .03 }),
+  agazapado: (t, n) => ({ aR: [-1.15, -.1], eR: [-1.75], aL: [-1.0, .12], eL: [-1.6], lean: .3, lL: -1.75, kL: 1.95, lR: -.35, kR: 1.75, down: .5, nod: .12 + .05 * s_(t * 1.3 + n), tw: .2 * s_(t * .8 + n) }),
+  pegado: (t, n) => ({ aR: [-.75, -.12], eR: [-1.95], aL: [-.65, .14], eL: [-1.75], lean: -.04, lL: -.14, kL: .26, lR: .1, kR: .22, down: .02, tw: .22 * s_(t * .7 + n), nod: .05 }),
+  alerta: (t, n) => ({ aR: [-.5, -.1], eR: [-.7], aL: [-.55, .1], eL: [-.8], nod: .1, kL: .12, tw: .12 * s_(t * .8 + n) }),
+  // k: pasos de la rendición (detencion.js); de 10 a 11, las manos van a la espalda
+  rendido: (t, n, k) => {
+    const e = (a, d) => { const x = clamp((k - a) / d, 0, 1); return x * x * (3 - 2 * x); }, m = (a, b, q) => a + (b - a) * q, u = e(1.2, 1.3), c = e(2.5, 1.1), r1 = e(3.6, 1), r2 = e(4.7, 1), x = e(10, 1), tr = .02 * s_(t * 17 + n) * (1 - x);
+    const ax = m(m(m(-.1, -2.5, u), -2.62, c), .62, x) + tr, az = m(m(m(.1, .3, u), .62, c), -.02, x), ex = m(m(m(-.25, -.45, u), -2.2, c), -.4, x), ez = m(m(0, -.35, c), -.95, x);
+    return { aR: [ax, az], eR: [ex, ez], aL: [ax - tr * 2, -az], eL: [ex, -ez], lL: m(-1.5 * r1, .04, r2), kL: 1.52 * r1, lR: .04 * r1, kR: 1.52 * r1, down: .455 * r1, nod: .12 * c + .22 * x, lean: .04 * r1 + .07 * x + .1 * Math.sin(Math.PI * r1) };
+  },
+  esposa: t => ({ aR: [-.85 + .06 * s_(t * 5), -.12], eR: [-.45 + .1 * s_(t * 7)], aL: [-.85 - .06 * s_(t * 6), .12], eL: [-.45], lean: .42, lL: -.75, kL: .95, lR: -.3, kR: .75, down: .14, nod: .3 }),
+  registra: (t, n, k) => ({ aR: [-1.05 + .22 * s_(k * 7), -.05 + .2 * s_(k * 4)], eR: [-.25 - .15 * s_(k * 9)], aL: [-.75, .1 * s_(k * 5)], eL: [-.55], lean: .5, lL: -1.75, kL: 1.7, lR: -.25, kR: 1.75, down: .47, nod: .25, tw: -.12 }),
   pelea: (t, n, k) => ({ aR: k > 0 ? [-1.5, -.1] : [-.95 + .06 * s_(t * 6), .05], eR: k > 0 ? [-.05] : [-1.95], aL: [-1.15 + .06 * s_(t * 6 + 1), .05], eL: [-1.7], lean: .1 + (k > 0 ? .12 : 0), lL: -.25, lR: .22, kL: .3, kR: .25, tw: k > 0 ? .35 : -.18 + .06 * s_(t * 6), nod: .12, down: .03 + .02 * s_(t * 9) }),
 };
 const JO = { aR: 'armR', aL: 'armL', eR: 'elbR', eL: 'elbL', lR: 'legR', lL: 'legL', kR: 'kneeR', kL: 'kneeL' }, EXTRA = ['lean', 'hip', 'nod', 'tilt', 'tw', 'down', 'back'];

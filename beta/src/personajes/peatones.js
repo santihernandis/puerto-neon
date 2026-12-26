@@ -12,13 +12,13 @@ import { animatePerson, makePerson } from './persona.js';
 import { EDGES, andaPor, edgePt, isWater } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
 import { tiraDe } from '../vehiculos/conductores.js';
-import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
-import { particle, tracer } from '../motor/efectos.js';
+import { collide, pisoDe } from '../motor/colisiones.js';
+import { particle } from '../motor/efectos.js';
 import { escondido } from '../motor/oclusion.js';
-import { damageCar } from '../vehiculos/danos.js';
 import { remata, sacude, tambaleo } from './cuerpo.js';
 import { startRag } from './ragdoll.js';
 import { caida, sueltaCaida } from './caida.js';
+import { tirotea } from './cobertura.js';
 import { sinEquilibrio } from './equilibrio.js';
 import { updateHead } from './rostro.js';
 import { GENIO, applyPose, dice, escapa, genio, pelear, sentidos, updateAct } from './gestos.js';
@@ -73,9 +73,8 @@ function updatePeds(dt) {
     if (p.thug) {
       const d = dist(p, P);
       if (p.gun) {      // pistoleros
-        const see = !P.inside && !P.dead && d < 42 && P.y < 30 && !blockedLine(p, P); p.aim = see && d < 28; p.speed = 0; p.cool -= dt;
-        if (see && d > (p.boss ? 14 : 9)) walkTo(p, P.x, P.z, 4.6, dt); else if (see) p.a = Math.atan2(P.x - p.x, P.z - p.z);
-        if (p.aim && p.cool <= 0) { p.cool = p.boss ? .45 : rand(1, 1.8); Snd.shot(); tracer({ x: p.x, y: 1.4, z: p.z }, { x: P.x + rand(-1, 1), y: P.y + 1.2, z: P.z + rand(-1, 1) }); if (Math.random() < .42) P.car ? damageCar(P.car, 6) : hurt(6, shotImp(p, P, 2.6)); }
+        if (P.inside || d > 60) { p.speed = 0; p.aim = false; p.cob = null; p.pose = null; }
+        else tirotea(p, dt, p.boss ? { arma: 'metra', dano: 6, acierto: .42, rafaga: 5, cada: .3 } : { arma: 'pistola', dano: 6, acierto: .42, rafaga: 2, cada: .55 });
       } else if ((P.inside || null) === (p.room || null) && d < 40) {
         if (d > (P.car ? 2.3 : 1.8)) walkTo(p, P.x, P.z, 4.4, dt); else if (p.riña && tiraDe(p, dt)) { p.speed = 0; p.a = Math.atan2(P.x - p.x, P.z - p.z); p.pose = 'empuja'; }
         else { p.speed = 0; p.a = Math.atan2(P.x - p.x, P.z - p.z); p.cool -= dt; if (p.cool <= 0 && !P.car) { p.cool = 1.1; p.golpeo = p.golpeoT = .42; p.puño = !p.puño; hurt(p.riña ? 6 : 9, shotImp(p, P, 2.6)); Snd.punch(); } }
@@ -107,9 +106,10 @@ function knock(p, dmg, byPlayer, imp) {
   if (p.hp <= 0) {
     p.down = T || .01; p.aim = false;
     // el cuerpo pasa a la física y deja de ser peatón, policía o dependiente
-    startRag(p.mesh, imp, { vx: Math.sin(p.a) * p.speed || 0, vz: Math.cos(p.a) * p.speed || 0, room: p.room });
+    const caido = startRag(p.mesh, imp, { vx: Math.sin(p.a) * p.speed || 0, vz: Math.cos(p.a) * p.speed || 0, room: p.room });
     for (const l of [peds, cops]) if (l.includes(p)) l.splice(l.indexOf(p), 1);
-    if (!p.cop && !p.clerk && byPlayer) dropMoney(p.x + 1, p.z, p.thug ? 60 : rand(8, 45) | 0);
+    const armado = p.cop || p.agente || p.thug && p.gun; if (armado) avisa('cae armado', p, caido);
+    if (!armado && !p.clerk && byPlayer) dropMoney(p.x + 1, p.z, p.thug ? 60 : rand(8, 45) | 0);
     if (byPlayer && !p.thug) crime(p.cop || p.agente ? 18 : 13); if (!p.thug && !p.cop) avisa('cae', p, !!byPlayer, imp);
   } else if (byPlayer && !p.cop && !p.thug) { genio(p); if (melee_(S.weapon) && !P.car && !p.clerk && Math.random() < .3 - GENIO[p.gen].f * .5) pelear(p); else { p.act = null; p.flee = 6; if (!p.clerk) dice(p, 'huye', 'miedo'); } p.scared = true; crime(4); avisa('suceso', 'pelea', p.x, p.z, { victima: p }); }
 }

@@ -10,14 +10,14 @@ import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
 import { abre, cierra } from '../vehiculos/puertas.js';
 import { vira } from '../vehiculos/dinamica.js';
-import { blockedLine, collide, pisoDe } from '../motor/colisiones.js';
-import { tracer } from '../motor/efectos.js';
+import { blockedLine, collide } from '../motor/colisiones.js';
 import { removeCar, spawnCar } from '../vehiculos/vehiculos.js';
 import { laneAt } from '../vehiculos/trafico.js';
-import { damageCar } from '../vehiculos/danos.js';
-import { makeNPC, placeNPC, shotImp, walkTo } from '../personajes/peatones.js';
+import { makeNPC, placeNPC, walkTo } from '../personajes/peatones.js';
 import { busted } from './jugador.js';
+import { DET, alto, daElAlto } from './detencion.js';
 import { caida } from '../personajes/caida.js';
+import { bala, tirotea } from '../personajes/cobertura.js';
 import { sinEquilibrio } from '../personajes/equilibrio.js';
 import { rob } from './robos.js';
 import { muzzle, weaponModel } from './armas.js';
@@ -43,7 +43,7 @@ function clearWanted() {
   Snd.siren(0);
 }
 function makeCop(x, z, car) {
-  const k = makeNPC(x, z, '#1c2f66', '#111'); k.cop = true; k.hp = 80; k.car = car; k.hold = 0; k.pull = 0;
+  const k = makeNPC(x, z, '#1c2f66', '#111'); k.cop = true; k.hp = 80; k.car = car; k.pull = 0;
   const g = weaponModel('pistola'); g.scale.setScalar(.72); k.mesh.userData.hand.add(g); cops.push(k); return k;
 }
 // los agentes bajan por los lados del coche patrulla
@@ -60,7 +60,7 @@ function dragOut(k) {
   const d = dist(k, c) || 1; P.x = c.x + (k.x - c.x) / d * 2.5; P.z = c.z + (k.z - c.z) / d * 2.5; collide(P, .55, 0);
   P.a = Math.atan2(c.x - P.x, c.z - P.z); P.stun = 1.1; Snd.punch(); hurt(4);
   k.x += (k.x - c.x) / d * 1.1; k.z += (k.z - c.z) / d * 1.1;
-  for (const o of cops) { o.pull = 0; o.hold = -1.3; o.cool = Math.max(o.cool, 1.4); }
+  for (const o of cops) { o.pull = 0; o.cool = Math.max(o.cool, 1.4); }
   if (!P.dead) toast('¡Te han sacado del vehículo!\n¡Corre!');
 }
 function updatePolice(dt) {
@@ -121,10 +121,12 @@ function updatePolice(dt) {
     if (k.wait > 0) { k.wait -= dt; k.mesh.visible = k.wait <= 0; continue; }
     const same = (k.room || null) === (P.inside || null), aimAt = same ? P : W, d = dist(k, aimAt); nearest = Math.min(nearest, k.room ? 3 : d);
     if (d > (k.soldier ? 130 : 90)) { if (k.soldier) { cops.splice(cops.indexOf(k), 1); continue; } scene.remove(k.mesh); cops.splice(cops.indexOf(k), 1); continue; }
+    if (P.dead) { k.speed = 0; k.aim = P.arrest && k !== DET.agente; k.pose = P.arrest ? k === DET.agente ? 'esposa' : 'apunta' : 'alerta'; placeNPC(k, dt); continue; }
     const see = same && d < 45 && !blockedLine(k, P); if (see || (P.inside && !home && d < 30)) seen = true;
-    if (pc && pc.t.big && same && d < 14) { walkTo(k, k.x * 2 - P.x, k.z * 2 - P.z, 6, dt); collide(k, .5, 0); k.aim = false; placeNPC(k, dt); continue; }      // nadie se pone delante de un tanque
+    if (pc && pc.t.big && same && d < 14) { walkTo(k, k.x * 2 - P.x, k.z * 2 - P.z, 6, dt); collide(k, .5, 0); k.aim = false; k.pose = k.cob = null; placeNPC(k, dt); continue; }      // nadie se pone delante de un tanque
     const grab = same && pc && stopped && d < 30, back = pc && !stopped && d > 18;
-    k.aim = see && !P.dead && wanted > 1 && d < 25 && !(grab && d < 5) && P.y < 40; k.speed = 0;
+    const da = same && see && d < 30 && alto(k), tira = same && !grab && !back && !da && !home && !(k.room && mission && mission.d.bank && d > 20) && (wanted > 1 || T - (P.tiro || -99) < 12); k.speed = 0; k.pose = null;
+    k.aim = see && wanted > 1 && d < 25 && !(grab && d < 5) && P.y < 40; if (!da && !tira) k.cob = null;
     const face = o => { k.a = Math.atan2(o.x - k.x, o.z - k.z); };
     if (back && k.car && cars.includes(k.car) && !k.car.dead && k.car !== pc && k.car.chase && dist(k, k.car) < 45) {   // huyes: vuelven a su coche
       k.aim = false; walkTo(k, k.car.x, k.car.z, 7, dt);
@@ -139,23 +141,14 @@ function updatePolice(dt) {
       k.pull = 0;
       if (home) face(W); else if (d > 2) walkTo(k, W.x, W.z, 5.6, dt);
       else { face(W); k.enter = (k.enter || 0) + dt; if (k.enter > 2.5 && cops.filter(o => o.room).length < 2) { k.enter = 0; k.room = P.inside; k.x = P.inside.ox + rand(-1, 1); k.z = P.inside.oz + P.inside.D / 2 - 1; k.cool = 1.2; } }
-    } else {
-      k.pull = 0;
-      if (d > (wanted > 1 && !P.stun ? (k.room ? 4 : 7) : 1.4) || (d > 1.4 && P.speed < 1)) walkTo(k, P.x, P.z, 5.6, dt); else face(P);
-    }
+    } else if (da) { k.pull = 0; if (daElAlto(k, dt)) { busted(); return; } }
+    else if (tira) { k.pull = 0; tirotea(k, dt, k.soldier ? { arma: 'fusil', dano: 3 + wanted, acierto: .45, rafaga: 3, cada: .35, boca: muzzle } : { arma: 'pistola', dano: 5 + wanted, acierto: .5, rafaga: 2, cada: .6 - wanted * .04, boca: muzzle }); if (P.dead) return; }
+    else { k.pull = 0; k.aim = false; if (d > 5) walkTo(k, P.x, P.z, 5.6, dt); else face(P); }
     if (k.room && k.room.paso) { collide(k, .4, 0, k.room.fijas); k.room.paso(k); }
     else if (k.room) { const r = k.room; k.x = clamp(k.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); k.z = clamp(k.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5); collide(k, .5, 0, r.boxes); }
     else collide(k, .5, 0);
     for (const o of cops) if (o !== k && o.room === k.room) { const e = dist(o, k); if (e < 1 && e > .01) { k.x += (k.x - o.x) / e * (1 - e) * .5; k.z += (k.z - o.z) / e * (1 - e) * .5; } }
-    k.cool -= dt;
-    if (k.aim && k.cool <= 0) {
-      face(P); k.cool = rand(1, 1.9) - wanted * .1; const gk = k.soldier ? 'fusil' : 'pistola'; Snd.shot(gk, d); const kg = k.mesh.userData.hand.children[0];
-      tracer((kg && muzzle(kg, k, gk)) || { x: k.x, y: 1.4 + pisoDe(k.room, k.x, k.z), z: k.z }, { x: P.x + rand(-1, 1), y: P.y + 1.2 + pisoDe(k.room, P.x, P.z), z: P.z + rand(-1, 1) });
-      if (Math.random() < .5) { if (pc && P.car) damageCar(pc, pc.t.big ? 1 : 5); else hurt((k.soldier ? 3 : 5) + wanted, shotImp(k, P, 2.8)); }
-      if (P.dead) return;
-    }
-    if (same && !(k.room && mission && mission.d.bank) && !P.dead && P.y < 2 && d < 1.7 && !P.car && P.speed < 4) { k.hold += dt; if (k.hold > 1.3) { face(P); placeNPC(k, dt); busted(); return; } }
-    else k.hold = Math.min(k.hold, 0);
+    if (grab && !da) { k.cool -= dt; if (k.aim && k.cool <= 0 && T - (P.tiro || -99) < 10) { k.cool = rand(1, 1.9); bala(k, { arma: k.soldier ? 'fusil' : 'pistola', dano: 5 + wanted, acierto: .5, boca: muzzle }); if (P.dead) return; } }
     placeNPC(k, dt);
   }
   cambia.hidden(seen ? 0 : hidden + dt);

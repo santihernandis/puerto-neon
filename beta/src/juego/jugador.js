@@ -20,11 +20,12 @@ import { agacha, remata, sacude, tambaleo } from '../personajes/cuerpo.js';
 import { PED_COLORS, makeNPC } from '../personajes/peatones.js';
 import { clearWanted, makeCop } from './policia.js';
 import { attack, holdWeapon } from './combate.js';
+import { cuerpoRendido, rendicion, sueltaDet } from './detencion.js';
 import { failMission } from './encargos.js';
 import { rumboPalanca } from './camara_sigue.js';
 import { dropRag, rags, startRag } from '../personajes/ragdoll.js';
 import { choqueGente } from '../personajes/equilibrio.js';
-import { handsUp, robbable, startRob } from './robos.js';
+import { robbable, startRob } from './robos.js';
 import { chute, vuela } from './paracaidas.js';
 import { updateHead } from '../personajes/rostro.js';
 import { act, dice, genio, huir, updatePlayerPose } from '../personajes/gestos.js';
@@ -56,7 +57,7 @@ function respawn() {
   if (P.car) { P.car.driver = null; P.car = null; }
   if (P.inside) P.inside = null;
   if (P.rag) { dropRag(rags.indexOf(P.rag)); P.rag = null; }
-  P.arrest = false; dressPlayer(); Snd.music(false);
+  P.arrest = false; sueltaDet(); P.pose = null; dressPlayer(); Snd.music(false);
   const pl = places.find(p => p.id === where);
   P.x = pl.x + pl.nx * 2; P.z = pl.z + pl.nz * 2; P.y = 0; P.a = Math.atan2(pl.nx, pl.nz); cambia.camYaw(P.a); cambia.camPitch(.4);
   S.money = Math.max(0, S.money - cost); S.hp = 100; P.invul = 3; clearWanted(); save();
@@ -113,10 +114,7 @@ function updatePlayer(dt) {
   pressed = { c: input.c, d: input.d, a: input.a };
   if (P.dead) { P.dead -= dt; P.speed = 0;
     if (P.rag) { P.x = (P.rag.p.hL.x + P.rag.p.sR.x) / 2; P.z = (P.rag.p.hL.z + P.rag.p.sR.z) / 2; P.y = Math.max(-.6, P.rag.p.hL.y - .5); cambia.camYaw(camYaw + (dt * .35)); cambia.camPitch(camPitch + ((.62 - camPitch) * dt * 1.5)); }
-    else if (P.arrest) {   // de rodillas y manos a la nuca
-      P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) - .45 * Math.min(1, (3 - P.dead) * 2), P.z); P.mesh.rotation.set(0, P.a, 0, 'YXZ'); holdWeapon(true); animatePerson(P.mesh, 0, 0, false); handsUp(P.mesh, 0);
-      const k = Math.min(1, (3 - P.dead) * 2), u = P.mesh.userData; u.kneeL.rotation.x = u.kneeR.rotation.x = k * 1.5; u.elbL.rotation.x = u.elbR.rotation.x = -1.7 * k;
-    }
+    else if (P.arrest) cuerpoRendido(dt, 12);      // de rodillas y esposado
     if (P.dead <= 0) { P.dead = 0; respawn(); } return; }
   if (P.car) {
     const c = P.car; P.run = false; P.bWas = input.b; P.vx = P.vz = 0;
@@ -135,6 +133,7 @@ function updatePlayer(dt) {
     P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)) + .16 * k, P.z); P.mesh.rotation.set(-Math.PI / 2 * k, P.a, 0, 'YXZ'); animatePerson(P.mesh, 0, 0, false);
     const u = P.mesh.userData; u.legL.rotation.x = -.7 * k; u.kneeL.rotation.x = 1.1 * k; u.armR.rotation.x = -.9 * k; u.elbL.rotation.x = -1.2 * k; return;
   }
+  if (rendicion(dt)) return;
   if (!P.inside && vuela(dt, cEdge)) { updateHead(P.mesh, 2, 'miedo', null, dt); holdWeapon(true); if (P.gun) P.gun.visible = false; return; }
   if (P.gun) P.gun.visible = true;
   const swim = !P.inside && enMar(P.x, P.z), x0 = P.x, z0 = P.z;
