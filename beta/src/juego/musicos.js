@@ -1,5 +1,6 @@
 /* Músicos: pocas figuras repetidas muchas veces, cada una con su postura. Los brazos van a donde está el instrumento, y arcos, varas y baquetas siguen la música. */
 import { Batch, M, gfx, skinMat, std } from '../motor/gfx.js';
+import { piezasDe } from '../personajes/figura.js';
 import { makePerson } from '../personajes/persona.js';
 import { NPC_N } from '../personajes/rostro.js';
 import { suenaEn, varaDe } from './conserva_musica.js';
@@ -65,7 +66,7 @@ class Conjunto {
     this.pieza = pieza; this.gente = lista; const nm = Math.min(gfx.low ? 6 : 8, lista.length), cuenta = Array(nm).fill(0); this.mod = []; this.inst = {}; this.mov = {};
     lista.forEach((p, i) => { p.k = i * 5 % nm; p.j = cuenta[p.k]++; p.f = i * 1.7; p.b = 0; });
     const pone = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(m); return m; };
-    for (let k = 0; k < nm; k++) { const q = makePerson(...ROPA_M[k], null, { v: (k * 7 + 3) % NPC_N }), p = []; q.traverse(o => { if (o.isMesh && o.geometry.attributes.color) p.push(o); }); this.mod.push({ q, u: q.userData, p, im: p.map(o => pone(suelda(lista.length > 9 && gfx.quality !== 'alta' ? aligera(o.geometry, .024, o.parent === q.userData.head || o.parent === q.userData.neck) : o.geometry), skinMat, cuenta[k])) }); }
+    for (let k = 0; k < nm; k++) { const q = makePerson(...ROPA_M[k], null, { v: (k * 7 + 3) % NPC_N }), p = piezasDe(q.userData.piel).map(([geometry, parent]) => ({ geometry, parent, get matrixWorld() { return parent.matrixWorld; } })); q.userData.neck.traverse(o => { if (o.isMesh) p.push(o); }); this.mod.push({ q, u: q.userData, p, im: p.map(o => pone(suelda(lista.length > 9 && gfx.quality !== 'alta' ? aligera(o.geometry, .024, o.parent === q.userData.head || o.parent === q.userData.neck) : o.geometry), skinMat, cuenta[k])) }); }
     const brillo = M(std({ vertexColors: true, roughness: .34, metalness: .12 }, .9)), geo = f => { const b = new Batch(); f(b); return b.p.length ? b.geo() : null; };
     const grupo = (donde, clave, f) => { const l = lista.filter(p => clave(p)), por = {}; for (const p of l) { const c = clave(p); (por[c] = por[c] || []).push(p); } for (const c in por) { const q = geo(f(c)); if (!q) continue; const doble = c === 'maza' ? 2 : 1; donde[c] = pone(q, brillo, por[c].length * doble); por[c].forEach((p, i) => p['n' + (donde === this.inst ? 'i' : 'm')] = i); } };
     grupo(this.inst, p => p.inst, c => INST[c].f); grupo(this.mov, p => { const I = INST[p.inst]; return I.arco ? 'arco' : I.vara ? 'vara' : I.maza ? 'maza' : I.dir && !I.manos ? 'batuta' : ''; }, c => mueve[c]);

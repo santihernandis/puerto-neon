@@ -21,7 +21,7 @@ const PART = { sL: 1, sR: 1, hd: 1.15, eL: .9, eR: .9, wL: .8, wR: .8, hL: .5, h
 /* imp: {x, y, z, kind}; kind: 'shot' empuja el torso, 'car' barre las piernas, 'blast' lanza todo el cuerpo */
 function startRag(mesh, imp, opt) {
   const u = mesh.userData, p = {}, k = imp.kind || 'shot', o = opt || {};
-  u.torso.rotation.set(0, 0, 0); u.torso.position.set(0, 0, 0); for (const [b, l] of [[u.armL, -1], [u.armR, 1]]) b.position.set(l * u.hombro, 1.55, 0); mesh.updateMatrixWorld(true);
+  u.torso.rotation.set(0, 0, 0); u.pelvis.position.set(0, 0, 0); u.pieL.rotation.x = u.pieR.rotation.x = .3; for (const [b, l] of [[u.legL, -1], [u.legR, 1]]) b.position.set(l * .098, .96, 0); u.torso.position.set(0, 0, 0); for (const [b, l] of [[u.armL, -1], [u.armR, 1]]) b.position.set(l * u.hombro, 1.55, 0); mesh.updateMatrixWorld(true);
   const w = (g, x, y, z) => g.localToWorld(new THREE.Vector3(x, y, z));
   p.sL = w(u.armL, 0, 0, 0); p.sR = w(u.armR, 0, 0, 0); p.hL = w(u.legL, 0, 0, 0); p.hR = w(u.legR, 0, 0, 0); p.hd = w(mesh, 0, 1.9, 0);
   p.eL = w(u.elbL, 0, 0, 0); p.eR = w(u.elbR, 0, 0, 0); p.wL = w(u.elbL, 0, -.32, 0); p.wR = w(u.elbR, 0, -.32, 0);
