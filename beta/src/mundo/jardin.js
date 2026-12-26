@@ -3,9 +3,9 @@ import { escucha } from '../nucleo/eventos.js';
 import { Batch, M, canvasTex, gfx, lowSeg, seeded, skyU, std, waterNormal } from '../motor/gfx.js';
 import { lampSpots } from '../motor/luces.js';
 const HIERRO_V = '#1f3b33', HIERRO_O = '#1c2422', ORO = '#c9a045', CALIZA = '#c4b79c', CALIZA2 = '#a99b80', BRONCE_F = '#55705c', MADERA_B = ['#8a5a36', '#7b4f30'];
-const CONTORNO = { x0: 300.6, x1: 387.4, z0: -83.4, z1: 201.4 };
+const CONTORNO = { x0: 278.8, x1: 409.2, z0: -154.4, z1: 272.6 };
 // huecos de la verja: lado, centro y media anchura; g: puerta grande
-const PUERTASJ = [{ l: 'n', c: 344, m: 4.6, g: 1 }, { l: 's', c: 344, m: 4.6, g: 1 }, ...[-45, 3, 62.5, 178.5].map(c => ({ l: 'o', c, m: 3.2 })), ...[-45, 3, 62.5, 123, 178.5].map(c => ({ l: 'e', c, m: 3.2 }))];
+const PUERTASJ = [{ l: 'n', c: 295, m: 4.6, g: 1 }, { l: 'n', c: 395, m: 4.6, g: 1 }, { l: 's', c: 300, m: 4.6, g: 1 }, { l: 's', c: 390, m: 4.6, g: 1 }, ...[-45, 3, 62.5, 178.5].map(c => ({ l: 'o', c, m: 3.2 })), ...[-45, 3, 62.5, 123, 178.5].map(c => ({ l: 'e', c, m: 3.2 }))];
 const FUENTE = { x: 344, z: -63 }, DANZA = { x: 344, z: 153 }, TEMPLETE = { x: 328.5, z: 190.5, r: 3.7 }, PICNIC = { x: 328.5, z: 15.2 };
 const QUIOSCOS = [{ x: 337, z: -53.4, a: 0, n: 1, nombre: 'Horchata y limón', cosa: 'una horchata bien fría' }, { x: 354, z: 9.4, a: Math.PI, n: 2, nombre: 'Helados', cosa: 'un helado de turrón' }, { x: 382.6, z: 172.4, a: 0, n: 3, nombre: 'Barquillos', cosa: 'un cucurucho de barquillos' }];
 const FUENTECILLAS = [[339.4, -50.5, 1.57], [311, 70, 1.57], [377, 112, -1.57], [339.6, 184, 1.57]];
@@ -23,7 +23,9 @@ FAROLAS.push([339.5, 12.3], [348.5, 31.3], [339.5, 50.3], [336, 67], [352, 67], 
 // lo que ocupa cada pieza, para que no se plante un árbol encima: [x, z, _, radio]
 const ocupado = () => [...BANCOS.map(b => [b[0], b[1], 0, 1.7]), ...FAROLAS.map(f => [f[0], f[1], 0, 1.3]), [FUENTE.x, FUENTE.z, 0, 8.4], [TEMPLETE.x, TEMPLETE.z, 0, 6.6], [PICNIC.x, PICNIC.z, 0, 2.6], ...QUIOSCOS.map(q => [q.x, q.z, 0, 4.4]), ...FUENTECILLAS.map(f => [f[0], f[1], 0, 1.5])];
 // paseos cortos que unen cada puerta con los de dentro
-const accesos = () => PUERTASJ.filter(p => !p.g && p.c < 170).map(p => p.l === 'o' ? [300, 312, p.c - 2.5, p.c + 2.5] : [376, 388, p.c - 2.5, p.c + 2.5]);
+const accesos = () => PUERTASJ.filter(p => !p.g && p.c < 170).map(p => p.l === 'o' ? [CONTORNO.x0 - .8, 312, p.c - 2.5, p.c + 2.5] : [376, CONTORNO.x1 + .8, p.c - 2.5, p.c + 2.5]);
+
+const antePuerta = (x, z) => PUERTASJ.some(p => { const h = p.l === 'o' || p.l === 'e', b = h ? CONTORNO[p.l === 'o' ? 'x0' : 'x1'] : CONTORNO[p.l === 'n' ? 'z0' : 'z1']; return Math.abs((h ? x : z) - b) < 5 && Math.abs((h ? z : x) - p.c) < p.m + 1.6; });
 
 /* ---------- herramientas ---------- */
 const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -168,11 +170,11 @@ escucha('luces', cam => { const c = cam.position; for (const [m, p, d] of LEJANO
 
 function amueblaRetiro(city, addSolid, suelo, piedra) {
   const B = { pi: new Batch(), hi: new Batch(), re: new Batch(), ro: new Batch(), ag: new Batch() };
-  verja(B, addSolid); for (const p of accesos()) suelo.franja(...p); suelo.disc(FUENTE.x, FUENTE.z, 0, 8.2); suelo.disc(DANZA.x, DANZA.z, 0, 6.4); suelo.disc(TEMPLETE.x, TEMPLETE.z, 0, 6.4); suelo.franja(TEMPLETE.x - 1.3, TEMPLETE.x + 1.3, 180, TEMPLETE.z); suelo.franja(TEMPLETE.x, 342, TEMPLETE.z - 1.2, TEMPLETE.z + 1.2); for (const q of QUIOSCOS) suelo.disc(q.x, q.z, 0, 4.2);
+  verja(B, addSolid); for (const p of accesos()) suelo.franja(...p); suelo.disc(FUENTE.x, FUENTE.z, 0, 8.2); suelo.disc(DANZA.x, DANZA.z, 0, 6.4); suelo.disc(TEMPLETE.x, TEMPLETE.z, 0, 6.4); suelo.franja(TEMPLETE.x - 1.3, TEMPLETE.x + 1.3, 180, TEMPLETE.z); suelo.franja(TEMPLETE.x, 342, TEMPLETE.z - 1.2, TEMPLETE.z + 1.2); suelo.franja(CONTORNO.x0 - .8, 300, 176, 181); suelo.franja(388, CONTORNO.x1 + .8, 176, 181); for (const q of QUIOSCOS) suelo.disc(q.x, q.z, 0, 4.2);
   LEJANOS.length = 0; for (const b of BANCOS) banco(B, ...b, addSolid); for (const f of FAROLAS) farolaParque(B, ...f, addSolid); for (const f of FUENTECILLAS) fuentecilla(B, ...f, addSolid); for (const q of QUIOSCOS) quiosco(B, q, addSolid); templete(B, addSolid); fuenteNorte(B, city, addSolid); fuenteDanza(B, city, addSolid);
   const pon = (b, m, sombra, orden, lejos, lado, ve) => { const g = b.chunks(m, sombra, orden, lado); for (const c of g.children) { c.userData.reflejo = lejos; if (ve) { c.geometry.computeBoundingSphere(); LEJANOS.push([c, c.geometry.boundingSphere.center, ve + c.geometry.boundingSphere.radius]); } } city.add(g); }, v = gfx.low ? 48 : 90;
   pon(B.pi, M(std({ map: piedra, vertexColors: true, roughness: .9 }, .5)), true, 0, 40); pon(B.hi, M(std({ vertexColors: true, roughness: .5, metalness: .25, side: THREE.DoubleSide }, .9)), true, 0, 40, 44, v);
   pon(B.re, new THREE.MeshLambertMaterial({ map: laminaVerja(), vertexColors: true, transparent: true, alphaTest: .06, depthWrite: false, side: THREE.DoubleSide }), false, 2, 30); pon(B.ro, new THREE.MeshLambertMaterial({ map: laminaRotulos(), vertexColors: true }), false, 0, 1, 44, v); pon(B.ag, aguaMat(), false, 2, 1, 44, v);
 }
 
-export { BANCOS, CONTORNO, DANZA, FUENTE, PICNIC, QUIOSCOS, TEMPLETE, accesos, amueblaRetiro, chorros, en, ocupado, pilon };
+export { BANCOS, CONTORNO, DANZA, FUENTE, PICNIC, QUIOSCOS, TEMPLETE, accesos, amueblaRetiro, antePuerta, chorros, en, ocupado, pilon };

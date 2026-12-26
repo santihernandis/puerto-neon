@@ -6,6 +6,7 @@ import { OUTFITS } from '../contenido/ropa.js';
 import { CAR_TYPES, PAINT } from '../contenido/vehiculos.js';
 import { LOOT, TRAINS } from '../contenido/locales.js';
 import { CARTAS } from '../contenido/cartas.js';
+import { PKG_SPOTS } from '../contenido/coleccion.js';
 import { P, S, T, armed, wanted } from '../nucleo/estado.js';
 import { paint } from '../motor/gfx.js';
 import { Snd } from '../motor/audio.js';
@@ -69,7 +70,7 @@ const TIENDAS = {
     return { text, items };
   },
   casa(pl, openShop, item) {
-    const text = `Hogar, dulce hogar.\nGatos: ${S.packages.length}/10 · Misiones: ${Math.min(S.mission, MISSIONS.length)}/${MISSIONS.length} · Negocios: ${S.deals.length}/${DEALS.length} · Carreras de taxi: ${S.jobs}` + (S.raceBest ? `\nRécord de carrera: ${S.raceBest.toFixed(1)} s` : '');
+    const text = `Hogar, dulce hogar.\nGatos: ${S.packages.length}/${PKG_SPOTS.length} · Misiones: ${Math.min(S.mission, MISSIONS.length)}/${MISSIONS.length} · Negocios: ${S.deals.length}/${DEALS.length} · Carreras de taxi: ${S.jobs}` + (S.raceBest ? `\nRécord de carrera: ${S.raceBest.toFixed(1)} s` : '');
     const items = [{ t: '🛌 Dormir (guarda y cura)', f: () => { S.time = (S.time + 8) % 24; S.hp = 100; clearWanted(); save(); openShop(pl, 'Partida guardada. Han pasado 8 horas.'); } },
       { t: '👕 Cambiar de ropa', f: () => { S.outfit = S.outfits[(S.outfits.indexOf(S.outfit) + 1) % S.outfits.length]; dressPlayer(); openShop(pl, OUTFITS[S.outfit].name); } }];
     return { text, items };
