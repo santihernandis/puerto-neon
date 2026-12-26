@@ -7,6 +7,7 @@ import { camera } from '../motor/escena.js';
 import { alturaDe } from '../motor/relieve.js';
 import { bx } from '../motor/gfx.js';
 import { barrioAt } from '../mundo/madrid.js';
+import { mismaPlanta } from './pisos.js';
 import { walkTo } from './peatones.js';
 import { guia, motivoDe, tapado } from './vida_calle.js';
 /* ---------- posturas: giros de cada articulación [x, z]; se mezclan con suavidad sobre la animación base ---------- */
@@ -87,7 +88,7 @@ function pelear(p) { if (p.agente) { dice(p, 'encara', 'ira'); return crime(12);
 const NAMES = [['Paco', 'Manolo', 'Iker', 'Adrián', 'Omar', 'Luis', 'Fermín', 'Chen', 'Mateo', 'Yeray'], ['Carmen', 'Pilar', 'Noa', 'Fátima', 'Rocío', 'Inés', 'Lola', 'Wei', 'Marta', 'Abril']];
 const HELLO = ['¡Buenas!', '¿Qué pasa, majo?', 'Hombre, por fin alguien que saluda.', 'Hola, hola. Con prisa, pero hola.', '¿Nos conocemos?', 'De Madrid al cielo, y yo aquí en la acera.'];
 function persona(p) { if (!p.who) { const w = p.mesh.userData.woman ? 1 : 0; const o = HABITANTES[p.oficio || pick(Object.keys(HABITANTES).filter(k => !HABITANTES[k].agente))]; p.who = { name: pick(NAMES[w]), job: [o.nombre[w], o.di], mood: (Math.random() * 3 | 0) - 1 }; } return p.who; }
-function nearPed() { if (P.car || (P.inside && !P.inside.gente) || P.y > 1) return null; let b = null, d = 2.3; for (const p of peds) if (!p.thug && !(p.flee > 0) && !p.boss && !p.fijo && !(p.act && /huye|cubre|llama/.test(p.act.k))) { const k = dist(p, P); if (k < d) { d = k; b = p; } } return b; }
+function nearPed() { if (P.car || (P.inside && !P.inside.gente) || P.air || P.y > (P.suelo || 0) + 1) return null; let b = null, d = 2.3; for (const p of peds) if (mismaPlanta(p, P) && !p.thug && !(p.flee > 0) && !p.boss && !p.fijo && !(p.act && /huye|cubre|llama/.test(p.act.k))) { const k = dist(p, P); if (k < d) { d = k; b = p; } } return b; }
 
 function hablar(p) {
   const w = persona(p), g = genio(p); P.trato = p; gesto('habla', 1.6); bubble(YO, pick(DICE.tu), 'yo'); P.aimT = 0;

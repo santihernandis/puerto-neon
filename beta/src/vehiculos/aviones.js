@@ -3,9 +3,10 @@ import { angDiff, clamp, rand } from '../nucleo/utiles.js';
 import { input } from '../nucleo/estado.js';
 import { WORLD } from '../mundo/madrid.js';
 import { enMar } from '../mundo/relieve.js';
+import { soporte } from '../motor/colisiones.js';
 function drivePlane(c, dt) {
   const t = c.t, m = c.mesh; c.pitch = c.pitch || 0; c.roll = c.roll || 0;
-  const gas = input.a, brake = input.b, air = c.y > .3;
+  const gas = input.a, brake = input.b, piso = soporte(c.x, c.z, c.y, .9), air = c.y > piso + .3;
   c.v += (gas ? t.acc : brake ? -(air ? t.acc * .8 : 26) : air ? -1.5 : -c.v * .5) * dt; c.v = clamp(c.v, air ? 0 : -4, t.max * (c.burn ? .6 : 1));
   const lift = clamp((c.v - t.vmin * .6) / (t.vmin * .4), 0, 1);
   if (air) {
@@ -16,9 +17,9 @@ function drivePlane(c, dt) {
   // al llegar al borde del mapa, el avión vira hacia el centro
   if (air && (c.x < WORLD.x0 + 30 || c.x > WORLD.x1 - 30 || c.z < WORLD.z0 + 30 || c.z > WORLD.z1 - 40)) c.a += clamp(angDiff(Math.atan2(-70 - c.x, 10 - c.z), c.a), -1, 1) * 2.4 * dt;
   const py = c.y; c.y += Math.sin(c.pitch) * c.v * dt - (1 - lift) * (air ? 9 : 0) * dt; c.vy = (c.y - py) / dt;
-  if (!air && c.pitch < .02) c.y = 0;
-  if (c.y > 170) c.y = 170;
-  if (c.y <= 0) { c.y = 0; if (air) { if (enMar(c.x, c.z) || c.vy < -11 || Math.abs(c.roll) > .7) { wreck(c); return; } c.pitch = 0; } }
+  if (!air && c.pitch < .02) c.y = piso;
+  if (c.y > 330) c.y = 330;
+  if (c.y <= piso) { c.y = piso; if (air) { if (!piso && enMar(c.x, c.z) || c.vy < -11 || Math.abs(c.roll) > .7) { wreck(c); return; } c.pitch = 0; } }
   m.rotation.x = -c.pitch; m.rotation.z = c.roll * .9; if (m.userData.rotor) m.userData.rotor.rotation.z += (6 + c.v) * dt;
   if (m.userData.burner) { m.userData.burner.visible = gas; m.userData.burner.scale.z = rand(.85, 1.1); }
 }

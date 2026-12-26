@@ -16,6 +16,7 @@ import { collide, pisoDe } from '../motor/colisiones.js';
 import { particle } from '../motor/efectos.js';
 import { escondido } from '../motor/oclusion.js';
 import { remata, sacude, tambaleo } from './cuerpo.js';
+import { altoPiso, mismaPlanta, pisaPlanta } from './pisos.js';
 import { startRag } from './ragdoll.js';
 import { caida, sueltaCaida } from './caida.js';
 import { tirotea } from './cobertura.js';
@@ -61,8 +62,8 @@ function walkTo(p, tx, tz, sp, dt) {
   p.x += Math.sin(h) * v * dt; p.z += Math.cos(h) * v * dt;
 }
 function placeNPC(p, dt) {
-  const vis = p.mesh.visible = dist(p, P) < Q().pfar + 35 && !(!p.room && escondido(p.x, alturaDe(p.x, p.z), p.z, 1.5, 3)); if (!vis) return;
-  p.mesh.position.set(p.x, p.room ? pisoDe(p.room, p.x, p.z) : groundH(p.x, p.z), p.z); p.mesh.rotation.set(0, p.a, 0, 'YXZ');
+  const vis = p.mesh.visible = dist(p, P) < Q().pfar + 35 && !(!p.room && escondido(p.x, alturaDe(p.x, p.z) + altoPiso(p), p.z, 1.5, 3)); if (!vis) return;
+  p.mesh.position.set(p.x, p.room ? pisoDe(p.room, p.x, p.z) : groundH(p.x, p.z) + altoPiso(p), p.z); p.mesh.rotation.set(0, p.a, 0, 'YXZ');
   const tr = tambaleo(p, dt || 0); if (tr) p.mesh.position.x = p.x, p.mesh.position.z = p.z; if (p.hitT > 0) p.hitT -= dt || 0; if (p.golpeo > 0) p.golpeo -= dt || 0; if (p.kick) p.kick = p.mesh.kick = Math.max(0, p.kick - (dt || 0) * 2.6);
   animatePerson(p.mesh, T + p.phase, Math.max(p.speed, tr * 1.3), p.aim); applyPose(p.mesh, p, dt || 0); updateHead(p.mesh, dist(p, P), p.aim || p.thug || p.pose === 'encara' || p.pose === 'molesto' ? 'enfado' : p.pose === 'risa' || p.pose === 'habla' ? 'alegre' : p.pose === 'huye' || p.pose === 'manos' || p.pose === 'miedo' || p.pose === 'cartera' || p.flee > 0 || p.scared || p.hitT > 0 ? 'miedo' : 'neutro', p.flee > 0 ? null : p.mirada ? p.mirada : P, dt); remata(p.mesh, dt || 0, p, p.aim);
 }
@@ -80,16 +81,17 @@ function updatePeds(dt) {
         else { p.speed = 0; p.a = Math.atan2(P.x - p.x, P.z - p.z); p.cool -= dt; if (p.cool <= 0 && !P.car) { p.cool = 1.1; p.golpeo = p.golpeoT = .42; p.puño = !p.puño; hurt(p.riña ? 6 : 9, shotImp(p, P, 2.6)); Snd.punch(); } }
       } else p.speed = 0;
     } else if (!p.room && !p.thug && esquiva(p, dt)) { if (p.act && /mira|graba|charla|senala/.test(p.act.k)) p.act = null;
-    } else if (p.act) { updateAct(p, dt); if (!peds.includes(p)) continue;
+    } else if (p.act && mismaPlanta(p, P)) { updateAct(p, dt); if (!peds.includes(p)) continue;
     } else if (p.flee > 0) {
       p.flee -= dt; p.pose = 'huye'; escapa(p, P, p.hp < 35 ? 3 : 6.4, dt);
-    } else if (p.hold > 0) { p.speed = 0; }
+    } else if (p.guion) p.guion(p, dt);
+    else if (p.hold > 0) { p.speed = 0; }
     else if (p.room) p.room.viajero(p, dt);
     else if (p.loop) {      // recorrido fijo: gente de misiones, del parque o de una escena
       const t = p.loop[p.k], d = Math.hypot(t.x - p.x, t.z - p.z); if (p.loop.length === 1 && d < .4) p.speed = 0;
       else { guia(p, t.x, t.z, p.walk, dt); if (d < .8 && p.loop.length > 1 || p.atasco > 4) { p.k = (p.k + 1) % p.loop.length; p.atasco = 0; } }
     } else { if (!p.vida) nace(p, eligeOficio(), null); if (vive(p, dt) === 'fuera') { scene.remove(p.mesh); peds.splice(i, 1); continue; } }
-    if (p.room) p.room.paso(p); else collide(p, .5, 0); if (!p.room && isWater(p.x, p.z)) { p.x = x0; p.z = z0; p.sonda = 0; } separa(p, dt);
+    if (p.room) p.room.paso(p); else { collide(p, .5, altoPiso(p)); pisaPlanta(p); } if (!p.room && isWater(p.x, p.z)) { p.x = x0; p.z = z0; p.sonda = 0; } separa(p, dt);
     placeNPC(p, dt);
   }
   atiende(dt); if ((turno -= dt) <= 0) { turno = 1.5; corrillos(); }
@@ -102,11 +104,11 @@ function knock(p, dmg, byPlayer, imp) {
   if (p.remote) { if (byPlayer && !(p.bump > 0)) { if (imp && imp.kind === 'car') p.bump = .7; netHit(p, dmg, imp); } return; }
   if (p.down) return; if (p.caido) { if (p.hp > dmg) dmg = Math.min(dmg, p.hp); else sueltaCaida(p); }
   p.hp -= dmg; p.hitT = .4; imp = imp || { x: 0, y: 0, z: 0, kind: 'shot' }; if (p.hp > 0 && p.mesh) sacude(p.mesh, imp);
-  if (imp.kind !== 'blast') for (let i = 0; i < 5; i++) particle(p.x, 1.35 + pisoDe(p.room, p.x, p.z), p.z, '#5e0a0a', rand(.05, .11), imp.x * .3 + rand(-1, 1), rand(0, 1.6), imp.z * .3 + rand(-1, 1), rand(.25, .5), 9);
+  if (imp.kind !== 'blast') for (let i = 0; i < 5; i++) particle(p.x, 1.35 + altoPiso(p) + pisoDe(p.room, p.x, p.z), p.z, '#5e0a0a', rand(.05, .11), imp.x * .3 + rand(-1, 1), rand(0, 1.6), imp.z * .3 + rand(-1, 1), rand(.25, .5), 9);
   if (p.hp <= 0) {
     p.down = T || .01; p.aim = false;
     // el cuerpo pasa a la física y deja de ser peatón, policía o dependiente
-    const caido = startRag(p.mesh, imp, { vx: Math.sin(p.a) * p.speed || 0, vz: Math.cos(p.a) * p.speed || 0, room: p.room });
+    const caido = startRag(p.mesh, imp, { vx: Math.sin(p.a) * p.speed || 0, vz: Math.cos(p.a) * p.speed || 0, room: p.room, y: altoPiso(p) });
     for (const l of [peds, cops]) if (l.includes(p)) l.splice(l.indexOf(p), 1);
     const armado = p.cop || p.agente || p.thug && p.gun; if (armado) avisa('cae armado', p, caido);
     if (!armado && !p.clerk && byPlayer) dropMoney(p.x + 1, p.z, p.thug ? 60 : rand(8, 45) | 0);

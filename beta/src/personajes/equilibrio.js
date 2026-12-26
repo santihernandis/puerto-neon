@@ -7,6 +7,7 @@ import { groundH } from '../mundo/world.js';
 import { animatePerson, desdeCadera } from './persona.js';
 import { Snd } from '../motor/audio.js';
 import { collide } from '../motor/colisiones.js';
+import { altoPiso, mismaPlanta, pisaPlanta } from './pisos.js';
 import { placeNPC } from './peatones.js';
 import { caida, derriba } from './caida.js';
 import { updateHead } from './rostro.js';
@@ -22,7 +23,7 @@ function aspas(m, d, a) {
 function traspie(n, f, escala, luego) { return { t: 0, dur: .55 + clamp(f - 6.5, 0, 7) * .13, vx: n.x * f * escala, vz: n.z * f * escala, luego }; }
 // un peatón sin equilibrio: se llama cada fotograma hasta que lo recupera
 function sinEquilibrio(p, dt) {
-  const d = p.deseq; if (!d) return false; d.t += dt; const q = Math.exp(-2.4 * dt); d.vx *= q; d.vz *= q; p.x += d.vx * dt; p.z += d.vz * dt; if (!p.room) collide(p, .45, 0); p.speed = Math.max(1.5, Math.hypot(d.vx, d.vz)); p.pose = null; placeNPC(p, dt); aspas(p.mesh, d, p.a);
+  const d = p.deseq; if (!d) return false; d.t += dt; const q = Math.exp(-2.4 * dt); d.vx *= q; d.vz *= q; p.x += d.vx * dt; p.z += d.vz * dt; if (!p.room) { collide(p, .45, altoPiso(p)); pisaPlanta(p); } p.speed = Math.max(1.5, Math.hypot(d.vx, d.vz)); p.pose = null; placeNPC(p, dt); aspas(p.mesh, d, p.a);
   if (d.t >= d.dur) { p.deseq = null; p.speed = 0; p.mesh.rotation.z = 0; if (d.luego) d.luego(p); } return true;
 }
 // cómo se lo toma quien ha chocado contigo
@@ -37,15 +38,15 @@ function tropiezaJugador(n, f) {
   const d = traspie(n, f, .22); d.vx += (P.vx || 0) * .35; d.vz += (P.vz || 0) * .35;
   P.ocio = dt => {
     d.t += dt; const q = Math.exp(-2.8 * dt); d.vx *= q; d.vz *= q; P.x += d.vx * dt; P.z += d.vz * dt; collide(P, .45, P.y); const v = Math.hypot(d.vx, d.vz), m = P.mesh; P.speed = v; P.vx = d.vx; P.vz = d.vz;
-    m.visible = true; m.position.set(P.x, groundH(P.x, P.z), P.z); m.rotation.set(0, P.a, 0, 'YXZ'); animatePerson(m, T, Math.max(1.5, v), false); aspas(m, d, P.a);
+    m.visible = true; m.position.set(P.x, groundH(P.x, P.z) + P.y, P.z); m.rotation.set(0, P.a, 0, 'YXZ'); animatePerson(m, T, Math.max(1.5, v), false); aspas(m, d, P.a);
     if (d.t < d.dur && !P.dead) return true; m.rotation.z = 0; return false;
   };
 }
 // el jugador, a pie, contra quien tenga delante
 function choqueGente() {
-  if (P.car || P.y > .5 || P.ocio || P.stun > 0 || P.dead) return;
+  if (P.car || P.y > (P.suelo || 0) + .5 || P.ocio || P.stun > 0 || P.dead) return;
   for (const l of [peds, cops]) for (const o of l) {
-    if (o.down || o.caido || o.deseq || o.remote || o.boss || o.fijo || o.thug || (o.room || null) !== (P.inside || null)) continue; const d = dist(o, P); if (d > .85 || d < .01) continue;
+    if (!mismaPlanta(o, P) || o.down || o.caido || o.deseq || o.remote || o.boss || o.fijo || o.thug || (o.room || null) !== (P.inside || null)) continue; const d = dist(o, P); if (d > .85 || d < .01) continue;
     const n = { x: (o.x - P.x) / d, z: (o.z - P.z) / d }, mio = (P.vx || 0) * n.x + (P.vz || 0) * n.z, suyo = -(Math.sin(o.a) * (o.speed || 0) * n.x + Math.cos(o.a) * (o.speed || 0) * n.z), f = mio + Math.max(0, suyo);
     if (mio < 4 || f < 7.5 || T - (o.golpazo || -9) < 1.5) continue;      // andando no pasa nada: solo se rozan
     o.golpazo = T; Snd.punch(); o.act = null;

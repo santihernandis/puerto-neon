@@ -14,6 +14,7 @@ import { burst, tracer } from '../motor/efectos.js';
 import { throwRider } from '../vehiculos/vehiculos.js';
 import { damageCar } from '../vehiculos/danos.js';
 import { remata } from '../personajes/cuerpo.js';
+import { mismaPlanta } from '../personajes/pisos.js';
 import { blastImp, knock, shotImp } from '../personajes/peatones.js';
 import { outdoors } from './bucle.js';
 import { parapeto, tapaTiro } from '../personajes/cobertura.js';
@@ -72,7 +73,7 @@ function attack() {
   const targets = P.inside ? clerks.concat(cops, peds).filter(p => p.room === P.inside && !p.down) : outdoors();
   if (w.melee) {
     P.bate = S.weapon === 'bate'; P.golpeo = P.golpeoT = P.bate ? .5 : .36; P.puño = !P.puño; holdWeapon(true); P.saca = 0;
-    const t = targets.find(p => dist(p, P) < w.range && Math.abs(angDiff(Math.atan2(p.x - P.x, p.z - P.z), P.a)) < 1.3);
+    const t = targets.find(p => mismaPlanta(p, P) && dist(p, P) < w.range && Math.abs(angDiff(Math.atan2(p.x - P.x, p.z - P.z), P.a)) < 1.3);
     Snd.punch(); if (t) knock(t, w.dmg, true, shotImp(P, t, S.weapon === 'bate' ? 3.4 : 2.2));
     return;
   }

@@ -127,7 +127,7 @@ const explanadas = () => [...reserved.filter(o => !/retiro|playa|debod|torres/.t
 const roadBoxes = EDGES.filter(e => !e.quiet).map(e => ({ cx: (e.a.x + e.b.x) / 2, cz: (e.a.z + e.b.z) / 2, hw: e.len / 2 + e.hw, hd: e.hw + e.ac, c: e.dx, s: e.dz, e }));
 const rbs = Object.values(NODES).filter(n => n.rb);
 const SPECIAL = SHOPS;
-const METRO = [['Sol', ...alMundo(22, -13)], ['Gran Vía', 'LUI GAL', .3, -1], ['Plaza de España', 'ESP SBG', .22, -1], ['Ópera', 'OPE ORI', .3, -1], ['La Latina', 'LAT PTO', .15, 1], ['Lavapiés', 'LAV ANT', .15, 1], ['Atocha', 'ATO ARG', .25, 1], ['Retiro', 'ALC RNE', .3, 1], ['Colón', 'COL VEL', .25, -1], ['Tribunal', 'TRI QUE', .15, -1], ['Ventas', 'VEL GOY', .5, -1], ['Banco', 'GAL CIB', .25, 1]]
+const METRO = [['Sol', ...alMundo(22, -13)], ['Gran Vía', 'LUI GAL', .3, -1], ['Plaza de España', 'ESP SBG', .22, -1], ['Ópera', 'OPE ORI', .3, -1], ['La Latina', 'LAT PTO', .15, 1], ['Lavapiés', 'LAV ANT', .15, 1], ['Atocha', 'ATO ARG', .25, 1], ['Retiro', 'ALC RNE', .3, 1], ['Colón', 'COL VEL', .25, -1], ['Tribunal', 'TRI QUE', .15, -1], ['Ventas', 'VEL GOY', .5, -1], ['Banco', 'GAL CIB', .25, 1], ['Aeropuerto', -1222, -151]]
   .map(m => typeof m[1] === 'string' ? Object.assign(curbAt(m[1], m[2], m[3], 2.4), { name: m[0] }) : { name: m[0], x: m[1], z: m[2], a: 0 });
 
 /* ---------- construcción ---------- */

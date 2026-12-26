@@ -9,6 +9,7 @@ import { pasoAbierto, pidePaso } from '../mundo/semaforos.js';
 import { places } from '../mundo/world.js';
 import { EDGES, METRO, andaPor, edgePt, isWater } from '../mundo/madrid.js';
 import { inSolid, near } from '../motor/colisiones.js';
+import { mismaPlanta } from './pisos.js';
 import { POSES, bubble } from './gestos.js';
 
 /* ---------- por dónde se puede andar ---------- */
@@ -93,7 +94,7 @@ function guia(p, tx, tz, sp, dt) {
   return d;
 }
 function separa(p, dt) {      // nadie ocupa el sitio de otro
-  if (Math.hypot(p.x - P.x, p.z - P.z) > 60) return; for (const o of peds) { if (o === p || o.room !== p.room) continue; const dx = p.x - o.x, dz = p.z - o.z; if (Math.abs(dx) > .75 || Math.abs(dz) > .75) continue; const d = Math.hypot(dx, dz); if (d > .75) continue; const k = (.75 - d) * Math.min(1, dt * 7), a = d > .01 ? Math.atan2(dx, dz) : p.phase; p.x += Math.sin(a) * k; p.z += Math.cos(a) * k; }
+  if (Math.hypot(p.x - P.x, p.z - P.z) > 60) return; for (const o of peds) { if (o === p || o.room !== p.room || !mismaPlanta(o, p)) continue; const dx = p.x - o.x, dz = p.z - o.z; if (Math.abs(dx) > .75 || Math.abs(dz) > .75) continue; const d = Math.hypot(dx, dz); if (d > .75) continue; const k = (.75 - d) * Math.min(1, dt * 7), a = d > .01 ? Math.atan2(dx, dz) : p.phase; p.x += Math.sin(a) * k; p.z += Math.cos(a) * k; }
 }
 
 /* ---------- apartarse: del coche que viene, siempre que dé tiempo. De quien corre no: el choque se resuelve en equilibrio.js ---------- */

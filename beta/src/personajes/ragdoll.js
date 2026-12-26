@@ -7,7 +7,7 @@ import { groundH } from '../mundo/world.js';
 import { blobGeo } from '../vehiculos/modelos.js';
 import { isWater } from '../mundo/madrid.js';
 import { enMar } from '../mundo/relieve.js';
-import { collide, pisoDe } from '../motor/colisiones.js';
+import { collide, pisoDe, soporte } from '../motor/colisiones.js';
 const rags = [], DOWN = new THREE.Vector3(0, -1, 0);
 const bloodMat = new THREE.MeshBasicMaterial({
   color: lin('#3d0505'), transparent: true, opacity: .82, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
@@ -26,7 +26,7 @@ function startRag(mesh, imp, opt) {
   p.sL = w(u.armL, 0, 0, 0); p.sR = w(u.armR, 0, 0, 0); p.hL = w(u.legL, 0, 0, 0); p.hR = w(u.legR, 0, 0, 0); p.hd = w(mesh, 0, 1.9, 0);
   p.eL = w(u.elbL, 0, 0, 0); p.eR = w(u.elbR, 0, 0, 0); p.wL = w(u.elbL, 0, -.32, 0); p.wR = w(u.elbR, 0, -.32, 0);
   p.kL = w(u.kneeL, 0, 0, 0); p.kR = w(u.kneeR, 0, 0, 0); p.fL = w(u.kneeL, 0, -.46, 0); p.fR = w(u.kneeR, 0, -.46, 0);
-  const r = { mesh, p, q: {}, t: 0, acc: 0, rest: false, kind: k, scale: mesh.scale.x, player: o.player, room: o.room, life: 45, vivo: o.vivo };
+  const r = { mesh, p, q: {}, t: 0, acc: 0, rest: false, kind: k, scale: mesh.scale.x, player: o.player, room: o.room, y: o.y > .5 ? o.y : 0, life: 45, vivo: o.vivo };
   const spin = rand(-1, 1), H = 1 / 60, vx = o.vx || 0, vz = o.vz || 0;
   for (const n in p) {
     const f = k === 'car' ? 1.15 - PART[n] * .55 : k === 'blast' ? .8 + Math.random() * .4 : PART[n], up = k === 'car' ? .7 + PART[n] * .3 : k === 'blast' ? 1 : PART[n];
@@ -50,7 +50,7 @@ function ragAxes(r) {
   _a.addVectors(p.hL, p.hR).multiplyScalar(.5); _b.addVectors(p.sL, p.sR).multiplyScalar(.5);
   _u.subVectors(_b, _a).normalize(); _r.subVectors(p.sR, p.sL).add(p.hR).sub(p.hL); _r.addScaledVector(_u, -_r.dot(_u)).normalize(); _z.crossVectors(_r, _u);
 }
-const floorAt = (x, z, room) => room ? pisoDe(room, x, z) : enMar(x, z) ? -.62 : groundH(x, z);
+const floorAt = (x, z, room, y) => room ? pisoDe(room, x, z) : y ? groundH(x, z) + soporte(x, z, y + .3) : enMar(x, z) ? -.62 : groundH(x, z);
 function ragStep(r) {
   const p = r.p; let move = 0;
   for (const n in p) {
@@ -65,13 +65,13 @@ function ragStep(r) {
   for (let it = 0; it < 9; it++) {
     for (const [a, b, len] of r.links) { _b.subVectors(b, a); const d = _b.length() || 1e-4; _b.multiplyScalar((d - len) / d * .5); a.add(_b); b.sub(_b); }
     for (const [a, b, min] of r.spacers) { _b.subVectors(b, a); const d = _b.length() || 1e-4; if (d < min) { _b.multiplyScalar((d - min) / d * .3); a.add(_b); b.sub(_b); } }
-    for (const n in p) { const rad = n === 'hd' ? .14 : n[0] === 'h' || n[0] === 's' ? .13 : .06, y = floorAt(p[n].x, p[n].z, r.room) + rad; if (p[n].y < y) p[n].y = y; }
+    for (const n in p) { const rad = n === 'hd' ? .14 : n[0] === 'h' || n[0] === 's' ? .13 : .06, y = floorAt(p[n].x, p[n].z, r.room, r.y) + rad; if (p[n].y < y) p[n].y = y; }
   }
   for (const n in p) {
     const a = p[n], q = r.q[n], rad = n === 'hd' ? .14 : n[0] === 'h' || n[0] === 's' ? .13 : .06;
-    if (a.y <= floorAt(a.x, a.z, r.room) + rad + .004) { q.x += (a.x - q.x) * .28; q.z += (a.z - q.z) * .28; q.y = a.y; }   // rozamiento con el suelo
+    if (a.y <= floorAt(a.x, a.z, r.room, r.y) + rad + .004) { q.x += (a.x - q.x) * .28; q.z += (a.z - q.z) * .28; q.y = a.y; }   // rozamiento con el suelo
     if (r.room && r.room.pisable) { if (!r.room.pisable(a.x, a.z)) { a.x = q.x; a.z = q.z; } }
-    else if (r.room) { a.x = clamp(a.x, r.room.ox - r.room.W / 2 + .15, r.room.ox + r.room.W / 2 - .15); a.z = clamp(a.z, r.room.oz - r.room.D / 2 + .15, r.room.oz + r.room.D / 2 - .15); }
+    else if (r.room, r.y) { a.x = clamp(a.x, r.room.ox - r.room.W / 2 + .15, r.room.ox + r.room.W / 2 - .15); a.z = clamp(a.z, r.room.oz - r.room.D / 2 + .15, r.room.oz + r.room.D / 2 - .15); }
     else if (collide(a, .1, a.y)) { q.x += (a.x - q.x) * .7; q.z += (a.z - q.z) * .7; }
   }
   return move;
@@ -96,7 +96,7 @@ function updateRags(dt) {
       poseRag(r);
     }
     if (!r.vivo && r.kind !== 'blast' && r.t > 1.1 && !r.pool && !isWater(r.p.hL.x, r.p.hL.z)) {
-      const c = r.kind === 'car' ? r.p.hd : r.p.sL; r.pool = new THREE.Mesh(blobGeo, bloodMat); r.pool.position.set(c.x, floorAt(c.x, c.z, r.room) + .03, c.z); r.pool.rotation.y = rand(0, 6); r.pool.renderOrder = 1; r.pool.scale.setScalar(.01); scene.add(r.pool);
+      const c = r.kind === 'car' ? r.p.hd : r.p.sL; r.pool = new THREE.Mesh(blobGeo, bloodMat); r.pool.position.set(c.x, floorAt(c.x, c.z, r.room, r.y) + .03, c.z); r.pool.rotation.y = rand(0, 6); r.pool.renderOrder = 1; r.pool.scale.setScalar(.01); scene.add(r.pool);
     }
     if (r.pool && r.t < 11) { const s = 1.5 * (1 - Math.exp(-(r.t - 1.1) * .4)) + .01; r.pool.scale.set(s, 1, s * .85); }
   }

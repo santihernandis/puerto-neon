@@ -6,7 +6,7 @@ import { camera, scene } from '../motor/escena.js';
 import { alzaCamara } from '../motor/relieve.js';
 import { updateGfx } from '../motor/gfx.js';
 import { city, groundH } from '../mundo/world.js';
-import { cimaDe, inSolid, near } from '../motor/colisiones.js';
+import { cimaDe, inSolid, near, techoEntre } from '../motor/colisiones.js';
 import { vistaActo } from './robo.js';
 import { sigueCamara } from './camara_sigue.js';
 /* ---------- tiempo y cámara ---------- */
@@ -55,7 +55,7 @@ function updateCamera(dt) {
   // acercar la cámara si hay un edificio en medio
   for (let s = 1.5; s <= d; s += .5) {
     const x = P.x + dx * s, z = P.z + dz * s, y = ty + dy * s;
-    if (near(x, z).some(o => o.big && y < cimaDe(o, x, z) && inSolid(o, x, z, 1.3))) { d = Math.max(2, s - .6); break; }
+    if (P.suelo !== undefined && techoEntre(x, z, ty, y) || near(x, z).some(o => o.big && y < cimaDe(o, x, z) && inSolid(o, x, z, 1.3))) { d = Math.max(2, s - .6); break; }
   }
   camera.position.set(P.x + dx * d, Math.max(.6 + Math.max(0, groundH(P.x + dx * d, P.z + dz * d)), ty + dy * d), P.z + dz * d);
   camera.lookAt(P.x, ty, P.z); alzaCamara(camera, P.x, P.z);

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.BETA='e7f0e5e';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
+<script>window.BETA='8bbf385';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
 <title>BETA · Madrid Neón</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="estilos/juego.css?v=17">
@@ -45,6 +45,7 @@
 "./src/nucleo/utiles.js":"./src/nucleo/utiles.js?v=87915429",
 "./src/nucleo/plano.js":"./src/nucleo/plano.js?v=04bfa696",
 "./src/nucleo/eventos.js":"./src/nucleo/eventos.js?v=0db4f2a3",
+"./src/contenido/cimas.js":"./src/contenido/cimas.js?v=a84fe684",
 "./src/contenido/armas.js":"./src/contenido/armas.js?v=3a287e5a",
 "./src/contenido/ropa.js":"./src/contenido/ropa.js?v=0cabe015",
 "./src/contenido/vehiculos.js":"./src/contenido/vehiculos.js?v=73953006",
@@ -82,7 +83,7 @@
 "./src/vehiculos/ruedas.js":"./src/vehiculos/ruedas.js?v=4c633db2",
 "./src/vehiculos/modelos.js":"./src/vehiculos/modelos.js?v=78a633a8",
 "./src/mundo/monumentos.js":"./src/mundo/monumentos.js?v=b13e1db0",
-"./src/mundo/madrid.js":"./src/mundo/madrid.js?v=16385a9f",
+"./src/mundo/madrid.js":"./src/mundo/madrid.js?v=da626a34",
 "./src/mundo/relieve.js":"./src/mundo/relieve.js?v=9807d8a8",
 "./src/mundo/costa.js":"./src/mundo/costa.js?v=c9e802a4",
 "./src/mundo/retiro.js":"./src/mundo/retiro.js?v=227222ea",
@@ -103,12 +104,13 @@
 "./src/mundo/arboleda.js":"./src/mundo/arboleda.js?v=2f47e40c",
 "./src/mundo/aire.js":"./src/mundo/aire.js?v=7f687114",
 "./src/mundo/sombras.js":"./src/mundo/sombras.js?v=51056a5e",
-"./src/mundo/aeropuerto.js":"./src/mundo/aeropuerto.js?v=db12d445",
+"./src/mundo/terminal.js":"./src/mundo/terminal.js?v=3a1d8bfa",
+"./src/mundo/aeropuerto.js":"./src/mundo/aeropuerto.js?v=e32008e1",
 "./src/mundo/mapa2.js":"./src/mundo/mapa2.js?v=a0e5da76",
 "./src/vehiculos/modelos_militares.js":"./src/vehiculos/modelos_militares.js?v=3889ef70",
 "./src/vehiculos/modelos_helicopteros.js":"./src/vehiculos/modelos_helicopteros.js?v=d2fc4299",
 "./src/vehiculos/modelos_aviones.js":"./src/vehiculos/modelos_aviones.js?v=60c25464",
-"./src/contenido/voces.js":"./src/contenido/voces.js?v=2b06f93a",
+"./src/contenido/voces.js":"./src/contenido/voces.js?v=e5f83817",
 "./src/motor/voces.js":"./src/motor/voces.js?v=780352d1",
 "./src/motor/radio.js":"./src/motor/radio.js?v=de561b78",
 "./src/motor/audio.js":"./src/motor/audio.js?v=b0491190",
@@ -120,7 +122,7 @@
 "./src/vehiculos/suspension.js":"./src/vehiculos/suspension.js?v=6e562fb7",
 "./src/vehiculos/dinamica.js":"./src/vehiculos/dinamica.js?v=ba324b16",
 "./src/juego/guardado.js":"./src/juego/guardado.js?v=ff55ae10",
-"./src/motor/colisiones.js":"./src/motor/colisiones.js?v=c306b4ea",
+"./src/motor/colisiones.js":"./src/motor/colisiones.js?v=abb3e8b3",
 "./src/motor/efectos.js":"./src/motor/efectos.js?v=964c92e8",
 "./src/motor/oclusion.js":"./src/motor/oclusion.js?v=86109e72",
 "./src/vehiculos/vehiculos.js":"./src/vehiculos/vehiculos.js?v=9e229557",
@@ -129,24 +131,26 @@
 "./src/vehiculos/aparcados.js":"./src/vehiculos/aparcados.js?v=b582326b",
 "./src/vehiculos/lejanos.js":"./src/vehiculos/lejanos.js?v=0487eaef",
 "./src/vehiculos/danos.js":"./src/vehiculos/danos.js?v=25c7197b",
-"./src/vehiculos/conduccion.js":"./src/vehiculos/conduccion.js?v=33280ffe",
-"./src/vehiculos/aviones.js":"./src/vehiculos/aviones.js?v=980b30c9",
-"./src/personajes/cuerpo.js":"./src/personajes/cuerpo.js?v=e3b0bfbe",
+"./src/vehiculos/conduccion.js":"./src/vehiculos/conduccion.js?v=32a0465a",
+"./src/vehiculos/aviones.js":"./src/vehiculos/aviones.js?v=a46130cf",
+"./src/personajes/cuerpo.js":"./src/personajes/cuerpo.js?v=8e842ed9",
 "./src/personajes/coreografia.js":"./src/personajes/coreografia.js?v=3f36ff73",
-"./src/personajes/peatones.js":"./src/personajes/peatones.js?v=25079d6d",
+"./src/personajes/pisos.js":"./src/personajes/pisos.js?v=6d93ec40",
+"./src/personajes/peatones.js":"./src/personajes/peatones.js?v=790afb72",
+"./src/personajes/trepar.js":"./src/personajes/trepar.js?v=ccc4bcbc",
 "./src/personajes/transeuntes.js":"./src/personajes/transeuntes.js?v=9485341a",
 "./src/juego/objetos.js":"./src/juego/objetos.js?v=0dc4ccf1",
-"./src/juego/policia.js":"./src/juego/policia.js?v=3f01d7e3",
-"./src/juego/combate.js":"./src/juego/combate.js?v=e1d3501d",
+"./src/juego/policia.js":"./src/juego/policia.js?v=e3b7c72e",
+"./src/juego/combate.js":"./src/juego/combate.js?v=079f7f41",
 "./src/juego/registro.js":"./src/juego/registro.js?v=79ecba77",
-"./src/juego/jugador.js":"./src/juego/jugador.js?v=5289fb99",
+"./src/juego/jugador.js":"./src/juego/jugador.js?v=4fb224b1",
 "./src/juego/detencion.js":"./src/juego/detencion.js?v=4732f94f",
 "./src/juego/robo.js":"./src/juego/robo.js?v=9e10788c",
 "./src/juego/subir.js":"./src/juego/subir.js?v=38418efa",
 "./src/juego/acciones.js":"./src/juego/acciones.js?v=f687f130",
 "./src/juego/encargos.js":"./src/juego/encargos.js?v=8a6f478c",
 "./src/juego/camara_sigue.js":"./src/juego/camara_sigue.js?v=d285cba8",
-"./src/juego/camara.js":"./src/juego/camara.js?v=d32afced",
+"./src/juego/camara.js":"./src/juego/camara.js?v=67ef2823",
 "./src/juego/haces.js":"./src/juego/haces.js?v=161293fb",
 "./src/juego/luces_calle.js":"./src/juego/luces_calle.js?v=e415bc76",
 "./src/juego/barcas.js":"./src/juego/barcas.js?v=748b8508",
@@ -157,24 +161,26 @@
 "./src/juego/banda.js":"./src/juego/banda.js?v=3cfe8017",
 "./src/juego/parque.js":"./src/juego/parque.js?v=32d02b8e",
 "./src/juego/ambiente.js":"./src/juego/ambiente.js?v=d0478251",
-"./src/juego/bucle.js":"./src/juego/bucle.js?v=5b00c1c0",
-"./src/personajes/ragdoll.js":"./src/personajes/ragdoll.js?v=ff52381e",
-"./src/personajes/caida.js":"./src/personajes/caida.js?v=a0c2b19d",
+"./src/juego/bucle.js":"./src/juego/bucle.js?v=40c9b8c0",
+"./src/personajes/ragdoll.js":"./src/personajes/ragdoll.js?v=60a3de9d",
+"./src/personajes/caida.js":"./src/personajes/caida.js?v=10ea3690",
 "./src/personajes/salto.js":"./src/personajes/salto.js?v=8ae43fb1",
-"./src/personajes/cobertura.js":"./src/personajes/cobertura.js?v=335238b4",
-"./src/personajes/equilibrio.js":"./src/personajes/equilibrio.js?v=e4b9c8f1",
+"./src/personajes/cobertura.js":"./src/personajes/cobertura.js?v=74ffc027",
+"./src/personajes/equilibrio.js":"./src/personajes/equilibrio.js?v=4c49b2f2",
 "./src/juego/robos.js":"./src/juego/robos.js?v=79bebca3",
 "./src/juego/foco_heli.js":"./src/juego/foco_heli.js?v=326fd26c",
 "./src/juego/militar.js":"./src/juego/militar.js?v=8994c59f",
 "./src/juego/paracaidas.js":"./src/juego/paracaidas.js?v=588269d9",
-"./src/juego/azoteas.js":"./src/juego/azoteas.js?v=53c39b77",
+"./src/juego/azoteas.js":"./src/juego/azoteas.js?v=addbf414",
+"./src/juego/terminal_viva.js":"./src/juego/terminal_viva.js?v=52ca568a",
+"./src/juego/viajeros.js":"./src/juego/viajeros.js?v=f48607bc",
 "./src/juego/negocios.js":"./src/juego/negocios.js?v=9095152e",
 "./src/juego/armas.js":"./src/juego/armas.js?v=145eb597",
 "./src/personajes/rostro.js":"./src/personajes/rostro.js?v=20425d7b",
 "./src/historia/cine.js":"./src/historia/cine.js?v=58520f9e",
-"./src/personajes/gestos.js":"./src/personajes/gestos.js?v=85b93d2f",
+"./src/personajes/gestos.js":"./src/personajes/gestos.js?v=e8fbafcc",
 "./src/personajes/memoria.js":"./src/personajes/memoria.js?v=8e7c2ee9",
-"./src/personajes/vida_calle.js":"./src/personajes/vida_calle.js?v=d85fd0b4",
+"./src/personajes/vida_calle.js":"./src/personajes/vida_calle.js?v=4c9e5a6c",
 "./src/personajes/percepcion.js":"./src/personajes/percepcion.js?v=3d555baf",
 "./src/historia/historia.js":"./src/historia/historia.js?v=1e9e2f52",
 "./src/historia/ayudas.js":"./src/historia/ayudas.js?v=b91896e8",
@@ -192,12 +198,12 @@
 "./src/historia/misiones/11-el-marques.js":"./src/historia/misiones/11-el-marques.js?v=e114464e",
 "./src/historia/misiones/12-mano-dura.js":"./src/historia/misiones/12-mano-dura.js?v=81f20a9c",
 "./src/online/online.js":"./src/online/online.js?v=30fb452d",
-"./src/historia/vecinos.js":"./src/historia/vecinos.js?v=226a9d1a",
+"./src/historia/vecinos.js":"./src/historia/vecinos.js?v=3f4e703a",
 "./src/historia/vecinos/paca.js":"./src/historia/vecinos/paca.js?v=4079e7e8",
 "./src/historia/vecinos/julian.js":"./src/historia/vecinos/julian.js?v=f51ff7a7",
 "./src/historia/vecinos/samira.js":"./src/historia/vecinos/samira.js?v=8ef9fd49",
 "./src/historia/vecinos/anselmo.js":"./src/historia/vecinos/anselmo.js?v=985b85f5",
-"./src/juego/metro.js":"./src/juego/metro.js?v=75ea6c22",
+"./src/juego/metro.js":"./src/juego/metro.js?v=19d308d1",
 "./src/juego/banco_plano.js":"./src/juego/banco_plano.js?v=2c973624",
 "./src/juego/banco_obra.js":"./src/juego/banco_obra.js?v=c55538ce",
 "./src/juego/banco_muebles.js":"./src/juego/banco_muebles.js?v=66d52909",
@@ -210,7 +216,7 @@
 "./src/interfaz/sin_zoom.js":"./src/interfaz/sin_zoom.js?v=e6280a21",
 "./src/interfaz/ui.js":"./src/interfaz/ui.js?v=c74e0536",
 "./src/interfaz/tiendas.js":"./src/interfaz/tiendas.js?v=1b0ed066",
-"./src/main.js":"./src/main.js?v=83fce34d"
+"./src/main.js":"./src/main.js?v=7ac46d21"
 }}</script>
 <script>
 // adelanta la descarga; los móviles sin mapa de módulos cargan los archivos sin versión y no deben bajarlos dos veces
@@ -218,6 +224,6 @@ if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.
 </script>
 <script type="module">import './src/main.js';</script>
 <!-- fin de módulos -->
-<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA e7f0e5e</div>
+<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA 8bbf385</div>
 </body>
 </html>
