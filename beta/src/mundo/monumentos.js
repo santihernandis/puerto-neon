@@ -90,14 +90,13 @@ function buildParque({ frame, tree, disc, flatQuad, B, q }) {
   { const e = edgeBy('CAS', 'RTO'), f = frame(NODES.CAS.x, NODES.CAS.z, 0); f.box(0, 1.5, 0, 2, 3, 2, '#e2d8c3'); f.cyl(0, 4, 0, .45, .3, 2, '#5a5f55', 8).ball(0, 5.3, 0, .3, .36, .3, '#5a5f55', 8); f.solid(0, 0, 2.2, 2.2, 5); for (let t = 14, k = 0; t < e.len - 12; t += 7, k++) { const p = edgePt(e, t, k % 2 ? 4.3 : -4.3), s = frame(p.x, p.z, Math.atan2(e.dx, -e.dz) + (k % 2 ? Math.PI : 0)); s.box(0, .8, 0, 3, .1, 1.5, '#a07a52'); for (const u of [-1.4, 1.4]) s.cyl(u, 1.3, -.7, .05, .05, 2.6, '#777', 5).cyl(u, 1.2, .7, .05, .05, 2.4, '#777', 5); s.box(0, 2.6, 0, 3.4, .08, 2, ['#b3392f', '#e0b44a', '#3f6f8a', '#5f7f3c'][k % 4]); for (let j = 0; j < 5; j++) s.box(-1.1 + j * .55, 1, (j % 2) * .4 - .2, .35, .3 + (j % 3) * .15, .35, ['#c94f5d', '#d8d2c4', '#4d7a9a', '#c79a3a'][(j + k) % 4]); s.solid(0, 0, 3, 1.4, 1.4); } }
 }
 
-/* entre la verja del Retiro y las calles que lo rodean: césped, paseo de tierra pegado a la verja y arbolado en hileras */
-function anilloVerde({ grass, sand, tree, q }) {
-  const L = 6, dentro = (x, z, m) => x > 299 - m && x < 389 + m && z > -85 - m && z < 203 + m, lejos = (x, z, m) => { const n = nearestEdge(x, z); return n.d > n.e.hw + n.e.ac + m; };
+/* césped entre la verja del Retiro y las calles que lo rodean; los árboles los pone arboleda.js */
+function anilloVerde({ grass }) {
+  const L = 6, C = CONTORNO, lejos = (x, z, m) => { const n = nearestEdge(x, z); return n.d > n.e.hw + n.e.ac + m; };
   const vale = (x0, x1, z0, z1, m) => [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].every(([x, z]) => lejos(x, z, m) && !solids.some(o => !o.fino && x > o.x0 - 1 && x < o.x1 + 1 && z > o.z0 - 1 && z < o.z1 + 1 && (o.x1 - o.x0 > 4)));
   for (let x = 233; x < 455; x += L) for (let z = -187; z < 311; z += L) {
-    if (x > 299 && x + L <= 389 && z > -85 && z + L <= 203 || x < 278 && z < -110) continue; if (!vale(x, x + L, z, z + L, .6)) continue; const paseo = dentro(x + L / 2, z + L / 2, L * 1.1) && !dentro(x + L / 2, z + L / 2, 0);
-    if (dentro(x + L / 2, z + L / 2, 0)) continue; (paseo ? sand : grass).floor(x, x + L, z, z + L, .02, paseo ? 9 : 12, paseo ? '#e8dccb' : '#d2dabf');
-    const i = Math.round(x / L), j = Math.round(z / L); if (!paseo && (i + j * 2) % (gfx.low ? 7 : 4) === 0 && vale(x, x + L, z, z + L, 1.5)) tree(x + 2 + q() * 2, z + 2 + q() * 2, false);
+    if (x >= C.x0 && x + L <= C.x1 && z >= C.z0 && z + L <= C.z1 || x < 278 && z < -110) continue;
+    if (vale(x, x + L, z, z + L, .6)) grass.floor(x, x + L, z, z + L, .02, 12, '#d2dabf');
   }
 }
 

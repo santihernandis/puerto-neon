@@ -3,7 +3,7 @@
 import { Batch, Q, canvasTex, clamp01, gfx, groundTex, lampMats, lin, seeded, skyU } from '../motor/gfx.js';
 import { LAKE } from './madrid.js';
 import { enColumnata } from './retiro.js';
-import { enParqueNuevo } from './parque_nuevo.js';
+import { SETOS_L, enParqueNuevo, sobreLaberinto } from './parque_nuevo.js';
 import { CIPRESES, JARDINERAS, enLaguna, enPalacio } from './palacio.js';
 import { CONTORNO, accesos } from './jardin.js';
 import { ARBOLES_LATINA } from './latina.js';
@@ -113,7 +113,7 @@ const helecho = (x, z, i) => { if (i % 3) copa(x, 1.25, z, .75, .65, .75, 16, .9
 /* ---------- jardinería ---------- */
 function seto(x, z, w, d, h, col) {
   col = col || '#5a7f45'; const g = new THREE.BoxGeometry(w, h, d); g.translate(x, h / 2, z); const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (Math.abs(n.getX(i)) > .5 ? p.getZ(i) : p.getX(i)) / 1.3, (Math.abs(n.getY(i)) > .5 ? p.getZ(i) : p.getY(i)) / 1.3);
-  V.fo.add(g, col); if (gfx.low) return; const L = Math.max(w, d), m = Math.round(L * 3.4); for (let i = 0; i < m; i++) { const t = (i + .5) / m - .5, s = i % 3 - 1; ramillete(x + (w > d ? t * w : s * w * .46), s ? h * azar(.45, .9) : h, z + (w > d ? s * d * .46 : t * d), .5, [w > d ? 0 : s * .8, s ? .6 : 1, w > d ? s * .8 : 0], ANCHA, i % 2 ? col : '#6a9150', azar(.85, 1.15)); }
+  V.fo.add(g, col); if (gfx.low) return; const L = Math.max(w, d), m = Math.round(L * 3.4 * Math.max(1, h * 1.7)), bajo = h > 1 ? .1 : .45; for (let i = 0; i < m; i++) { const t = (i + .5) / m - .5, s = i % 3 - 1; ramillete(x + (w > d ? t * w : s * w * .46), s ? h * azar(bajo, .9) : h, z + (w > d ? s * d * .46 : t * d), .5, [w > d ? 0 : s * .8, s ? .6 : 1, w > d ? s * .8 : 0], ANCHA, i % 2 ? col : '#6a9150', azar(.85, 1.15)); }
 }
 function cono(x, z, h, r) { const g = new THREE.ConeGeometry(r, h, gfx.low ? 6 : 10, 1, true); g.translate(x, h / 2 + .1, z); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * r * 5, uv.getY(i) * h / 1.3); V.fo.add(g, '#4a7440'); if (!gfx.low) for (let i = 0; i < 16; i++) { const t = (i + .5) / 16, a = i * 2.4, q = r * (1 - t); ramillete(x + Math.cos(a) * q, h * t + .1, z + Math.sin(a) * q, .42, [Math.cos(a) * .85, .5, Math.sin(a) * .85], ANCHA, '#55804a', azar(.85, 1.15)); } }
 function arriate(x, z, w, d, cols, h) {      // macizo de flores sobre tierra
@@ -146,8 +146,8 @@ function plantaRetiro(city, addSolid, suelo, bancos) {      // bancos: sitios oc
   V.ho = new Batch(); V.ma = new Batch(); V.fo = new Batch(); V.r = seeded(2411); PLANTADOS.length = 0; const baja = gfx.low;
   const pasos = [...PASEOS, ...accesos()], enPaseo = (x, z, m) => pasos.some(p => x > p[0] - m && x < p[1] + m && z > p[2] - m && z < p[3] + m);
   const reservado = (x, z, m) => (Math.abs(x - LAKE.x) < LAKE.hw + 2 + m && Math.abs(z - LAKE.z) < LAKE.hd + 2 + m) || enColumnata(x, z) || enColumnata(x - m, z) || enPalacio(x, z, m) || enLaguna(x, z, 3.2 + m) || Math.hypot(x - 344, z - 153) < 8 + m || Math.hypot(x - ROSALEDA.x, z - ROSALEDA.z) < ROSALEDA.r + 1.5 + m || PARTERRE.some(p => Math.abs(x - p[0]) < 10.6 + m && Math.abs(z - p[1]) < 10.2 + m) || (Math.abs(x - 329) < 8 && z < -38 && z > -44);
-  const planta = (esp, x, z, k, sep) => { x += azar(-.35, .35); z += azar(-.35, .35); if (x < CONTORNO.x0 + .9 || x > CONTORNO.x1 - .9 || z < CONTORNO.z0 + .9 || z > CONTORNO.z1 - .9 || enParqueNuevo(x, z, .4) || enPaseo(x, z, .8) || reservado(x, z, .6) || bancos.some(b => Math.hypot(b[0] - x, b[1] - z) < b[3]) || PLANTADOS.some(p => Math.hypot(p.x - x, p.z - z) < (sep || 4))) return false; ESPECIES[esp](x, z, k * azar(.9, 1.12)); PLANTADOS.push({ x, z, esp }); addSolid(x - .35, x + .35, z - .35, z + .35, 5); return true; };
-  rosaleda(suelo, addSolid); parterre(suelo, addSolid);
+  const planta = (esp, x, z, k, sep) => { x += azar(-.35, .35); z += azar(-.35, .35); if (x < CONTORNO.x0 + .9 || x > CONTORNO.x1 - .9 || z < CONTORNO.z0 + .9 || z > CONTORNO.z1 - .9 || enParqueNuevo(x, z, .4) || sobreLaberinto(x, z, 5) || enPaseo(x, z, .8) || reservado(x, z, .6) || bancos.some(b => Math.hypot(b[0] - x, b[1] - z) < b[3]) || PLANTADOS.some(p => Math.hypot(p.x - x, p.z - z) < (sep || 4))) return false; ESPECIES[esp](x, z, k * azar(.9, 1.12)); PLANTADOS.push({ x, z, esp }); addSolid(x - .35, x + .35, z - .35, z + .35, 5); return true; };
+  rosaleda(suelo, addSolid); parterre(suelo, addSolid); for (const q of SETOS_L) seto(...q, 2, '#4f7540');
   /* alamedas a los dos lados de los paseos largos */
   const paso = baja ? 14 : 9.5; for (let z = -78, i = 0; z < 200; z += paso, i++) { for (const x of [309.6, 378.4]) planta('castano', x, z, 1, 6); if (z > 6 && z < 120) for (const x of [320.4, 367.6]) planta('castano', x, z + paso / 2, .92, 6); if ((z > 8 && z < 58) || z > 182 || z < -50) for (const x of [338.4, 349.6]) planta('platano', x, z, 1, 6); }
   /* pantalla de árboles hacia la calle */
