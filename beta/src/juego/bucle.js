@@ -11,7 +11,7 @@ import { buildCity, curbAt } from '../mundo/madrid.js';
 import { aplicaRelieve, preparaRelieve } from '../mundo/relieve.js';
 import { construyeCosta } from '../mundo/costa.js';
 import { PARKED2 } from '../mundo/mapa2.js';
-import { indexSolids } from '../motor/colisiones.js';
+import { indexSolids, solids } from '../motor/colisiones.js';
 import { updateFx } from '../motor/efectos.js';
 import { preparaOclusion } from '../motor/oclusion.js';
 import { poseRider } from '../vehiculos/vehiculos.js';
@@ -29,6 +29,7 @@ import { montaLuces } from './luces_calle.js';
 import { updateRags } from '../personajes/ragdoll.js';
 import { buildClerks, clerks, updateRob } from './robos.js';
 import { guards, updateBase, updateCopter, updateRockets } from './militar.js';
+import { construyeAzoteas } from './azoteas.js';
 import { buildDeals, updateDeals } from './negocios.js';
 import { updateBubbles } from '../personajes/gestos.js';
 import { updateMetro } from './metro.js';
@@ -59,13 +60,13 @@ const GARAGE = i => { const p = curbAt('SBE TRI', .28 + i * .09, 1, -1.6); retur
 function parkedCars() {
   const put = (type, key, f, side, col) => { const p = curbAt(key, f, side, -1.5); ponPuesto(type, p.x, p.z, p.along + (side > 0 ? 0 : Math.PI), col); };
   put('sedan', 'SBE TRI', .7, -1, '#3a86ff'); put('moto', 'SBE TRI', .6, -1, '#ff4fa3'); put('taxi', 'SOL CAN', .5, 1); put('deportivo', 'COL VEL', .6, -1, '#ffd166'); put('poli', 'TRI QUE', .62, 1); put('furgo', 'TIR LAV', .3, -1); put('moto', 'LAT PTO', .4, 1, '#06d6a0'); put('sedan', 'ATO RSE', .3, 1); put('moto', 'ALC RNE', .6, 1, '#ff8c42');
-  ponPuesto('lancha', -75, 428, 0, '#ffffff'); { const b = { x: 146, z: -524 }; ponPuesto('heli', b.x + 40, b.z + 12, 0); }
+  ponPuesto('lancha', -75, 428, 0, '#ffffff'); { const b = { x: 146, z: -524 }; ponPuesto('heli', b.x + 40, b.z + 12, 0); } { const s = solids.find(s => s.torre === 1); ponPuesto('heli', (s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2, 2.4, '#2f5d8c', true); }
   for (const [t, x, z, a, col] of PARKED2) ponPuesto(t, x, z, a, col);
   S.garage.forEach((type, i) => ponPuesto(type, ...GARAGE(i), CAR_TYPES[type].colores ? CAR_TYPES[type].colores[0] : '#c77dff'));
 }
 function initGame(canvas) {
   initGfx(canvas); ponRenderer(gfx.renderer);
-  preparaRelieve(); buildCity(); construyeCosta(); scene.add(city); indexSolids();
+  preparaRelieve(); buildCity(); construyeCosta(); scene.add(city); indexSolids(); construyeAzoteas();
   ['casa', 'armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao', 'conservatorio'].forEach((id, i) => buildInterior(id, i, scene));
   buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); avisa('montar vecinos'); avisa('montar'); montaLuces(); aplicaRelieve(); preparaOclusion([city, ...scene.children.filter(o => o !== city && o.userData.fijo)]);
 }

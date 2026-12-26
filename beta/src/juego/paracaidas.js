@@ -9,7 +9,7 @@ import { groundH } from '../mundo/world.js';
 import { animatePerson, desdeCadera } from '../personajes/persona.js';
 import { isWater } from '../mundo/madrid.js';
 import { Snd } from '../motor/audio.js';
-import { collide } from '../motor/colisiones.js';
+import { collide, soporte } from '../motor/colisiones.js';
 import { updateHead } from '../personajes/rostro.js';
 
 /* ---------- la vela: nueve celdas en arco, con sus cordinos hasta los hombros ---------- */
@@ -60,15 +60,15 @@ function vuela(dt, salta) {
   if (!P.air || P.borde) return false; const m = P.mesh;
   if (salta) abreParacaidas(); P.run = false; P.speed = 0;
   const [cabeceo, alabeo] = P.chute ? planea(dt, m) : caeSinVela(dt, m);
-  P.x += P.vx * dt; P.z += P.vz * dt; collide(P, .55, P.y); const suelo = P.y + P.vy * dt, golpe = -P.vy;
+  P.x += P.vx * dt; P.z += P.vz * dt; collide(P, .55, P.y); const piso = soporte(P.x, P.z, P.y), suelo = P.y + P.vy * dt - piso, golpe = -P.vy;
   if (suelo <= 0) {
-    const vela_ = P.chute && C.abre > .7, v = Math.hypot(P.vx, P.vz), agua = isWater(P.x, P.z); P.y = 0; P.vy = 0; P.air = false; quitaVela(); m.rotation.set(0, P.a, 0, 'YXZ');
+    const vela_ = P.chute && C.abre > .7, v = Math.hypot(P.vx, P.vz), agua = !piso && isWater(P.x, P.z); P.y = P.suelo = piso; P.vy = 0; P.air = false; quitaVela(); m.rotation.set(0, P.a, 0, 'YXZ');
     if (agua) { Snd.crash(.2); return false; }
     if (!vela_) { if (golpe > 19) hurt((golpe - 17) * 6); else if (golpe > 8) hurt((golpe - 8) * 2); P.stun = Math.max(P.stun, 1.4); return true; }
     // con vela: de pie si se frenó; si no, unos pasos o una rodada
     if (golpe > 6 || v > 8.5) { hurt(Math.round(Math.max(3, golpe - 4))); P.stun = .9; } else { P.vx *= .5; P.vz *= .5; } return true;
   }
-  P.y = suelo;
+  P.y = suelo + piso;
   if (!P.chute && P.y < 45 && !C.aviso) { C.aviso = true; toast('¡ABRE EL PARACAÍDAS!'); }
   // el cuerpo gira alrededor de su centro, no de los pies
   const hondo = groundH(P.x, P.z), alza = .95 * (1 - Math.cos(cabeceo)), atras = .95 * Math.sin(cabeceo);
