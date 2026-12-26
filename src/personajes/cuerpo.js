@@ -5,7 +5,7 @@ import { P } from '../nucleo/estado.js';
 import { collide } from '../motor/colisiones.js';
 const CADERA = .98, ALTO_H = 1.55, L1 = .29, L2 = .32;
 // muelle de cada articulación: [rigidez, freno]
-const TENSION = { tx: [130, 13], tz: [130, 13], ty: [110, 12], nx: [120, 9], nz: [120, 9], aLx: [70, 6.5], aLz: [70, 6.5], aRx: [70, 6.5], aRz: [70, 6.5], eLx: [80, 7], eRx: [80, 7] }, ART = Object.keys(TENSION);
+const TENSION = { tx: [130, 13], tz: [130, 13], ty: [110, 12], nx: [120, 9], nz: [120, 9], aLx: [70, 6.5], aLz: [70, 6.5], aRx: [70, 6.5], aRz: [70, 6.5], eLx: [80, 7], eRx: [80, 7], mx: [46, 5], mz: [46, 5] }, ART = Object.keys(TENSION);
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), vS = new THREE.Vector3(), vH = new THREE.Vector3(), vD = new THREE.Vector3(), vU = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), qT = new THREE.Quaternion(), qG = new THREE.Quaternion(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4();
 const nuevo = () => { const d = { o: {}, v: {}, px: null, vx: 0, vz: 0, af: 0, al: 0, ap: 0, dolor: 0, zona: '', kx: 0, kz: 0 }; for (const k of ART) d.o[k] = d.v[k] = 0; return d; };
 const din = m => m.userData.din || (m.userData.din = nuevo());
@@ -54,7 +54,7 @@ function remata(mesh, dt, o, encara) {
     if (d.px === null || Math.hypot(x - d.px, z - d.pz) > 2.5) { d.px = x; d.pz = z; d.vx = d.vz = d.af = d.al = 0; }
     const vx = (x - d.px) / dt, vz = (z - d.pz) / dt, r = Math.min(1, dt * 14), wx = d.vx + (vx - d.vx) * r, wz = d.vz + (vz - d.vz) * r, ax = clamp((wx - d.vx) / dt, -40, 40), az = clamp((wz - d.vz) / dt, -40, 40), q = Math.min(1, dt * 12); d.px = x; d.pz = z; d.vx = wx; d.vz = wz;
     d.af += (ax * Math.sin(a) + az * Math.cos(a) - d.af) * q; d.al += (ax * Math.cos(a) - az * Math.sin(a) - d.al) * q;
-    const paso = Math.min(.05, dt), n = paso > .02 ? 2 : 1, s = paso / n, F = { aLx: d.af * .9, aRx: d.af * .9, aLz: -d.al * .8, aRz: -d.al * .8, eLx: -Math.abs(d.af) * .5, eRx: -Math.abs(d.af) * .5, nx: -d.af * .5, nz: d.al * .5 };
+    const paso = Math.min(.05, dt), n = paso > .02 ? 2 : 1, s = paso / n, F = { aLx: d.af * .9, aRx: d.af * .9, aLz: -d.al * .8, aRz: -d.al * .8, eLx: -Math.abs(d.af) * .5, eRx: -Math.abs(d.af) * .5, nx: -d.af * .5, nz: d.al * .5, mx: d.af * 1.1 + Math.sin(u.an ? u.an.f * 2 : 0) * (u.an ? u.an.A : 0) * 3, mz: -d.al * .9 - V.ty * 2 - (u.an ? Math.cos(u.an.f) * u.an.A * 3 : 0) };
     for (const k of ART) { const [K, C] = TENSION[k]; for (let i = 0; i < n; i++) { V[k] += ((F[k] || 0) - K * O[k] - C * V[k]) * s; O[k] += V[k] * s; } O[k] = clamp(O[k], -1.7, 1.7); }
   }
   if (!o.quieto) { mesh.rotation.x += clamp(d.af * .011, -.16, .2); mesh.rotation.z -= clamp(d.al * .011, -.17, .17); }      // se inclina hacia donde acelera
@@ -66,6 +66,8 @@ function remata(mesh, dt, o, encara) {
   if (gp >= 0) T.rotation.y += (o.bate ? -.9 + 1.9 * suave(clamp(gp * 2, 0, 1)) : izq * -.62 * Math.sin(Math.min(1, gp * 1.7) * Math.PI)) * (1 - suave(clamp(gp * 3 - 2, 0, 1)));
   T.updateMatrix(); qT.copy(T.quaternion); v1.set(0, CADERA, 0).applyQuaternion(qT); T.position.set(-v1.x, T.position.y + CADERA - v1.y, -v1.z);
   if (u.neck) { u.neck.rotation.x += O.nx; u.neck.rotation.z += O.nz; if (larga) { u.neck.rotation.y -= d.ny = T.rotation.y * w; u.neck.rotation.z += -.13 * ap * w; u.neck.rotation.x += .07 * ap * w; } }
+  // la melena cuelga a plomo, se queda atrás al arrancar y vuela al correr; nunca se mete en la espalda
+  if (u.melena) { const v = d.vx * Math.sin(a) + d.vz * Math.cos(a); u.melena.rotation.set(clamp(-(T.rotation.x + u.neck.rotation.x) * .7 + O.mx + clamp(v, 0, 9) * .045, -.04 - T.rotation.x * .2, 1.1), -u.neck.rotation.y * .35, clamp(O.mz - (T.rotation.z + u.neck.rotation.z) * .8, -.5, .5)); }
   /* 4. brazos: nacen en el hombro del torso y heredan su giro */
   for (const [s, b, c, kx, kz, ke] of [[-1, u.armL, u.elbL, 'aLx', 'aLz', 'eLx'], [1, u.armR, u.elbR, 'aRx', 'aRz', 'eRx']]) {
     b.rotation.x += O[kx]; b.rotation.z += O[kz]; c.rotation.x = Math.min(.05, c.rotation.x + O[ke]); b.position.set(s * h, ALTO_H, 0).applyQuaternion(qT).add(T.position); q1.copy(b.quaternion); b.quaternion.copy(qT).slerp(q2.identity(), .35).multiply(q1);

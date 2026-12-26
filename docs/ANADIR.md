@@ -14,6 +14,7 @@ Un archivo nuevo hay que añadirlo a `src/main.js`, junto a los de su tipo. Los 
 | Local | `src/contenido/locales.js` (y su botín en `LOOT`) | Su interior en `src/juego/interiores.js`. Si vende algo especial, una función en `src/interfaz/tiendas.js` |
 | Negocio | `src/contenido/negocios.js` | Nada |
 | Personaje | `src/contenido/personajes.js` | Su cara en `src/personajes/rostro.js` |
+| Prenda o corte de pantalón | `src/personajes/vestuario.js` | Una capa con `tubo` o `paño`; quién la lleva, en `prendas()` de `persona.js` y en `LOOKS` |
 | Vecino con historia | `src/historia/vecinos/<nombre>.js` | El personaje, como arriba |
 | Misión | `src/historia/misiones/NN-nombre.js` | Las misiones van en el orden de `src/main.js` |
 | Botón de acción en la calle | `aporta('acción en la calle', …)` desde la pieza nueva | Nada |
