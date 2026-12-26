@@ -132,11 +132,12 @@ function arroyo(B, city, addSolid, r) {
 }
 
 /* ---------- laberinto de seto: recorrido fijo, con un premio en el centro ---------- */
+const SETOS_L = [];      // los planta arboleda.js, con las mismas hojas que los demás setos
 function laberinto(B, addSolid) {
   const { x0, z0, c, nx, nz } = LABERINTO, r = seeded(58), H = Array.from({ length: nz + 1 }, () => Array(nx).fill(1)), V = Array.from({ length: nz }, () => Array(nx + 1).fill(1)), vis = new Set(['0,0']), pila = [[0, 0]];
   while (pila.length) { const [i, j] = pila[pila.length - 1], v = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i + a, j + b]).filter(([a, b]) => a >= 0 && a < nx && b >= 0 && b < nz && !vis.has(a + ',' + b)); if (!v.length) { pila.pop(); continue; } const [a, b] = v[r() * v.length | 0]; vis.add(a + ',' + b); if (a !== i) V[j][Math.max(a, i)] = 0; else H[Math.max(b, j)][i] = 0; pila.push([a, b]); }
   V[2][nx] = 0; V[nz - 3][nx] = 0;      // dos entradas por el lado del parque
-  const seto = (ax, az, w, d) => { B.ho.box(ax, 1.0, az, w, 2, d, '#3d5f2c'); for (let k = 0; k <= Math.round(Math.max(w, d) / .7); k++) { const t = k / Math.round(Math.max(w, d) / .7) - .5; roca(B.ho, ax + (w > d ? t * w : 0) + (r() - .5) * .2, 1.98 + r() * .12, az + (d > w ? t * d : 0) + (r() - .5) * .2, .42, .3, .42, r, ['#4a7034', '#557d3b', '#3f632d'][r() * 3 | 0]); } addSolid(ax - w / 2, ax + w / 2, az - d / 2, az + d / 2, 2.1); };
+  SETOS_L.length = 0; const seto = (ax, az, w, d) => { SETOS_L.push([ax, az, w, d]); addSolid(ax - w / 2, ax + w / 2, az - d / 2, az + d / 2, 2.1); };
   for (let j = 0; j <= nz; j++) for (let i = 0; i < nx; i++) if (H[j][i]) seto(x0 + (i + .5) * c, z0 + j * c, c + .5, .55);
   for (let j = 0; j < nz; j++) for (let i = 0; i <= nx; i++) if (V[j][i]) seto(x0 + i * c, z0 + (j + .5) * c, .55, c - .5);
   const mx = x0 + 2.5 * c, mz = z0 + 6.5 * c; B.ro.cyl(mx, .25, mz, .55, .45, .5, '#c6bda8', 10); B.ro.cyl(mx, .9, mz, .14, .22, .9, '#d8cfbb', 10); B.lu.ball(mx, 1.55, mz, .2, .2, .2, '#ffd76a', 10);
@@ -152,4 +153,7 @@ function construyeParque(city, addSolid) {
   pon(B.ro, M(std({ vertexColors: true, roughness: .95, flatShading: true }, .5)), true); pon(B.ho, M(std({ vertexColors: true, roughness: .9, flatShading: true }, .4)), true); pon(B.de, M(std({ vertexColors: true, roughness: .7 }, .6)), true); pon(B.lu, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false);
 }
 
-export { construyeParque, enParqueNuevo };
+// las copas miden hasta cuatro metros: junto al laberinto no se planta ninguna que lo tape
+const sobreLaberinto = (x, z, m) => x > LABERINTO.x0 - m && x < LABERINTO.x0 + LABERINTO.nx * LABERINTO.c + m && z > LABERINTO.z0 - m && z < LABERINTO.z0 + LABERINTO.nz * LABERINTO.c + m;
+
+export { SETOS_L, construyeParque, enParqueNuevo, sobreLaberinto };
