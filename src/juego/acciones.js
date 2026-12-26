@@ -20,7 +20,7 @@ function context() {
     if (!taxi && P.car.type === 'taxi' && !mission && Math.abs(P.car.v) < 14) return { label: 'Trabajar de taxista', run: startTaxi, also: { label: 'Salir', run: () => exitCar() } };
     const t = places.find(p => p.drive && dist(p, P) < 7), man = clerks.find(c => !c.room);
     if (t && !man.down && T > man.robbed && Math.abs(P.car.v) < 8) return { label: 'Taller', run: () => openShop(t) };
-    return { label: isAir(P.car) && P.car.y > 6 ? 'Saltar en paracaídas' : 'Salir', run: () => exitCar() };
+    return { label: isAir(P.car) && P.car.y > 6 ? 'Saltar en paracaídas' : 'Salir', run: () => exitCar(), also: primera('acción a bordo') };
   }
   if (P.stun > 0 || ASALTO.on) return null;
   if (P.air && P.y >= 3 && !P.borde && !P.inside) return P.chute ? null : { label: 'Abrir paracaídas', run: abreParacaidas };

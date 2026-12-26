@@ -42,7 +42,7 @@ Object.assign(VID, {
 });
 const lerp_ = (a, b, u) => a + (b - a) * u, suave = u => u * u * (3 - 2 * u); window.L_ = lerp_; window.SU = suave;
 window.viaja = (A, B, u) => A.map((v, i) => lerp_(v, B[i], u));`;
-const ESTILO = `.pad, #stickZone, #stick, #btns, #dlgSkip, #dlgNext, #acts, #bUse, #radio, #zone { display: none !important } *, *::before, *::after { transition: none !important; animation: none !important }
+const ESTILO = `.pad, #stickZone, #stick, #btns, #dlgSkip, #dlgNext, #acts, #bUse, #bUse2, #radio, #zone { display: none !important } *, *::before, *::after { transition: none !important; animation: none !important }
 body.sinhud #hud { display: none !important }
 #rotulo { position: fixed; inset: 0; z-index: 99; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; font-family: inherit; text-align: center }
 #rotulo b { font-size: 118px; line-height: .88; letter-spacing: -3px; font-weight: 900; font-style: italic; text-shadow: 0 0 34px #ff4fa3, 0 6px 0 #7a1650 } #rotulo i { font-style: normal; font-size: 22px; letter-spacing: 9px; margin-top: 22px; text-transform: uppercase; text-shadow: 0 2px 12px #000 }

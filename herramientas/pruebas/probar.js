@@ -28,6 +28,7 @@ const CASOS = [
   { id: 'vehiculos', t: 'Coche, huida, puentes, caza, lancha, tanque y partida antigua', a: ['vehiculos'], pide: [/sacado\/detenido 1/, /caza altura [1-9]\d/, /lancha .*agua true/, /cañon true|cañon false/, /rampa salto [2-9]/, /reaparece en .* hp 100/, /"m":7777,"w":"metra","mi":0/] },
   { id: 'controles', t: 'Teclado, botones, radio y trato con la gente', a: ['calle', 'ctrl'], pide: [t => n(/^OK /gm, t) >= 8], veta: [/^MAL/m] },
   { id: 'azoteas', t: 'Tejados: trepar a cualquier edificio, andar arriba, caídas, paracaídas, y posar helicóptero, caza y coche', a: ['azoteas'], pide: [t => n(/^OK /gm, t) === 13], veta: [/^MAL/m] },
+  { id: 'avion', t: 'El reactor por dentro: pasarela, cabina, remolque, vuelo con pasaje, cazas y paracaídas', a: ['avion'], pide: [t => n(/^OK /gm, t) === 20], veta: [/^MAL/m] },
   { id: 'terminal', t: 'Terminal del aeropuerto: tres plantas, escaleras mecánicas, ascensores, control, pasarelas, colas y metro', a: ['terminal'], pide: [t => n(/^OK /gm, t) === 15], veta: [/^MAL/m] },
   { id: 'movimiento', t: 'Movimiento con peso, salto por fases y giro de la moto', a: ['movimiento'], pide: [t => n(/^OK /gm, t) === 12], veta: [/^MAL/m] },
   { id: 'combate', t: 'Combate: cobertura, detención por pasos y registro de caídos', a: ['combate'], pide: [t => n(/^OK /gm, t) === 17], veta: [/^MAL/m] },
