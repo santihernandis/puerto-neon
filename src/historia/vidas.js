@@ -46,7 +46,7 @@ const V_ = {
     o = o || {}; const q = V_.at(u, f), k = makeNPC(q.x, q.z, o.camisa || pick(PED_COLORS), o.pants || '#2f3542'); k.keep = true; k.a = Math.atan2(P.x - q.x, P.z - q.z); k.loop = [{ x: q.x, z: q.z }, { x: q.x + 5, z: q.z }, { x: q.x + 5, z: q.z + 5 }, { x: q.x, z: q.z + 5 }]; k.k = 0; k.walk = 2; peds.push(k); VIDA.gente.push(k); genio(k);
     if (o.act) act(k, o.act, o.t || 60, { cerca: true, luego: () => huir(k, true) }); if (o.di) VIDA.habla.push([o.cuando || 2.6, k, o.di]); if (o.ko) knock(k, 999, false, { x: rand(-2, 2), y: 1, z: rand(-2, 2), kind: 'shot' }); return k;
   },
-  coche(tipo, u, f, giro, color) { const q = V_.at(u, f), c = spawnCar(tipo, q.x, q.z, P.a + (giro || 0), color); c.keep = true; VIDA.coches.push(c); return c; },
+  coche(tipo, u, f, giro, color) { const q = V_.at(u, f), c = spawnCar(tipo, q.x, q.z, P.a + (giro || 0), color); c.keep = c.vida = true; VIDA.coches.push(c); return c; },
   sube(tipo, v, color) { const c = V_.coche(tipo, 0, 0, 0, color); c.used = true; c.driver = 'player'; P.car = c; c.v = v || 0; cambia.camIdle(9); Snd.music(true); return c; },
   caja(u, y, f, w, h, d, col, giro) { const q = V_.at(u, f), g = new THREE.Group(); bx(g, 0, 0, 0, w, h, d, col); g.position.set(q.x, y + (P.inside ? 0 : groundH(q.x, q.z)), q.z); g.rotation.y = P.a + (giro || 0); scene.add(g); VIDA.props.push(g); return g; },
   sala(id, dx, dz, a) { enter(place(id)); const r = P.inside; P.x = r.ox + dx; P.z = r.oz + dz; P.a = a; },

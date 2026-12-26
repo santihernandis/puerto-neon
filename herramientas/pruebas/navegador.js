@@ -2,7 +2,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const RAIZ = path.resolve(process.env.JUEGO || path.join(__dirname, '../..')), SALIDA = path.join(__dirname, 'salida');
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg' };
 // los módulos no comparten sus nombres; las pruebas sí los necesitan, así que este servidor los asoma a window (el juego publicado, no)
 const asomado = new Map();
 function asoma(f) {
@@ -11,7 +11,7 @@ function asoma(f) {
   const l = amb.variables.filter(v => v.defs[0] && v.defs[0].type !== 'ImportBinding').map(v => `Object.defineProperty(window, '${v.name}', { configurable: true, get: () => ${v.name}, set: v_ => { ${v.name} = v_; } });`);
   const r = t + '\n' + l.join('\n') + '\n'; asomado.set(t, r); return r;
 }
-const ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+const ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'];
 // servidor local mínimo: los módulos no se pueden cargar desde file://
 function servir(raiz = RAIZ, tal_cual) {
   return new Promise(ok => { const s = http.createServer((q, r) => {

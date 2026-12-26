@@ -1,5 +1,5 @@
 /* Radio: cuatro emisoras originales con canciones generadas, locutores, cuñas y noticias de lo que vas liando */
-import { Snd } from './audio.js';
+import { Voz } from './voces.js';
 const Radio = (() => {
   const hz = m => 440 * Math.pow(2, (m - 69) / 12), rnd = a => a[(Math.random() * a.length) | 0];
   /* ---------- parrilla ---------- */
@@ -102,21 +102,20 @@ const Radio = (() => {
 
   /* ---------- programación en directo ---------- */
   let escena = false, M = null, st = 1, on = false, cur = null, next = 0, i = 0, count = 0, talk = null, line = '', lineT = 0, cola = null, cool = 0, volver = null, tocadas = {};
-  let voices = localStorage.getItem('neonVoces') !== '0'; const duckTo = v => { if (M && M.bus) M.bus.gain.setTargetAtTime(v, M.ac.currentTime, .12); };
-  const can = () => voices && window.speechSynthesis && window.SpeechSynthesisUtterance;
-  function calla() { talk = null; line = ''; if (window.speechSynthesis) speechSynthesis.cancel(); duckTo(.6); }
-  function dilo(lines) { talk = { lines, k: -1, t: 0 }; duckTo(.2); }
-  function frase() {      // siguiente frase del locutor; el rótulo sale siempre, la voz solo si el móvil la tiene
+  const duckTo = v => { if (M && M.bus) M.bus.gain.setTargetAtTime(v, M.ac.currentTime, .12); };
+  function calla() { talk = null; line = ''; if (Voz.modo === 'radio') Voz.calla(); duckTo(.6); }
+  function dilo(lines) { talk = { lines, k: -1, t: 0 }; Voz.prepara(lines.map(l => [l[0] || 'anuncio', l[1]])); duckTo(.2); }
+  function frase() {      // siguiente frase del locutor; el rótulo sale siempre, la voz, si está grabada
     talk.k++; if (talk.k >= talk.lines.length) { calla(); return; } const [who, text] = talk.lines[talk.k], h = (ST[st].hosts || {})[who]; line = (h ? h[0] + ': ' : '') + text; talk.t = 1.2 + text.length * .068; talk.busy = false;
-    if (can() && Snd.enabled) { const u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)), list = vs.filter(v => /es[-_]ES/i.test(v.lang)).concat(vs); if (!list.length) return; const ks = Object.keys(ST[st].hosts || {}); u.voice = list[Math.max(0, ks.indexOf(who)) % list.length]; u.lang = u.voice.lang; u.pitch = h ? h[1] : 1; u.rate = h ? h[2] : 1.08; u.volume = .9; const me = talk; me.busy = true; me.t = talk.t * 1.9; u.onend = u.onerror = () => { if (talk === me) { me.busy = false; me.t = Math.min(me.t, .35); } }; speechSynthesis.speak(u); }
+    if (Voz.modo && Voz.modo !== 'radio') return; const me = talk, d = Voz.dura(who || 'anuncio', text); if (d && Voz.di(who || 'anuncio', text, 'radio', () => { if (talk === me) { me.busy = false; me.t = Math.min(me.t, .3); } })) { me.busy = true; me.t = d + 4; }
   }
   function pincha() { const s = ST[st]; if (s.off) { cur = null; return; } const n = tocadas[st] = ((tocadas[st] === undefined ? Math.random() * s.songs.length | 0 : tocadas[st] + 1)) % s.songs.length; cur = { song: s.songs[n], mot: motif(s.songs[n][5], s.style) }; i = 0; next = 0; }
   function siguiente() {      // entre canciones: locutores, sintonía o cuña
     count++; const s = ST[st]; if (count % 3 === 2) dilo([[null, rnd(CUÑAS)], [null, rnd(s.jingle)]]); else dilo(rnd(s.charla)); pincha();
   }
   return {
-    ST, get name() { return ST[st].name; }, get on() { return on; }, get voices() { return voices; }, get station() { return st; }, get playing() { return cur && cur.song; }, get line() { return line; },
-    toggleVoices() { voices = !voices; localStorage.setItem('neonVoces', voices ? '1' : '0'); if (!voices && window.speechSynthesis) speechSynthesis.cancel(); },
+    ST, get name() { return ST[st].name; }, get on() { return on; }, get voices() { return Voz.activas; }, get station() { return st; }, get playing() { return cur && cur.song; }, get line() { return line; },
+    toggleVoices() { Voz.cambia(); },
     start(v) { on = v; if (!v) calla(); else if (!cur) { pincha(); if (!ST[st].off) dilo([[null, rnd(ST[st].jingle)]]); } },
     next() { calla(); st = (st + 1) % ST.length; pincha(); if (!ST[st].off && on) { if (M) sintonia(M, M.ac.currentTime + .05, ST[st].style); next = M ? M.ac.currentTime + 1.3 : 0; dilo([[null, ST[st].name + '. ' + ST[st].lema + '.']]); } return ST[st].name; },
     event(k) { if (on && !ST[st].off && cool <= 0 && NOTICIA[k]) { cola = k; cool = 45; volver = 1.5; } },

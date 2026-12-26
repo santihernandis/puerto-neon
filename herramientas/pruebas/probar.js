@@ -38,6 +38,8 @@ const CASOS = [
   { id: 'presencia_coche', t: 'Nadie aparece ni desaparece a la vista, en coche', a: ['presencia', 'coche'], pide: [t => n(/^OK /gm, t) === 3], veta: [/^MAL/m] },
   { id: 'presencia_paso', t: 'Los peatones esperan su semáforo y cruzan por el paso', a: ['presencia', 'paso'], pide: [t => n(/^OK /gm, t) === 6], veta: [/^MAL/m] },
   { id: 'personas', t: 'Personas: ropa cosida al esqueleto, pelo largo que cuelga, andar con los pies en el suelo y coste de dibujo', a: ['personas'], pide: [t => n(/^OK /gm, t) === 20], veta: [/^MAL/m] },
+  { id: 'voces', t: 'Voces grabadas: todas las frases tienen audio, los labios lo siguen y se puede cortar', a: ['voces'], pide: [t => n(/^OK /gm, t) === 10], veta: [/^MAL/m] },
+  { id: 'descarga', t: 'Lo que no se ve en 10 s se descarga y lo fijo vuelve a su sitio', a: ['descarga'], pide: [t => n(/^OK /gm, t) === 7], veta: [/^MAL/m] },
   { id: 'memoria', t: 'Memoria viva tras cargar y mallas fijas compactadas', a: ['memoria'], pide: [t => n(/^OK /gm, t) === 10], veta: [/^MAL/m] },
   { id: 'faros', t: 'Haces de los faros: se suman, sombra recta y sin escalones', a: ['faros'], pide: [t => n(/^OK /gm, t) === 8], veta: [/^MAL/m] },
   { id: 'deslumbre', t: 'De noche: tráfico moderado y deslumbre suave', a: ['deslumbre'], pide: [t => n(/^OK /gm, t) === 7], veta: [/^MAL/m] },

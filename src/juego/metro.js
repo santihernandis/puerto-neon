@@ -6,7 +6,7 @@ import { P, S, T, camPitch, camYaw, cambia, cops, mate, paused, peds, wanted } f
 import { camera, scene } from '../motor/escena.js';
 import { Batch, M, bx, canvasTex, gfx, groundTex, lin, lowSeg, partsMat, seeded, std, unitBox } from '../motor/gfx.js';
 import { METRO } from '../mundo/madrid.js';
-import { Radio } from '../motor/radio.js';
+import { Voz } from '../motor/voces.js';
 import { Snd } from '../motor/audio.js';
 import { back, closePanel, openPanel } from '../motor/paneles.js';
 import { pisoDe } from '../motor/colisiones.js';
@@ -254,7 +254,7 @@ function entraMetro(st) {
 }
 function dt0Metro() { METROI.cielo.material.color.copy(gfx.night > .5 ? lin('#141a33') : lin('#cfe6f5')); METROI.boxes = METROI.fijas.concat(METROI.alas.map(a => a.box)); }
 function apagaMetro() { METROI.vivo = false; if (METROI.g) METROI.g.visible = false; vacia(true); for (const o of [P, mate]) { o.mx = undefined; o.tr = 0; } for (const t of TR) t.st = 'lejos'; if ($('sub').dataset.metro) { $('sub').textContent = ''; $('sub').dataset.metro = ''; } }
-function megafonia(txt) { $('sub').textContent = ''; const b = document.createElement('b'); b.textContent = 'Megafonía: '; b.style.color = '#ff8fc4'; $('sub').append(b, txt); avisa('subtítulo', 3 + txt.length * .05); Snd.metro('aviso'); if (Radio.voices && Snd.enabled && window.speechSynthesis) try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'es-ES'; u.volume = .7; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) { /* sin voz */ } }
+function megafonia(txt) { $('sub').textContent = ''; const b = document.createElement('b'); b.textContent = 'Megafonía: '; b.style.color = '#ff8fc4'; $('sub').append(b, txt); avisa('subtítulo', 3 + txt.length * .05); Snd.metro('aviso'); setTimeout(() => { if (P.inside === METROI) Voz.di('megafonia', txt, 'metro'); }, 750); }
 const siguiente = t => PARADAS[(METROI.i + t.d + 12) % 12][0];
 function lleva(t, dx) { for (const o of [P, mate, ...peds, ...cops]) if (o.tr === t.i + 1 && (o === P ? P.inside === METROI : o.room === METROI)) { o.x += dx; if (o.mx !== undefined) o.mx += dx; } }
 function mueveTren(t, dt) {

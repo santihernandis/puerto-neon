@@ -14,8 +14,9 @@ import { PARKED2 } from '../mundo/mapa2.js';
 import { indexSolids } from '../motor/colisiones.js';
 import { updateFx } from '../motor/efectos.js';
 import { preparaOclusion } from '../motor/oclusion.js';
-import { poseRider, spawnCar } from '../vehiculos/vehiculos.js';
+import { poseRider } from '../vehiculos/vehiculos.js';
 import { renuevaTrafico, spawnTraffic, trafficAI, trafico } from '../vehiculos/trafico.js';
+import { descarga, ponPuesto } from '../vehiculos/olvido.js';
 import { moveCar } from '../vehiculos/conduccion.js';
 import { enPantalla, gentio, ponOUT, spawnPed, updatePeds } from '../personajes/peatones.js';
 import { buildPackages, updatePickups } from './objetos.js';
@@ -43,7 +44,7 @@ function update(dt) {
   for (const c of [...cars]) { if (c.ai && !c.dead) trafficAI(c, dt); moveCar(c, dt); }
   // el jugador va donde ha quedado su coche en este fotograma; si no, la cámara lo sigue con uno de retraso y el coche tiembla
   if (P.car) { const c = P.car; P.x = c.x; P.z = c.z; P.y = c.y; P.a = c.a; if (c.type === 'moto') poseRider(P.mesh, c); }
-  renuevaTrafico(dt);
+  renuevaTrafico(dt); descarga(dt);
   if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !P.inside && dist(peds[i], P) > Q().pfar + 30 && (dist(peds[i], P) > Q().pfar + 60 || !enPantalla(peds[i].x, peds[i].z))) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
   if (peds.length < gentio() && Math.random() < dt * (P.car ? 9 : 4)) spawnPed(true);
   updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); avisa('compañía', dt); updateMetro(dt); updateBanco(dt); updateConserva(dt); avisa('vida', dt); avisa('vecinos', dt); updateFx(dt);
@@ -56,11 +57,11 @@ function update(dt) {
 
 const GARAGE = i => { const p = curbAt('SBE TRI', .28 + i * .09, 1, -1.6); return [p.x, p.z, p.along]; };
 function parkedCars() {
-  const put = (type, key, f, side, col) => { const p = curbAt(key, f, side, -1.5); spawnCar(type, p.x, p.z, p.along + (side > 0 ? 0 : Math.PI), col); };
+  const put = (type, key, f, side, col) => { const p = curbAt(key, f, side, -1.5); ponPuesto(type, p.x, p.z, p.along + (side > 0 ? 0 : Math.PI), col); };
   put('sedan', 'SBE TRI', .7, -1, '#3a86ff'); put('moto', 'SBE TRI', .6, -1, '#ff4fa3'); put('taxi', 'SOL CAN', .5, 1); put('deportivo', 'COL VEL', .6, -1, '#ffd166'); put('poli', 'TRI QUE', .62, 1); put('furgo', 'TIR LAV', .3, -1); put('moto', 'LAT PTO', .4, 1, '#06d6a0'); put('sedan', 'ATO RSE', .3, 1); put('moto', 'ALC RNE', .6, 1, '#ff8c42');
-  spawnCar('lancha', -75, 428, 0, '#ffffff'); { const b = { x: 146, z: -524 }; spawnCar('heli', b.x + 40, b.z + 12, 0); }
-  for (const [t, x, z, a, col] of PARKED2) spawnCar(t, x, z, a, col).keep = true;
-  S.garage.forEach((type, i) => spawnCar(type, ...GARAGE(i), CAR_TYPES[type].colores ? CAR_TYPES[type].colores[0] : '#c77dff'));
+  ponPuesto('lancha', -75, 428, 0, '#ffffff'); { const b = { x: 146, z: -524 }; ponPuesto('heli', b.x + 40, b.z + 12, 0); }
+  for (const [t, x, z, a, col] of PARKED2) ponPuesto(t, x, z, a, col);
+  S.garage.forEach((type, i) => ponPuesto(type, ...GARAGE(i), CAR_TYPES[type].colores ? CAR_TYPES[type].colores[0] : '#c77dff'));
 }
 function initGame(canvas) {
   initGfx(canvas); ponRenderer(gfx.renderer);

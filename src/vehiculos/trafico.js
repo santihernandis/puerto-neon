@@ -112,4 +112,4 @@ function trafficAI(c, dt) {
   vira(c, diff, 3.2, dt); c.v += clamp(ir - c.v, -(gap < 5 ? 30 : 15) * dt, (huye ? 11 : 5.5) * dt); if (stop && por && (por === P.car || por === P) && ai.stuck > 2 && ai.stuck < 2 + dt * 1.5) Snd.horn();
 }
 
-export { ROADS, laneAt, renuevaTrafico, spawnTraffic, trafficAI, trafico };
+export { ROADS, alcance, laneAt, renuevaTrafico, spawnTraffic, trafficAI, trafico };
