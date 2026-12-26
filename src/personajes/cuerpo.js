@@ -92,4 +92,4 @@ function remata(mesh, dt, o, encara) {
 // agacharse a por algo del suelo: rodillas, cadera y espalda; se llama antes de remata
 function agacha(mesh, k) { const u = mesh.userData; u.legL.rotation.x -= 1.15 * k; u.legR.rotation.x -= .75 * k; u.kneeL.rotation.x += 1.75 * k; u.kneeR.rotation.x += 1.7 * k; u.torso.rotation.x += .75 * k; mesh.position.y -= .34 * k * mesh.scale.y; }
 
-export { agacha, remata, sacude, tambaleo };
+export { agacha, alcanza, remata, sacude, tambaleo };

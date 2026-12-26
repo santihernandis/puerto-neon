@@ -79,4 +79,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] Tres helicópteros (ligero, de ataque y de carga) y el Aeropuerto de Villaviento: pista, torre, pasarelas, terminal transitable y reactores que se pilotan.
 - [x] Retiro rehecho: más cosas, secretos, cascadas y agua de lago.
 - [x] **Retiro, correcciones.** Fuera los árboles sencillos (los ponía `anilloVerde`) y laberinto sin copas encima, con setos de hojas.
-- [ ] **Robo de coches creíble.** Coreografía de verdad entre los dos cuerpos: manos que agarran donde deben, pies plantados, peso, arrastre y caída.
+- [x] **Robo de coches creíble.** Coreografía de verdad entre los dos cuerpos: manos que agarran donde deben, pies plantados, peso, arrastre y caída.

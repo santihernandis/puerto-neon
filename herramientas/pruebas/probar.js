@@ -6,7 +6,7 @@ const { spawn } = require('child_process'), fs = require('fs'), os = require('os
 const n = (re, t) => (t.match(re) || []).length;
 const CASOS = [
   { id: 'huella', t: 'Fuera del Retiro y de los monumentos nuevos, igual que la referencia', a: ['huella'], veta: [/^FALLA/m] },
-  { id: 'conducir', t: 'Conducción: tráfico sin choques ni apariciones, reacciones al golpe, puertas, forcejeo, caída, motos, faros y batería', a: ['conducir'], pide: [t => n(/^OK /gm, t) === 36], veta: [/^MAL/m] },
+  { id: 'conducir', t: 'Conducción: tráfico sin choques ni apariciones, reacciones al golpe, puertas, forcejeo, caída, motos, faros y batería', a: ['conducir'], pide: [t => n(/^OK /gm, t) === 45], veta: [/^MAL/m] },
   { id: 'foco', t: 'Foco del helicóptero: sigue con retraso, alumbra, hace sombra, lo cortan los edificios y de día se apaga', a: ['foco_heli'], pide: [t => n(/^OK /gm, t) === 13], veta: [/^FALLA/m] },
   { id: 'fichas', t: 'Fichas de contenido completas y piezas nuevas que aparecen solas', a: ['fichas'], pide: [t => n(/^OK /gm, t) === 12], veta: [/^MAL/m] },
   { id: 'publicado', t: 'Tal como se publica: portada, enlaces directos y móviles antiguos', a: ['publicado'], pide: [t => n(/^OK /gm, t) === 5], veta: [/^MAL/m] },
