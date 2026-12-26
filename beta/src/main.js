@@ -20,6 +20,7 @@ import './contenido/relieve.js';
 import './nucleo/estado.js';
 import './motor/escena.js';
 import './motor/relieve.js';
+import './motor/compacta.js';
 import './motor/gfx.js';
 import './motor/luz_sala.js';
 import './motor/luces.js';

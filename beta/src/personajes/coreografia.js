@@ -48,7 +48,7 @@ function posa(m, p) {
   }
   for (const [k, l] of [['L', -1], ['R', 1]]) {
     const b = u['arm' + k], c = u['elb' + k]; b.position.set(l * u.hombro, HOM, 0).applyQuaternion(qTor).add(T.position); b.rotation.set(0, 0, l * .07); c.rotation.set(-.2, 0, 0);
-    const h = p.manos && p.manos[k]; if (h) { wL.copy(h); m.worldToLocal(wL); if (h.palma) { w1.subVectors(b.position, wL).normalize(); wL.addScaledVector(w1, .085); } hombroA(b, wL, l); alcanza(b, c, wL.clone(), w2.set(l * .75, -1, -.25).applyQuaternion(qTor).clone(), 1); }
+    const h = p.manos && p.manos[k]; if (h) { wL.copy(h); m.worldToLocal(wL); if (h.palma) { w1.subVectors(b.position, wL).normalize(); wL.addScaledVector(w1, .085); } hombroA(b, wL, l); const cae = clamp((b.position.y - wL.y - .3) / .2, 0, 1); alcanza(b, c, wL.clone(), w2.set(l * (.75 - .6 * cae), -1 + .8 * cae, -.25 - .75 * cae).applyQuaternion(qTor).clone(), 1); }      // con la mano baja, el codo mira atrás y no a los lados
     const f = p.pies && p.pies[k]; if (f) { wL.copy(f); m.worldToLocal(wL); pisa(u['leg' + k], u['knee' + k], wL, w2.set(l * .16, .4, 1).clone()); }
   }
   m.updateMatrixWorld(true);

@@ -164,11 +164,12 @@ function plantaRetiro(city, addSolid, suelo, bancos) {      // bancos: sitios oc
   /* pradera: hierba alta y margaritas, solo si el móvil puede */
   if (!baja) for (let i = 0; i < 3000; i++) { const x = azar(CONTORNO.x0 + 1, CONTORNO.x1 - 1), z = azar(CONTORNO.z0 + 1, CONTORNO.z1 - 1), cerca = !enPaseo(x, z, .25) && !enParqueNuevo(x, z, 0) && !bancos.some(b => b[3] > 1.6 && Math.hypot(b[0] - x, b[1] - z) < b[3]) && !reservado(x, z, -.6); if (!cerca) continue; const b = V.r(); if (b < .72) mata(x, .02, z, azar(.6, 1.1), azar(.18, .4), HIERBA, ['#7a9c45', '#6a8f3c', '#8aa650'][i % 3]); else ramillete(x, .16, z, azar(.35, .7), [0, 1, 0], FLOR, ['#fbf8ee', '#f3d34a', '#fbf8ee', '#b79be0'][i % 4], 1, true); }
   for (const [e, x, z, k] of ARBOLES_LATINA) ESPECIES[e](x, z, k);      // los de las plazuelas de La Latina
-  const mh = conLuna(materialHojas(laminaHojas())), sombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mh.map, alphaTest: .42, side: THREE.DoubleSide }), hojas = V.ho.chunks(mh, false, 3, 44), macizo = V.ma.chunks(new THREE.MeshLambertMaterial({ map: groundTex('#ffffff', .3, .35), vertexColors: true, side: THREE.DoubleSide }), true, 0, 44), follaje = V.fo.chunks(materialFollaje(), true, 0, 44);
+  const mh = conLuna(materialHojas(laminaHojas())), sombra = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mh.map, alphaTest: .42, side: THREE.DoubleSide });
   if (Q().sh > 1024) {      // solo proyecta sombra uno de cada tres ramilletes: el corazón de la copa ya da casi toda
     const b = new Batch(), o = V.ho; for (let i = 0; i < o.p.length; i += 54) { b.p.push(...o.p.slice(i, i + 18)); b.n.push(...o.n.slice(i, i + 18)); b.c.push(...o.c.slice(i, i + 18)); const u = i / 3 * 2; b.u.push(...o.u.slice(u, u + 12)); }
     const s = b.chunks(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), true, 0, 44); for (const m of s.children) { m.customDepthMaterial = sombra; m.receiveShadow = false; m.userData.reflejo = 1; } city.add(s);
   }
+  const hojas = V.ho.chunks(mh, false, 3, 44), macizo = V.ma.chunks(new THREE.MeshLambertMaterial({ map: groundTex('#ffffff', .3, .35), vertexColors: true, side: THREE.DoubleSide }), true, 0, 44), follaje = V.fo.chunks(materialFollaje(), true, 0, 44);
   for (const g of [hojas, macizo, follaje]) for (const m of g.children) m.userData.reflejo = 34;      // de lejos no se nota en el agua
   city.add(macizo, follaje, hojas); V.ho = V.ma = V.fo = null;
 }
