@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.BETA='6eb45de';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
+<script>window.BETA='2c3f0d9';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
 <title>BETA · Madrid Neón</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="estilos/juego.css?v=17">
@@ -64,7 +64,7 @@
 "./src/motor/relieve.js":"./src/motor/relieve.js?v=7d30b662",
 "./src/motor/gfx.js":"./src/motor/gfx.js?v=48efb54f",
 "./src/motor/luz_sala.js":"./src/motor/luz_sala.js?v=fb40df4b",
-"./src/motor/luces.js":"./src/motor/luces.js?v=d90367cb",
+"./src/motor/luces.js":"./src/motor/luces.js?v=4efbeadf",
 "./src/motor/pavimentos.js":"./src/motor/pavimentos.js?v=fdca11c2",
 "./src/mundo/alumbrado.js":"./src/mundo/alumbrado.js?v=77095d42",
 "./src/mundo/semaforos.js":"./src/mundo/semaforos.js?v=e30f3289",
@@ -73,7 +73,7 @@
 "./src/mundo/fachadas.js":"./src/mundo/fachadas.js?v=ce04acee",
 "./src/mundo/world.js":"./src/mundo/world.js?v=38ab157c",
 "./src/juego/interiores.js":"./src/juego/interiores.js?v=2b116542",
-"./src/personajes/persona.js":"./src/personajes/persona.js?v=dccc8505",
+"./src/personajes/persona.js":"./src/personajes/persona.js?v=b08fad21",
 "./src/vehiculos/carroceria.js":"./src/vehiculos/carroceria.js?v=7abbc3f1",
 "./src/vehiculos/ruedas.js":"./src/vehiculos/ruedas.js?v=4c633db2",
 "./src/vehiculos/modelos.js":"./src/vehiculos/modelos.js?v=78a633a8",
@@ -125,20 +125,21 @@
 "./src/vehiculos/conduccion.js":"./src/vehiculos/conduccion.js?v=3db4b57e",
 "./src/vehiculos/aviones.js":"./src/vehiculos/aviones.js?v=980b30c9",
 "./src/personajes/cuerpo.js":"./src/personajes/cuerpo.js?v=8ff7b3d2",
-"./src/personajes/coreografia.js":"./src/personajes/coreografia.js?v=a9be5796",
+"./src/personajes/coreografia.js":"./src/personajes/coreografia.js?v=fd38f93b",
 "./src/personajes/peatones.js":"./src/personajes/peatones.js?v=097b1589",
 "./src/personajes/transeuntes.js":"./src/personajes/transeuntes.js?v=9485341a",
 "./src/juego/objetos.js":"./src/juego/objetos.js?v=0dc4ccf1",
 "./src/juego/policia.js":"./src/juego/policia.js?v=1a62c187",
 "./src/juego/combate.js":"./src/juego/combate.js?v=fd99f851",
 "./src/juego/jugador.js":"./src/juego/jugador.js?v=40c16155",
-"./src/juego/robo.js":"./src/juego/robo.js?v=a77cc4aa",
+"./src/juego/robo.js":"./src/juego/robo.js?v=dff48c4e",
 "./src/juego/subir.js":"./src/juego/subir.js?v=9b1cd871",
 "./src/juego/acciones.js":"./src/juego/acciones.js?v=bddcbeda",
 "./src/juego/encargos.js":"./src/juego/encargos.js?v=8a6f478c",
 "./src/juego/camara_sigue.js":"./src/juego/camara_sigue.js?v=d285cba8",
 "./src/juego/camara.js":"./src/juego/camara.js?v=6429b415",
-"./src/juego/luces_calle.js":"./src/juego/luces_calle.js?v=72fecb0d",
+"./src/juego/haces.js":"./src/juego/haces.js?v=161293fb",
+"./src/juego/luces_calle.js":"./src/juego/luces_calle.js?v=e415bc76",
 "./src/juego/barcas.js":"./src/juego/barcas.js?v=748b8508",
 "./src/juego/cisnes.js":"./src/juego/cisnes.js?v=722da34b",
 "./src/juego/fauna.js":"./src/juego/fauna.js?v=f9d9e336",
@@ -197,7 +198,7 @@
 "./src/interfaz/sin_zoom.js":"./src/interfaz/sin_zoom.js?v=e6280a21",
 "./src/interfaz/ui.js":"./src/interfaz/ui.js?v=8c53d2bd",
 "./src/interfaz/tiendas.js":"./src/interfaz/tiendas.js?v=ecc58ea4",
-"./src/main.js":"./src/main.js?v=2813edd1"
+"./src/main.js":"./src/main.js?v=7d9c3971"
 }}</script>
 <script>
 // adelanta la descarga; los móviles sin mapa de módulos cargan los archivos sin versión y no deben bajarlos dos veces
@@ -205,6 +206,6 @@ if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.
 </script>
 <script type="module">import './src/main.js';</script>
 <!-- fin de módulos -->
-<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA 6eb45de</div>
+<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA 2c3f0d9</div>
 </body>
 </html>

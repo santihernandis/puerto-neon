@@ -2,7 +2,8 @@
    Todos los materiales los leen, así que una farola o un faro alumbran suelo, fachadas, personas y coches por igual,
    y cuesta lo mismo con una luz que con cien.
    Mapa A: r = farolas, g = rojo (frenos), b = azul (sirenas), a = luz blanca suelta (fuego, portales).
-   Mapa B: faros; cada canal es la luz que viaja hacia +x, -x, +z o -z, para saber qué cara de las cosas la recibe. */
+   Mapa B: faros, en dos mitades. Izquierda: cada canal es la luz que viaja hacia +x, -x, +z o -z, para saber qué cara de las cosas la recibe.
+   Derecha: r = brillo del asfalto hacia la cámara, g = luz total. Todo son sumas: dos haces que se cruzan nunca se mezclan en uno torcido. */
 import { P } from '../nucleo/estado.js';
 import { scene } from './escena.js';
 import { REL } from './relieve.js';
@@ -11,7 +12,7 @@ import { LS_CAB, LS_LUZ, ponUniformesSala } from './luz_sala.js';
 const LZ = { a: { value: null }, b: { value: null }, w: { value: new THREE.Vector4(0, 0, 1, 0) }, on: false, lado: 160, px: 384, breves: [], suave: false, ciego: 0, ojo: 0,
   // foco del helicóptero: p = sitio y fuerza, d = dirección y coseno del borde, l = hasta dónde llega; a, b, r = cápsula que hace sombra
   foco: { p: { value: new THREE.Vector4() }, d: { value: new THREE.Vector4(0, -1, 0, .99) }, l: { value: 0 }, a: { value: new THREE.Vector3() }, b: { value: new THREE.Vector3() }, r: { value: 0 } } };
-const LUZ_MAX = 24, RAYOS = 9, ANCHO = .62;      // coches con faros, rayos por coche, semiapertura en radianes
+const LUZ_MAX = 24, ANCHO = .62;      // coches con faros, semiapertura en radianes
 
 /* ---------- foco del helicóptero, en todos los materiales ---------- */
 const FO_CAB = 'uniform vec4 foP, foD; uniform vec3 foA, foB; uniform float foL, foR;\n';
@@ -43,19 +44,19 @@ THREE.Material.prototype.onBeforeCompile = function (s) {
         #ifdef DOUBLE_SIDED
           if (!gl_FrontFacing) n = -n;
         #endif
-        vec4 a = texture2D(lzA, q), b = texture2D(lzB, q); float y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(n.y, 0.);
+        vec4 a = texture2D(lzA, q), b = texture2D(lzB, q * vec2(.5, 1.)), b2 = texture2D(lzB, vec2(q.x * .5 + .5, q.y)); float y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(n.y, 0.);
         // farola a 4,7 m: alumbra hacia abajo y a los lados; por encima se apaga pronto
         float alto = y < 4.7 ? 1. + y * .1 : 1.47 * exp((4.7 - y) * .5);
         vec3 luz = vec3(1., .68, .38) * 2.3 * a.r * alto * (.5 + .5 * sobre - .3 * max(-n.y, 0.));
         float bajo = 1. - smoothstep(1.4, 5., y); luz += (vec3(1., .05, .03) * a.g + vec3(.08, .22, 1.) * a.b * 1.4) * bajo * .8;
         luz += vec3(1., .8, .58) * a.a * (1. - smoothstep(4., 11., y));
         // faros: rasantes en el suelo, de frente en lo que está de pie y con corte por arriba
-        vec2 d = vec2(b.r - b.g, b.b - b.a); float total = b.r + b.g + b.b + b.a; vec4 cara = sqrt(b * total); float corte = 1. - smoothstep(.95, 2.3, y);
-        vec3 blanca = vec3(1., .93, .8) * 3.4; luz += blanca * (dot(cara, max(vec4(-n.x, n.x, -n.z, n.z), 0.)) * 1.5 + total * (.76 * sobre + .05)) * corte;
+        float total = b2.g, corte = 1. - smoothstep(.95, 2.3, y);
+        vec3 blanca = vec3(1., .93, .8) * 3.4; luz += blanca * (dot(b, max(vec4(-n.x, n.x, -n.z, n.z), 0.)) * 1.5 + total * (.76 * sobre + .05)) * corte;
         float metal = 0.;
         #ifdef STANDARD
-          metal = metalnessFactor; vec3 v = normalize(cameraPosition - vLzP); float g = max(dot(normalize(d + 1e-5), normalize(v.xz + 1e-5)), 0.);
-          reflectedLight.directSpecular += blanca * total * pow(g, 9.) * sobre * (1. - v.y) * (1. - roughnessFactor * .7) * .5 * borde * corte;
+          metal = metalnessFactor; vec3 v = normalize(cameraPosition - vLzP);
+          reflectedLight.directSpecular += blanca * b2.r * sobre * (1. - v.y) * (1. - roughnessFactor * .7) * .5 * borde * corte;
         #endif
         reflectedLight.indirectDiffuse += luz * diffuseColor.rgb * (1. - metal * .7) * borde;
       }
@@ -67,10 +68,10 @@ const LZ_LIGERO = f => 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB, lzH
     ${LS_LUZ}
     ${FO_LUZ('vLzN', false)}
     if (lzW.w > .01) { vec2 q = (vLzP.xz - lzW.xy) * lzW.z, e = abs(q - .5); if (max(e.x, e.y) < .5) {
-      float borde = min((.5 - max(e.x, e.y)) * 14., 1.) * lzW.w, y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(vLzN.y, 0.); vec4 a = texture2D(lzA, q), b = texture2D(lzB, q);
+      float borde = min((.5 - max(e.x, e.y)) * 14., 1.) * lzW.w, y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(vLzN.y, 0.); vec4 a = texture2D(lzA, q), b = texture2D(lzB, q * vec2(.5, 1.));
       vec3 luz = vec3(2.3, 1.56, .87) * a.r * (y < 4.7 ? 1.2 : max(0., 1.2 - (y - 4.7) * .3)) * (.5 + .5 * sobre); float bajo = max(0., 1. - max(y - .95, 0.) * .7);
       luz += (vec3(.8, .04, .03) * a.g + vec3(.09, .25, 1.1) * a.b + vec3(1., .8, .58) * a.a) * bajo;
-      float total = b.r + b.g + b.b + b.a; luz += vec3(3.4, 3.16, 2.72) * (dot(sqrt(b * total), max(vec4(-vLzN.x, vLzN.x, -vLzN.z, vLzN.z), 0.)) * 1.5 + total * (.76 * sobre + .05)) * bajo;
+      float total = texture2D(lzB, vec2(q.x * .5 + .5, q.y)).g; luz += vec3(3.4, 3.16, 2.72) * (dot(b, max(vec4(-vLzN.x, vLzN.x, -vLzN.z, vLzN.z), 0.)) * 1.5 + total * (.76 * sobre + .05)) * bajo;
       reflectedLight.indirectDiffuse += luz * diffuseColor.rgb * borde; } }`);
 
 /* ---------- lo que se pinta en los mapas ---------- */
@@ -86,8 +87,8 @@ function mancha(o, x, z, r, k) { if ((o.n + 6) * 3 > o.p.length) return; const m
 
 function medidaLuces() {
   const [px, lado] = { alta: [640, 190], media: [448, 170], baja: [288, 150], minima: [192, 120] }[gfx.quality]; if (LZ.ta && LZ.px === px) return; LZ.px = px; LZ.lado = lado;
-  for (const t of [LZ.ta, LZ.tb]) if (t) t.dispose(); const nuevo = () => new THREE.WebGLRenderTarget(px, px, { type: LZ.tipo, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: false });
-  LZ.ta = nuevo(); LZ.tb = nuevo(); LZ.a.value = LZ.ta.texture; LZ.b.value = LZ.tb.texture;
+  for (const t of [LZ.ta, LZ.tb]) if (t) t.dispose(); const nuevo = ancho => new THREE.WebGLRenderTarget(ancho, px, { type: LZ.tipo, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: false });
+  LZ.ta = nuevo(px); LZ.tb = nuevo(px * 2); LZ.a.value = LZ.ta.texture; LZ.b.value = LZ.tb.texture;
 }
 
 /* ---------- farolas ---------- */
@@ -119,4 +120,4 @@ function destello(x, y, z, col, tam, s) { const D = LZ.dest, i = D.n; if (i >= D
 // luz que dura un instante: disparos, explosiones
 function luzBreve(x, z, r, k, t) { if (gfx.night > .05 && !P.inside && LZ.breves.length < 14) LZ.breves.push({ x, z, r, k, t, T: t }); }
 
-export { ANCHO, LUZ_MAX, LZ, RAYOS, destello, lampSpots, luzBreve, lzFin, lzMalla, lzMat, lzVer, mancha, medidaLuces, montaDestellos, montaFarolillos, portales };
+export { ANCHO, LUZ_MAX, LZ, destello, lampSpots, luzBreve, lzFin, lzMalla, lzMat, lzVer, mancha, medidaLuces, montaDestellos, montaFarolillos, portales };

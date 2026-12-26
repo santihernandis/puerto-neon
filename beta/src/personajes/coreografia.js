@@ -31,6 +31,12 @@ function pisa(pierna, rodilla, F, polo) {
   w2.copy(polo).addScaledVector(wD, -polo.dot(wD)).normalize(); w3.crossVectors(wD, w2); b2.makeBasis(wD, w2, w3); pierna.quaternion.setFromRotationMatrix(b2.multiply(b1.transpose())); rodilla.rotation.set(e, 0, 0);
 }
 
+/* hasta dónde llega un brazo de verdad: ni cruza por detrás de la espalda ni se dobla hacia atrás; y el hombro acompaña un poco a la mano. En coordenadas del tronco */
+function hombroA(b, H, l) {
+  qAux.copy(qTor).invert(); w1.subVectors(H, b.position).applyQuaternion(qAux); const n = w1.length() || 1, cruza = clamp(.4 - l * w1.x / n, 0, 1.4), z = n * (-.35 + .7 * cruza); if (w1.z < z) { w1.z = z; w1.multiplyScalar(n / w1.length()); }
+  H.copy(w1).applyQuaternion(qTor).add(b.position); w1.multiplyScalar(1 / n); const k = clamp((n - .42) / .2, 0, 1) * .04; w3.set(w1.x * k, Math.max(0, w1.y) * .035 + w1.y * k * .5, w1.z * k).applyQuaternion(qTor); b.position.add(w3); return H;
+}
+
 /* coloca el cuerpo entero. p: { cadera: punto del mundo, a: rumbo, inc: inclinación adelante, lad: de lado, gir: torsión del tronco, cuello: [x, y, z], mira: punto, cuanto: 0..1,
    manos: { L, R }, pies: { L, R } }; manos y pies en el mundo. Un punto de mano con «palma» indica lo que toca la palma, no la muñeca */
 function posa(m, p) {
@@ -42,7 +48,7 @@ function posa(m, p) {
   }
   for (const [k, l] of [['L', -1], ['R', 1]]) {
     const b = u['arm' + k], c = u['elb' + k]; b.position.set(l * u.hombro, HOM, 0).applyQuaternion(qTor).add(T.position); b.rotation.set(0, 0, l * .07); c.rotation.set(-.2, 0, 0);
-    const h = p.manos && p.manos[k]; if (h) { wL.copy(h); m.worldToLocal(wL); if (h.palma) { w1.subVectors(b.position, wL).normalize(); wL.addScaledVector(w1, .085); } alcanza(b, c, wL.clone(), w2.set(l * .75, -1, -.25).clone(), 1); }
+    const h = p.manos && p.manos[k]; if (h) { wL.copy(h); m.worldToLocal(wL); if (h.palma) { w1.subVectors(b.position, wL).normalize(); wL.addScaledVector(w1, .085); } hombroA(b, wL, l); alcanza(b, c, wL.clone(), w2.set(l * .75, -1, -.25).applyQuaternion(qTor).clone(), 1); }
     const f = p.pies && p.pies[k]; if (f) { wL.copy(f); m.worldToLocal(wL); pisa(u['leg' + k], u['knee' + k], wL, w2.set(l * .16, .4, 1).clone()); }
   }
   m.updateMatrixWorld(true);
