@@ -1,6 +1,6 @@
 /* El Retiro: verja, puertas, fuentes, bancos, farolas, quioscos y templete. Diseños propios: no reproducen piezas reales. */
 import { escucha } from '../nucleo/eventos.js';
-import { Batch, M, canvasTex, gfx, lowSeg, seeded, skyU, std, waterNormal } from '../motor/gfx.js';
+import { Batch, M, canvasTex, cuboDe, gfx, lowSeg, seeded, skyU, std, waterNormal } from '../motor/gfx.js';
 import { lampSpots } from '../motor/luces.js';
 const HIERRO_V = '#1f3b33', HIERRO_O = '#1c2422', ORO = '#c9a045', CALIZA = '#c4b79c', CALIZA2 = '#a99b80', BRONCE_F = '#55705c', MADERA_B = ['#8a5a36', '#7b4f30'];
 const CONTORNO = { x0: 278.8, x1: 409.2, z0: -154.4, z1: 272.6 };
@@ -32,7 +32,7 @@ const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
 function en(b, x, z, giro, y, k) {      // piezas en coordenadas propias: x a lo ancho, z hacia delante
   const m = new THREE.Matrix4().makeRotationY(giro || 0).scale(new THREE.Vector3(k || 1, k || 1, k || 1)).setPosition(x, y || 0, z), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
   const F = {
-    m, box(x, y, z, w, h, d, c, rx) { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z); b.add(g, c, m); return F; },
+    m, box(x, y, z, w, h, d, c, rx) { const g = rx ? new THREE.BoxGeometry(w, h, d) : cuboDe(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z); b.add(g, c, m); return F; },
     bola(x, y, z, a, h, e, c, s) { s = lowSeg(s || 10); const g = new THREE.SphereGeometry(1, s, Math.max(4, s * .7 | 0)); g.scale(a, h, e); g.translate(x, y, z); b.add(g, c, m); return F; },
     torno(x, y, z, perfil, c, s, pliega) { const g = new THREE.LatheGeometry(perfil.map(p => new THREE.Vector2(p[0], p[1])), pliega ? s : lowSeg(s || 12)); if (pliega) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const X = a.getX(i), Z = a.getZ(i), q = pliega(Math.atan2(Z, X), a.getY(i)); a.setX(i, X * q); a.setZ(i, Z * q); } g.computeVertexNormals(); } g.translate(x, y, z); b.add(g, c, m); return F; },
     hueso(p, q, r0, r1, c, s) { v.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); const L = v.length(), g = new THREE.CylinderGeometry(r1, r0, L, lowSeg(s || 7)); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, v.normalize()))); g.translate((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2); b.add(g, c, m); return F; },

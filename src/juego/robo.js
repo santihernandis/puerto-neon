@@ -10,7 +10,7 @@ const PI2 = Math.PI / 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- medidas del coche ---------- */
 function planoCoche(c) {
-  if (!conPuertas(c)) { const w = medidas(c)[0]; return { w, zb: -.3, z0: .5, S: [0, .92, -.38], V: [.3, 1.02, .35], suelo: .3, pilar: 1 }; }
+  if (!conPuertas(c)) { const w = medidas(c)[0]; if (c.type !== 'moto') return { w, zb: -.1, z0: .6, S: [.3, 1.02, 0], V: [.3, 1.14, .44], suelo: .42, pilar: 1.4 }; return { w, zb: -.3, z0: .5, S: [0, .92, -.38], V: [.3, 1.02, .35], suelo: .3, pilar: 1 }; }
   const { e, z0, z1, W } = vano(c), zm = (z1 + z0 - .53) / 2; return { w: W, zb: z1, z0, S: [W * .42, Math.min(e.roof - 1.09, Math.max(e.gy + .54, e.belt - .5)), zm - .2], V: [W * .42, e.belt - .02, z0 - .46], suelo: e.gy + .16, pilar: e.roof - .2, techo: e.roof, cint: e.belt };
 }
 function escena(c, lado, yo, otro) {
@@ -90,6 +90,24 @@ function guionBaja(E, fin) {
     pF: [[0, 0, 'pedalF'], [.18, .42, [w + .42, zb + .2], .2], [.8, .98, [fin[0] + .02, fin[2] - .11], .05]], pA: [[0, 0, 'pedalA'], [.4, .66, [w + .5, zb + .44], .3], [.76, .94, [fin[0], fin[2] + .11], .06]],
   };
 }
+/* ---------- vehículos sin puerta: helicópteros, avionetas, tanque, todoterreno militar, lancha ---------- */
+const MONTA = { puerta: 9, dentro: 1.2, fin: 1.2 };
+function guionMonta(E, i) {
+  const { w, S } = E.d; return {
+    cad: [[0, ...i.cad], [.24, w + .42, .9, -.24], [.48, w + .3, .96, -.12], [.74, w - .02, S[1] + .16, S[2] + .02], [.98, S[0] + .1, S[1] + .06, S[2] + .04], [1.2, ...S]], rum: [[0, i.rum], [.24, -1.3], [.5, -.8], [.8, -.25], [1.05, 0]],
+    inc: [[0, 0], [.24, .12], [.5, .26], [.78, .32], [1, .12], [1.2, -.12]], lad: [[0, 0], [.5, -.08], [.78, -.16], [1.05, 0]], F: [[0, 0, i.mF], [.05, .28, [w + .02, 1.36, .3]], [.86, 1.1, 'volanteF']], A: [[0, 0, i.mA], [.12, .4, [w - .05, 1.3, -.3]], [.74, 1, 'volanteA']],
+    pF: [[0, 0, i.pF], [.02, .22, [w + .34, -.02], .06], [.64, .96, 'pedalF', .2]], pA: [[0, 0, i.pA], [.26, .5, [w + .02, E.d.suelo, .08], .14], [.86, 1.12, 'pedalA', .06]],
+  };
+}
+// bajar de una moto o de algo sin puerta: la pierna de fuera al suelo, la otra pasa por encima y se sueltan las manos
+const DESMONTA = { puerta: 9, fin: .82 };
+function guionDesmonta(E, fin, moto) {
+  const { w, S } = E.d, a = w + .3; return {
+    cad: [[0, ...S], [.22, S[0] + .1, S[1] + .1, S[2]], [.46, w + .06, S[1] + .05, S[2] - .02], [.66, w + .34, .9, S[2]], [.82, ...fin]], rum: [[0, 0], [.3, -.1], [.6, .6], [.82, 1.35]], inc: [[0, moto ? .3 : -.12], [.24, .34], [.5, .3], [.82, 0]], lad: [[0, 0], [.34, -.16], [.64, 0]],
+    F: [[0, 0, 'volanteF'], [.46, .74, 'libreF']], A: [[0, 0, 'volanteA'], [.52, .8, 'libreA']],
+    pF: [[0, 0, moto ? [w + .02, .42, -.12] : 'pedalF'], [.04, .28, [a, S[2] + .06], .08], [.7, .82, [fin[0] + .02, fin[2] - .11], .04]], pA: [[0, 0, moto ? [-w - .02, .42, -.12] : 'pedalA'], [.22, .6, [a + .12, S[2] - .2], moto ? .72 : .25], [.66, .8, [fin[0], fin[2] + .11], .05]],
+  };
+}
 /* ---------- moto ---------- */
 const MOTO = { grito: .1, arrastre: .5, tope: .72, suelta: 1.12, dentro: 1.86, fin: 1.86 };
 function motoYo(E, i, r) {
@@ -112,9 +130,9 @@ function motoOtro(E, r, i) {
 const ACTO = { on: false };      // el que se está representando
 /* tipo: 'robo', 'vacio', 'moto', 'motoVacia' o 'baja'. aguante: cuánto se resiste. avisos: { grito, golpe, suelta } se llaman una vez en su momento */
 function empiezaActo(tipo, c, lado, otro, o) {
-  const E = escena(c, lado, P.mesh, otro), M = { robo: MARCAS, vacio: VACIO, baja: BAJA, moto: MOTO, motoVacia: MOTO }[tipo], i = tipo === 'baja' ? null : arranque(E, c, lado, P.mesh); let yo, el = null;
-  if (tipo === 'robo') { yo = guionYo(E, i); el = guionOtro(E); } else if (tipo === 'vacio') yo = guionVacio(E, i); else if (tipo === 'baja') yo = guionBaja(E, E.aCoche(V3(o.fin.x, groundH(o.fin.x, o.fin.z) + .907, o.fin.z)));
-  else { const j = otro && arranque(E, c, lado, otro), r = j ? j.cad : E.d.S; yo = motoYo(E, i, r); if (j) el = motoOtro(E, r, j); }
+  const E = escena(c, lado, P.mesh, otro), M = { robo: MARCAS, vacio: VACIO, baja: BAJA, moto: MOTO, motoVacia: MOTO, monta: MONTA, desmonta: DESMONTA }[tipo], sale = tipo === 'baja' || tipo === 'desmonta', i = sale ? null : arranque(E, c, lado, P.mesh); let yo, el = null;
+  if (tipo === 'robo') { yo = guionYo(E, i); el = guionOtro(E); } else if (tipo === 'vacio') yo = guionVacio(E, i); else if (tipo === 'monta') yo = guionMonta(E, i); else if (sale) yo = (tipo === 'baja' ? guionBaja : guionDesmonta)(E, E.aCoche(V3(o.fin.x, groundH(o.fin.x, o.fin.z) + .907, o.fin.z)), c.type === 'moto');
+  else { const j = otro && arranque(E, c, lado, otro), r = j ? j.cad : E.d.S; yo = motoYo(E, i, r); if (j) el = motoOtro(E, r, j); if (c.type !== 'moto') { yo.pF[yo.pF.length - 1] = [1.62, 1.84, 'pedalF', .12]; yo.pA[yo.pA.length - 1] = [1.36, 1.68, 'pedalA', .3]; } }
   Object.assign(ACTO, { on: true, tipo, c, lado, otro, E, M, yo, el, t: tipo === 'motoVacia' ? 1.12 : 0, hechos: {}, aguante: 1, avisos: {}, tope: 9, cerrar: true }, o); if (tipo === 'motoVacia') { for (const k of ['cad', 'rum']) yo[k] = [[1.12, ...[].concat(i[k])], ...yo[k].filter(q => q[0] > 1.2)]; yo.inc = [[1.12, 0], [1.4, .25], [1.86, .3]]; for (const [k, z] of [['F', i.mF], ['A', i.mA], ['pF', i.pF], ['pA', i.pA]]) yo[k] = [[0, 0, z], ...yo[k].filter(q => q[0] > 1.15)]; }
 }
 // una vez al pasar por la marca
@@ -123,7 +141,7 @@ function puertaA(ang) { const h = abre(ACTO.c, ACTO.lado); if (!h || h.rota) ret
 // devuelve true mientras dure
 function representa(dt) {
   const a = ACTO, { M, c, lado, E } = a; if (!a.on) return false; let v = 1; const gas = input.a || input.y < -.55;
-  if (a.el && M.arrastre && a.t >= M.arrastre && a.t < M.tope) v = 1 / a.aguante; else if (M.dentro && a.t > (M.suelta || M.puerta) && gas || a.tipo === 'baja' && Math.hypot(input.x, input.y) > .5) v = 1.45;      // con prisa se da prisa
+  if (a.el && M.arrastre && a.t >= M.arrastre && a.t < M.tope) v = 1 / a.aguante; else if (M.dentro && a.t > (M.suelta || M.puerta) && gas || /baja|desmonta/.test(a.tipo) && Math.hypot(input.x, input.y) > .5) v = 1.45;      // con prisa se da prisa
   a.t += dt * v; const t = a.t;
   if (c.t.m && conPuertas(c)) {
     if (a.tipo === 'baja') { if (t > M.puerta) puertaA(curva([[M.puerta, 0], [.34, 1.12]], t)[0]); }
@@ -133,13 +151,14 @@ function representa(dt) {
     const m = a.otro; let q = t; if (a.aguante > 1 && t > M.arrastre && t < M.tope) { const k = (t - M.arrastre) / (M.tope - M.arrastre); q = t - Math.max(0, Math.sin(k * Math.PI * 3)) * .07 * a.aguante; c.bv = (c.bv || 0) + Math.cos(k * 19) * dt * 1.8 * lado; }
     actua(E, c, lado, m, a.el, q, P.mesh); updateHead(m, 2, 'miedo', null, dt);
   }
-  const [l, , f] = actua(E, c, lado, P.mesh, a.yo, Math.min(t, M.fin), a.otro), p = E.punto(l, 0, f); P.x = p.x; P.z = p.z; P.a = P.mesh.rotation.y; P.speed = 0; if (P.gun) P.gun.visible = false; P.manosLibres = true; updateHead(P.mesh, 1, a.otro ? 'enfado' : 'neutro', null, dt);
+  const [l, , f] = actua(E, c, lado, P.mesh, a.yo, Math.min(t, M.fin), a.otro), p = E.punto(l, 0, f); P.x = p.x; P.z = p.z; P.a = P.mesh.rotation.y; P.speed = 0; if (a.tipo === 'monta' && t > .9 && (c.t.air || c.t.big)) P.mesh.visible = false;      // ya dentro del casco
+  if (P.gun) P.gun.visible = false; P.manosLibres = true; updateHead(P.mesh, 1, a.otro ? 'enfado' : 'neutro', null, dt);
   for (const m of ['grito', 'golpe', 'suelta']) alPasar(m, () => { if (a.avisos[m]) a.avisos[m](); if (m === 'suelta') a.otro = null; });
   if (t >= M.fin) { acabaActo(); return false; } return true;
 }
 function acabaActo() { if (!ACTO.on) return; ACTO.on = false; ACTO.otro = ACTO.el = null; sueltaPose(P.mesh); P.manosLibres = false; if (P.gun) P.gun.visible = true; }
 /* desde dónde se ve bien: por detrás y por fuera de la puerta */
-const vistaActo = () => ACTO.on && ACTO.tipo !== 'baja' ? { a: Math.atan2(-Math.cos(ACTO.c.a) * ACTO.lado * .55 + Math.sin(ACTO.c.a) * .83, Math.sin(ACTO.c.a) * ACTO.lado * .55 + Math.cos(ACTO.c.a) * .83), cerca: ACTO.el ? 4.6 : 6 } : null;
+const vistaActo = () => ACTO.on && !/baja|desmonta/.test(ACTO.tipo) ? { a: Math.atan2(-Math.cos(ACTO.c.a) * ACTO.lado * .55 + Math.sin(ACTO.c.a) * .83, Math.sin(ACTO.c.a) * ACTO.lado * .55 + Math.cos(ACTO.c.a) * .83), cerca: ACTO.el ? 4.6 : 6 } : null;
 const sitioActo = c => { const d = planoCoche(c); return conPuertas(c) ? [d.w + .72, d.zb - .24] : [d.w + .5, -.42]; };
 
 export { ACTO, acabaActo, empiezaActo, representa, sitioActo, vistaActo };

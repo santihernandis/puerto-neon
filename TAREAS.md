@@ -82,4 +82,6 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Robo de coches creíble.** Coreografía de verdad entre los dos cuerpos: manos que agarran donde deben, pies plantados, peso, arrastre y caída.
 - [x] **Sentarse y hombros.** Entrada y bajada del coche rehechas, el hombro se mueve con el brazo y tiene límites humanos (`coreografia.js`, `persona.js`).
 - [x] **Haces de los faros.** Cada haz se suma a los demás y la sombra sale de un barrido por coche (`haces.js`); prueba `faros`.
-- [ ] **Memoria.** En alta el juego ocupa ~1,5 GB; Safari ha recargado la página por ello. Primer candidato: las copias de la geometría que quedan en memoria tras subirlas a la gráfica (~500 MB).
+- [x] **Memoria.** Mallas fijas compactadas al final de la carga (`compacta.js`) y lotes sin copias de paso (`gfx.js`): en alta quedan vivos 364 MB en vez de 535, y el máximo de la carga baja de 1.053 a 688. Prueba `memoria`. Si hiciera falta más: soltar las copias de lo ya subido a la gráfica y los lienzos de las texturas.
+- [x] **Brazos al subir al coche.** Los vehículos sin puerta modelada usan también `robo.js` (guiones `monta` y `desmonta`), subir a una moto vacía ya no da error y los codos caen hacia atrás.
+- [ ] **Gente más realista.** Ropa con volumen y caída propia (no pintada), pelo largo con movimiento y andares más naturales; el cuerpo actual sirve de esqueleto. Diseño propio.

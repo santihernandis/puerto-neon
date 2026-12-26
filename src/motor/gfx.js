@@ -97,18 +97,24 @@ const blobMat = new THREE.MeshBasicMaterial({ color: 0, map: radialTex, transpar
 /* ---------- geometría ---------- */
 const lowSeg = n => gfx.low ? Math.max(4, Math.round(n * .55)) : n;
 const CERRADAS = new Set(['BoxGeometry', 'SphereGeometry', 'CylinderGeometry', 'ExtrudeGeometry']);
+const fr = Math.fround, nm3 = new THREE.Matrix3(), CUBO_ = new THREE.BoxGeometry(2, 2, 2), LADOS = CUBO_.attributes.position.array.slice();
+// un único cubo que cambia de medidas: solo sirve para meterlo en un lote en el momento
+function cuboDe(w, h, d) { const a = CUBO_.attributes.position.array; for (let i = 0; i < a.length; i += 3) { a[i] = LADOS[i] * w / 2; a[i + 1] = LADOS[i + 1] * h / 2; a[i + 2] = LADOS[i + 2] * d / 2; } return CUBO_; }
 class Batch {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.macizos = []; }
   add(geo, color, m) {
-    const g = geo.index ? geo.toNonIndexed() : geo;
-    if (m) g.applyMatrix4(m);
-    const c = color && lin(color), a = g.attributes, n = a.position.count;
+    const c = color && lin(color), a = geo.attributes, ix = geo.index && geo.index.array, n = ix ? ix.length : a.position.count, e = m && m.elements;
     if (CERRADAS.has(geo.type) && !(geo.parameters && geo.parameters.openEnded) && !(m && m.determinant() < 0)) this.macizos.push([this.p.length / 3, this.p.length / 3 + n]);
-    for (const [k, t] of [['position', this.p], ['normal', this.n], ['uv', this.u]]) { const s = a[k].array; for (let i = 0; i < s.length; i++) t.push(s[i]); }
-    if (c) for (let i = 0; i < n; i++) this.c.push(c.r, c.g, c.b); else for (const v of a.color.array) this.c.push(v);
+    if (m && !ix) { geo.applyMatrix4(m); m = null; } const N9 = m && nm3.getNormalMatrix(m).elements, P = a.position.array, O = a.normal.array, U = a.uv.array, C = c ? null : a.color.array;
+    // se escribe directamente desde el índice, sin geometrías de paso: son miles de piezas y esa basura era el pico de memoria de la carga
+    for (let k = 0; k < n; k++) {
+      const i = (ix ? ix[k] : k) * 3; let x = P[i], y = P[i + 1], z = P[i + 2], u = O[i], v = O[i + 1], w = O[i + 2];
+      if (m) { const X = x, Y = y, Z = z; x = fr(e[0] * X + e[4] * Y + e[8] * Z + e[12]); y = fr(e[1] * X + e[5] * Y + e[9] * Z + e[13]); z = fr(e[2] * X + e[6] * Y + e[10] * Z + e[14]); const q = N9[0] * u + N9[3] * v + N9[6] * w, r = N9[1] * u + N9[4] * v + N9[7] * w, t = N9[2] * u + N9[5] * v + N9[8] * w, l = Math.sqrt(q * q + r * r + t * t) || 1, f = 1 / l; u = fr(q * f); v = fr(r * f); w = fr(t * f); }
+      this.p.push(x, y, z); this.n.push(u, v, w); this.u.push(U[i / 3 * 2], U[i / 3 * 2 + 1]); if (c) this.c.push(c.r, c.g, c.b); else this.c.push(C[i], C[i + 1], C[i + 2]);
+    }
     return this;
   }
-  box(x, y, z, w, h, d, color) { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return this.add(g, color); }
+  box(x, y, z, w, h, d, color) { const g = cuboDe(w, h, d); g.translate(x, y, z); return this.add(g, color); }
   cyl(x, y, z, r0, r1, h, color, seg, axis) {
     const g = new THREE.CylinderGeometry(r1, r0, h, lowSeg(seg || 10)); if (axis === 'x') g.rotateZ(Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2);
     g.translate(x, y, z); return this.add(g, color);
@@ -138,13 +144,13 @@ class Batch {
     let v = 0; for (const [a, e] of this.macizos) { pasa(fuera, v, a); pasa(dentro, a, e); v = e; } pasa(fuera, v, this.p.length / 3); return [dentro, fuera];
   }
   chunks(material, cast, order, lado) {
-    const parts = {}, p = this.p, G = new THREE.Group(), S = lado || 96;
-    for (let i = 0; i < p.length; i += 9) {
-      const k = Math.floor((p[i] + p[i + 3] + p[i + 6]) / 3 / S) + ',' + Math.floor((p[i + 2] + p[i + 5] + p[i + 8]) / 3 / S), b = parts[k] || (parts[k] = new Batch()), v = i / 3;
-      for (let j = i; j < i + 9; j++) { b.p.push(p[j]); b.n.push(this.n[j]); b.c.push(this.c[j]); }
-      for (let j = v * 2; j < v * 2 + 6; j++) b.u.push(this.u[j]);
-    }
-    for (const k in parts) { const m = parts[k].mesh(material, cast); m.renderOrder = order || 0; m.matrixAutoUpdate = false; G.add(m); }
+    // primero se cuenta lo que cae en cada cuadro y después se reparte, sin listas intermedias; el lote queda vacío
+    const p = this.p, n = this.n, c = this.c, u = this.u, G = new THREE.Group(), S = lado || 96, N = p.length / 9, cual = new Uint32Array(N), num = {}, partes = [];
+    for (let t = 0; t < N; t++) { const i = t * 9, k = Math.floor((p[i] + p[i + 3] + p[i + 6]) / 3 / S) + ',' + Math.floor((p[i + 2] + p[i + 5] + p[i + 8]) / 3 / S); let q = num[k]; if (q === undefined) { q = num[k] = partes.length; partes.push({ n: 0, w: 0 }); } cual[t] = q; partes[q].n++; }
+    for (const q of partes) { q.p = new Float32Array(q.n * 9); q.o = new Float32Array(q.n * 9); q.c = new Float32Array(q.n * 9); q.u = new Float32Array(q.n * 6); }
+    for (let t = 0; t < N; t++) { const q = partes[cual[t]], i = t * 9, a = q.w * 9, e = t * 6, b = q.w * 6; q.w++; for (let j = 0; j < 9; j++) { q.p[a + j] = p[i + j]; q.o[a + j] = n[i + j]; q.c[a + j] = c[i + j]; } for (let j = 0; j < 6; j++) q.u[b + j] = u[e + j]; }
+    this.p = []; this.n = []; this.c = []; this.u = []; this.macizos = [];
+    for (const q of partes) { const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', q.p, 3], ['normal', q.o, 3], ['color', q.c, 3], ['uv', q.u, 2]]) g.setAttribute(k, new THREE.BufferAttribute(a, s)); const m = new THREE.Mesh(g, material); m.castShadow = !!cast; m.receiveShadow = true; m.renderOrder = order || 0; m.matrixAutoUpdate = false; G.add(m); }
     G.matrixAutoUpdate = false; G.material = material; return G;
   }
   mesh(material, cast, receive) { const m = new THREE.Mesh(this.geo(), material); m.castShadow = !!cast; m.receiveShadow = receive !== false; return m; }
@@ -310,4 +316,4 @@ scene.add(hemi, sun, sun.target, skyDome); for (const o of [hemi, sun, sun.targe
 scene.background = new THREE.Color(0x05040a);
 scene.fog = new THREE.Fog(0x8fd8ff, 90, 560);
 
-export { AMBIENTE, Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, datosTex, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowOf, lowSeg, mat, matMate, paint, partsMat, radialTex, seeded, setQuality, skinMat, skyDome, skyU, smooth, softMat, std, sun, sv, unitBox, updateGfx, waterNormal };
+export { AMBIENTE, Batch, M, Q, QUALITY, applyPixelRatio, blobMat, bx, canvasTex, charred, clamp01, cloudField, cuboDe, datosTex, envs, gfx, glassMat, glow, groundTex, guessQuality, initGfx, lampMats, lin, lowOf, lowSeg, mat, matMate, paint, partsMat, radialTex, seeded, setQuality, skinMat, skyDome, skyU, smooth, softMat, std, sun, sv, unitBox, updateGfx, waterNormal };

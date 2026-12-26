@@ -64,6 +64,8 @@ La lógica del juego es llana: coloca las cosas con «y» medida desde el suelo 
 
 ## Fluidez: lo que tapan los edificios
 
+`src/motor/compacta.js` adelgaza al final de la carga las mallas fijas (`city`, interiores): cada vértice una vez, con índice, y normales y colores en enteros. Si algo fijo necesita cambiar sus vértices después, hazlo antes de `aplicaRelieve()` o no lo cuelgues de `city`. Para meter una caja en un lote usa `cuboDe(w, h, d)`, no una geometría nueva. La prueba `memoria` vigila el total.
+
 `src/motor/oclusion.js` no dibuja lo que queda detrás de las casas. Tapan los obstáculos con `opaco` (su altura maciza): ponlo solo en edificios cerrados, nunca en arcos o soportales. Lo que se añada a `city` o lleve `userData.fijo` participa solo si no se mueve. La prueba `oclusion` compara la imagen con y sin ello.
 Si la casa no es rectangular, añade `planta` (sus anillos de puntos) junto a `opaco`: es lo que se usa para saber qué tapa. Para paredes y piezas mates usa `matMate(...)` en vez de `std(...)`: en calidad media se ahorra los reflejos.
 

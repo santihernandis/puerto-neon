@@ -4,6 +4,7 @@ import { avisa } from '../nucleo/eventos.js';
 import { COTAS, COTAS_SUELTAS, COTA_MAR, ESCALA_ALTURA, LLANOS } from '../contenido/relieve.js';
 import { scene } from '../motor/escena.js';
 import { REL, alturaDe, ponAltura } from '../motor/relieve.js';
+import { compacta, compactaTodo, finCompacta } from '../motor/compacta.js';
 import { corta } from './calzada.js';
 import { city } from './world.js';
 import { BRIDGES, LANDS, NODES, explanadas, inRect, isWater, landDist } from './madrid.js';
@@ -107,7 +108,7 @@ const m4 = new THREE.Matrix4();
 function recorre(o, hechos) {
   if (o.userData.fijo === 'abs') return; const e = (o.matrixAutoUpdate && o.updateMatrix(), o.matrix.elements), quieta = m4.identity().elements.every((v, i) => Math.abs(v - e[i]) < 1e-6);
   if (!quieta) { const h = alturaDe(e[12], e[14]); if (h) { const s = casaDe(e[12], e[14]), d = SUBE(e[13], h, s); o.position.y += d; e[13] += d; } return; }
-  if (o.geometry && !hechos.has(o.geometry)) { hechos.add(o.geometry); moldea(o.geometry); } for (const c of o.children) recorre(c, hechos);
+  if (o.geometry && !hechos.has(o.geometry)) { hechos.add(o.geometry); moldea(o.geometry); compacta(o.geometry); } for (const c of o.children) recorre(c, hechos);
 }
 function preparaRelieve() {
   REL.listo = false; calculaRejilla(); if (window.LLANO) R_.g.fill(0); ponAltura(costa);
@@ -115,11 +116,11 @@ function preparaRelieve() {
 }
 function aplicaRelieve() {
   ultimo = null; for (const s of solids) if (s.big && s.h > 4) { const c = s.lote || { x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2 }; s.casa = rejilla(c.x, c.z); }
-  const hechos = new Set(); if (!window.LLANO) recorre(city, hechos); city.userData.fijo = true;
+  const hechos = new Set(); if (!window.LLANO) recorre(city, hechos); city.userData.fijo = true; compactaTodo(city);
   for (const o of scene.children) if (!window.LLANO && o !== city && !o.isLight && !o.userData.fijo && !o.position.x && !o.position.z && o.matrixAutoUpdate && (o.isPoints || (o.geometry && !o.userData.torso))) { if (o.isInstancedMesh) { o.userData.fijo = true; continue; } o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; if (Math.max(Math.abs(b.min.x), Math.abs(b.max.x), Math.abs(b.min.z), Math.abs(b.max.z)) > 12) { recorre(o, hechos); o.userData.fijo = true; } }
   // mapa de alturas para que la luz de las farolas sepa a qué altura del suelo está cada punto
   const d = new Uint8Array(RN * RM * 4); for (let j = 0; j < RM; j++) for (let i = 0; i < RN; i++) d[(j * RN + i) * 4] = Math.round(clamp(alturaDe(RX + i * PASO, RZ + j * PASO) / REL.MAX, 0, 1) * 255);
-  const t = REL.mapa.value = new THREE.DataTexture(d, RN, RM, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; REL.caja.value.set(RX - PASO / 2, RZ - PASO / 2, 1 / (RN * PASO), 1 / (RM * PASO)); REL.listo = true; avisa('relieve');
+  const t = REL.mapa.value = new THREE.DataTexture(d, RN, RM, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; REL.caja.value.set(RX - PASO / 2, RZ - PASO / 2, 1 / (RN * PASO), 1 / (RM * PASO)); REL.listo = true; for (const o of scene.children) if (o.position.x > 1400) compactaTodo(o); finCompacta(); avisa('relieve');
 }
 
 export { BAJADAS, CAIDA, CARRIL, PLAYA, anchoPlaya, anchoRoca, aplicaRelieve, enMar, preparaRelieve, rejilla };

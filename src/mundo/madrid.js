@@ -3,7 +3,7 @@ import { clamp } from '../nucleo/utiles.js';
 import { ESC, MUDA, alMundo, enX, enZ } from '../nucleo/plano.js';
 import { SHOPS } from '../contenido/locales.js';
 import { CONSERVA } from '../contenido/conservatorio.js';
-import { Batch, clamp01, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
+import { Batch, clamp01, cuboDe, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
 import { lampSpots, portales } from '../motor/luces.js';
 import { farola } from './alumbrado.js';
 import { construyeSemaforos } from './semaforos.js';
@@ -143,7 +143,7 @@ function buildCity() {
     const c = Math.cos(ang), s = Math.sin(ang), M = new THREE.Matrix4().makeRotationY(-ang).setPosition(cx, 0, cz), F = { cx, cz, c, s, ang, M };
     F.pt = (u, v) => [cx + u * c - v * s, cz + u * s + v * c];
     F.add = (b, g, col) => b.add(g, col, M);
-    F.box = (u, y, v, w, h, d, col, b) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(u, y, v); (b || props).add(g, col, M); return F; };
+    F.box = (u, y, v, w, h, d, col, b) => { const g = cuboDe(w, h, d); g.translate(u, y, v); (b || props).add(g, col, M); return F; };
     F.cyl = (u, y, v, r0, r1, h, col, seg, ax, b) => { const g = new THREE.CylinderGeometry(r1, r0, h, lowSeg(seg || 10)); if (ax === 'x') g.rotateZ(Math.PI / 2); if (ax === 'z') g.rotateX(Math.PI / 2); g.translate(u, y, v); (b || props).add(g, col, M); return F; };
     F.ball = (u, y, v, a, b2, d, col, seg, b) => { seg = lowSeg(seg || 10); const g = new THREE.SphereGeometry(1, seg, Math.max(4, Math.round(seg * .75))); g.scale(a, b2, d); g.translate(u, y, v); (b || props).add(g, col, M); return F; };
     F.dome = (u, y, v, R, h, col, seg) => { const g = new THREE.SphereGeometry(1, lowSeg(seg || 20), lowSeg(8), 0, 6.2832, 0, Math.PI / 2); g.scale(R, h, R); g.translate(u, y, v); leaves.add(g, col, M); return F; };
