@@ -42,7 +42,7 @@ function guionAv(p, dt) {
   if (AV.panico && p.sitio) { p.pose = p.phase % 3 < 2.2 ? 'agarrado' : 'llora'; return; } p.pose = AV.panico && !p.piloto ? 'cubre' : p.posa; if (!p.sitio && !AV.panico && dist(p, P) < 3.5) p.a += angDiff(Math.atan2(P.x - p.x, P.z - p.z), p.a) * Math.min(1, dt * 5);
 }
 function llenaAv(n) {
-  const l = asientosAv(), tope = Math.min(n, { alta: 32, media: 22, baja: 13, minima: 8 }[gfx.quality]); for (let i = 0; i < tope; i++) { const [s] = l.splice(Math.random() * l.length | 0, 1); AV.gente.push(genteAv(s.x, s.z, Math.PI, [pick(PED_COLORS), pick(['#2c2d31', '#2b3f5c', '#5c5a4a'])], Math.random() < .3 ? 'duerme' : 'sentada', s)); }
+  const l = asientosAv(), tope = Math.min(n, { alta: 32, media: 22, baja: 13, minima: 8 }[gfx.quality]); for (let i = 0; i < tope; i++) { const [s] = l.splice(Math.random() * l.length | 0, 1); AV.gente.push(genteAv(s.x, s.z, Math.PI, AV.c.trajes ? i ? [pick(['#23232e', '#2b2f3a', '#3a2f38']), '#1d1b26', { v: i }] : ['#5a1230', '#1d1b26', { id: 'regina' }] : [pick(PED_COLORS), pick(['#2c2d31', '#2b3f5c', '#5c5a4a'])], Math.random() < .3 ? 'duerme' : 'sentada', s)); }
   const uni = ['#2a2d5c', '#1b1f2c']; AV.gente.push(genteAv(.45, -9.1, -2.2, uni, 'relajado'), genteAv(.1, 12.6, Math.PI, uni, 'relajado'));
 }
 function vaciaAv() { for (const p of AV.gente.concat(AV.pilotos)) quitaAv(p); AV.gente = []; AV.pilotos = []; for (let i = cops.length - 1; i >= 0; i--) if (cops[i].room === AV.sala) { scene.remove(cops[i].mesh); cops.splice(i, 1); } if (AV.sala) AV.sala.g.visible = false; }
@@ -83,7 +83,7 @@ aporta('acción a bordo', () => {
 });
 /* ---------- el vuelo: remolque, radio, pasaje y cazas ---------- */
 function radioT(k) { const t = TORRE[k]; avisa('rótulo', 'Torre', t); Snd.metro('aviso'); setTimeout(() => { if (P.car || dentroAv()) Voz.di('megafonia', t, 'metro'); }, 500); }
-escucha('rótulo', (quien, txt) => { $('sub').textContent = ''; const b = document.createElement('b'); b.textContent = quien + ': '; b.style.color = '#ffd166'; $('sub').append(b, txt); avisa('subtítulo', 3 + txt.length * .05); });
+escucha('rótulo', (quien, txt, voz) => { if (voz) Voz.di(voz, txt, 'cine'); $('sub').textContent = ''; const b = document.createElement('b'); b.textContent = quien + ': '; b.style.color = '#ffd166'; $('sub').append(b, txt); avisa('subtítulo', 3 + txt.length * .05); });
 function piloto(c, dt) {      // piloto automático: círculos amplios frente a la costa, por encima de las torres
   const X = -1230, Z = -360, R = 210, a = Math.atan2(c.x - X, c.z - Z), d = Math.hypot(c.x - X, c.z - Z), rumbo = a + Math.PI / 2 + clamp((R - d) / 160, -1, 1) * -.9, g = angDiff(rumbo, c.a);
   c.v += (52 - c.v) * dt * .5; c.a += clamp(g, -.35, .35) * dt; c.roll += (clamp(-g, -.5, .5) - c.roll) * dt; c.y += clamp(285 - c.y, -8, 9) * dt; c.pitch = 0; c.mesh.rotation.x = 0; c.mesh.rotation.z = (c.roll || 0) * .9;

@@ -93,7 +93,7 @@ function tirotea(k, dt, o) {
   }
   if (c.modo === 'avanza') { k.pose = null; muevete(k, P.inside ? P.back.x : P.x, P.inside ? P.back.z : P.z, 4.8, dt); if (c.ve && d < 27 || c.t <= 0) c.modo = 'busca'; return; }
   // sin nada donde meterse: guarda la distancia y tira con una rodilla en el suelo
-  const lejos = k.room ? 13 : 23; if (!c.ve || d > lejos) { muevete(k, P.x, P.z, 4.8, dt); if (c.t <= 0) c.modo = 'busca'; return; }
+  const lejos = k.room ? 8 : 23; if (!c.ve || d > lejos) { muevete(k, P.x, P.z, 4.8, dt); if (c.t <= 0) c.modo = 'busca'; return; }
   encara(k, P, dt); k.aim = true; if (d < 6.5 && !P.car) { recula(k, 2.4, dt); k.pose = 'apunta'; } else k.pose = d > 9 ? 'rodilla' : 'apunta';
   if (k.cool <= 0) { bala(k, o); k.cool = o.cada * rand(1.4, 2.6); } if (c.t <= 0) c.modo = 'busca';
 }

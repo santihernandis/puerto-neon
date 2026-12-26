@@ -22,6 +22,7 @@ const CASOS = [
   { id: 'camara', t: 'Cámara que sigue al caminar, mando del dedo y página que no se amplía', a: ['camara'], pide: [t => n(/^OK /gm, t) === 15], veta: [/^FALLA/m] },
   { id: 'historia1', t: 'Misiones 1 a 6', a: ['historia', 0, 5], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },
   { id: 'historia2', t: 'Misiones 7 a 12, golpe a lo bruto', a: ['historia', 6, 11], pide: [t => n(/^OK /gm, t) === 6], veta: [/FALLA|NO ENTRA|sin mision/] },
+  { id: 'historia3', t: 'Misiones 13 a 17: el Consorcio, el avión y la torre', a: ['historia', 12, 16], pide: [t => n(/^OK /gm, t) === 5], veta: [/FALLA|NO ENTRA|sin mision/] },
   { id: 'sigilo', t: 'Golpe con sigilo', a: ['historia', 8, 9, 'sigilo'], pide: [/controles:.*tarjeta.*código.*código/, /alarma false/, t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA/] },
   { id: 'disfraz', t: 'Golpe con disfraz, jugando con Vera', a: ['historia', 8, 9, 'disfraz', 'wifi', 'bruno', 1], pide: [/controles:.*tarjeta.*vigilante.*Remedios/, /alarma false/, t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA/] },
   { id: 'vecinos', t: 'Vecinos, metro rápido, trenes, locales y atracos', a: ['vecinos_locales'], pide: [t => n(/ENCARGO SUPERADO|-> [123] /g, t) >= 12, /arena victorias [1-9]/, /heroe [01]/], veta: [/^contexto|sin encargo|^METRO /m] },
