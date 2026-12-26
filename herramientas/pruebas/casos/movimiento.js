@@ -1,0 +1,14 @@
+// Movimiento con peso, salto por fases y giro de la moto
+(async()=>{const {b,p,errs}=await require('../navegador').abrir('minima');
+console.log(await p.evaluate(`(()=>{paused=true;const L=[],dt=1/60,ok=(c,t)=>L.push((c?'OK    ':'MAL   ')+t);const paso=()=>{paused=false;update(dt);paused=true};S.time=12;for(const q of peds.splice(0))scene.remove(q.mesh);Q().peds=0;Q().cars=0;for(const c of [...cars])if(!c.puesto)removeCar(c);SIGUE.libre=true;
+const X=-904,Z=135,pon=(run)=>{P.x=X;P.z=Z;P.a=P.wg=P.vx=P.vz=P.vy=P.y=P.stun=0;P.salto=null;P.run=P.bWas=false;cambia.camYaw(0);input.x=input.y=0;input.b=input.c=false;for(let i=0;i<5;i++)paso();if(run!==undefined){input.y=-1;input.b=run;for(let i=0;i<60;i++)paso()}};
+const gira=(run,x,y,want)=>{pon(run);const v=P.speed;input.x=x;input.y=y;let t=0,m=99;while(t<200&&Math.abs(angDiff(want,P.a))>.15){paso();m=Math.min(m,P.speed);t++}return {t:t/60,m,v}};
+const a=gira(false,1,0,-1.57),c=gira(true,1,0,-1.57),d=gira(true,0,1,3.14);
+ok(a.t>.15&&a.t<.45,'andando gira 90° en '+a.t.toFixed(2)+' s');ok(c.t>a.t&&c.t<.8,'esprintando le cuesta más: '+c.t.toFixed(2)+' s');ok(d.v>10&&d.m<4&&d.t<1.4,'para darse la vuelta frena: de '+d.v.toFixed(1)+' a '+d.m.toFixed(1)+' m/s, '+d.t.toFixed(2)+' s');
+pon();P.a=0;input.x=1;paso();const w=Math.abs(P.a);ok(w<.06,'el primer instante apenas gira ('+w.toFixed(3)+' rad)');
+const salta=run=>{pon(run);input.c=true;let y=0,air=0,antes=0,bajo=9,z=P.z;for(let i=0;i<90;i++){paso();if(i===2)input.c=false;y=Math.max(y,P.y);if(P.y>0)air++;else if(!air){antes++;bajo=Math.min(bajo,P.mesh.position.y-groundH(P.x,P.z))}}return {y,air:air/60,antes:antes/60,bajo,fin:P.salto,d:P.z-z}};
+const s=salta(),r=salta(true);ok(s.antes>.1&&s.bajo<-.12,'parado flexiona antes de saltar ('+s.antes.toFixed(2)+' s, baja '+(-s.bajo).toFixed(2)+' m)');ok(s.y>.9&&s.y<1.4&&s.air<.8,'altura '+s.y.toFixed(2)+' m, '+s.air.toFixed(2)+' s en el aire');ok(r.antes<.1&&r.y>.8,'corriendo bate sin pararse ('+r.antes.toFixed(2)+' s)');ok(!s.fin&&!r.fin,'y vuelve a la postura normal');
+pon();P.y=.5;input.x=0;for(let i=0;i<60;i++)paso();ok(P.y===0&&!P.salto,'bajar de un bordillo no deja nada raro');
+const moto=v=>{pon();const m=spawnCar('moto',X,Z,0);enterCar(m);m.v=v;let w5=0;for(let i=0;i<110&&P.car;i++){input.x=1;input.y=-1;driveCar(m,dt);moveCar(m,dt);m.x=X;m.z=Z;m.v=v;if(i===5)w5=m.wr}const o={w:Math.abs(m.wr)*57,w5:Math.abs(w5)*57,ml:Math.abs(m.ml)*57,cae:!P.car};if(P.car)exitCar(true);removeCar(m);return o};
+const m1=moto(15),m2=moto(37);ok(m2.w>60&&!m2.cae,'la moto a tope gira '+m2.w.toFixed(0)+'°/s sin caerse');ok(m1.w>m2.w&&m2.w5<m2.w*.4,'más despacio gira más, y siempre entra poco a poco ('+m2.w5.toFixed(0)+' → '+m2.w.toFixed(0)+')');ok(m2.ml>40&&m2.ml<62,'tumbada '+m2.ml.toFixed(0)+'°');
+return L.join('\\n')})()`));console.log('ERR',[...new Set(errs)].slice(0,5));await b.close()})();

@@ -90,9 +90,9 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Detención por pasos.** Solo se acerca la policía, a distancia prudente y apuntando con las dos manos (rodillas flexionadas, hombros encogidos), dando el alto a voces. El jugador sube las manos poco a poco, las lleva a la nuca, clava una rodilla y luego la otra; solo entonces está detenido y vienen a esposarle. Antes de eso puede escapar.
 - [x] **Registrar a los caídos armados.** El jugador se agacha, toca el cuerpo y saca munición, algo de dinero o un arma. La policía siempre suelta una pistola con pocas balas.
 - [ ] **Azoteas y cuatro torres.** Poder subir a las cuatro torres (ascensor y en helicóptero), con helipuerto para aterrizar y salto en paracaídas. Caminar por los tejados de los edificios: suelo firme, petos, y caída si te sales.
-- [ ] **Salto creíble.** Con referencia de cómo salta la gente: flexión previa, impulso de brazos, piernas recogidas, aterrizaje que amortigua; distinto parado y corriendo.
-- [ ] **Movimiento con peso.** El jugador no gira al instante: velocidad de giro limitada según lo rápido que va, arranque, frenada e inclinación en las curvas. Sin que los controles se sientan torpes.
-- [ ] **Moto a alta velocidad.** Ahora gira demasiado poco cuando va rápido: más giro, tumbando.
+- [x] **Salto creíble.** Con referencia de cómo salta la gente: flexión previa, impulso de brazos, piernas recogidas, aterrizaje que amortigua; distinto parado y corriendo.
+- [x] **Movimiento con peso.** El jugador no gira al instante: velocidad de giro limitada según lo rápido que va, arranque, frenada e inclinación en las curvas. Sin que los controles se sientan torpes.
+- [x] **Moto a alta velocidad.** Ahora gira demasiado poco cuando va rápido: más giro, tumbando.
 - [ ] **Aeropuerto grande (varias rondas).** Terminal propia en el espíritu de la T4 (cubierta ondulada, pilares inclinados de color, luz cenital), diseño y compañías inventados.
   - [ ] Edificio de varias plantas con escaleras mecánicas y ascensor; parada de metro propia.
   - [ ] Vida: cola en facturación, control, familias despidiéndose, retrasos, carritos, tiendas, megafonía con voz.
@@ -101,3 +101,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
   - [ ] Arco de misiones con motivo que acaba estrellando un avión contra una de las cuatro torres, como lo pide la persona dueña: la torre es la sede de la organización villana (inventada) y en el avión viaja su cúpula. Las misiones previas presentan a unos y otros. El jugador salta en paracaídas antes del choque. La torre queda dañada y luego en obras (andamios, grúas) y se guarda en la partida.
 - [x] **Vera, con el pelo largo.** Mantiene su color y su estilo; melena con movimiento en la calle y en las escenas.
 - [x] **Voces grabadas.** 342 frases y 24 voces inventadas para historia, calle, radio y metro, con labios a la par.
+- [ ] **Vigilante del banco.** Desde la ronda del combate, el que sube del sótano a veces se queda cubierto a unos 16 m en vez de acercarse; la prueba «banco» falla más o menos la mitad de las veces.

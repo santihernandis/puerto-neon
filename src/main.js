@@ -118,6 +118,7 @@ import './juego/ambiente.js';
 import './juego/bucle.js';
 import './personajes/ragdoll.js';
 import './personajes/caida.js';
+import './personajes/salto.js';
 import './personajes/cobertura.js';
 import './personajes/equilibrio.js';
 import './juego/robos.js';
