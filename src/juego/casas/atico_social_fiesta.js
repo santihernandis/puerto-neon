@@ -3,19 +3,19 @@
 import { save, toast } from '../../nucleo/eventos.js';
 import { S, peds } from '../../nucleo/estado.js';
 import { scene } from '../../motor/escena.js';
-import { bx, gfx, seeded } from '../../motor/gfx.js';
+import { Batch, bx, gfx, seeded } from '../../motor/gfx.js';
 import { Snd } from '../../motor/audio.js';
 import { POSES, bubble } from '../../personajes/gestos.js';
 import { pieza } from './plano.js';
 import { fundido, invita } from './usos.js';
-import { AS_C, asAmbiente, asEst } from './atico_social_muebles.js';
+import { AS_C, asAmbiente, asEst, asRedondo } from './atico_social_muebles.js';
 // invitados: [nombre, camisa, pantalón, mujer, sitio x, z, mira, qué hace, ruta, frases]
 const AS_GENTE = [
-  ['Lola Terrón', '#d9405a', '#1c1d20', true, -2.2, -1.8, 0, 'asBaila', 's', ['Soy notaria. Doy fe de que esto es una fiesta.', 'Esta canción la he bailado antes. Hace dos minutos.']],
-  ['Curro', '#e4dccd', '#27384a', false, -.6, -2.2, 2.4, 'asBaila2', 's', ['¿Tú de quién eres amigo? Yo de la tortilla.', 'He venido por el ascensor. Es precioso el ascensor.']],
-  ['Maru', '#2e6f78', '#141416', true, -2.6, -.4, 1.2, 'asBaila', 's', ['¡Sube eso, que no oigo mis malas decisiones!']],
+  ['Lola Terrón', '#d9405a', '#1c1d20', true, -1.9, -1.9, .7, 'asBaila', 's', ['Soy notaria. Doy fe de que esto es una fiesta.', 'Esta canción la he bailado antes. Hace dos minutos.']],
+  ['Curro', '#e4dccd', '#27384a', false, -.8, -2.1, -.2, 'asBaila2', 's', ['¿Tú de quién eres amigo? Yo de la tortilla.', 'He venido por el ascensor. Es precioso el ascensor.']],
+  ['Maru', '#2e6f78', '#141416', true, -1.8, -.9, 2.2, 'asBaila', 's', ['¡Sube eso, que no oigo mis malas decisiones!']],
   ['El Primo Ernesto', '#c9a13f', '#4a3022', false, -4.4, .45, 0, 'asCopa', 's', ['Nadie me ha invitado. Nadie me ha echado. Vamos bien.', 'Este cóctel lleva algo. Lo noto en los pies.']],
-  ['Nieves', '#85759f', '#2c2d31', true, -2.2, .4, 0, 'habla', 's', ['Yo conocí a Leandro. Perdía al parchís con abogado.']],
+  ['Nieves', '#85759f', '#2c2d31', true, -.1, -1.2, -1.7, 'asBaila2', 's', ['Yo conocí a Leandro. Perdía al parchís con abogado.']],
   ['Fabio', '#6f9bb0', '#e4dccd', false, -2.1, -5.4, -1.9, 'relajado', 's', ['Toco el piano de oído. De un oído. El otro está de baja.']],
   ['La del gorro', '#b97342', '#1c1d20', true, -2, -11.8, 3.14, 'csApoya', 't', ['Desde aquí se ve hasta mi alquiler. Qué pena me da.', 'Si tiro un hielo, ¿llega abajo? No contestes.']],
   ['Don Basilio', '#3f5687', '#2e323a', false, 3.8, -11.6, -2.6, 'habla', 't', ['Soy crítico de azoteas. Le doy siete sombrillas.']],
@@ -25,8 +25,8 @@ const AS_GENTE = [
   ['DJ Croqueta', '#141416', '#77767a', false, 6.4, 1.62, 0, 'asPincha', 's', ['Pincho desde los nueve años. Sobre todo globos.', 'Peticiones por escrito y por triplicado.']],
 ];
 const AS_VECINOS = [
-  ['Vecina del cuarto', '#e7a9c0', '#e7a9c0', true, .6, -.6, -1.2, 'asBaila2', 's', ['Venía a quejarme. Ya no me acuerdo de qué.', 'Mañana madrugo. Mañana es un concepto.']],
-  ['Vecino del cuarto', '#9ec2d8', '#9ec2d8', false, -1.7, -3, .4, 'asBaila', 's', ['He subido en pijama por principios.']],
+  ['Vecina del cuarto', '#e7a9c0', '#e7a9c0', true, -.6, -.5, 3.3, 'asBaila2', 's', ['Venía a quejarme. Ya no me acuerdo de qué.', 'Mañana madrugo. Mañana es un concepto.']],
+  ['Vecino del cuarto', '#9ec2d8', '#9ec2d8', false, -1.1, -1.35, .4, 'asBaila', 's', ['He subido en pijama por principios.']],
 ];
 const AS_RUTAS = { s: [[1.5, 4.2], [1.5, 1.2], [1.5, -.8]], t: [[1.5, 4.2], [1.5, 1.2], [1.5, -5.6], [1.5, -8.6]], c: [[-10.5, 4.2], [-10.5, 1.8], [-10.5, -.6]] };
 const AS_CONGA = [[-3, -3.4], [3.2, -3.4], [3.2, .9], [-3, .9]];
@@ -101,21 +101,22 @@ function asMontaFiesta(K, C) {
   const alf = K.tex('as_alfombra', 512, 384, g => { g.fillStyle = '#6e2b26'; g.fillRect(0, 0, 512, 384); for (const [m, c, w] of [[10, '#e4dccd', 6], [24, '#1f3a44', 14], [40, '#c9a060', 4]]) { g.strokeStyle = c; g.lineWidth = w; g.strokeRect(m, m, 512 - m * 2, 384 - m * 2); } const rombo = (x, y, a, b, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x - a, y); g.lineTo(x, y - b); g.lineTo(x + a, y); g.lineTo(x, y + b); g.fill(); }; for (let i = 0; i < 7; i++) for (let j = 0; j < 5; j++) { const x = 76 + i * 60, y = 72 + j * 60; rombo(x, y, 20, 20, (i + j) % 2 ? '#c9a060' : '#1f3a44'); rombo(x, y, 8, 8, '#e4dccd'); } rombo(256, 192, 120, 110, '#1f3a44'); rombo(256, 192, 92, 84, '#c9a060'); rombo(256, 192, 66, 60, '#6e2b26'); rombo(256, 192, 32, 30, '#e4dccd'); });
   f.alfombra = K.lamina(BX, .02, BZ, 4.3, 3.3, 0, alf, { inc: -Math.PI / 2 });
   f.pista = new THREE.Group(); f.mats = [0, 1, 2, 3].map(() => new THREE.MeshBasicMaterial({ toneMapped: false })); const tile = new THREE.PlaneGeometry(.66, .66).rotateX(-Math.PI / 2);
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const m = new THREE.Mesh(tile, f.mats[(i + j * 2 + (i * j) % 3) % 4]); m.position.set(BX - 1.75 + i * .7, .016, BZ - 1.05 + j * .7); f.pista.add(m); }
+  const lotes = f.mats.map(() => new Batch()); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) lotes[(i + j * 2 + (i * j) % 3) % 4].add(tile.clone().translate(BX - 1.75 + i * .7, .016, BZ - 1.05 + j * .7), '#ffffff'); lotes.forEach((l, i) => f.pista.add(new THREE.Mesh(l.geo(), f.mats[i])));
   C.g.add(f.pista);
   // haces y motas de luz
-  f.luces = new THREE.Group(); const cono = new THREE.ConeGeometry(.7, 4, 14, 1, true).translate(0, -2, 0);
-  f.haces = [[-3.6, -3], [1.6, -3], [-3.6, .6], [1.6, .6]].map(([x, z]) => { const m = new THREE.Mesh(cono, new THREE.MeshBasicMaterial({ transparent: true, opacity: .09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, 4.1, z); m.renderOrder = 5; f.luces.add(m); return m; });
-  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((gfx.low ? 40 : 90) * 3), 3));
-  f.puntos = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xfff2d0, size: .14, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); f.puntos.frustumCulled = false; f.luces.add(f.puntos); C.g.add(f.luces);
+  f.luces = new THREE.Group(); const cono = new THREE.ConeGeometry(.55, 3.8, 16, 6, true).translate(0, -1.9, 0), cc = [];      // se apagan hacia abajo: sin borde ni disco en el suelo
+  for (let i = 0; i < cono.attributes.position.count; i++) { const v = Math.pow(Math.max(0, 1 + cono.attributes.position.getY(i) / 3.8), 1.8); cc.push(v, v, v); } cono.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
+  f.haces = [[-3.6, -3], [1.6, -3], [-3.6, .6], [1.6, .6]].map(([x, z]) => { const m = new THREE.Mesh(cono, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.position.set(x, 4.1, z); m.renderOrder = 5; f.luces.add(m); return m; });
+  const pg = new THREE.BufferGeometry(), np = gfx.low ? 40 : 90, pc = []; for (let i = 0; i < np; i++) { const q = new THREE.Color().setHSL((i * .21) % 1, .9, .65); pc.push(q.r, q.g, q.b); } pg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(np * 3), 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
+  f.puntos = new THREE.Points(pg, new THREE.PointsMaterial({ vertexColors: true, map: asRedondo(), size: .085, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); f.puntos.frustumCulled = false; f.luces.add(f.puntos); C.g.add(f.luces);
   for (const [x, z, c] of [[-3.6, -2.4, '#ff3fa0'], [1.6, -2.4, '#3fd0ff'], [-2.4, .4, '#ffd23e'], [.6, .4, '#8a5cff']]) K.foco(x, 3.2, z, c, 5.5, { al: 6, g: 'asF' });
   for (const [x, z] of [[-3.6, -2.4], [1.6, -2.4], [-2.4, .4], [.6, .4]]) { K.cil(x, 4.04, z, .07, .1, .14, '#17181b', 8); K.cil(x, 4.03, z, .06, .06, .012, '#ffe0ff', 8, 'as_lF'); }
   // lo que queda al día siguiente
-  const bas = f.basura = new THREE.Group(), r = seeded(77), caja = (x, y, z, w, h, d, c, a) => { const m = bx(bas, x, y, z, w, h, d, c); m.rotation.set(0, a || 0, 0); };
+  const bas = new Batch(), r = seeded(77), caja = (x, y, z, w, h, d, c, a) => { const q = new THREE.BoxGeometry(w, h, d); q.rotateY(a || 0); q.translate(x, y, z); bas.add(q, c); };
   for (let i = 0; i < (gfx.low ? 45 : 110); i++) caja(-4.5 + r() * 8.5, .022, -5 + r() * 6.5, .05, .004, .03, ['#d9405a', '#e9d36a', '#3fd0ff', '#e4dccd', '#8a5cff'][i % 5], r() * 3);
   for (const [x, y, z] of [[-2.4, .06, -1], [.6, .06, -2.6], [2.4, .06, .4], [-.4, .06, .7], [-3.1, 1.17, 1.7], [7, .47, -1.4]]) { caja(x, y, z, .08, .12, .08, '#e4dccd'); caja(x + .22, y - .03, z + .1, .12, .05, .07, '#d9405a', 1); }
   caja(-1.6, .04, -3, .46, .05, .46, '#c9a06a', .5); caja(-1.55, .075, -3.02, .3, .02, .1, '#c9602f', 1.2); caja(5.55, .66, -2.2, .1, .02, .5, '#27384a', .4); caja(1.2, .03, -1.5, .09, .05, .22, '#141416', 2); caja(3.2, .06, -3.4, .34, .08, .34, '#e7a9c0', .7);
-  C.g.add(bas); bas.visible = false; f.pista.visible = f.luces.visible = false;
+  f.basura = new THREE.Mesh(bas.geo(), new THREE.MeshLambertMaterial({ vertexColors: true })); C.g.add(f.basura); f.basura.visible = false; f.pista.visible = f.luces.visible = false;
   C.usa({ x: .4, z: -.6, r: 1.3, si: () => !f.on && C.datos().desorden, rotulo: 'Recoger la fiesta', run: () => fundido('Dos horas, tres bolsas y un calcetín sin dueño después…', () => { C.datos().desorden = false; S.time = (S.time + 2) % 24; save(); }) });
 }
 pieza('casa3', {

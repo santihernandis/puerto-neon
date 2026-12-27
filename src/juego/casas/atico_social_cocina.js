@@ -56,20 +56,25 @@ function asEncimera(K, C) {
   for (let i = 0; i < 4; i++) { const u = -3.3 + i * .34; F.torno(u, .91, .22, [[0, 0], [.09, 0], [.11, .17], [.12, .18], [0, .17]], '#c9805c'); for (let j = 0; j < 7; j++) F.bola(u + Math.sin(j * 2) * .06, 1.13 + (j % 3) * .035, .22 + Math.cos(j * 3) * .05, .055, .045, .055, j % 2 ? '#4f7a3f' : '#6a9a52', 'liso', 6); }
   F.c(1.3, .91, .3, .5, .03, .34, AS_C.nogal2); F.bola(1.2, .99, .28, .14, .06, .09, '#c9914a'); F.c(1.45, .94, .36, .2, .012, .025, AS_C.acero, 'metal');
   for (let i = 0; i < 3; i++) F.cil(2.1 + i * .2, .91, .2, .075, .075, .22 - i * .03, ['#e4dccd', '#77767a', '#e4dccd'][i], 'brillo'); F.torno(3, .91, .32, [[0, 0], [.1, 0], [.19, .09], [.17, .1], [0, .05]], '#1c1d20', 'brillo'); for (let i = 0; i < 6; i++) F.bola(3 + Math.sin(i) * .08, 1.02 + (i % 2) * .05, .32 + Math.cos(i * 2) * .07, .055, .055, .055, '#e8c53a', 'brillo');
+  // cafetera de émbolo, tostadora, cuchillos y batidora
+  F.p(-1.5, .91, .26, .34, .2, .2, '#a8323c', .05, 'brillo'); F.c(-1.5, 1.11, .26, .24, .012, .05, '#141416'); F.c(-1.5, 1.1, .26, .08, .05, .04, '#c9914a'); F.c(-.85, .91, .2, .16, .2, .14, AS_C.nogal2); for (let i = 0; i < 4; i++) F.c(-.91 + i * .04, 1.11, .2, .022, .09, .03, '#141416');
+  F.p(.85, .91, .22, .24, .06, .3, '#e4dccd', .025, 'brillo'); F.p(.85, .97, .12, .12, .2, .1, '#e4dccd', .04, 'brillo'); F.p(.85, 1.17, .22, .16, .12, .32, '#e4dccd', .05, 'brillo'); F.torno(.85, .97, .3, [[0, 0], [.07, 0], [.1, .11], [.095, .12], [0, .03]], AS_C.acero, 'metal');
   F.solido(0, .3, 7.5, .7, .93);
   C.usa({ x: -10.5, z: -5.8, r: .7, rotulo: 'Lavarse las manos', run: () => { for (let i = 0; i < 8; i++) Snd.soplo(.2, .08, 2600, i * .14); posar(C, { x: -10.5, z: -5.92, a: Math.PI, pose: 'csManos', dura: 2.4, dice: 'Grifo de latón. El agua sale a la temperatura\nexacta que no has elegido.' }); } });
 }
 /* ---------- isla, taburetes y tortilla ---------- */
 function asIsla(K, C) {
   const E = asEst(C), F = asMarco(K, -10.4, -2.4);
-  F.c(0, 0, 0, 2.8, .86, .8, '#ffffff', 'as_nogal'); F.p(0, .86, .1, 3.06, .07, 1.14, '#ffffff', .012, 'as_marmol'); for (const u of [-1.49, 1.49]) F.c(u, 0, .1, .07, .87, 1.14, '#ffffff', 'as_marmol'); F.c(0, .02, .41, 2.8, .035, .015, '#ffcf8a', 'as_lA'); F.solido(0, .1, 3.06, 1.14, .93);
-  for (let u = -1.05; u <= 1.06; u += .7) { F.c(u, .08, -.405, .64, .7, .012, '#3a2a22'); F.c(u, .68, -.42, .28, .018, .02, AS_C.laton, 'metal'); }
+  F.c(-.45, 0, 0, 3.7, .86, .8, '#ffffff', 'as_nogal'); F.p(-.45, .86, .1, 3.96, .07, 1.14, '#ffffff', .012, 'as_marmol'); for (const u of [-2.39, 1.49]) F.c(u, 0, .1, .07, .87, 1.14, '#ffffff', 'as_marmol'); F.c(-.45, .02, .41, 3.7, .035, .015, '#ffcf8a', 'as_lA'); F.solido(-.45, .1, 3.96, 1.14, .93);
+  // la punta nueva: tabla con pan y queso, ramas en jarrón y el atril de recetas
+  F.c(-1.75, .93, .2, .55, .03, .36, AS_C.nogal2); F.bola(-1.87, 1.0, .18, .15, .06, .09, '#c9914a'); F.c(-1.62, .96, .24, .13, .08, .1, '#e8c56a'); F.c(-1.62, .96, .08, .2, .01, .025, AS_C.acero, 'metal'); F.torno(-2.1, .93, -.15, [[0, 0], [.07, 0], [.1, .12], [.045, .24], [.055, .28]], '#e4dccd', 'brillo'); for (let i = 0; i < 5; i++) { F.cil(-2.1 + (i - 2) * .025, 1.18, -.15 + (i % 2) * .03, .004, .004, .3, '#5a6a3a', 'liso', 4); for (let j = 0; j < 5; j++) F.bola(-2.1 + (i - 2) * (.03 + j * .014), 1.28 + j * .055, -.15 + (i % 2) * .03, .035, .012, .018, '#6a8a52', 'liso', 5); } F.inc(-1.3, .93, -.22, .3, .24, .02, .3, AS_C.nogal, .008); F.inc(-1.3, .95, -.2, .26, .19, .008, .3, '#efe6d2', .003);
+  for (let u = -1.75; u <= 1.06; u += .7) { F.c(u, .08, -.405, .64, .7, .012, '#3a2a22'); F.c(u, .68, -.42, .28, .018, .02, AS_C.laton, 'metal'); }
   // placa
   F.c(-.8, .93, -.14, .72, .012, .52, '#0c0d0f', 'brillo'); for (const [u, v, r] of [[-.98, -.25, .09], [-.62, -.25, .07], [-.98, -.02, .07], [-.62, -.02, .09]]) F.toro(u, .944, v, r, .004, '#6a6e74');
   F.torno(.7, .93, .05, [[0, 0], [.11, 0], [.2, .09], [.18, .1], [0, .05]], '#e4dccd', 'brillo'); for (let i = 0; i < 7; i++) F.bola(.7 + Math.sin(i * 1.7) * .09, 1.04 + (i % 3) * .05, .05 + Math.cos(i * 1.7) * .08, .06, .058, .06, ['#c9402f', '#e8c53a', '#6a9a3a', '#e8892e'][i % 4], 'brillo');
   asCopa(F, .1, .93, .4, '#e9d36a'); F.c(1.2, .93, .25, .26, .02, .34, '#e9e4d6'); F.c(1.2, .95, .25, .24, .006, .32, '#a8323c');
-  for (const u of [-.8, .15, 1]) asTaburete(K, -10.4 + u, -1.35);
-  for (const x of [-11.2, -9.6]) asColgante(K, x, -2.35, 2.5, 'A', 2.8, 4.5);
+  for (const u of [-1.75, -.8, .15, 1]) asTaburete(K, -10.4 + u, -1.35);
+  for (const x of [-12, -10.8, -9.6]) asColgante(K, x, -2.35, 2.5, 'A', 2.8, 4.5);
   C.usa({ x: -9.4, z: -.9, r: .8, rotulo: 'Sentarse en la isla', run: () => sentar(C, -9.4, -1.35, Math.PI, .75) });
   // tortilla en tres pasos: batir, cuajar y dar la vuelta a tiempo
   const bol = new THREE.Group(); bx(bol, 0, .98, 0, .26, .1, .26, '#e4dccd'); bx(bol, 0, 1.032, 0, .22, .006, .22, '#f2c14a'); bol.position.set(-10.9, 0, -2.55); K.suelto(-10.9, -2.55, bol);

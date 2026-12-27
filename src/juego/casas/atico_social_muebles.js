@@ -1,5 +1,5 @@
 /* Ático, mitad social: paleta, marco girado para colocar piezas, muebles que se repiten y las escenas de luz. */
-import { gfx, seeded } from '../../motor/gfx.js';
+import { canvasTex, gfx, seeded } from '../../motor/gfx.js';
 import { enciendeGrupo } from './plano.js';
 const AS_C = { nogal: '#4a3022', nogal2: '#6b4630', marmol: '#1c1d20', veta: '#8f8a80', laton: '#b9924c', cuero: '#5a3324', crema: '#e4dccd', piedra: '#77767a', negro: '#141416', acero: '#b9c0c4' };
 const asEst = C => C.as || (C.as = { modo: '', tick: [], fiesta: null, tv: false, fuego: false, brasa: false });
@@ -31,6 +31,8 @@ function asMarco(K, x, z, a = 0) {
   };
   return F;
 }
+// disco blando para motas y burbujas
+function asRedondo() { return asRedondo.t || (asRedondo.t = canvasTex(32, 32, g => { const d = g.createRadialGradient(16, 16, 2, 16, 16, 16); d.addColorStop(0, '#fff'); d.addColorStop(.6, 'rgba(255,255,255,.85)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 32, 32); })); }
 /* ---------- piezas que se repiten ---------- */
 // silla de nogal y cuero; mira hacia «a»
 function asSilla(K, x, z, a, col = AS_C.cuero) {
@@ -39,10 +41,15 @@ function asSilla(K, x, z, a, col = AS_C.cuero) {
 }
 // taburete alto de latón; asiento a .75
 function asTaburete(K, x, z) { const F = asMarco(K, x, z); F.cil(0, 0, 0, .2, .18, .03, AS_C.laton, 'metal', 16); F.cil(0, .03, 0, .028, .028, .66, AS_C.laton, 'metal'); F.toro(0, .3, 0, .14, .012, AS_C.laton, 'metal'); F.p(0, .68, 0, .38, .09, .38, AS_C.cuero, .04); }
-// maceta grande con olivo
+// maceta grande con olivo: ramas y racimos de hojas menudas
 function asOlivo(K, x, z, h = 2) {
-  const F = asMarco(K, x, z), r = seeded((x * 91 + z * 57 + 999) | 0); F.torno(0, 0, 0, [[0, 0], [.24, 0], [.34, .55], [.36, .6], [.3, .6], [0, .56]], '#8d877c'); F.cil(0, .55, 0, .055, .035, h * .5, '#6d5a44', 'liso', 7); F.cil(.07, .55 + h * .3, 0, .03, .018, h * .28, '#6d5a44', 'liso', 6);
-  for (let i = 0; i < (gfx.low ? 8 : 18); i++) F.bola((r() - .5) * h * .55, .6 + h * (.5 + r() * .32), (r() - .5) * h * .55, .13 + r() * .11, .09 + r() * .07, .13 + r() * .11, ['#5f7a58', '#728c66', '#849a76'][i % 3], 'liso', 7); F.solido(0, 0, .6, .6, h * .9);
+  const F = asMarco(K, x, z), r = seeded((x * 91 + z * 57 + 999) | 0); F.torno(0, 0, 0, [[0, 0], [.24, 0], [.34, .55], [.36, .6], [.3, .6], [0, .56]], '#8d877c'); F.cil(0, .55, 0, .055, .032, h * .5, '#6d5a44', 'liso', 7);
+  const hoja = new THREE.OctahedronGeometry(1, 0).scale(.085, .012, .032), N = gfx.low ? 7 : 13, palo = (ax, ay, az, bx_, by, bz) => { const d = new THREE.Vector3(bx_ - ax, by - ay, bz - az), q = new THREE.CylinderGeometry(.008, .016, d.length(), 5); q.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()))); F.geo(0, 0, 0, q.translate((ax + bx_) / 2, (ay + by) / 2, (az + bz) / 2), '#6d5a44'); };
+  for (let i = 0; i < N; i++) {
+    const a = i * 2.4, k = i === 0 ? 0 : .12 + r() * .17, cx = Math.sin(a) * k * h, cz = Math.cos(a) * k * h, cy = .6 + h * (.55 + r() * .33); palo(0, .55 + h * (.3 + r() * .2), 0, cx, cy, cz);
+    for (let j = 0; j < (gfx.low ? 14 : 26); j++) { const q = hoja.clone(); q.rotateZ((r() - .5) * 1.9); q.rotateX((r() - .5) * 1.4); q.rotateY(r() * 6.3); q.translate(cx + (r() - .5) * .36, cy + (r() - .5) * .28, cz + (r() - .5) * .36); F.geo(0, 0, 0, q, ['#4e6a49', '#627d57', '#7b9270', '#93a583'][(j + i) % 4]); }
+  }
+  F.solido(0, 0, .6, .6, h * .9);
 }
 // copa o vaso en una encimera
 function asCopa(F, u, y, v, liq = '#c9713a') { F.cil(u, y, v, .03, .03, .004, '#dfe8ea', 'brillo', 8); F.cil(u, y, v, .004, .004, .07, '#dfe8ea', 'brillo', 5); F.cil(u, y + .07, v, .012, .042, .05, liq, 'brillo', 9); F.cil(u, y + .12, v, .042, .046, .03, '#dfeef0', 'vidrio', 9); }
@@ -59,4 +66,4 @@ function asAmbiente(C, modo) {
   for (const g in e) if (!C.apagadas[g] !== !!e[g]) enciendeGrupo(C, g, !!e[g]);
 }
 
-export { AS_C, asAmbiente, asAnima, asBotella, asColgante, asCopa, asEst, asMarco, asOlivo, asSilla, asTaburete };
+export { AS_C, asAmbiente, asAnima, asBotella, asColgante, asCopa, asEst, asMarco, asOlivo, asRedondo, asSilla, asTaburete };

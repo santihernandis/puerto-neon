@@ -1,14 +1,14 @@
 /* Terraza sobre la plaza: peto de vidrio con un tramo abierto, jacuzzi, tumbonas, comedor con brasero, barra, golf y guirnaldas. */
 import { toast } from '../../nucleo/eventos.js';
 import { P, S } from '../../nucleo/estado.js';
-import { gfx, seeded } from '../../motor/gfx.js';
+import { Batch, gfx, seeded } from '../../motor/gfx.js';
 import { Snd } from '../../motor/audio.js';
 import { back, closePanel, openPanel } from '../../motor/paneles.js';
 import { POSES } from '../../personajes/gestos.js';
 import { enciendeGrupo, pieza } from './plano.js';
 import { asomar, cosaMano, posar, sentar, toma, tumbar } from './usos.js';
 import { saltaCasa } from './casas.js';
-import { AS_C, asAnima, asBotella, asCopa, asEst, asMarco, asOlivo, asSilla, asTaburete } from './atico_social_muebles.js';
+import { AS_C, asAnima, asBotella, asCopa, asEst, asMarco, asOlivo, asRedondo, asSilla, asTaburete } from './atico_social_muebles.js';
 function asPeto(K, x0, z0, x1, z1) {
   const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1.7)), a = Math.atan2(-(z1 - z0), x1 - x0), ux = (x1 - x0) / L, uz = (z1 - z0) / L;
   for (let i = 0; i < n; i++) { const d = (i + .5) * L / n, x = x0 + ux * d, z = z0 + uz * d; K.g(x, .12, z, L / n - .09, .88, .018, a, '#cfe4ea', 'vidrio'); K.g(x, 0, z, L / n, .12, .09, a, '#2b2a2c'); K.g(x, 1.02, z, L / n, .05, .08, a, AS_C.laton, 'metal'); K.g(x, .135, z, L / n - .3, .012, .11, a, '#ffd59a', 'as_lT'); }
@@ -33,10 +33,12 @@ function asJacuzzi(K, C) {
   for (const [u, v] of [[1.3, 1.3], [1.36, -1.25]]) { F.cil(u, .61, v, .12, .12, .02, AS_C.laton, 'metal', 14); asCopa(F, u, .63, v, '#f0d98a'); } F.p(-1.25, .61, 1.25, .34, .14, .34, '#e4dccd', .04);
   const tx = K.tex('as_agua', 256, 256, g => { g.fillStyle = '#4fb7c9'; g.fillRect(0, 0, 256, 256); const r = seeded(5); g.lineWidth = 3; for (let i = 0; i < 150; i++) { g.strokeStyle = `rgba(235,255,255,${.15 + r() * .4})`; g.beginPath(); g.arc(r() * 256, r() * 256, 4 + r() * 18, r() * 6, r() * 6 + 2 + r() * 2); g.stroke(); } });
   const agua = new THREE.Mesh(new THREE.PlaneGeometry(2.16, 2.16), new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: .72, depthWrite: false })); agua.rotation.x = -Math.PI / 2; agua.position.set(x, .47, z); agua.renderOrder = 4; K.suelto(x, z, agua);
-  const mb = new THREE.MeshBasicMaterial({ color: 0xeafdff, transparent: true, opacity: .75 }), mv = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .07, depthWrite: false }), bur = [], vap = [];
-  for (let i = 0; i < (gfx.low ? 14 : 30); i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.022, 5, 4), mb); m.position.set(x, .46, z); K.suelto(x, z, m); bur.push({ m, a: i * 2.4, r: .25 + (i % 7) * .11, f: i * .37 }); }
+  const nb = gfx.low ? 20 : 48, pb = new THREE.BufferGeometry(); pb.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nb * 3), 3));
+  const pts = new THREE.Points(pb, new THREE.PointsMaterial({ color: 0xf2feff, map: asRedondo(), size: .07, transparent: true, depthWrite: false })); pts.frustumCulled = false; K.suelto(x, z, pts);
+  const mv = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .07, depthWrite: false }), bur = [], vap = [];
+  for (let i = 0; i < nb; i++) bur.push({ a: i * 2.4, r: .2 + (i % 9) * .095, f: i * .37 });
   for (let i = 0; i < (gfx.low ? 5 : 10); i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), mv); K.suelto(x, z, m); vap.push({ m, a: i * 1.9, f: i * .29 }); }
-  asAnima(C, (dt, t) => { tx.offset.set(Math.sin(t * .4) * .08, t * .05); agua.position.y = .47 + Math.sin(t * 2.6) * .006; for (const b of bur) { const q = (t * .9 + b.f) % 1; b.m.position.set(x + Math.sin(b.a) * b.r, .45 + q * .09, z + Math.cos(b.a) * b.r); b.m.scale.setScalar(.4 + q); } for (const v of vap) { const q = (t * .16 + v.f) % 1; v.m.position.set(x + Math.sin(v.a + q) * .7, .55 + q * 1.5, z + Math.cos(v.a * 1.3) * .7); v.m.scale.setScalar(Math.sin(q * Math.PI) * 1.1 + .05); } });
+  asAnima(C, (dt, t) => { tx.offset.set(Math.sin(t * .4) * .08, t * .05); agua.position.y = .47 + Math.sin(t * 2.6) * .006; bur.forEach((b, i) => { const q = (t * .9 + b.f) % 1; pb.attributes.position.setXYZ(i, x + Math.sin(b.a) * b.r, .48 + q * .09, z + Math.cos(b.a) * b.r); }); pb.attributes.position.needsUpdate = true; for (const v of vap) { const q = (t * .16 + v.f) % 1; v.m.position.set(x + Math.sin(v.a + q) * .7, .55 + q * 1.5, z + Math.cos(v.a * 1.3) * .7); v.m.scale.setScalar(Math.sin(q * Math.PI) * 1.1 + .05); } });
   F.foco(0, .9, 0, '#59d6e6', 2.4, { al: 4, g: 'asT' });
   C.usa({ x: -9.2, z: -11.4, r: 1, rotulo: 'Meterse en el jacuzzi', run: () => { Snd.soplo(.6, .18, 900); posar(C, { x: -12.15, z: -11.4, a: Math.PI / 2, y: .24, pose: 'asJacuzzi', salir: 'Salir del agua', dice: 'A 38 grados, sobre la plaza.\nAquí se le olvidó a Leandro la vista del juicio.', cada: dt => { S.hp = Math.min(100, S.hp + dt * 8); if ((E.glu = (E.glu || 0) - dt) < 0) { E.glu = .12 + Math.random() * .2; Snd.nota(90 + Math.random() * 120, .09, 'sine', .06, 0, 320); } } }); } });
 }
@@ -49,7 +51,7 @@ function asTumbona(K, x, z) {
 function asBrasero(K, C) {
   const E = asEst(C), F = asMarco(K, -7.9, -8);
   F.c(0, 0, 0, 1.5, .84, .65, '#2a2a2e'); F.p(0, .84, 0, 1.6, .05, .72, '#ffffff', .012, 'as_marmol'); F.c(-.28, .89, 0, .82, .07, .5, '#141416'); for (let i = 0; i < 11; i++) F.c(-.64 + i * .072, .965, 0, .012, .012, .48, AS_C.acero, 'metal'); F.c(.5, .89, .05, .34, .02, .42, AS_C.nogal2); F.c(.45, .91, .05, .14, .04, .1, '#a8423c'); F.c(.6, .91, 0, .03, .015, .24, AS_C.acero, 'metal'); F.c(0, .15, .33, 1.3, .55, .012, '#17181b'); F.solido(0, 0, 1.6, .72, .9);
-  const ascuas = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xff6a1a, toneMapped: false }); for (let i = 0; i < 22; i++) { const b = new THREE.Mesh(new THREE.DodecahedronGeometry(.035), m); b.position.set(-8.5 + (i % 6) * .13 + (i % 2) * .03, .945, -8.17 + (i / 6 | 0) * .11); ascuas.add(b); }
+  const ascuas = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xff6a1a, toneMapped: false }), lote = new Batch(); for (let i = 0; i < 22; i++) lote.add(new THREE.DodecahedronGeometry(.035).translate(-8.5 + (i % 6) * .13 + (i % 2) * .03, .945, -8.17 + (i / 6 | 0) * .11), '#ffffff'); ascuas.add(new THREE.Mesh(lote.geo(), m));
   const humo = [], mh = new THREE.MeshBasicMaterial({ color: 0xb8b4ae, transparent: true, opacity: .14, depthWrite: false }); for (let i = 0; i < 7; i++) { const h = new THREE.Mesh(new THREE.SphereGeometry(.13, 7, 5), mh); ascuas.add(h); humo.push(h); }
   K.suelto(-7.9, -8, ascuas); ascuas.visible = false;
   const luz = () => enciendeGrupo(C, 'asBrasa', E.brasa); C.apagadas.asBrasa = true; F.foco(-.3, 1.4, -.2, '#ff8c3a', 2.2, { al: 3.5, g: 'asBrasa' });

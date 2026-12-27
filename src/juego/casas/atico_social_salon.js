@@ -31,11 +31,11 @@ function asChimenea(K, C) {
   // repisa con cosas de Leandro
   F.p(-1.5, 1.32, .44, .3, .05, .2, AS_C.laton, .02, 'metal'); F.torno(-1.55, 1.37, .46, [[0, 0], [.05, 0], [.02, .05], [.09, .16], [.06, .24], [.02, .27], [0, .27]], AS_C.laton, 'metal'); F.c(1.5, 1.32, .42, .32, .045, .22, '#7a2b26'); F.c(1.52, 1.365, .42, .28, .04, .2, '#27384a'); F.bola(1.62, 1.49, .44, .08, .09, .08, '#e4dccd', 'brillo');
   // llamas
-  const llamas = new THREE.Group(), mf = new THREE.MeshBasicMaterial({ color: 0xff6410, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false }), m2 = mf.clone(); m2.color.set(0xff9a20);
-  for (let i = 0; i < 26; i++) { const g = new THREE.Mesh(new THREE.ConeGeometry(.055 + (i % 3) * .015, .3 + (i % 5) * .05, 6), i % 3 ? mf : m2); g.position.set(8.5 - (i % 2) * .03, .55, -2.75 + i * .076); llamas.add(g); }
-  K.suelto(8.5, -1.8, llamas); llamas.visible = false;
+  // llamas: dos tandas de conos instanciados (una de cada tres, más clara)
+  const mf = new THREE.MeshBasicMaterial({ color: 0xff6410, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false }), m2 = mf.clone(); m2.color.set(0xff9a20);
+  const cono = new THREE.ConeGeometry(.065, .34, 6), tandas = [mf, m2].map((m, k) => { const q = new THREE.InstancedMesh(cono, m, k ? 9 : 17); q.frustumCulled = false; q.visible = false; K.suelto(8.5, -1.8, q); return q; }), mm = new THREE.Matrix4();
   const luz = () => enciendeGrupo(C, 'asFuego', E.fuego); C.apagadas.asFuego = true; F.foco(0, .7, .8, '#ff9a42', 3.4, { al: 5, g: 'asFuego' });
-  asAnima(C, (dt, t) => { llamas.visible = E.fuego; if (E.fuego) { llamas.children.forEach((g, i) => { const k = .75 + .3 * Math.sin(t * 9 + i * 1.7) + .18 * Math.sin(t * 17 + i * 3); g.scale.set(1, k, 1); g.position.y = .42 + .17 * k; }); if ((E.chisp = (E.chisp || 0) - dt) < 0) { E.chisp = .2 + Math.random() * .7; if (C.aqui() && C.aqui().id === 'salon') Snd.soplo(.04, .03, 3200); } } });
+  asAnima(C, (dt, t) => { for (const q of tandas) q.visible = E.fuego; if (E.fuego) { const n = [0, 0]; for (let i = 0; i < 26; i++) { const k = .75 + .3 * Math.sin(t * 9 + i * 1.7) + .18 * Math.sin(t * 17 + i * 3), g = .8 + (i % 3) * .2, c = i % 3 ? 0 : 1; mm.makeScale(g, k * (.8 + (i % 5) * .1), g).setPosition(8.5 - (i % 2) * .03, .4 + .17 * k, -2.75 + i * .076); tandas[c].setMatrixAt(n[c]++, mm); } for (const q of tandas) q.instanceMatrix.needsUpdate = true; if ((E.chisp = (E.chisp || 0) - dt) < 0) { E.chisp = .2 + Math.random() * .7; if (C.aqui() && C.aqui().id === 'salon') Snd.soplo(.04, .03, 3200); } } });
   C.usa({ x: 7.7, z: -3.6, r: 1.1, rotulo: () => E.fuego ? 'Apagar la chimenea' : 'Encender la chimenea', run: () => { E.fuego = !E.fuego; luz(); Snd.soplo(.5, .15, 700); toast(E.fuego ? 'Fuego sin leña, sin humo y sin deshollinador.\nLeandro lo llamaba «la única llama que no me ha pedido pensión».' : 'El fuego se apaga con un suspiro de gas.', 3.5); } });
   // televisor con un canal propio que se mueve
   F.c(0, 1.78, .43, 2.9, 1.62, .05, '#0c0d0f', 'brillo');
@@ -78,6 +78,21 @@ function asSofas(K, C) {
   A.torno(.66, 1.93, -.86, [[.22, 0], [.19, .09], [.1, .15], [0, .16]], AS_C.laton, 'metal'); A.cil(.66, 1.93, -.86, .14, .14, .012, '#ffe3b0', 'as_lA', 14); A.foco(.66, 1.8, -.86, '#ffcb85', 2.6, { al: 4, g: 'asA' }); A.solido(0, 0, .4, .4, 2);
   // araña de dos aros sobre los sofás
   const R = asMarco(K, 6.7, -1.7); for (const [r, y] of [[.85, 3.3], [.55, 3.05]]) { R.toro(0, y, 0, r, .028, AS_C.laton, 'metal'); R.toro(0, y - .025, 0, r, .012, '#ffe9c0', 'as_lG'); for (let i = 0; i < 3; i++) R.cil(Math.sin(i * 2.1) * r, y, Math.cos(i * 2.1) * r, .004, .004, 4.2 - y, AS_C.negro, 'liso', 4); } R.foco(0, 3, 0, '#ffdcaa', 3.5, { al: 6, g: 'asG' });
+}
+/* ---------- foseado central, consola y rincón de lectura ---------- */
+function asRincon(K, C) {
+  const E = asEst(C);
+  for (const s of [-1, 1]) { K.c(-.6, 4.16, -2 + s * 2.3, 6.4, .03, .09, '#ffd59a', false, 'as_lA'); K.c(-.6 + s * 3.2, 4.16, -2, .09, .03, 4.6, '#ffd59a', false, 'as_lA'); }
+  for (const [x, z] of [[-2.8, -3.2], [1.6, -3.2], [-2.8, -.6], [1.6, -.6], [-.6, -4.6], [-.6, .6]]) K.foco(x, 3.6, z, '#ffc982', 2.6, { al: 5, g: 'asA' });
+  const F = asMarco(K, 4.72, -1.85, -Math.PI / 2);      // consola a la espalda del sofá
+  F.p(0, .76, 0, 2.9, .06, .36, '#ffffff', .012, 'as_marmol'); for (const u of [-1.35, 1.35]) { F.c(u, 0, 0, .05, .76, .3, AS_C.laton, 'metal'); } F.c(0, .2, 0, 2.7, .03, .3, AS_C.nogal2); F.solido(0, 0, 2.9, .36, .85);
+  for (const u of [-1.05, 1.05]) { F.torno(u, .82, 0, [[0, 0], [.09, 0], [.11, .1], [.05, .24], [.015, .28], [0, .28]], '#27384a', 'brillo'); F.cil(u, 1.1, 0, .006, .006, .12, AS_C.laton, 'metal', 6); F.cil(u, 1.18, 0, .17, .12, .22, '#ffdfae', 'as_lA', 16); F.foco(u, 1.35, .1, '#ffbf70', 2, { al: 3.6, g: 'asA' }); }
+  for (let i = 0; i < 4; i++) F.c(-.25, .82 + i * .045, 0, .3 - i * .02, .043, .22, ['#7a2b26', '#27384a', '#e4dccd', '#3f5a44'][i]); F.bola(.35, .93, 0, .1, .11, .1, AS_C.laton, 'metal'); for (let i = 0; i < 6; i++) F.c(-.8 + i * .06, .23, 0, .045, .26 + (i % 3) * .03, .2, ['#5a3324', '#1f3a44', '#8a6a34'][i % 3]);
+  // butaca de lectura, velador y lámpara de pie
+  const B = asMarco(K, 3.9, -4.7, -.55); B.p(0, .12, 0, .8, .28, .78, '#1f3a44', .09); B.p(0, .36, .07, .62, .14, .6, '#2b4c58', .07); B.inc(0, .4, -.29, .72, .66, .18, .16, '#1f3a44', .09); for (const s of [-.39, .39]) B.p(s, .12, .02, .14, .52, .76, '#1f3a44', .06); for (const u of [-.33, .33]) for (const v of [-.3, .3]) B.cil(u, 0, v, .018, .028, .13, AS_C.laton, 'metal'); B.inc(.02, .5, -.17, .4, .34, .1, .28, '#c9a060', .05); B.solido(0, 0, .9, .85, .9);
+  K.c(3.85, 0, -4.6, 2, .01, 1.9, '#b9ad97'); const V = asMarco(K, 4.65, -4.25); V.cil(0, 0, 0, .16, .14, .02, AS_C.laton, 'metal', 14); V.cil(0, .02, 0, .02, .02, .52, AS_C.laton, 'metal'); V.cil(0, .54, 0, .26, .26, .025, '#ffffff', 'as_marmol', 20); V.c(-.04, .565, 0, .2, .04, .15, '#7a2b26'); asCopa(V, .12, .565, .07, '#b9602a'); V.solido(0, 0, .45, .45, .6);
+  const P_ = asMarco(K, 4.55, -5.35); P_.cil(0, 0, 0, .17, .17, .03, AS_C.marmol, 'brillo', 16); P_.cil(0, .03, 0, .012, .012, 1.5, AS_C.laton, 'metal'); P_.cil(0, 1.5, 0, .24, .16, .28, '#ffdfae', 'as_lA', 18); P_.foco(-.2, 1.55, .2, '#ffc27a', 2.8, { al: 4, g: 'asA' }); P_.solido(0, 0, .35, .35, 1.8);
+  C.usa({ x: 3.3, z: -3.95, r: .85, rotulo: 'Leer en la butaca', run: () => sentar(C, 3.85, -4.6, -.55, .45, { dice: ['«Memorias de un pleito», capítulo uno:\nyo tenía razón.', '«Cómo dividir un piano entre dos».\nPáginas subrayadas con furia.', 'Un atlas de islas sin juzgados.\nHay una marcada con un clip.'][(E.libro = (E.libro || 0) + 1) % 3] }) });
 }
 /* ---------- piano de cola ---------- */
 function asPiano(K, C) {
@@ -123,7 +138,7 @@ function asAcuario(K, C) {
   for (let i = 0; i < 16; i++) { const u = -1 + (i * .53) % 2; F.cil(u, .78, .08 + (i % 4) * .02, .018, .004, .22 + (i * 7 % 5) * .1, ['#3f9a5a', '#62b06a', '#c2557a'][i % 5 > 3 ? 2 : i % 2], 'liso', 5); }
   F.c(0, .79, .44, 2.2, 1.2, .012, '#cfeef7', 'vidrio'); F.foco(0, 1.5, .9, '#59c6e6', 2, { al: 3.4 }); F.solido(0, .23, 2.3, .46, 2.2);
   const peces = [], cols = ['#ff9a2e', '#ffd23e', '#4fb6ff', '#ff5a6e', '#f2f2f2', '#b07cff'];
-  for (let i = 0; i < (gfx.low ? 6 : 11); i++) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: lin(cols[i % 6]) }), c = new THREE.Mesh(new THREE.SphereGeometry(.06, 7, 5), m), q = new THREE.Mesh(new THREE.ConeGeometry(.04, .07, 4), m); c.scale.set(1.35, .85, .45); q.rotation.z = -Math.PI / 2; q.position.x = -.11; q.scale.z = .3; g.add(c, q); K.suelto(-5.7, -5.6, g); peces.push({ g, f: i * 1.9, v: .25 + (i % 4) * .09, y: 1 + (i % 5) * .19, d: i % 2 ? 1 : -1 }); }
+  for (let i = 0; i < (gfx.low ? 6 : 11); i++) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: lin(cols[i % 6]) }), c = new THREE.Mesh(new THREE.SphereGeometry(.06, 7, 5), m), q = new THREE.Mesh(new THREE.ConeGeometry(.04, .07, 4), m); c.scale.set(1.35, .85, .45); q.rotation.z = -Math.PI / 2; q.position.x = -.11; q.scale.z = .3; g.add(c, q); g.position.set(-5.66, 1.3, -5.6); K.suelto(-5.7, -5.6, g); peces.push({ g, f: i * 1.9, v: .25 + (i % 4) * .09, y: 1 + (i % 5) * .19, d: i % 2 ? 1 : -1 }); }
   asAnima(C, (dt, t) => { const mano = t < E.pecesT; for (const p of peces) { const a = t * p.v + p.f; let z = -5.6 + Math.sin(a) * .92, y = p.y + Math.sin(a * 2.3) * .07; if (mano) { z = -5.6 + Math.sin(p.f * 3 + t * 2) * .2; y = 1.3 + Math.sin(p.f * 5 + t * 2.6) * .17; } const o = p.g.position; o.z += (z - o.z) * Math.min(1, dt * 2.5); o.y += (y - o.y) * Math.min(1, dt * 2.5); o.x = -5.66 + Math.sin(p.f * 7) * .12; p.g.rotation.y = Math.cos(a) * p.d > 0 ? Math.PI / 2 : -Math.PI / 2; p.g.rotation.y = Math.cos(a) > 0 ? -Math.PI / 2 : Math.PI / 2; } });
   C.usa({ x: -5, z: -5.1, r: .9, rotulo: 'Acercar la mano', run: () => { E.pecesT = E.t + 6; posar(C, { x: -5.05, z: -5.4, a: -Math.PI / 2, pose: 'asSenala', dura: 4, dice: 'Los peces vienen a ver si eres comida\no abogado. Se quedan por si acaso.' }); Snd.nota(520, .12, 'sine', .08, .2, 900); } });
   C.usa({ x: -5, z: -6.3, r: .8, rotulo: 'Dar de comer a los peces', run: () => { E.pecesT = E.t + 5; toast('Un pellizco de escamas. El naranja se llama Magistrado\ny se come la parte de todos.', 3.5); Snd.soplo(.2, .06, 2500); } });
@@ -168,7 +183,7 @@ pieza('casa3', {
     asEst(C); C.apagadas.asF = true;
     asFoseado(K, -6, 9, -7, 3); for (const [x, z] of [[-3.8, -4.4], [-3.8, -.8], [.2, -4.4], [.2, -.8], [3.4, -4.4], [3.4, -.6], [6.8, -4.6], [-1.6, 1], [1.5, 1.5]]) asPlafon(K, x, z, 4.6);
     for (const [x, w] of [[-5.55, .7], [-.45, .5], [3.45, .5], [8.6, .6]]) asCortina(K, x, -6.82, w);
-    asChimenea(K, C); asSofas(K, C); asPiano(K, C); asAcuario(K, C); asBarra(K, C); asDiscos(K, C);
+    asChimenea(K, C); asSofas(K, C); asRincon(K, C); asPiano(K, C); asAcuario(K, C); asBarra(K, C); asDiscos(K, C);
     asOlivo(K, 3.65, -6.3, 2.2); asOlivo(K, 8.35, -6.4, 2.4); asOlivo(K, -5.45, 2.3, 2);
   },
   alSalir(C) { const E = asEst(C); if (E.cierraPiano) E.cierraPiano(); E.tv = E.fuego = false; },
