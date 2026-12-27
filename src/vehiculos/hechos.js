@@ -29,7 +29,8 @@ function pideInterior(tipo, f) {
 function montaHecho(g, tipo, color, luzMat, pilotoMat) {
   const d = LISTOS[tipo], u = g.userData, pon = (n, m, sombra) => { const o = new THREE.Mesh(geoH(d.m[n], '012'), m); o.castShadow = o.receiveShadow = !!sombra; g.add(o); return o; };
   u.hecho = tipo; u.paint = pon('pintura', paint(color), true); u.glass = pon('cristal', M(glassMat), true); u.detail = [pon('piezas', matH(d, 'piezas'), true), pon('placas', matH(d, 'placas')), pon('insignias', matH(d, 'insignias'))]; u.fx = [pon('luces', matH(d, 'luces'))]; u.focos = d.j.focos; u.atras = pon('atras', pilotoMat); u.nivel = 0; u.fx.push(u.atras);
-  u.wheels = ['FL', 'FR', 'RL', 'RR'].map((k, i) => { const w = pon('rueda' + k, matH(d, 'rueda')), [x, y, z] = d.j.ruedas[i]; w.userData.r = y; w.position.set(x, y, z); w.rotation.order = 'YXZ'; u.detail.push(w); return w; }); return g;
+  const eje = d.j.ruedas.reduce((q, w) => q + w[1], 0) / 4;      // el juego apoya las cuatro a la misma altura; el modelo difiere en un milímetro
+  u.wheels = ['FL', 'FR', 'RL', 'RR'].map((k, i) => { const w = pon('rueda' + k, matH(d, 'rueda')), [x, , z] = d.j.ruedas[i]; w.userData.r = eje; w.position.set(x, eje, z); w.rotation.order = 'YXZ'; u.detail.push(w); return w; }); return g;
 }
 for (const t in HECHOS) pideHecho(t);
 
