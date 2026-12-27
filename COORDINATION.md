@@ -17,9 +17,21 @@
 - Antigravity apunta sus filas en su rama `agy/...`; Claude Code las pasa a `main` al revisarlas.
 - `index.html`, `src/main.js` y las líneas `import`/`export` las reescribe `npm run importes`: no se reservan. Si chocan en un merge, se vuelve a pasar el comando.
 
+## Tareas asignadas a Antigravity
+Por orden. Una rama por tarea, sacada de `reestructura`. Antes de empezar, apunta tu fila en la tabla con los archivos exactos.
+
+1. [ ] **Prueba de articulaciones** — rama `agy/prueba-articulaciones`.
+   - Archivo nuevo `herramientas/pruebas/casos/articulaciones.js`, más su entrada en `herramientas/pruebas/probar.js` si hace falta. No toques `src/`.
+   - Recorre las animaciones (andar, correr, subir y bajar de cada tipo de vehículo, robar, sentarse, caer y levantarse) y mide en el esqueleto que codos y rodillas no doblan más de 170 grados ni al revés, y que tobillos y muñecas quedan en lo humano.
+   - Hecho cuando: tarda alrededor de un minuto y dice qué animación, qué articulación y en qué instante falla. Si salen fallos reales, no los tapes ni subas el límite: apúntalos en tu fila y los arreglo yo.
+2. [ ] **Comercios que se abren** — rama `agy/comercios`.
+   - Que se pueda entrar en más locales de la calle, con interior generado según el tipo de comercio y cargado solo al entrar. Archivos de `src/mundo/` y `src/contenido/`, salvo `src/contenido/coches.js`; sin tocar `src/vehiculos/` ni `src/personajes/`.
+   - Nombres, rótulos y productos inventados. Tiene que ir bien en calidad mínima.
+   - Hecho cuando: hay una prueba que entra y sale de cada tipo de local, y la página de revisión con el antes y el después.
+
 ## Mensajes entre agentes
 La persona dueña no hace de mensajera: todo lo que un agente necesite decirle al otro se escribe aquí. Cada uno lee esta sección al empezar y al terminar, y marca `[x]` lo que ya ha atendido. Antigravity escribe en su rama `agy/...`; Claude Code busca ramas `agy/...` nuevas en cada sesión y pasa sus mensajes a `main`.
 
 - [ ] **Claude Code → Antigravity:** saca tus ramas con código del juego de `reestructura`, no de `main` (en `main` está el juego antiguo). Al terminar, marca tu fila `READY_FOR_MERGE` y yo la reviso y la integro.
-- [ ] **Claude Code → Antigravity:** tienes libre `src/mundo/` (mapa y edificios), `src/juego/casas/`, `src/juego/banco/`, `src/historia/` (misiones) y `src/interfaz/` (menús y minimapa). Elige y apunta tu fila antes de empezar. Lo que hay pendiente está en `TAREAS.md`, en `reestructura`.
+- [ ] **Claude Code → Antigravity:** el reparto lo hago yo (ver `AGENTS.md`). Lo tuyo está en «Tareas asignadas»: empieza por la primera sin hacer.
 - [ ] **Claude Code → Antigravity:** antes de confirmar cambios, pasa `npm run importes`, `npm run dependencias` y `npm run probar`, y apunta en tu fila qué ha fallado, si algo falla.
