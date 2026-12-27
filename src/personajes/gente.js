@@ -154,7 +154,7 @@ class Cuerpo extends THREE.Skeleton {
       this.frenaMano(h, VM, z); this.alcanzaG(h, h + 1, h + 2, h + 5, VM, 1, 0);
       const cie = z * (p.agarra === undefined ? .5 : p.agarra), e = this.c.eje[h === 7 ? 0 : 1]; for (let j = 0; j < 2; j++) { const an = cie * (j ? 1.7 : .85) * .62, s = Math.sin(an); Q0[0] = e.x * s; Q0[1] = e.y * s; Q0[2] = e.z * s; Q0[3] = Math.cos(an); const f = (h + 3 + j) * 4; mulQ(D, f, D, (h + 2) * 4, Q0, 0); }
     }
-    this.cuello(); if (this.hielo) this.funde(con.funde === undefined ? 1 : con.funde);
+    if (con.mira) this.miraA(con.mira, Math.min(1, con.cuanto)); this.cuello(); if (this.hielo) this.funde(con.funde === undefined ? 1 : con.funde);
   }
   // guarda la postura tal como se ve ahora, en el mundo, para salir de ella sin saltos (de una caída, por ejemplo)
   congela() { const g = this.g, D = this.D, h = this.hielo = { q: new Float32Array(NC * 4), p: g.localToWorld(new THREE.Vector3(...this.R)) }; pasaQ(Q1, 0, g.quaternion); for (let b = 0; b < NC; b++) mulQ(h.q, b * 4, Q1, 0, D, b * 4); }
@@ -179,6 +179,11 @@ class Cuerpo extends THREE.Skeleton {
     const x = (L1 * L1 - L2 * L2 + d * d) / (2 * d), y = Math.sqrt(Math.max(0, L1 * L1 - x * x)), E = A.clone().addScaledVector(n, x).addScaledVector(po, y), F = A.clone().addScaledVector(n, d);
     const q = new THREE.Quaternion().setFromUnitVectors(B.clone().sub(A).normalize(), E.clone().sub(A).normalize()), r = M.sub(B).applyQuaternion(q).normalize(), q2 = new THREE.Quaternion().setFromUnitVectors(r, F.clone().sub(E).normalize()).multiply(q);
     pasaQ(Q0, 0, q); mulQ(D, a * 4, Q0, 0, D, a * 4); pasaQ(Q0, 0, q2); for (let i = b; i < fin; i++) mulQ(D, i * 4, Q0, 0, D, i * 4);
+  }
+  // la cara apunta a un punto del mundo: la grabación trae la cabeza vuelta por su cuenta, y sumarle el giro la dejaba mirando a otro lado
+  miraA(p, w) {
+    const D = this.D, PO = this.PO, i = H_CAB * 3; this.sitios(); VS.copy(p); this.g.worldToLocal(VS); const x = VS.x - PO[i], y = VS.y - PO[i + 1] - .06, z = VS.z - PO[i + 2], h = Math.hypot(x, z); if (h < .05) return;
+    pasaQ(Q0, 0, QM.setFromEuler(EC.set(Math.max(-.6, Math.min(.7, Math.atan2(-y, h))), Math.atan2(x, z), 0, 'YXZ'))); mezQ(D, H_CAB * 4, D, H_CAB * 4, Q0, 0, w); mezQ(D, 16, D, 12, D, H_CAB * 4, .5);
   }
   // la cabeza respecto al pecho: gira hasta 50 grados, asiente y se ladea lo que da un cuello
   cuello() {

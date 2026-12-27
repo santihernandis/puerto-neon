@@ -1,8 +1,8 @@
 /* Coches hechos por personas: se cargan de coches/ y se montan tal cual, sin tocar su forma. Quién los hizo y con qué licencia: docs/CREDITOS.md
    «Japanese sedan '86 - Low poly model», de DanielZhabotinsky (Sketchfab), CC BY 4.0. Los prepara herramientas/coches/coche.py.
-   El exterior se baja al arrancar; el interior, la primera vez que se abre una puerta. */
+   El exterior se baja al arrancar; el interior, justo después, y solo se monta al abrir una puerta. */
 import { avisa } from '../nucleo/eventos.js';
-import { M, gfx, glassMat, paint, partsMat, std } from '../motor/gfx.js';
+import { M, gfx, glassMat, lampMats, paint, partsMat, std } from '../motor/gfx.js';
 const HECHOS = { sedan: 'sedan' }, LISTOS = {}, bajandoInt = {};
 const bajaDos = n => Promise.all([fetch('coches/' + n + '.json').then(r => r.json()), fetch('coches/' + n + '.bin').then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); })]);
 // 11 números por vértice: posición, normal, textura y color medio (para la versión sin texturas y la de lejos)
@@ -19,12 +19,17 @@ function geoH(q, partes) {
 }
 const texturaH = (d, n) => { const t = new THREE.TextureLoader().load('coches/' + d.n + '_' + n + '.jpg'); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
 const TACTO = { piezas: [.6, .2], luces: [.15, .2], insignias: [.4, .5], placas: [.4, .1], rueda: [.55, .15], interior: [.75, 0] };
-const matH = (d, n) => gfx.low ? M(partsMat) : d.mat[n] || (d.mat[n] = std({ map: texturaH(d, n), roughness: TACTO[n][0], metalness: TACTO[n][1], side: n === 'interior' ? THREE.DoubleSide : THREE.FrontSide }, .9));
-let claroH = null; const lunaClara = () => claroH || (claroH = std({ color: glassMat.color.clone(), roughness: .06, metalness: .4, transparent: true, opacity: .3, depthWrite: false }, 1.5));
-function pideHecho(tipo) { const n = HECHOS[tipo]; return bajaDos(n).then(([j, b]) => { LISTOS[tipo] = { n, j, m: mallasH(j, b), mat: {}, int: null }; avisa('modelo', tipo); }).catch(() => {}); }
-function pideInterior(tipo, f) {
-  const d = LISTOS[tipo]; if (d.int) { f(d); return; } bajandoInt[tipo] = bajandoInt[tipo] || bajaDos(d.n + '_int').then(([j, b]) => { d.int = mallasH(j, b); }).catch(() => { bajandoInt[tipo] = null; }); bajandoInt[tipo].then(() => { if (d.int) f(d); });
+// el interior lleva algo de luz propia, con su misma textura: es la que rebota dentro del coche, y sin ella el forro oscuro de la puerta no se distingue
+function interiorH(d) {
+  const k = gfx.low ? 'interiorBajo' : 'interior'; if (d.mat[k]) return d.mat[k]; const map = d.texInt || (d.texInt = texturaH(d, 'interior')), o = { map, side: THREE.DoubleSide };
+  const m = d.mat[k] = gfx.low ? new THREE.MeshLambertMaterial(o) : std(Object.assign(o, { roughness: TACTO.interior[0], metalness: 0 }), .9); m.emissive.set('#ffffff'); m.emissiveMap = map; m.userData.dia = m.emissiveIntensity = 1.5; lampMats.push([m, .12, 1]); return m;
 }
+const matH = (d, n) => n === 'interior' ? interiorH(d) : gfx.low ? M(partsMat) : d.mat[n] || (d.mat[n] = std({ map: texturaH(d, n), roughness: TACTO[n][0], metalness: TACTO[n][1], side: THREE.FrontSide }, .9));
+let claroH = null; const lunaClara = () => claroH || (claroH = std({ color: glassMat.color.clone(), roughness: .06, metalness: .4, transparent: true, opacity: .3, depthWrite: false }, 1.5));
+function pideHecho(tipo) { const n = HECHOS[tipo]; return bajaDos(n).then(([j, b]) => { LISTOS[tipo] = { n, j, m: mallasH(j, b), mat: {}, int: null }; avisa('modelo', tipo); setTimeout(() => bajaInterior(tipo), 1500); }).catch(() => {}); }
+// se baja un poco después de arrancar, para que esté a mano al abrir la primera puerta; montarse, solo se monta al abrirla
+function bajaInterior(tipo) { const d = LISTOS[tipo]; return bajandoInt[tipo] = bajandoInt[tipo] || bajaDos(d.n + '_int').then(([j, b]) => { d.int = mallasH(j, b); interiorH(d); }).catch(() => { bajandoInt[tipo] = null; }); }
+function pideInterior(tipo, f) { const d = LISTOS[tipo]; if (d.int) f(d); else bajaInterior(tipo).then(() => { if (d.int) f(d); }); }
 // llena el grupo g con el coche; el resto del juego usa las mismas fichas que con los demás
 function montaHecho(g, tipo, color, luzMat, pilotoMat) {
   const d = LISTOS[tipo], u = g.userData, pon = (n, m, sombra) => { const o = new THREE.Mesh(geoH(d.m[n], '012'), m); o.castShadow = o.receiveShadow = !!sombra; g.add(o); return o; };

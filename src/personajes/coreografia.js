@@ -54,7 +54,7 @@ function posa(m, p) {
     const f = p.pies && p.pies[k]; if (f) { wL.copy(f); m.worldToLocal(wL); pisa(u['leg' + k], u['knee' + k], wL, w2.set(l * .16, .4, 1).clone()); }
   }
   m.updateMatrixWorld(true); for (const o of [p.manos, p.pies]) for (const k in o || {}) if (o[k]) o[k].loc = m.worldToLocal(o[k].clone());
-  u.contacto = { T: relojC(), clips: p.clips || [], tronco: p.tronco === undefined ? 1 : p.tronco, manos: p.manos || {}, pies: p.pies || {}, funde: p.funde, fijo: 1 };
+  u.contacto = { T: relojC(), clips: p.clips || [], tronco: p.tronco === undefined ? 1 : p.tronco, manos: p.manos || {}, pies: p.pies || {}, mira: p.mira && p.cuanto ? p.mira.clone() : null, cuanto: p.cuanto || 0, funde: p.funde, fijo: 1 };
 }
 // deja las articulaciones como las espera la animación normal
 function sueltaPose(m) { const u = m.userData; for (const k of ['legL', 'legR', 'kneeL', 'kneeR', 'armL', 'armR', 'elbL', 'elbR', 'torso']) u[k].rotation.set(0, 0, 0); u.torso.position.set(0, 0, 0); if (u.neck) u.neck.rotation.set(0, 0, 0); if (u.din) u.din.px = null; }
