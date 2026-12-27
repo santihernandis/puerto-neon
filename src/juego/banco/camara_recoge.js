@@ -89,6 +89,7 @@ const PAR = { bolsa: null, c: null, t: 0, atasco: 0, pausa: 0 };
 function llenaPareja(dt, carretas, geo, activa) {
   const m = mate; if (!activa || !m.mesh || m.room !== P.inside || !PAR.bolsa) { if (m.rec) sueltaCoge(m); m.ocio = null; return; }
   m.ocio = dt2 => {
+    if (!m.room || m.room !== P.inside) { if (m.rec) sueltaCoge(m); m.ocio = null; return false; }      // habéis salido del banco a medio coger
     if (m.rec) { if (m.aim) { sueltaCoge(m); return false; } return m.rec.fn(dt2); } if (PAR.bolsa.cosas.length >= PAR.bolsa.maxLing || m.aim) return false; if ((PAR.pausa -= dt2) > 0 && PAR.c) return quieta(m, dt2);
     if (!PAR.c || PAR.atasco > 5) { const L = carretas.filter(c => !c.movil && c !== PAR.c).sort((a, b) => Math.hypot(b.x + OX_B - P.x, b.z - P.z) - Math.hypot(a.x + OX_B - P.x, a.z - P.z)); PAR.c = L[0]; PAR.atasco = 0; }
     const c = PAR.c, gx = OX_B + c.x + (c.x < 5 ? 1.12 : -1.12), d = Math.hypot(gx - m.x, c.z - m.z); if (d > .3) { PAR.atasco += dt2; const v = Math.min(3.6, .6 + d * 2.2), a = Math.atan2(gx - m.x, c.z - m.z); m.a += angDiff(a, m.a) * Math.min(1, dt2 * 8); m.x += Math.sin(a) * v * dt2; m.z += Math.cos(a) * v * dt2; m.speed = v; if (m.room.paso) m.room.paso(m); return quieta(m, dt2, v); }
