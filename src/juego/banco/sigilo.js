@@ -206,7 +206,7 @@ zonaBanco({
     if (!(S.chaleco && S.armor > 60) && c(...SITIOS_B.chaleco, 1.9)) return o('Ponerte el chaleco', () => { S.chaleco = true; S.armor = 100; ponChaleco(P.mesh, 'negro'); if (SG.cosas.cha) SG.cosas.cha.visible = false; Snd.metro('puertas'); toast('Chaleco antibalas.\nParado ganas; corriendo sudas', 3); save(); });
     if (BK_.alarma) return null; if (SG.llamada && BK_.radio) return o('Contestar por la radio', contestaS);
     if (Math.hypot(x - PLOMOS[0], z - PLOMOS[1]) < 1.5 && !(T < BK_.luzOff)) return o('Bajar los plomos', () => { BK_.luzOff = T + 45; SG.plomosT = T + 9; Snd.metro('cierra'); toast('Se ha ido la luz.\nVen peor, pero alguien vendrá a subirlos', 3); });
-    return BK_.radio && P.agachado && T > SG.falsa && guardiasS().some(p => dist(p, P) < 18) ? o('Dar un aviso falso por radio', falsaS) : null;
+    return BK_.radio && P.agachado && T > SG.falsa && guardiasS().some(p => dist(p, P) < 18) ? o('Aviso falso por radio', falsaS) : null;
   },
   alarma() { for (const [, s] of SG.ind) scene.remove(s); SG.ind.clear(); SG.llamada = null; },
   apaga(BK_) { limpiaCuerpos(); for (const [, s] of SG.ind) scene.remove(s); SG.ind.clear(); BK_.sigilo = false; SG.bk = null; LS.corte = 1; },
