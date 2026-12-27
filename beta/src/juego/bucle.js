@@ -7,6 +7,7 @@ import { ponRenderer, scene } from '../motor/escena.js';
 import { Q, gfx, initGfx } from '../motor/gfx.js';
 import { city, places } from '../mundo/world.js';
 import { buildInterior } from './interiores.js';
+import { turnoGente } from '../personajes/gente.js';
 import { buildCity, curbAt } from '../mundo/madrid.js';
 import { aplicaRelieve, preparaRelieve } from '../mundo/relieve.js';
 import { construyeCosta } from '../mundo/costa.js';
@@ -50,7 +51,7 @@ function update(dt) {
   if (T % 1 < dt) for (let i = peds.length - 1; i >= 0; i--) if (!peds[i].keep && !peds[i].room && !P.inside && dist(peds[i], P) > Q().pfar + 30 && (dist(peds[i], P) > Q().pfar + 60 || !enPantalla(peds[i].x, peds[i].z))) { scene.remove(peds[i].mesh); peds.splice(i, 1); }
   if (peds.length < gentio() && Math.random() < dt * (P.car ? 9 : 4)) enLaCalle(() => spawnPed(true));
   if (conVista()) { enLaCalle(() => updatePeds(dt, p => !p.room)); updatePeds(dt, p => p.room); } else updatePeds(dt); updateRags(dt); updateRob(dt); updatePolice(dt); updatePickups(dt); updateRockets(dt); updateGuns(dt); updateMission(dt); updateTaxi(); updateBase(dt); updateCopter(dt); updateDeals(dt); avisa('compañía', dt); updateMetro(dt); updateBanco(dt); updateConserva(dt); updateCasas(dt); avisa('vida', dt); avisa('vecinos', dt); updateFx(dt);
-  updateCamera(dt); updateSky(dt);
+  updateCamera(dt); updateSky(dt); turnoGente();
   const t = target();
   beacon.visible = !!t && !P.inside;
   if (beacon.visible) { beacon.position.set(t.x, 15, t.z); beacon.rotation.y += dt; beacon.material.opacity = clamp(dist(P, t) / 60, .12, .4); }

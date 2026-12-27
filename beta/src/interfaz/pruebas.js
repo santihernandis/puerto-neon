@@ -5,6 +5,7 @@ import { WEAPONS } from '../contenido/armas.js';
 import { CAR_TYPES } from '../contenido/vehiculos.js';
 import { COCHES } from '../contenido/coches.js';
 import { CAST } from '../contenido/personajes.js';
+import { CASAS, LISTA_CASAS } from '../contenido/casas.js';
 import { NET, P, S, TEST, cambia, cars, mate, mission, paused, peds, started, taxi, wanted } from '../nucleo/estado.js';
 import { places } from '../mundo/world.js';
 import { interiors } from '../juego/interiores.js';
@@ -81,12 +82,17 @@ function openTest() {
 }
 /* ---------- la pantalla ---------- */
 const LUGARES = [['Puerta del Sol', -163, -14.5], ['Aeropuerto', -1230, -137], ['Campo de acrobacias', -824.25, 135.5], ['Puente de la base militar', 488, 56], ['Isla del Tesorillo', -82, 541], ['Cuatro Torres', 75.5, -473.5], ['Las Ventas', 287, -434.5], ['El Retiro', 344, 30], ['Templo de Debod', -565, -278.5]];
+// una casa sin pagar: queda guardada como si la hubieras comprado
+function casaGratis(k) {
+  if (!S.casas.includes(k)) S.casas.push(k); if (TEST.on && TEST.back && !TEST.back.casas.includes(k)) TEST.back.casas = [...TEST.back.casas, k]; if (LISTA_CASAS.indexOf(k) > LISTA_CASAS.indexOf(S.hogar)) S.hogar = k; Snd.coin(); save(); toast(`${CASAS[k].n}\nYa es tuya`, 3); openNav();
+}
 function openNav() {
   cambia.paused(true); if (started) { releaseAll(); Snd.engine(-1); Snd.siren(0); } $('panel').classList.remove('on'); $('nav').classList.add('on'); const box = $('navLista'), hechas = probadas(); box.textContent = '';
   for (const b of $('navTabs').children) b.setAttribute('aria-selected', b.dataset.t === TEST.tab);
   const el = (tag, txt, cls, en) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; (en || box).appendChild(e); return e; };
   const ficha = (id, tit, txt, botones) => { const c = el('article', '', 'ficha'); el('h3', tit, '', c); if (hechas[id]) el('span', '✓ Probada', 'hecha', c); if (txt) el('p', txt, '', c); const f = el('div', '', 'fila', c); botones.forEach(([t, fn], i) => { const b = el('button', t, 'btn' + (i || !id ? '' : ' main'), f); b.type = 'button'; b.onclick = fn; }); };
   { const b = el('button', '💶 Añadir 100.000 €', 'btn'); b.type = 'button'; b.id = 'navDinero'; b.onclick = masDinero; }
+  for (const k of LISTA_CASAS) if (CASAS[k].precio) { const mia = S.casas.includes(k), b = el('button', mia ? '🔑 ' + CASAS[k].n + ' · ya es tuya' : '🏠 Comprar ' + CASAS[k].n, 'btn'); b.type = 'button'; b.id = 'nav_' + k; b.disabled = mia; b.onclick = () => casaGratis(k); }
   if (TEST.tab === 'historia') MISSIONS.forEach((d, n) => {
     if (d.act) el('h2', d.act); const o = { sinEscena: $('navSin').checked }, ir = x => () => pruebaMision(n, Object.assign({}, o, { sinEscena: $('navSin').checked }, x));
     ficha('m' + n, d.name, d.brief, d.bank ? [['Sigilo', ir({ plan: 'sigilo' })], ['Disfraz', ir({ plan: 'disfraz' })], ['A lo bruto', ir({ plan: 'bruto' })]] : n > 1 && n !== 7 ? [['Con Nico', ir()], ['Con Vera', ir({ hero: 1 })]] : [['Empezar', ir()]]);

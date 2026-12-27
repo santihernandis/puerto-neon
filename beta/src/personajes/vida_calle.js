@@ -31,7 +31,7 @@ function montaPuertas() {
 const sale = o => { if (!o.horas) return true; const h = S.time < 6 && o.horas[1] > 24 ? S.time + 24 : S.time; return h >= o.horas[0] && h < o.horas[1]; };
 const pesa = L => { let t = 0; for (const q of L) t += q[1]; t *= Math.random(); for (const q of L) if ((t -= q[1]) <= 0) return q[0]; return L[0][0]; };
 function eligeOficio() { return pesa(Object.keys(HABITANTES).filter(k => sale(HABITANTES[k]) && !(HABITANTES[k].uno && peds.some(p => p.oficio === k))).map(k => [k, HABITANTES[k].veces])); }
-const vestir = k => [pick(HABITANTES[k].camisas || TELAS), pick(HABITANTES[k].bajos || BAJOS)];
+const vestir = k => [pick(HABITANTES[k].camisas || TELAS), pick(HABITANTES[k].bajos || BAJOS), { oficio: k }];
 // rasgos propios, de 0 a 1: la media del oficio más lo que cada persona tiene de suyo
 function rasgos(p) { if (p.rasgos) return p.rasgos; const o = HABITANTES[p.oficio] || {}, r = o.rasgos || {}, u = k => clamp(.5 + (r[k] || 0) + rand(-.35, .35), 0, 1); return p.rasgos = { valor: u('valor'), curioso: u('curioso'), civico: u('civico'), prisa: u('prisa'), reflejos: rand(.2, 1) }; }
 function nace(p, oficio, sitio) { p.oficio = oficio; const o = HABITANTES[oficio]; p.agente = !!o.agente; rasgos(p); p.vida = { m: pesa(Object.entries(o.motivos)), ruta: [], i: 0, sitio, para: null, voz: T + rand(4, 30), lleva: null }; if (o.lleva) coge(p, o.lleva); return p; }
