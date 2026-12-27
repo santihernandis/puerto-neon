@@ -1,6 +1,6 @@
 /* Sigilo, primera parte: chaleco antibalas, silenciador y golpes que nadie oye.
    El chaleco es una pieza rígida que sigue el contorno del tronco (vestuario.js) unos centímetros por fuera y cuelga del torso. */
-import { angDiff, rand } from '../../nucleo/utiles.js';
+import { angDiff, clamp, rand } from '../../nucleo/utiles.js';
 import { avisa, crime, maybeCrime } from '../../nucleo/eventos.js';
 import { P, S, cambia, heat } from '../../nucleo/estado.js';
 import { Batch, canvasTex, cuboDe, gfx, std } from '../../motor/gfx.js';
@@ -45,11 +45,17 @@ function mallaChaleco(woman, tono) {
 }
 // rótulo de tela del pecho y la espalda: se dibuja una vez para todos
 const rotuloCh = () => letreroCh || (letreroCh = new THREE.MeshLambertMaterial({ map: canvasTex(256, 64, g => { g.fillStyle = '#0e1116'; g.fillRect(0, 0, 256, 64); g.strokeStyle = '#8d98a6'; g.lineWidth = 3; g.setLineDash([7, 5]); g.strokeRect(5, 5, 246, 54); g.fillStyle = '#e6e9ec'; g.font = '800 37px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('VIGILANCIA', 128, 34); }) }));
+// cuánto abulta la ropa que lleva debajo: una cazadora pide un chaleco más holgado que una camiseta
+function holguraCh(piel, w) {
+  if (!piel) return 1; const g = piel.geometry; if (g.userData.chaleco) return g.userData.chaleco; const C = cuerpoDe(w), A = g.attributes, L = [];
+  for (let i = 0; i < A.position.count; i++) { const y = A.position.getY(i); if (y < 1.14 || y > 1.53) continue; let b = -1, m = 0; for (let k = 0; k < 4; k++) if (A.skinWeight.array[i * 4 + k] > m) { m = A.skinWeight.array[i * 4 + k]; b = A.skinIndex.array[i * 4 + k]; } if (b !== 1 || m < 190) continue; const [a, f, z] = contornoCh(C, y), Z = A.position.getZ(i) - z; L.push(Math.pow(Math.pow(Math.abs(A.position.getX(i)) / (a + .024), 2.4) + Math.pow(Math.abs(Z) / (f + (Z > 0 && w ? .06 : .026)), 2.4), 1 / 2.4)); }
+  L.sort((a, b) => a - b); return g.userData.chaleco = clamp(L.length ? L[L.length * .985 | 0] : 1, 1, 1.4);
+}
 function ponChaleco(mesh, tono = 'guardia') {
   quitaChaleco(mesh); const u = mesh.userData, w = !!u.woman, k = (w ? 'm' : 'h') + tono + (gfx.low ? 'b' : ''), g = geoCh[k] || (geoCh[k] = mallaChaleco(w, tono)); if (!matCh) matCh = telaCh();
   const m = new THREE.Mesh(g, matCh), q = new THREE.Group(); m.castShadow = m.receiveShadow = true; q.add(m);
   if (tono === 'guardia') { const C = cuerpoDe(w); for (const s of [1, -1]) { const [, b, z] = contornoCh(C, 1.41), t = new THREE.Mesh(geoCh.rotulo || (geoCh.rotulo = new THREE.PlaneGeometry(1, 1)), rotuloCh()); t.scale.set(s > 0 ? .15 : .24, s > 0 ? .038 : .06, 1); t.position.set(s > 0 ? -.045 : 0, s > 0 ? 1.4 : 1.42, z + s * (b + (s > 0 ? w ? .083 : .053 : .041))); if (s < 0) t.rotation.y = Math.PI; else t.rotation.x = w ? .1 : 0; q.add(t); } }
-  u.torso.add(q); u.chaleco = q; return q;
+  const e = holguraCh(u.piel, w); q.scale.set(e, 1, e); u.torso.add(q); u.chaleco = q; return q;
 }
 function quitaChaleco(mesh) { const u = mesh && mesh.userData; if (u && u.chaleco) { if (u.chaleco.parent) u.chaleco.parent.remove(u.chaleco); u.chaleco = null; } }
 const llevaChaleco = p => !!(p.f && p.f.chaleco || p.chaleco);
