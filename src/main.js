@@ -224,6 +224,8 @@ import './juego/casas/plano.js';
 import './juego/casas/vista.js';
 import './juego/casas/usos.js';
 import './juego/casas/casas.js';
+import './juego/casas/afueras_obra.js';
+import './juego/casas/afueras_vida.js';
 import './juego/casas/afueras.js';
 import './juego/casas/latina_piso.js';
 import './juego/casas/atico_social.js';

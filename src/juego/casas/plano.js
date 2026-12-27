@@ -88,4 +88,4 @@ function pasoCasa(C, o) {
 // luces por grupo: los focos con «g» se apagan y encienden juntos
 function enciendeGrupo(C, g, si) { C.apagadas[g] = !si; const a = C.todosFocos.filter(f => !f.g || !C.apagadas[f.g]); C.focos = a; if (C.luz) { for (const k of ['a', 'b', 'c']) C.luz[k].dispose(); C.luz = null; } if (C.alLuz) C.alLuz(g, si); }
 
-export { PIEZAS_C, creaCasa, levantaCasa, mueveHuecos, pasoCasa, veCasa };
+export { PIEZAS_C, creaCasa, enciendeGrupo, levantaCasa, mueveHuecos, pasoCasa, pieza, veCasa };
