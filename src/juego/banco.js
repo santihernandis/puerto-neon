@@ -35,7 +35,7 @@ BK.alEntrar = () => {
   for (const z of ZONAS_B) for (const f of z.gente || []) empleaB(f); todasB('alEntrar', BK);
 };
 function empleaB(f) {
-  const g = f.q === 'guardia', e = f.q === 'empleado', p = makeNPC(OX_B + f.r[0][0], f.r[0][1], f.ropa ? f.ropa[0] : g ? '#2b3340' : e ? pick(['#d8d2c6', '#cfe0ea', '#2f5d50']) : pick(PED_COLORS), f.ropa ? f.ropa[1] : g ? '#1b1f27' : pick(['#2c2d31', '#2b3f5c', '#4a3b33']), f.look);
+  const g = f.q === 'guardia', e = f.q === 'empleado', p = makeNPC(OX_B + f.r[0][0], f.r[0][1], f.ropa ? f.ropa[0] : g ? '#2b3340' : e ? pick(['#d8d2c6', '#cfe0ea', '#2f5d50']) : pick(PED_COLORS), f.ropa ? f.ropa[1] : g ? '#1b1f27' : pick(['#2c2d31', '#2b3f5c', '#4a3b33']), g ? { v: pick([0, 2, 8]), abajo: 'recto', ...f.look } : f.look);
   Object.assign(p, { room: BK, keep: true, fijo: e, agente: g, f, i: 0, t: rand(1, f.r[0][4]), a: f.r[0][2], hp: g ? 90 : 60 }); p.hp0 = p.hp; p.loop = [{ x: p.x, z: p.z }]; p.k = 0; p.walk = 1.4; genio(p); if (g && !f.sinGorra) gorra(p.mesh); if (f.chaleco) ponChaleco(p.mesh, 'guardia'); peds.push(p); if (f.nace) f.nace(p); return p;
 }
 function gorra(m) { const q = new THREE.Group(), u = m.userData; if (!u.neck) return null; const a = new THREE.Mesh(new THREE.CylinderGeometry(.135, .125, .09, 10), new THREE.MeshLambertMaterial({ color: lin('#1b1f27') })), v = new THREE.Mesh(new THREE.BoxGeometry(.2, .02, .12), a.material), e = new THREE.Mesh(new THREE.BoxGeometry(.06, .05, .02), new THREE.MeshLambertMaterial({ color: lin('#e0b44a') })); a.position.y = .24; v.position.set(0, .2, .16); e.position.set(0, .24, .135); q.add(a, v, e); u.neck.add(q); return q; }
@@ -160,4 +160,4 @@ BK.mini = (g, proj) => {
   const punto = (p, c, r) => { const q = proj(p.x, p.z); g.fillStyle = c; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); }; for (const p of peds) if (p.room === BK) punto(p, p.agente ? '#4db8ff' : '#ffd166', p.agente ? 6 : 4); for (const p of cops) if (p.room === BK) punto(p, '#4d8dff', 7);
 };
 
-export { BK, preparaBanco, updateBanco };
+export { BK, empleaB, preparaBanco, updateBanco };

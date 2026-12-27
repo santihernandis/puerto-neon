@@ -135,4 +135,4 @@ zonaBanco({
 const gesto_mf = () => { P.pose = 'manos'; P.poseT = 1.1; };
 function mfPlano() { MF.plano = true; toast('El plano: salida por el montacargas del archivo, abajo.\nJunto a la rejilla de máquinas pone: «¡aquí no hay lector!»', 4.5); if (MF.fase === 'quietos') { MF.ten += .15; mfDi('notaria', 'Eso no es un mantel.', 'ira'); } }
 
-export { mfClave };
+export { MF, mfClave };
