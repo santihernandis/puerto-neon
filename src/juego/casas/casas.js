@@ -51,4 +51,4 @@ function updateCasas(dt) {
   C.t += dt; mueveHuecos(C, dt); mueveMoviles(C, dt); veCasa(C); todasC(C, 'cada', dt, C);
 }
 
-export { abreHogar, miHogar, ofreceCasa, updateCasas };
+export { abreHogar, miHogar, ofreceCasa, saltaCasa, updateCasas };

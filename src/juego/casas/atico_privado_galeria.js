@@ -15,7 +15,7 @@ function apPanelBarbara(C) {
   const h = Math.floor(S.time), m = Math.floor((S.time % 1) * 60), aviso = S.money < 1000 ? 'Saldo en cámara: simbólico.' : C.datos().contestador ? 'Contestador: escuchado. Lo siento por usted y por él.' : 'Tiene cinco mensajes antiguos en el despacho.';
   apPanelTexto('Bárbara · mayordoma de la casa', `Son las ${h}:${String(m).padStart(2, '0')}.\n${aviso}\nDinero: ${eur(S.money)} · Fondo físico: ${Math.round(S.armor)}\n«¿Qué desea el señor o señora de la casa?»`, [
     ...APR_ESCENAS.map(([id, t, f]) => [t, () => { apEscena(C, id); apBarbara(C, f); }]),
-    [C.apFiesta ? 'Parar la fiesta' : 'Montar una fiesta', () => { if (!C.fiesta) return apBarbara(C, 'El proveedor de fiestas aún no contesta. Raro en él.'); C.apFiesta = !C.apFiesta; C.fiesta(C.apFiesta); apBarbara(C, C.apFiesta ? 'Invitando. He puesto a salvo los jarrones.' : 'Se acabó. Recojo cuerpos y vasos.'); }],
+    [C.hayFiesta && C.hayFiesta() ? 'Parar la fiesta' : 'Montar una fiesta', () => { if (!C.fiesta) return apBarbara(C, 'El proveedor de fiestas aún no contesta. Raro en él.'); C.apFiesta = !C.hayFiesta(); C.fiesta(C.apFiesta); apBarbara(C, C.apFiesta ? 'Invitando. He puesto a salvo los jarrones.' : 'Se acabó. Recojo cuerpos y vasos.'); }],
     [C.apCortinas && C.apCortinas.quiere ? 'Abrir cortinas del dormitorio' : 'Cerrar cortinas del dormitorio', () => { if (C.apCortinas) apBarbara(C, C.apCortinas.alterna() ? 'Cortinas cerradas. La plaza tendrá que imaginarle.' : 'Cortinas abiertas. Sonría, que hay palomas.'); }],
   ]);
 }
@@ -89,5 +89,5 @@ const apGaleria = pieza('casa3', {
     const x = P.x - C.ox; C.apAscensor.quiere = x < -13.3 && Math.abs(P.z - 4.2) < 1.1;
     C.apEscultura.rotation.y += dt * C.apGiro; C.apEscultura.rotation.x += dt * C.apGiro * .23; C.apGiro = Math.max(.4, C.apGiro - dt * 2.2);
   },
-  alSalir(C) { if (P.y > 4) { C.datos().salto = true; apBarbara(C, '¡Por ahí no! …Bueno. Anotado.'); } if (C.apFiesta && C.fiesta) C.fiesta(false); C.apFiesta = false; },
+  alSalir(C) { if (P.y > 4) { C.datos().salto = true; apBarbara(C, '¡Por ahí no! …Bueno. Anotado.'); } if (C.hayFiesta && C.hayFiesta()) C.fiesta(false); C.apFiesta = false; },
 });
