@@ -15,7 +15,7 @@ import { PAZ, patLevanta, patLibre, patSienta } from './patio_piezas.js';
 import { HALL, amueblaHall, amueblaZaguan } from './patio_hall.js';
 import { CAJ, VENTANAS_X, amueblaCajas, amueblaFiltro, amueblaVestuario } from './patio_cajas.js';
 import { SALITA, amueblaGabinete, amueblaGestion, amueblaJuntas, amueblaNotaria } from './patio_salas.js';
-const PAT = { BK: null, turno: 47, mio: 0, tt: 6, saldo: null, fusible: false, cuadro: 0, avisada: {}, clausula: 0, monedas: 0, cae: 0, habla: {}, charla: 8, hora: -1, led: null, polvo: null, impreso: false, tocado: 0 };
+const PAT = { BK: null, turno: 47, mio: 0, tt: 6, saldo: null, fusible: false, cuadro: 0, avisada: {}, clausula: 0, monedas: 0, cae: 0, habla: {}, charla: 8, hora: -1, led: null, polvo: null, impreso: false, tocado: -1e9 };
 Object.assign(POSES, {
   pa_caja: (t, n) => ({ aR: [-.72 + .05 * Math.sin(t * 7 + n), -.1], eR: [-.85 + .08 * Math.sin(t * 9 + n)], aL: [-.7 + .05 * Math.sin(t * 6 + n * 2), .1], eL: [-.9 + .08 * Math.sin(t * 8 + n)], lL: -1.32, lR: -1.28, kL: 1.12, kR: 1.05, down: .12, lean: .04, nod: .12 + .1 * Math.sin(t * .6 + n), tw: .1 * Math.sin(t * .35 + n) }),
   pa_escribe: (t, n) => ({ aR: [-.8 + .03 * Math.sin(t * 8), -.12 + .06 * Math.sin(t * 5 + n)], eR: [-.75 + .05 * Math.sin(t * 9)], aL: [-.7, .1], eL: [-.8], lean: .16, nod: .35, kL: .16 }),
@@ -39,8 +39,8 @@ const GENTE_P = [
   { q: 'cliente', id: 'curiosa', r: [[-22.4, 23.0, -2.5, 'relajado', 13], [-21.5, 18.4, PI_, 'cruzados', 15], [-25, 18.4, PI_, 'graba', 9], [-24.9, 24.6, 0, 'relajado', 12]], look: { v: 11 }, alta: 1 },
   { q: 'cliente', id: 'hipoteca', r: [[22.2, 31.02, 0, 'banco', SIEMPRE]], look: { v: 8 }, alta: 1 },
   { q: 'empleado', id: 'notario', r: [[26.05, 21.5, -PI_ / 2, 'pa_firma', SIEMPRE]], ropa: ['#23262e', '#1b1d22'], look: { v: 4 } },
-  { q: 'cliente', id: 'firmaA', r: [[23.25, 20.75, PI_ / 2, 'pa_firma', SIEMPRE]], look: { v: 1 } },
-  { q: 'cliente', id: 'firmaB', r: [[23.25, 22.25, PI_ / 2, 'banco', SIEMPRE]], look: { v: 6 } },
+  { q: 'cliente', id: 'firmaA', r: [[23.42, 20.75, PI_ / 2, 'pa_firma', SIEMPRE]], look: { v: 1 } },
+  { q: 'cliente', id: 'firmaB', r: [[23.42, 22.25, PI_ / 2, 'banco', SIEMPRE]], look: { v: 6 } },
   { q: 'cliente', id: 'crio', r: [[22.3, 21.5, PI_ / 2, 'relajado', 7], [21.9, 23.3, 1.9, 'jarras', 6], [22.3, 19.7, .9, 'relajado', 6]], look: { v: 3 }, nace: conTalla(.66), alta: 1 },
 ];
 const quienP = id => peds.find(p => p.room === PAT.BK && p.f && p.f.id === id && !p.down), dicenP = (id, t, c) => { const p = quienP(id); if (p) bubble(p, t, c); return p; };
@@ -84,6 +84,8 @@ function pintaSaldo() { const t = HALL.saldo; if (!t) return; const g = t.image.
 const campanaP = () => Snd.con((ac, sal) => { const n = (S.time | 0) % 12 || 12; for (let i = 0; i < n; i++) for (const [f, v] of [[196, .11], [392, .05], [494, .03], [831, .015]]) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 1.3; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + 1.9); o.connect(g); g.connect(sal); o.start(t); o.stop(t + 2); } });
 function cadaP(dt, x, z, BK) {
   if (OB.ve) for (const p of peds) if (p.room === BK && p.mesh.visible) { const s = salaDe(p.x - OX_B, p.z); if (s && !OB.ve.has(s)) p.mesh.visible = false; }      // a quien está en una sala que no se ve, no se le dibuja
+  // el que está sentado, sentado se queda: ni lo empuja su propia silla ni se levanta porque lo rocen
+  for (const p of peds) if (p.room === BK && p.f && p.f.r.length === 1 && !p.act && !p.down && !(p.flee > 0) && !(p.alto > 0) && /^(banco|pa_caja|pa_firma)$/.test(p.f.r[0][3])) { const e = p.f.r[0], X = OX_B + e[0]; if (Math.hypot(X - p.x, e[1] - p.z) < 1.1) { p.x = p.mx = X; p.z = p.mz = e[1]; p.pose = e[3]; p.mesh.position.x = X; p.mesh.position.z = e[1]; } }
   if (z < 6) return; const enPatio = z > 15.5 && z < 39 && Math.abs(x) < 18.5; if (S.time !== PAT.hora) { const h = S.time | 0; if (PAT.hora >= 0 && h !== (PAT.hora | 0) && z > 11) campanaP(); PAT.hora = S.time; }
   if (enPatio) {
     const [a, b, s] = HALL.reloj; a.rotation.z = -(S.time % 12) / 12 * PI_ * 2; b.rotation.z = -(S.time % 1) * PI_ * 2; s.rotation.z = -Math.floor(T % 60) / 60 * PI_ * 2;
@@ -110,6 +112,6 @@ zonaBanco({
     pintaTurno(); pintaSaldo();
   },
   get gente() { return gfx.low ? GENTE_P.filter(f => !f.alta) : GENTE_P; }, botin: BOTIN_P,
-  alEntrar(BK) { Object.assign(PAT, { BK, fusible: false, cuadro: 0, avisada: {}, clausula: 0, mio: 0, habla: {}, charla: 5, cae: 0, impreso: false, tocado: 0, hora: S.time }); if (SALITA.cuadro) SALITA.cuadro.rotation.z = -.13; },
+  alEntrar(BK) { Object.assign(PAT, { BK, fusible: false, cuadro: 0, avisada: {}, clausula: 0, mio: 0, habla: {}, charla: 5, cae: 0, impreso: false, tocado: -1e9, hora: S.time }); if (SALITA.cuadro) SALITA.cuadro.rotation.z = -.13; },
   cada: cadaP, contexto: contextoP, alarma() { if (PAZ.sentado) patLevanta(); }, apaga() { if (PAZ.sentado) { PAZ.sentado = null; P.ocio = null; if (P.gun) P.gun.visible = true; } },
 });
