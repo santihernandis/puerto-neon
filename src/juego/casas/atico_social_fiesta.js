@@ -110,6 +110,8 @@ function asMontaFiesta(K, C) {
   const pg = new THREE.BufferGeometry(), np = gfx.low ? 40 : 90, pc = []; for (let i = 0; i < np; i++) { const q = new THREE.Color().setHSL((i * .21) % 1, .9, .65); pc.push(q.r, q.g, q.b); } pg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(np * 3), 3)); pg.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
   f.puntos = new THREE.Points(pg, new THREE.PointsMaterial({ vertexColors: true, map: asRedondo(), size: .085, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); f.puntos.frustumCulled = false; f.luces.add(f.puntos); C.g.add(f.luces);
   for (const [x, z, c] of [[-3.6, -2.4, '#ff3fa0'], [1.6, -2.4, '#3fd0ff'], [-2.4, .4, '#ffd23e'], [.6, .4, '#8a5cff']]) K.foco(x, 3.2, z, c, 5.5, { al: 6, g: 'asF' });
+  // el sofá y la cocina, en penumbra cálida y no a oscuras
+  for (const [x, z, c, i] of [[6, -3, '#ff9a5c', 4.2], [6, .8, '#c86bff', 3], [-9, -2, '#ffb46a', 4.6], [-12.6, -3.5, '#ff8f6a', 3.2]]) K.foco(x, 3.3, z, c, i, { al: 6.5, g: 'asF' });
   for (const [x, z] of [[-3.6, -2.4], [1.6, -2.4], [-2.4, .4], [.6, .4]]) { K.cil(x, 4.04, z, .07, .1, .14, '#17181b', 8); K.cil(x, 4.03, z, .06, .06, .012, '#ffe0ff', 8, 'as_lF'); }
   // lo que queda al día siguiente
   const bas = new Batch(), r = seeded(77), caja = (x, y, z, w, h, d, c, a) => { const q = new THREE.BoxGeometry(w, h, d); q.rotateY(a || 0); q.translate(x, y, z); bas.add(q, c); };
