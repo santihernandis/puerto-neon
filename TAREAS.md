@@ -110,3 +110,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] Recoger el botín con animación (`camara_recoge.js`), bolsa que se abre, diez lingotes, bolsa de la pareja y golpe de millones.
 - [ ] Exterior del banco: lo verá la persona dueña más adelante.
 - Herramientas: `herramientas/banco/foto.js` (fotos) y `rutas.js` (se llega a todas las salas).
+- [ ] **Tres casas** (`docs/CASAS.md`). Base hecha en la rama `casas`; muebles en curso: `casas-afueras`, `casas-latina`, `casas-social`, `casas-privado`. Falta juntar, revisar, probar y publicar.

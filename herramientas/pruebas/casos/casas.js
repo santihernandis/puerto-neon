@@ -1,0 +1,26 @@
+/* Las tres casas: compra, ventanas a la ciudad, cada interacción sin quedarse atascado, dormir, y el salto desde el ático. */
+process.env.DIBUJA_CADA = '9999';
+(async () => { const { b, p, errs } = await require('../navegador').abrir(process.argv[2] || 'minima');
+  const L = await p.evaluate(async () => {
+    const L = [], ok = (v, t, d) => L.push((v ? 'OK ' : 'MAL ') + t + (d ? ' · ' + d : '')), paso = n => { for (let i = 0; i < n; i++) { paused = false; update(1 / 30); } paused = true; }, dorm = ms => new Promise(r => setTimeout(r, ms)), pon = (C, x, z) => { P.x = C.ox + x; P.z = z; P.mx = undefined; }; autoQ = false; clearWanted(); S.casas = ['casa']; S.hogar = 'casa'; S.ammo = {}; S.weapon = 'punos';
+    const pl = id => places.find(q => q.id === id), boton = t => { const e = [...document.querySelectorAll('#panel button')].find(q => q.textContent.includes(t)); if (e && !e.disabled) e.click(); return !!e && !e.disabled; };
+    P.x = pl('casa2').x; P.z = pl('casa2').z; paso(2); S.money = 1000; ok(/En venta/.test(context().label), 'La Latina se ofrece en su portal', context().label); context().run(); ok(!boton('Comprar') && !S.casas.includes('casa2'), 'sin dinero no se compra'); closePanel(); S.money = 7e6;
+    for (const id of ['casa2', 'casa3']) { P.x = pl(id).x; P.z = pl(id).z; paso(2); context().run(); boton('Comprar'); } ok(S.casas.length === 3 && S.money === 2e5 && S.hogar === 'casa3', 'se compran las dos', S.money + ' €');
+    for (const id of ['casa', 'casa2', 'casa3']) {
+      enter(pl(id)); const C = P.inside; paso(6); ok(C.id === id && C.salaDe(P.x - C.ox, P.z) && /Salir|Bajar/.test((context() || {}).label), id + ': se entra y se puede salir');
+      const E = C.def.entrada; C.visto = null; pon(C, id === 'casa3' ? 1.5 : C.def.libre[0], id === 'casa3' ? -6.2 : C.def.libre[1]); P.a = Math.PI; cambia.camYaw(Math.PI); paso(3); let fuera = 0; const r0 = renderer.render; renderer.render = function (s, c) { if (c === VISTA.cam) fuera++; return r0.call(this, s, c); }; ok(pintaVista(renderer) && fuera === 1, id + ': por la ventana se dibuja la calle'); renderer.render = r0;
+      // se llega andando de la entrada a cada sala: relleno en rejilla con el cuerpo de quien juega
+      const cel = .2, ve = new Set(), cola = [[Math.round(E[0] / cel), Math.round(E[1] / cel)]], libre = (i, j) => { const x = i * cel, z = j * cel; return C.salaDe(x, z) && !C.boxes.some(q => x + C.ox > q.x0 - .26 && x + C.ox < q.x1 + .26 && z > q.z0 - .26 && z < q.z1 + .26); }, llega = new Set(); while (cola.length) { const [i, j] = cola.pop(), k = i + ',' + j; if (ve.has(k) || !libre(i, j) && ve.size) continue; ve.add(k); llega.add(C.salaDe(i * cel, j * cel).id); for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) cola.push([i + a, j + c]); }
+      const cerradas = C.salas.filter(s => !llega.has(s.id) && s.id !== 'secreta').map(s => s.id); ok(!cerradas.length, id + ': se llega andando a todas las salas', cerradas.join(' ')); const lejos = C.usos.filter(u => ![...ve].some(k => { const [i, j] = k.split(',').map(Number); return Math.hypot(i * cel - u.x, j * cel - u.z) < (u.r || 1.3); }) && !(C.salaDe(u.x, u.z) || {}).id !== 'secreta').map(u => typeof u.rotulo === 'function' ? u.rotulo() : u.rotulo); ok(lejos.length < (id === 'casa3' ? 6 : 1), id + ': todo queda a mano', lejos.join(' | '));
+      const mal = [], largos = [], n = C.usos.length; for (const u of [...C.usos]) {
+        if (P.inside !== C) { enter(pl(id)); paso(3); } closePanel(); if (C.modo) sueltaCasa(C); const t = typeof u.rotulo === 'function' ? u.rotulo() : u.rotulo; if (t.length > 28) largos.push(t); if (u.si && !u.si() || /[Ss]altar al vac/.test(t)) continue; pon(C, u.x, u.z); P.x += .01; paso(2); S.hp = 90;
+        try { u.run(u); paso(20); closePanel(); paso(20); let k = 0; while ((P.ocio || P.velo) && k++ < 14) { const c = context(); if (C.modo && !C.modo.quieto) sueltaCasa(C); else if (c && !P.ocio) break; paso(45); if (P.velo) await dorm(120); } if (P.inside === C && C.modo) { sueltaCasa(C); mal.push(t + ' (no acaba solo)'); } paso(4); if (P.inside === C && (!C.salaDe(P.x - C.ox, P.z) || P.dead)) mal.push(t + ' (fuera de la casa)'); } catch (e) { mal.push(t + ': ' + e.message); }
+      }
+      ok(!mal.length && n >= (id === 'casa3' ? 24 : 12), id + ': ' + n + ' cosas que hacer, ninguna deja atascado', mal.join(' | ')); ok(!largos.length, id + ': rótulos que caben en el botón', largos.join(' | '));
+      if (P.inside !== C) enter(pl(id)); leave(); paso(3); ok(!P.inside && !C.g.visible && !peds.some(q => q.room === C), id + ': al salir no queda nada encendido');
+    }
+    enter(pl('casa3')); const C = P.inside; paso(3); pon(C, 0, -14); paso(2); saltaCasa(C); paso(12); const alto = P.y; let c = context(); const abre = c && /paraca/.test(c.label); if (abre) c.run(); let k = 0; while (P.air && k++ < 1200) paso(1); ok(alto > 12 && abre && !P.dead && P.y < 1 && !P.inside, 'del ático a la plaza en paracaídas', 'salta a ' + alto.toFixed(0) + ' m, vida ' + (S.hp | 0));
+    const d = JSON.parse(JSON.stringify(S)); ok(d.casas.length === 3 && d.enseres, 'las casas se guardan con la partida'); return L;
+  });
+  console.log(L.join('\n')); console.log('ERR', JSON.stringify(errs.slice(0, 5))); await b.close(); process.exit(0);
+})().catch(e => { console.log('FALLA', e.message.slice(0, 600)); process.exit(1); });
