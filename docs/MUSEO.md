@@ -25,7 +25,7 @@ Lo que hace que vaya fluido:
 3. **Pocas texturas y compartidas.** Lo que se mueve, y solo eso, va suelto.
 4. **Mitad de detalle en `gfx.low`** y materiales más baratos.
 
-Medido hoy en alta: vestíbulo, 89 dibujos y 150 000 triángulos; patio, 67 y 149 000; cámara del oro, 35 y 46 000. Crear el banco entero cuesta 1,4 s en el contenedor de pruebas, sin tarjeta gráfica.
+Medido hoy en alta: el patio de operaciones, la sala más cargada de las medidas, 89 dibujos y 150 000 triángulos desde la entrada y 67 y 149 000 desde el centro; en el sótano, junto a la cámara, 35 y 46 000. Crear el banco entero cuesta 1,4 s en el contenedor de pruebas, sin tarjeta gráfica.
 
 ## Los cuadros: la única excepción a «todo por código»
 - Obras **de dominio público**, con autores muertos hace siglos. Reproducciones libres, por ejemplo de Wikimedia Commons. Comprueba en la ficha de **cada** archivo que la foto también sea de dominio público o CC0, y apunta en `docs/CREDITOS.md` título, autor, enlace y licencia. Si hay duda, esa no entra. Commons limita las descargas seguidas: de una en una y con pausa.
