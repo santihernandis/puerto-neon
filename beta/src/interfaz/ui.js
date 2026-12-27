@@ -35,6 +35,7 @@ import { atracar, hablar, provocar } from '../personajes/gestos.js';
 import { hasMate, scene_, tapTalk } from '../historia/historia.js';
 import { netFrame, netPlayers, openChat, openOnline } from '../online/online.js';
 import { VECINOS } from '../historia/vecinos.js';
+import { pintaVista } from '../juego/casas/vista.js';
 import { VIDA, swapHero } from '../historia/vidas.js';
 import { closeNav, openNav, rutaPrueba } from './pruebas.js';
 let toastT = 0, redT = 0;
@@ -311,7 +312,7 @@ function loop(now) {
   drawT += (now - lastFrame) / 1000; if ((paused && started && drawT < (NET.on ? .05 : .25)) || (!started && drawT < (gfx.flat ? .2 : .03))) return;
   // las pruebas dibujan de tarde en tarde para no gastar el procesador, pero la cámara y la escena se ponen al día igual
   if (window.DIBUJA_CADA && drawT < window.DIBUJA_CADA) { scene.updateMatrixWorld(); camera.updateMatrixWorld(); return; }
-  drawT = 0; renderer.render(scene, camera);
+  drawT = 0; if (!started || !pintaVista(renderer)) renderer.render(scene, camera);
 }
 function begin(resume) {
   Snd.init();

@@ -78,11 +78,7 @@ function buildInterior(id, idx, scene) {
     furn(6.4, -1.4, 6, .5, 6, '#4a2d1a'); bx(g, 9.7, 2.6, -1.4, .1, 3, 5.6, '#8c1f2f'); extra.dancers = [person(5.6, -.4, '#d11f3a', -Math.PI / 2), person(6.6, -2.8, '#1d1b26', -Math.PI / 2)]; extra.dancers.forEach(d => { d.userData.y0 = .5; d.position.y = .5; }); const gt = person(8.4, -1.5, '#e8e2d2', -Math.PI / 2); gt.position.y = .5; bx(gt, .1, 1.2, .3, .9, .3, .15, '#a5622f');
     for (const x of [-7, -2.5]) for (const z of [1, 5]) { bx(g, x, .8, z, 1.4, .1, 1.4, '#3a2416'); furn(x, z, .3, .8, .3, '#2b1a10'); bx(g, x, 1, z, .14, .25, .14, glow('#ffb84a')); } person(-7, 2.3, '#4361ee', 1.5); person(-2.5, 6.3, '#e0b44a', 1.5);
   }
-  if (id === 'casa') {
-    furn(-6, -4, 4, .8, 5, '#d1495b'); furn(-6, -5.8, 3.4, .35, 1.2, '#fff', 1);
-    furn(5.5, -5.5, 4, 1, 1.4, '#3a2d40'); bx(g, 5.5, 2.3, -6.6, 3.6, 2, .2, glow('#3ee6e0'));
-    furn(6.5, 1, 1.6, 1, 4, '#2a6f97'); furn(-7.6, 2.5, 1.2, 3.2, 3, '#7a5030');
-  } else if (id === 'armas') {
+  if (id === 'armas') {
     for (let i = -7; i <= 7; i += 2.3) { furn(i, -6.8, 1.6, .25, .2, '#222', 2.4); furn(i + .4, -6.8, .25, .7, .2, '#222', 2); }
     furn(-7, 1, 2, 1, 5, '#444'); furn(7, 1, 2, 1, 5, '#444');
   } else if (id === 'burger') {

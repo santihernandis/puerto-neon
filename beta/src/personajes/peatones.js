@@ -67,9 +67,10 @@ function placeNPC(p, dt) {
   const tr = tambaleo(p, dt || 0); if (tr) p.mesh.position.x = p.x, p.mesh.position.z = p.z; if (p.hitT > 0) p.hitT -= dt || 0; if (p.golpeo > 0) p.golpeo -= dt || 0; if (p.kick) p.kick = p.mesh.kick = Math.max(0, p.kick - (dt || 0) * 2.6);
   animatePerson(p.mesh, T + p.phase, Math.max(p.speed, tr * 1.3), p.aim); applyPose(p.mesh, p, dt || 0); updateHead(p.mesh, dist(p, P), p.aim || p.thug || p.pose === 'encara' || p.pose === 'molesto' ? 'enfado' : p.pose === 'risa' || p.pose === 'habla' ? 'alegre' : p.pose === 'huye' || p.pose === 'manos' || p.pose === 'miedo' || p.pose === 'cartera' || p.flee > 0 || p.scared || p.hitT > 0 ? 'miedo' : 'neutro', p.flee > 0 ? null : p.mirada ? p.mirada : P, dt); remata(p.mesh, dt || 0, p, p.aim);
 }
-function updatePeds(dt) {
+// solo: qué gente toca ahora (dentro de una casa, la calle y la habitación se mueven por separado)
+function updatePeds(dt, solo) {
   for (let i = peds.length - 1; i >= 0; i--) {
-    const p = peds[i], x0 = p.x, z0 = p.z; if (caida(p, dt) || sinEquilibrio(p, dt)) continue; if (!p.thug && !p.act) p.pose = null; sentidos(p, dt); if (p.mirada && (p.mirada.t -= dt) <= 0) p.mirada = null;
+    const p = peds[i], x0 = p.x, z0 = p.z; if (!p || solo && !solo(p)) continue; if (caida(p, dt) || sinEquilibrio(p, dt)) continue; if (!p.thug && !p.act) p.pose = null; sentidos(p, dt); if (p.mirada && (p.mirada.t -= dt) <= 0) p.mirada = null;
     if (p.act || p.flee > 0 || p.thug) p.vuelve = true; else if (p.vuelve) { p.vuelve = false; retoma(p); }
     if (p.thug) {
       const d = dist(p, P);

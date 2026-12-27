@@ -1,7 +1,7 @@
 /* Botón de acción según el sitio, y entrar y salir de locales. */
-import { dist, rand } from '../nucleo/utiles.js';
+import { dist, eur, rand } from '../nucleo/utiles.js';
 import { aporta, exitCar, openShop, primera, save, toast } from '../nucleo/eventos.js';
-import { P, T, cambia, cops, mission, taxi, wanted } from '../nucleo/estado.js';
+import { P, S, T, cambia, cops, mission, taxi, wanted } from '../nucleo/estado.js';
 import { places } from '../mundo/world.js';
 import { interiors } from './interiores.js';
 import { isAir } from '../vehiculos/modelos.js';
@@ -13,6 +13,7 @@ import { clerks, rob, talk } from './robos.js';
 import { abreParacaidas } from './paracaidas.js';
 import { nearDeal, offerDeal } from './negocios.js';
 import { hablar, nearPed } from '../personajes/gestos.js';
+import { ofreceCasa } from './casas/casas.js';
 /* ---------- acción contextual ---------- */
 function context() {
   if (P.dead) return null;
@@ -35,6 +36,7 @@ function context() {
     return null;
   }
   const door = places.find(p => !p.drive && dist(p, P) < 3.2);
+  if (door && door.precio && !(S.casas || []).includes(door.id)) return { label: 'En venta: ' + door.name + ' · ' + eur(door.precio), run: () => ofreceCasa(door) };
   if (door) return { label: 'Entrar: ' + door.name, run: () => enter(door) };
   const deal = nearDeal(); if (deal) return { label: 'En venta: ' + deal.name, run: () => offerDeal(deal) };
   const algo = primera('acción en la calle'); if (algo) return algo;
@@ -44,10 +46,10 @@ function context() {
   return null;
 }
 function enter(pl) {
-  if (wanted > 2 && pl.id !== 'casa') { toast('¡La puerta está cerrada con tanta policía!'); return; }
+  if (wanted > 2 && !interiors[pl.id].casa) { toast('¡La puerta está cerrada con tanta policía!'); return; }
   const r = interiors[pl.id]; r.place = pl; P.back = { x: pl.x + pl.nx, z: pl.z + pl.nz, a: Math.atan2(pl.nx, pl.nz) };
-  save(); P.inside = r; if (r.alEntrar) r.alEntrar(); P.x = r.ox; P.z = r.oz + r.D / 2 - 1.6; P.a = Math.PI; P.y = 0;
-  cambia.camYaw(Math.PI); Snd.music(pl.id === 'disco' || pl.id === 'burger' || pl.id === 'ropa' || pl.id === 'tablao');
+  save(); P.inside = r; if (r.alEntrar) r.alEntrar(); P.x = r.ox; P.z = r.oz + r.D / 2 - 1.6; P.a = Math.PI; P.y = 0; if (r.def) [P.x, P.z, P.a] = [r.ox + r.def.entrada[0], r.def.entrada[1], r.def.entrada[2]];
+  cambia.camYaw(P.a); Snd.music(pl.id === 'disco' || pl.id === 'burger' || pl.id === 'ropa' || pl.id === 'tablao');
   toast(pl.name);
 }
 function leave() {

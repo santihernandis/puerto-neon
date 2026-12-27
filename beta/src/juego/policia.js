@@ -70,7 +70,7 @@ function updatePolice(dt) {
   // el agente que hacía la ronda deja de pasear y se une
   for (const p of [...peds]) if (p.agente && !p.down && dist(p, P) < 40 && !P.inside && mismaPlanta(p, P)) { peds.splice(peds.indexOf(p), 1); scene.remove(p.mesh); const k = makeCop(p.x, p.z, null); k.y = p.y; k.a = p.a; k.hp = Math.max(20, p.hp + 20); k.cool = 1.4; bubble(k, pick(DICHOS.agente), 'ira'); }
   // si estás en un local, la policía acude a la puerta
-  const W = P.inside ? P.back : P, pc = P.car, home = P.inside && P.inside.id === 'casa';
+  const W = P.inside ? P.back : P, pc = P.car, home = P.inside && P.inside.casa;
   const stopped = pc && pc.y < 1 && pc.type !== 'lancha' && !pc.t.big && !pc.t.air && Math.abs(pc.v) < 5, reach = !pc || stopped;
   const active = cars.filter(c => c.chase && !c.dead && !c.ko && (c.driver === 'cop' || cops.some(k => k.car === c)));
   if (!inCity(W.x, W.z)) {      // fuera de la ciudad llegan campo a través

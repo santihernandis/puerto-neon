@@ -25,6 +25,7 @@ import { updateHead } from '../personajes/rostro.js';
 import { POSES, YO, act, applyPose, bubble, bubbles, dropBubble, genio, huir, s_ } from '../personajes/gestos.js';
 import { dressMate, hasMate, sub } from './historia.js';
 import { place } from './ayudas.js';
+import { miHogar } from '../juego/casas/casas.js';
 Object.assign(POSES, {
   sentado: (t, n) => ({ aR: [-.75, .12], eR: [-.8 - .05 * s_(t * 9)], aL: [-.75, -.12], eL: [-.8 - .05 * s_(t * 8 + n)], lL: -1.5, lR: -1.42, kL: .25, kR: .12, down: .82, nod: .06 * s_(t * 1.3) }),
   trono: (t) => ({ aR: s_(t * .8) > .2 ? [-1.9, .5] : [-.6, .4], eR: s_(t * .8) > .2 ? [-.6 - .3 * s_(t * 5)] : [-.9], aL: [-.6, -.4], eL: [-.9], lL: -1.5, lR: -1.5, kL: 1.5, kR: 1.45, down: .3, nod: -.1, tilt: .1 * s_(t * .8) }),
@@ -49,7 +50,7 @@ const V_ = {
   coche(tipo, u, f, giro, color) { const q = V_.at(u, f), c = spawnCar(tipo, q.x, q.z, P.a + (giro || 0), color); c.keep = c.vida = true; VIDA.coches.push(c); return c; },
   sube(tipo, v, color) { const c = V_.coche(tipo, 0, 0, 0, color); c.used = true; c.driver = 'player'; P.car = c; c.v = v || 0; cambia.camIdle(9); Snd.music(true); return c; },
   caja(u, y, f, w, h, d, col, giro) { const q = V_.at(u, f), g = new THREE.Group(); bx(g, 0, 0, 0, w, h, d, col); g.position.set(q.x, y + (P.inside ? 0 : groundH(q.x, q.z)), q.z); g.rotation.y = P.a + (giro || 0); scene.add(g); VIDA.props.push(g); return g; },
-  sala(id, dx, dz, a) { enter(place(id)); const r = P.inside; P.x = r.ox + dx; P.z = r.oz + dz; P.a = a; },
+  sala(id, dx, dz, a) { if (id === 'casa') { const C = miHogar(); enter(place(C.id)); [P.x, P.z] = [C.ox + C.def.libre[0], C.def.libre[1]]; P.mx = undefined; P.a = a; return; } enter(place(id)); const r = P.inside; P.x = r.ox + dx; P.z = r.oz + dz; P.a = a; },
 };
 /* ---------- las ocurrencias ---------- */
 const VIDAS = [
@@ -99,7 +100,7 @@ function montaVida(v) {
   cambia.camYaw(P.car || P.inside ? P.a : P.a + 2.5); cambia.camPitch(.3); cambia.camIdle(P.car ? 9 : 0);
 }
 function updateVida(dt) {
-  if (P.inside && P.inside.id === 'casa' && VIDA.casa === null) VIDA.casa = hasMate() && !conmigo() && !VIDA.v && !(S.otro && Date.now() - S.otro.cuando < 45000) && Math.random() < .4 ? otroEnCasa() : false;
+  if (P.inside && P.inside.casa && VIDA.casa === null) VIDA.casa = hasMate() && !conmigo() && !VIDA.v && !(S.otro && Date.now() - S.otro.cuando < 45000) && Math.random() < .4 ? otroEnCasa() : false;
   if (!P.inside && VIDA.casa !== null) { if (VIDA.casa) scene.remove(VIDA.casa.mesh); VIDA.casa = null; }
   if (VIDA.casa) { const k = VIDA.casa, d = dist(k, P); k.mesh.position.set(k.x, 0, k.z); k.mesh.rotation.set(0, k.a, 0, 'YXZ'); animatePerson(k.mesh, T, 0, false); applyPose(k.mesh, k, dt); updateHead(k.mesh, d, 'calido', P, dt); }
   const v = VIDA.v; if (!v) return; VIDA.t += dt;
@@ -110,7 +111,7 @@ function updateVida(dt) {
   if (P.dead || mission || VIDA.sala !== P.inside || Math.hypot(P.x - VIDA.x, P.z - VIDA.z) > 75) limpiaVida();
 }
 function otroEnCasa() {
-  const h = S.hero ? 0 : 1, r = P.inside, k = { x: r.ox + (h ? 1.5 : 4.2), z: r.oz - 1.4, a: h ? .5 : Math.PI * .8, mesh: heroMesh(h), pose: h ? 'agachado' : 'sentado', phase: 2, speed: 0 }; scene.add(k.mesh); return k;
+  const h = S.hero ? 0 : 1, r = P.inside, k = { x: r.ox + r.def.libre[0], z: r.def.libre[1], a: h ? .5 : Math.PI * .8, mesh: heroMesh(h), pose: h ? 'agachado' : 'sentado', phase: 2, speed: 0 }; scene.add(k.mesh); return k;
 }
 const EN_CASA = { vera: ['Si vienes a pedirme el coche, no.', '¿Tú no vivías en la calle hoy?', 'Hay tortilla. Con cebolla. No se discute.'], nico: ['Chist. Que voy ganando.', '¿Has traído pan?', 'Hoy no salgo. Hoy soy un ciudadano ejemplar.'] };
 const nearOtro = () => VIDA.casa && dist(VIDA.casa, P) < 2.3 ? { label: 'Hablar con ' + HERO[S.hero ? 0 : 1], run: () => { const id = heroId(S.hero ? 0 : 1); sub(id, pick(EN_CASA[id])); } } : null;
