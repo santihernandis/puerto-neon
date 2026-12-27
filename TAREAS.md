@@ -115,4 +115,5 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Pruebas más cómodas.** «Añadir 100.000 €» en el navegador y el menú de pruebas; «Ir ya» en el mapa.
 - [x] **Ático de Sol.** Solo se dibuja lo que se ve (`miraHuecos` en `src/juego/casas/vista.js`), barandilla que se trepa y volumen exterior donde aterrizar (`atico_fuera.js`).
 - [x] **Puerta del Sol peatonal** (`src/mundo/sol_plaza.js`): el tráfico pasa por Sevilla e Hileras.
-- [ ] Recortes del ático por decidir: preparar materiales al entrar, juntar objetos pequeños, ciudad lejana simplificada, menos resolución.
+- [x] **Ático, más fluido.** Fondo al 70 % y una de cada tres imágenes, calles de los lados, paso corto en casa y llegada por el aire sin pantalla negra.
+- [ ] Recortes del ático por decidir: preparar materiales al entrar, juntar objetos pequeños, ciudad lejana simplificada.
