@@ -6,4 +6,4 @@ const alMundo = (x, z) => [enX(x), enZ(z)], alPlano = (x, z) => [FIJO.x + (x - F
 // cuánto se mueven los terrenos de fuera de la ciudad
 const MUDA = { base: [57.75, .5], campo: [-344.25, 35.5], isla: [-142, 116] };
 
-export { ESC, MUDA, alMundo, enX, enZ };
+export { ESC, MUDA, alMundo, alPlano, enX, enZ };
