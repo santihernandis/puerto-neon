@@ -62,29 +62,36 @@ function pzFuentes(B, agua) {
     PZ_GOTAS.m.push(chorros(city, x, z, L, 6));
     addSolid(x - R * .72 * PZK, x + R * .72 * PZK, z - R * .72 * PZK, z + R * .72 * PZK, 1.1);
     for (const [u, v] of [[R * .86, 0], [-R * .86, 0], [0, R * .86], [0, -R * .86]]) addSolid(x + (u - .9) * PZK, x + (u + .9) * PZK, z + (v - .9) * PZK, z + (v + .9) * PZK, .8);
-    lampSpots.push([x, z]);
+    lampSpots.push([x, z, 1]);      // solo ilumina: sin farol ni halo
   }
 }
 escucha('luces', cam => { if (!PZ_GOTAS.m.length) return; const v = Math.hypot(cam.position.x - enX(PZ_EJE.x), cam.position.z - enZ(PZ_EJE.z)) < (gfx.low ? 60 : 130); for (const m of PZ_GOTAS.m) m.visible = v; });
 
-/* ---------- acceso al metro: bóveda de costillas de acero y vidrio sobre la boca ---------- */
+/* ---------- acceso al metro: caparazón de vidrio en triángulos, bajo por detrás y abierto en alto hacia el reloj ---------- */
 function pzMetro(B, vidrio) {
-  const [x, z] = PZ_METRO, f = en(B.br, x, z, 0, 0, PZK), p = en(B.pi, x, z, 0, 0, PZK), v = en(vidrio, x, z, 0, 0, PZK), ACERO = '#9aa4ac', OSC = '#3c454d';
-  const n = gfx.low ? 7 : 10, costillas = gfx.low ? 4 : 6, Z0 = -3.4, Z1 = 3.2;
-  // la bóveda crece hacia la entrada, como una visera
-  const punto = (i, s) => { const a = i / n * Math.PI, k = .9 + .1 * s; return [Math.cos(a) * 2.55 * k, .55 + Math.pow(Math.sin(a), .8) * 3.45 * k, Z0 + (Z1 - Z0) * s]; };
-  for (let j = 0; j <= costillas; j++) { const s = j / costillas, gordo = j === costillas ? .14 : .07; for (let i = 0; i < n; i++) f.hueso(punto(i, s), punto(i + 1, s), gordo, gordo, j === costillas ? OSC : ACERO, 5); }
-  for (const i of [0, Math.round(n * .3), Math.round(n * .7), n]) f.hueso(punto(i, 0), punto(i, 1), .06, .06, ACERO, 5);
-  for (let j = 0; j < costillas; j++) for (let i = 0; i < n; i++) v.quad(punto(i, j / costillas), punto(i, (j + 1) / costillas), punto(i + 1, (j + 1) / costillas), punto(i + 1, j / costillas), '#ffffff');
-  // testero del fondo, cerrado
-  for (let i = 0; i < n; i++) { const a = punto(i, 0), e = punto(i + 1, 0); v.quad([a[0], .55, Z0], [e[0], .55, Z0], e, a, '#ffffff'); if (i) f.hueso([a[0], .55, Z0], a, .035, .035, ACERO, 4); }
-  // murete de granito a los lados y detrás
-  for (const s of [-1, 1]) p.box(s * 2.42, .3, (Z0 + Z1) / 2, .36, .6, Z1 - Z0, '#bdb6ab').box(s * 2.42, .63, (Z0 + Z1) / 2, .46, .08, Z1 - Z0 + .1, '#ddd7cd');
-  p.box(0, .3, Z0, 4.8, .6, .34, '#bdb6ab').box(0, .63, Z0, 4.9, .08, .44, '#ddd7cd');
+  const [x, z] = PZ_METRO, f = en(B.br, x, z, 0, 0, PZK), p = en(B.pi, x, z, 0, 0, PZK), v = en(vidrio, x, z, 0, 0, PZK), ACERO = '#3d444a', OSC = '#2f353a';
+  const n = gfx.low ? 6 : 11, filas = gfx.low ? 5 : 11, Z0 = -5.2, Z1 = 2.7, Y0 = .55;
+  // sección s, de la cola (0) a la boca (1): se ensancha y crece, y la boca se echa hacia delante como una visera
+  const ancho = s => 3.15 * Math.pow(Math.sin((.1 + .8 * s) * Math.PI / 2), .62), alto = s => .5 + 3.75 * Math.pow(Math.sin((.03 + .9 * s) * Math.PI / 2), .8);
+  const punto = (k, s) => { const a = k * Math.PI, y = Math.pow(Math.sin(a), .82); return [Math.cos(a) * ancho(s), Y0 + y * alto(s), Z0 + (Z1 - Z0) * s + 1.5 * s * s * y]; };
+  // filas al tresbolillo: cada nudo cae entre dos de la siguiente y todo son triángulos
+  const F = []; for (let j = 0; j <= filas; j++) { const L = [], s = j / filas; if (j % 2) { L.push(punto(0, s)); for (let i = 0; i < n; i++) L.push(punto((i + .5) / n, s)); L.push(punto(1, s)); } else for (let i = 0; i <= n; i++) L.push(punto(i / n, s)); F.push(L); }
+  const hechas = new Set(), barra = (a, b, g, c) => { const k = [a, b].map(q => q.map(w => w.toFixed(2)).join()).sort().join('|'); if (!hechas.has(k)) { hechas.add(k); f.hueso(a, b, g, g, c, 4); } };
+  const TONO = ['#7fa6c4', '#6d95b6', '#8db3cc', '#5f88ab'], cara = (a, b, c, t) => { v.quad(a, b, c, c, TONO[t % 4]); for (const [q, r] of [[a, b], [b, c], [c, a]]) barra(q, r, .028, ACERO); };
+  for (let i = 0; i < F[filas].length - 1; i++) barra(F[filas][i], F[filas][i + 1], .1, OSC);      // marco de la boca
+  for (let j = 0; j < filas; j++) { const P_ = j % 2 ? F[j + 1] : F[j], I = j % 2 ? F[j] : F[j + 1], g = (a, b, c, t) => j % 2 ? cara(a, c, b, t) : cara(a, b, c, t); for (let i = 0; i < n; i++) g(P_[i + 1], P_[i], I[i + 1], i * 3 + j); for (let i = 0; i <= n; i++) g(I[i], I[i + 1], P_[i], i * 5 + j * 2 + 1); }
+  // la cola se cierra en abanico
+  const c0 = [0, Y0, Z0 - .35]; for (let i = 0; i < n; i++) cara(F[0][i], F[0][i + 1], c0, i);
+  // zócalo de granito que sigue la planta, con remate claro
+  const lado = []; for (let j = 0; j <= filas; j++) lado.push([ancho(j / filas), Z0 + (Z1 - Z0) * j / filas]); const muro = (a, b, h, g, col) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), nx = dz / l * g, nz = -dx / l * g, A = (q, k, y) => [q[0] + nx * k, y, q[1] + nz * k]; p.quad(A(a, 1, 0), A(b, 1, 0), A(b, 1, h), A(a, 1, h), col); p.quad(A(b, -1, 0), A(a, -1, 0), A(a, -1, h), A(b, -1, h), col); p.quad(A(a, 1, h), A(b, 1, h), A(b, -1, h), A(a, -1, h), '#7d7b7c'); };
+  const planta = [...lado.map(q => [q[0], q[1]]).reverse(), [0, Z0 - .35], ...lado.map(q => [-q[0], q[1]])]; for (let i = 0; i < planta.length - 1; i++) muro(planta[i + 1], planta[i], Y0, .17, '#5b5a5c'); for (const s of [-1, 1]) p.box(s * ancho(1), Y0 / 2 + .02, Z1 + .12, .5, Y0 + .04, .34, '#5b5a5c');
+  // tiras de luz sobre el zócalo, que de noche encienden el vidrio por dentro
+  const l = en(B.es, x, z, 0, 0, PZK); for (let j = 1; j < filas; j++) for (const s of [-1, 1]) { const P = k => [s * (ancho(k / filas) - .24), Y0 + .05, Z0 + (Z1 - Z0) * k / filas]; l.hueso(P(j), P(j + 1), .045, .045, '#ffe6b8', 4); }
+  lampSpots.push([x, z - .6, 1]);
   // pasamanos que bajan con la escalera
   for (const s of [-1, 1]) { f.hueso([s * 1.15, 1.05, 1.75], [s * 1.15, .5, -1.3], .04, .04, OSC, 5); for (const q of [1.7, .2, -1.25]) f.hueso([s * 1.15, 0, q], [s * 1.15, .5 + .55 * (q + 1.3) / 3.05, q], .03, .03, OSC, 4); }
   const caja = (u0, u1, v0, v1, h) => addSolid(x + u0 * PZK, x + u1 * PZK, z + v0 * PZK, z + v1 * PZK, h);
-  for (const s of [-1, 1]) caja(s * 2.42 - .22, s * 2.42 + .22, Z0, Z1, 3); caja(-2.4, 2.4, Z0 - .2, Z0 + .2, 3);
+  const T = 4; for (let i = 0; i < T; i++) { const a = i / T, b = (i + 1) / T, w = ancho((a + b) / 2); for (const s of [-1, 1]) caja(s * w - .3, s * w + .3, Z0 + (Z1 - Z0) * a, Z0 + (Z1 - Z0) * b, 3); } caja(-1.6, 1.6, Z0 - .5, Z0 + .1, 1.5);
 }
 
 /* ---------- bancos corridos, farolas de brazos y quiosco de flores ---------- */
@@ -103,7 +110,7 @@ function pzMobiliario(B) {
       f.cinta([[0, 4.25, 0], [c * .55, 4.75, s * .55], [c, 4.6, s]], .03, C).torno(c, 4.56, s, [[0, 0], [.22, -.04], [.1, .08], [0, .1]], C, 6);
       luz.torno(c, 4.14, s, [[.07, 0], [.16, .4]], '#ffedbc', 6);
     }
-    addSolid(x - .18, x + .18, z - .18, z + .18, 4); lampSpots.push([x, z]);
+    addSolid(x - .18, x + .18, z - .18, z + .18, 4); lampSpots.push([x, z, 2]);      // sus cuatro faroles ya están modelados
   }
   { // quiosco de flores, ochavado
     const x = -31, z = -8, f = en(B.pi, x, z, Math.PI / 8, 0, PZK), h = en(B.br, x, z, 0, 0, PZK), V = '#2f4a40';
@@ -119,8 +126,8 @@ function construyePlaza() {
   const B = lotes(), agua = new Batch(), vidrio = new Batch(); PZ_GOTAS.m.length = 0;
   pzSuelo(); pzFuentes(B, agua); pzMetro(B, vidrio); pzMobiliario(B); ponObra(B, true);
   const liso = gfx.flat, mAgua = liso ? new THREE.MeshLambertMaterial({ color: lin('#4c8f9c') }) : M(std({ color: lin('#4f98a8'), roughness: .1, metalness: .2, normalMap: waterNormal, normalScale: new THREE.Vector2(.5, .5) }, 1.1));
-  const mVidrio = liso ? new THREE.MeshLambertMaterial({ color: lin('#9fc4d4') }) : M(std({ color: lin('#a9cbd9'), roughness: .06, metalness: .4 }, 1.3));
-  Object.assign(mVidrio, { transparent: true, opacity: .24, depthWrite: false, side: THREE.DoubleSide });
+  const mVidrio = liso ? new THREE.MeshLambertMaterial({ color: lin('#ffffff'), vertexColors: true }) : M(std({ color: lin('#ffffff'), vertexColors: true, roughness: .05, metalness: .92 }, 1.7));      // espejo: refleja cielo y fachadas, casi no deja ver dentro
+  Object.assign(mVidrio, { transparent: true, opacity: .9, depthWrite: true, side: THREE.DoubleSide });
   city.add(agua.mesh(mAgua, false), vidrio.mesh(mVidrio, false));
 }
 

@@ -70,7 +70,7 @@ street('Calle de Bailén', 'avenida', 'ESP ORI ALM SFR'); street('Gran Vía de S
 street('Calle de la Princesa', 'bateria', 'ESP PRI'); street('Los Bulevares', 'avenida', 'PRI BIL QUE LON CAST NOR'); street('Calle de San Bernardo', 'calle', 'SBG SBE BIL'); street('Calle del Pez', 'unica', 'SBE TRI'); street('Calle de Fuencarral', 'calle', 'LUI TRI QUE'); street('Calle de Fernando VI', 'unica', 'TRI ALO'); street('Calle de Hortaleza', 'unica2', 'LON ALO CHU LUI'); street('Calle del Barquillo', 'unica', 'GAL CHU'); street('Calle de Génova', 'avenida', 'ALO COL');
 street('Calle de Goya', 'bateria', 'COL VEL GOY'); street('Calle de Serrano', 'unica2', 'VEL ALC'); street('Calle de Narváez', 'calle', 'NOR GOY RNE');
 // la Puerta del Sol es peatonal: estas dos cierran el circuito de coches por detrás de ella
-street('Calle de Sevilla', 'calle', 'CAN CED'); street('Calle de las Hileras', 'calle', 'MAY OPE');
+street('Calle de Sevilla', 'calle', 'CAN CED'); street('Calle de las Hileras', 'unica', 'MAY OPE');
 street('Puente de Segovia', 'puente', 'SFR WBR'); street('Puente de la Base', 'puente', 'RTE EBR');
 for (const n of Object.values(NODES)) n.cl = n.rb || Math.max(8, ...n.adj.filter(e => !e.ped).map(e => e.hw + 3));
 // carriles que lleva una calle en un sentido, y a qué distancia del eje va cada uno (positivo, a la derecha de quien va de a hacia b)
@@ -309,7 +309,8 @@ function buildCity() {
   for (const m of METRO) { const F = frame(m.x, m.z, -(m.a || 0)); F.box(0, .03, 0, 2.6, .06, 3.6, '#0b0c0e'); for (const s of [-1, 1]) { F.box(s * 1.35, .22, 0, .2, .44, 3.8, '#b9b4a8'); F.box(s * 1.35, 1.08, 0, .07, .07, 3.8, '#c9ccce'); F.box(s * 1.35, .78, 0, .04, .04, 3.8, '#8d9196'); for (let k = -3; k < 4; k++) F.box(s * 1.35, .76, k * .6, .05, .66, .05, '#7d8287'); } F.box(0, .5, -1.8, 2.9, 1, .2, '#b9b4a8'); F.box(0, 1.03, -1.8, 3, .08, .3, '#8a867c');
     // peldaños que se oscurecen hacia abajo, con la banda amarilla en el primero
     ['#b5b1a6', '#9b978d', '#827f77', '#6a6761', '#53514d', '#3d3c39', '#292826', '#191918'].forEach((c, k) => { const z = 1.7 - k * .43; F.box(0, .075, z, 2.46 - k * .07, .03, .3, c); F.box(0, .08, z + .17, 2.46 - k * .07, .03, .05, k ? '#0b0c0e' : '#e0b83a'); });
-    F.cyl(1.35, 1.9, 1.95, .06, .08, 3.8, '#2c2f33', 8); F.cyl(-1.35, 1.9, -1.85, .06, .06, 3.8, '#2c2f33', 8); F.cyl(1.35, 1.9, -1.85, .06, .06, 3.8, '#2c2f33', 8); const p = F.pt(0, -1.7), p2 = F.pt(0, -2), a = m.a || 0; addSign('METRO · ' + m.name, '#ff4fa3', p[0], 3.5, p[1], 3.6, a); addSign('METRO · ' + m.name, '#ff4fa3', p2[0], 3.5, p2[1], 3.6, a + Math.PI); }
+    const sol = m.name === 'Sol'; if (!sol) { F.cyl(1.35, 1.9, 1.95, .06, .08, 3.8, '#2c2f33', 8); F.cyl(-1.35, 1.9, -1.85, .06, .06, 3.8, '#2c2f33', 8); F.cyl(1.35, 1.9, -1.85, .06, .06, 3.8, '#2c2f33', 8); } const p = F.pt(0, sol ? 3.5 : -1.7), p2 = F.pt(0, sol ? 3.3 : -2),      // en Sol cuelga del marco de la cubierta
+      a = m.a || 0; addSign('METRO · ' + m.name, '#ff4fa3', p[0], 3.5, p[1], 3.6, a); addSign('METRO · ' + m.name, '#ff4fa3', p2[0], 3.5, p2[1], 3.6, a + Math.PI); }
   // sierra al fondo
   for (let i = 0; i < 26; i++) { const g = new THREE.IcosahedronGeometry(1, 1), h = 26 + q() * 44; g.scale(80 + q() * 50, h, 50); g.translate(-1200 + i * 88, -6, -960 - q() * 60); leaves.add(smooth(g, 60), ['#6b7f86', '#7b8c90', '#5f7078'][i % 3]); }
   buildOutskirts({ asphalt, grass, sand, marks, props, leaves, wood, walk }, { tree, addSign, addSolid });

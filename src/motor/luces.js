@@ -92,12 +92,13 @@ function medidaLuces() {
 }
 
 /* ---------- farolas ---------- */
-const lampSpots = [], portales = [];      // [x, z]: farolas y puertas iluminadas de los locales
+const lampSpots = [], portales = [];      // [x, z, marca]: farolas y puertas iluminadas de los locales. Marca 1: solo luz en el suelo; 2: luz y halo, con el farol ya modelado
 function montaFarolillos(L) {
+  L = L.filter(l => l[2] !== 1);
   // cristal encendido: una instancia por farola
   const g = new THREE.CylinderGeometry(.22, .12, .38, 6), m = LZ.cristal = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), c = 90, pos = [];
   const zonas = {}; for (const l of L) (zonas[Math.floor(l[0] / c) + ',' + Math.floor(l[1] / c)] = zonas[Math.floor(l[0] / c) + ',' + Math.floor(l[1] / c)] || []).push(l); const T_ = [];
-  for (const k in zonas) { const B = new Batch(); for (const l of zonas[k]) { const q = g.clone(); q.translate(l[0], 4.6, l[1]); B.add(q, '#ffffff'); pos.push(l[0], 4.6, l[1]); } m.vertexColors = false; T_.push(B); } for (const B of T_) scene.add(B.mesh(m, false, false));
+  for (const k in zonas) { const B = new Batch(); for (const l of zonas[k]) { pos.push(l[0], 4.6, l[1]); if (l[2]) continue; const q = g.clone(); q.translate(l[0], 4.6, l[1]); B.add(q, '#ffffff'); } m.vertexColors = false; if (B.p.length) T_.push(B); } for (const B of T_) scene.add(B.mesh(m, false, false));
   const p = new THREE.BufferGeometry(); p.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   LZ.halo = new THREE.ShaderMaterial({ uniforms: { n: { value: 0 }, h: { value: 400 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     vertexShader: 'uniform float n, h; varying float v; void main() { vec4 q = modelViewMatrix * vec4(position, 1.); float d = -q.z; q.xyz *= 1. - min(.5, .5 / max(d, .6)); gl_Position = projectionMatrix * q; gl_PointSize = clamp(projectionMatrix[1][1] * h * 2.6 / max(d, .5), 3., h * .6); v = n * mix(1., .55, smoothstep(40., 260., d)) * smoothstep(1., 5., d); }',

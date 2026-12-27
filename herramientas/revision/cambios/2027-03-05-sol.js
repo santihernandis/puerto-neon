@@ -5,11 +5,12 @@ const casa = (h, x, z, cx, cy, cz, tx, ty, tz, f) => `${base(h)}enter(place('cas
 const e = (titulo, mira, codigo) => ({ titulo, mira, calidad: 'media', compresion: .5, codigo });
 module.exports = {
   titulo: 'Puerta del Sol y su ático',
-  resumen: ['La Puerta del Sol es peatonal: los coches la rodean por dos calles nuevas.', 'Fuentes nuevas, boca de metro acristalada, farolas, bancos y quiosco de flores.', 'El ático solo dibuja lo que se ve desde la habitación en la que estás.', 'Barandilla sin hueco: te asomas por cualquier punto y saltar es treparla.', 'El ático se ve desde la calle y se puede aterrizar en su terraza.'],
+  resumen: ['La Puerta del Sol es peatonal: los coches la rodean por dos calles nuevas.', 'Fuentes nuevas, boca de metro de vidrio en triángulos, farolas, bancos y quiosco de flores.', 'El ático solo dibuja lo que se ve desde la habitación en la que estás.', 'Barandilla sin hueco: te asomas por cualquier punto y saltar es treparla.', 'El ático se ve desde la calle y se puede aterrizar en su terraza.'],
   escenas: [
     e('La plaza desde arriba', 'Sin coches delante del reloj.', plaza(12, -178, 40, -86, -172, 0, -25, 62)),
     e('La plaza a pie', 'Fuentes, jinete y suelo.', plaza(12, -150, 3, -62, -182, 4, -22, 62)),
     e('La plaza de noche', 'Farolas nuevas.', plaza(22, -150, 5, -62, -182, 4, -22, 62)),
+    e('La boca de metro', 'Cubierta de vidrio de espejo en triángulos, con diseño propio.', `${base(13)}P.x=enX(22)+9;P.z=enZ(-13)+13;P.y=0;P.mx=undefined;paso(40);const g=alturaDe(enX(22),enZ(-13));P.mesh.visible=false;CAP.pinta(enX(22)+8,g+3.4,enZ(-13)+11,enX(22),g+1.8,enZ(-13),55);`),
     e('El ático desde fuera', 'Antes no se veía nada en la azotea.', plaza(13, -160, 34, -46, -178, 22, -82, 50)),
     e('La terraza', 'Olivos con hojas y barandilla completa.', casa(13, 1.5, -11, 7, 2.3, -8.4, -3, 1, -15, 66)),
     e('El salón', 'Debe verse igual que antes, salvo las plantas.', casa(13, 1.5, 0, 6, 2.2, 2.2, -1, 1.2, -6, 66)),
