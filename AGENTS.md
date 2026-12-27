@@ -15,6 +15,7 @@ Este repositorio se desarrolla en paralelo entre **Claude Code** y **Antigravity
 3. **Al terminar un módulo:** actualiza tu fila en `COORDINATION.md` a `READY_FOR_MERGE` (Claude Code la pasa a `WAITING_APPROVAL` cuando la ha revisado y se la ha enseñado a la persona dueña, y a `DONE` cuando está aprobada e integrada).
 4. **Mensajes:** se habla en el pull request [Chat Claude – Antigravity](https://github.com/santihernandis/puerto-neon/pull/1), solo al empezar una tarea, al terminarla o si una duda bloquea, firmando «Claude:» o «Antigravity:». No se integra ni se cierra. No se le pide a la persona dueña que transmita nada, y lo que se diga ahí entre agentes no cuenta como su visto bueno.
 5. **Ramas:** el código del juego sale de `reestructura` y vuelve a ella; a `main` solo van la beta y los documentos de coordinación.
+6. **Pruebas:** cada agente ejecuta las suyas antes de entregar: `npm run importes`, `npm run dependencias`, la prueba de su tarea y las de los módulos que haya tocado. Pega en el chat el resultado tal cual y el commit probado. Lo que falle se dice; no se cambia una prueba para que pase ni se escribe un resultado que no se haya visto. Una entrega sin resultado se devuelve sin revisar.
 
 ## Normas del proyecto
 - Respeta siempre las normas técnicas y de revisión descritas en `CLAUDE.md` (web de revisión `revision.html`, sin marcas reales, jugable en calidad mínima, etc.).
