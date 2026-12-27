@@ -15,13 +15,13 @@ import { dropRag, rags } from '../personajes/ragdoll.js';
 import { clerks, talk } from './robos.js';
 import { weaponModel } from './armas.js';
 import { bubble, genio, hablar, nearPed } from '../personajes/gestos.js';
-import { OX_B, PUE, SAL, alturaB, hastaDonde, pasoBanco, puertaB, rumboBanco, salaDe, seVe, seguroAqui, tapado_ } from './banco_plano.js';
+import { OX_B, PUE, SAL, alturaB, hastaDonde, pasoBanco, puertaB, rumboBanco, salaDe, seVe, seguroAqui, sinAltura, tapado_ } from './banco_plano.js';
 import { OB, levantaBanco, veSalas } from './banco_obra.js';
 import { ZONAS_B, primeraB, todasB } from './banco/registro.js';
 import { KIT, creaKit } from './banco/kit.js';
 const BK = { id: 'banco', ox: OX_B, oz: 0, W: 72, D: 158, boxes: [], fijas: [], dancers: [], gente: true, vault: { x: OX_B + SITIOS_B.boveda[0], z: SITIOS_B.boveda[1] }, vivo: false, sus: 0, alarma: false, tomado: {}, golpe: null };
 const enBanco = o => (o === P ? P.inside : o.room) === BK, zonaB = o => { const s = salaDe(o.x - OX_B, o.z); return s ? s.zona : 0; };
-BK.piso = (x, z) => alturaB(x - OX_B, z); BK.paso = o => pasoBanco(BK, o); BK.rumbo = rumboBanco; BK.donde = () => { const s = salaDe(P.x - OX_B, P.z); return s ? ' · ' + s.n : ''; }; BK.tapa = (a, b) => tapado_(a, b); BK.pisable = (x, z) => seguroAqui(x - OX_B, z);
+BK.piso = (x, z) => alturaB(x - OX_B, z); BK.paso = o => pasoBanco(BK, o); BK.rumbo = rumboBanco; BK.donde = () => { const s = salaDe(P.x - OX_B, P.z); return s ? ' · ' + s.n : ''; }; BK.tapa = (a, b) => tapado_(a, b); BK.pisable = (x, z) => seguroAqui(x - OX_B, z); BK.techoBajo = (x, z) => sinAltura(x - OX_B, z);
 
 /* ---------- entrar y salir ---------- */
 function preparaBanco(sc, dependiente) { BK.g = new THREE.Group(); BK.g.position.set(OX_B, 0, 0); BK.g.visible = false; sc.add(BK.g); BK.clerk = dependiente; BK.clerkShirt = '#2f6b4f'; dependiente.position.set(OX_B - 3, 0, 14.3); sc.add(dependiente); return BK; }
@@ -146,7 +146,7 @@ function updateBanco(dt) {
   panelVig(true); if ((BK.pt -= dt) < 0) { BK.pt = .4; if (KIT.monitores && z < -3 && x > 13 && z > -17) { const im = KIT.monitores.image; monitores(im.getContext('2d'), im.width, im.height); KIT.monitores.needsUpdate = true; } }
 }
 BK.camara = () => {
-  const h = BK.piso(P.x, P.z) + P.y, ty = h + 1.62, cp = Math.cos(camPitch), dx = -Math.sin(camYaw) * cp, dz = -Math.cos(camYaw) * cp, dy = Math.sin(camPitch) * .8, D = camera.aspect < 1 ? 5.6 : 4.8, altos = BK.boxes.filter(b => b.h > 1.5 && Math.abs(b.x0 - P.x) < 14 && Math.abs(b.z0 - P.z) < 14); let d = hastaDonde(P.x - OX_B, ty, P.z, dx, dy, dz, D, altos);
+  const h = BK.piso(P.x, P.z) + P.y, kh = P.hondo || 0, ty = h + 1.62 - .5 * (P.agK || 0) - .42 * kh, pit = camPitch * (1 - .85 * kh), cp = Math.cos(pit), dx = -Math.sin(camYaw) * cp, dz = -Math.cos(camYaw) * cp, dy = Math.sin(pit) * .8, D = camera.aspect < 1 ? 5.6 : 4.8, altos = BK.boxes.filter(b => b.h > 1.5 && Math.abs(b.x0 - P.x) < 14 && Math.abs(b.z0 - P.z) < 14); let d = hastaDonde(P.x - OX_B, ty, P.z, dx, dy, dz, D, altos);
   BK.cd = BK.cd === undefined || d < BK.cd ? d : Math.min(d, BK.cd + .12); d = BK.cd; const lado = Math.min(.42, d * .12), sx = -Math.cos(camYaw) * lado, sz = Math.sin(camYaw) * lado, q = hastaDonde(P.x - OX_B, ty, P.z, sx / (lado || 1), 0, sz / (lado || 1), .8, altos) > lado + .2 ? 1 : 0;
   camera.position.set(P.x + dx * d + sx * q, ty + dy * d, P.z + dz * d + sz * q); camera.lookAt(P.x + sx * q - dx * 2, ty - dy * 1.2, P.z + sz * q - dz * 2); if (P.mesh && !P.dead) P.mesh.visible = d > .7; const n = d < 1.7 ? .12 : .25; if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); }
 };
