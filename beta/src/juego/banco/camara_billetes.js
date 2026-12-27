@@ -3,9 +3,10 @@
 import { clamp, pick, rand } from '../../nucleo/utiles.js';
 import { toast } from '../../nucleo/eventos.js';
 import { P } from '../../nucleo/estado.js';
-import { Batch, canvasTex, gfx, seeded } from '../../motor/gfx.js';
+import { Batch, canvasTex, gfx, lin, seeded } from '../../motor/gfx.js';
 import { Snd } from '../../motor/audio.js';
 import { OX_B, salaDe } from '../banco_plano.js';
+import { AU, lingoteGeo } from './camara_oro.js';
 const VALORES_BI = [['20', 'VEINTE NEONES', '#1f6b62', '#bfe0cf', '#0d3a36'], ['100', 'CIEN NEONES', '#7a3f7c', '#e6cde2', '#3f1b45'], ['500', 'QUINIENTOS NEONES', '#a8641c', '#f1dcb0', '#5a2f08']];
 const BI = { tex: null, L: [], n: 0, mallas: null, max: 0, sucia: false };
 /* atlas de 4 filas: anverso y reverso de cada valor, y abajo el canto de un fajo con su faja */
@@ -66,26 +67,48 @@ function mueveBilletes(dt, x, z) {
 }
 
 /* ---------- la bolsa ----------
-   BK.oro es lo que lee la misión: { cap, lleva, valor, llena, caido, cobrada, abierta, cosas: [{n, peso, valor, t}] } */
-const BO = { g: null, de: null, gotea: 0, vista: 0 };
-const bolsaNueva = () => ({ cap: 100, lleva: 0, valor: 0, llena: false, caido: 0, cobrada: false, abierta: false, cosas: [] });
-const sumaBolsa = o => { o.lleva = o.cosas.reduce((s, c) => s + c.peso, 0); o.valor = o.cosas.reduce((s, c) => s + c.valor, 0); o.llena = o.lleva > o.cap - 4; vistaBolsa(o); };
+   BK.oro es lo que lee la misión: { cap, maxLing, lleva, valor, llena, caido, cobrada, abierta, cosas: [{n, peso, valor, t}] }. BK.oroP es la de la pareja.
+   Caben diez lingotes. A la vista es una bolsa de lona con cremallera: a la espalda y cerrada, o a la cadera y abierta, con lo que llevas dentro. */
+const BO = { gotea: 0, geo: null, de: new Map() }, LING = 10;
+const bolsaNueva = () => ({ cap: 120, maxLing: LING, lleva: 0, valor: 0, llena: false, caido: 0, cobrada: false, abierta: false, cosas: [] }), lingotesDe = o => o.cosas.reduce((n, c) => n + (c.t === 'lingote'), 0);
+const sumaBolsa = (o, p) => { o.lleva = o.cosas.reduce((s, c) => s + c.peso, 0); o.valor = o.cosas.reduce((s, c) => s + c.valor, 0); o.llena = o.lleva > o.cap - 4; vistaBolsa(o, p); };
 const vuelan = (n, f) => rafaga(n, P.x - OX_B - Math.sin(P.a) * .3, P.y + 1.15, P.z - Math.cos(P.a) * .3, f || 1);
+// ¿cabe, aunque sea sacando fajos?
+const cabeBolsa = (o, c) => o.lleva + c.peso - (c.t === 'fajo' ? 0 : o.cosas.reduce((s, q) => s + (q.t === 'fajo' ? q.peso : 0), 0)) <= o.cap;
 // mete algo. Si no cabe, se sacan fajos hasta que quepa; si es un fajo y no cabe, revienta. Devuelve si ha entrado
-function meteBolsa(o, c) {
+function meteBolsa(o, c, p = P) {
   let fuera = 0; const cabe = () => o.lleva + c.peso <= o.cap;
-  if (!cabe() && c.t !== 'fajo') while (!cabe()) { const i = o.cosas.findIndex(q => q.t === 'fajo'); if (i < 0) break; fuera++; o.caido += o.cosas[i].valor; o.cosas.splice(i, 1); sumaBolsa(o); }
-  if (!cabe()) { sumaBolsa(o); o.llena = true; if (c.t === 'fajo') { o.caido += c.valor; vuelan(46, 1.15); Snd.metro('rueda', .4); toast(pick(['No cabe ni uno más.\nLos fajos se deshacen y salen volando', 'La cremallera dice basta.\nBilletes por todas partes', 'La bolsa, llena.\nEl suelo, también']), 2.6); } else toast('La bolsa está llena de peso.\nEso se queda aquí', 2.4); return false; }
-  o.cosas.push(c); sumaBolsa(o); if (fuera) { vuelan(16 + fuera * 14); toast(`Sacas ${fuera === 1 ? 'un fajo' : fuera + ' fajos'} para hacer sitio.\nVuelan por la sala`, 2.6); } return true;
+  if (!cabe() && cabeBolsa(o, c)) while (!cabe()) { const i = o.cosas.findIndex(q => q.t === 'fajo'); if (i < 0) break; fuera++; o.caido += o.cosas[i].valor; o.cosas.splice(i, 1); sumaBolsa(o, p); }
+  if (!cabe()) { o.llena = true; if (c.t === 'fajo') { o.caido += c.valor; vuelan(46, 1.15); Snd.metro('rueda', .4); toast(pick(['No cabe ni uno más.\nLos fajos se deshacen y salen volando', 'La cremallera dice basta.\nBilletes por todas partes', 'La bolsa, llena.\nEl suelo, también']), 2.6); } else toast(lingotesDe(o) >= LING ? 'Diez lingotes. La bolsa no da más de sí.\nTú tampoco' : 'La bolsa está llena de peso.\nEso se queda aquí', 2.4); return false; }
+  o.cosas.push(c); sumaBolsa(o, p); if (fuera) { vuelan(16 + fuera * 14); toast(`Sacas ${fuera === 1 ? 'un fajo' : fuera + ' fajos'} para hacer sitio.\nVuelan por la sala`, 2.6); } return true;
 }
-// bolsa de lona al hombro: engorda con el peso y por la boca asoman billetes
-function vistaBolsa(o) {
-  const t = P.mesh && P.mesh.userData.torso; if (!t) return; if (!o || !o.lleva) { if (BO.g && BO.g.parent) BO.g.parent.remove(BO.g); return; }
-  if (!BO.g) { const B = new Batch(), lona = '#3d4636', c = new THREE.CylinderGeometry(.17, .17, .5, 14, 3); { const a = c.attributes.position; for (let i = 0; i < a.count; i++) if (Math.abs(a.getY(i)) < .2) { a.setX(i, a.getX(i) * 1.12); a.setZ(i, a.getZ(i) * 1.12); } } c.rotateZ(Math.PI / 2); B.add(c, lona); for (const s of [-1, 1]) { const q = new THREE.CylinderGeometry(.176, .176, .03, 14); q.rotateZ(Math.PI / 2); q.translate(s * .235, 0, 0); B.add(q, '#262c22'); const r = new THREE.TorusGeometry(.19, .014, 5, 16); r.rotateY(Math.PI / 2); r.translate(s * .11, 0, 0); B.add(r, '#7a5a34'); } B.box(0, .168, 0, .36, .02, .025, '#c9a24a'); const co = new THREE.TorusGeometry(.3, .016, 5, 20, Math.PI * 1.1); co.rotateZ(.6); co.translate(.02, .12, .13); B.add(co, '#7a5a34'); BO.g = new THREE.Group(); BO.g.add(new THREE.Mesh(B.geo(), new THREE.MeshLambertMaterial({ vertexColors: true }))); const F = new Batch(); for (let i = 0; i < 9; i++) { mFajo.compose(uFajo.set(-.14 + i * .035, .19 + (i % 3) * .012, (i % 2 - .5) * .05), qFajo.setFromEuler(eFajo.set(1.1 + i * .3, i * 1.3, .4 * (i % 3 - 1))), sFajo.set(.8, 1, .8)); F.add(billeteGeo(i % 3), '#ffffff', mFajo); } BO.b = new THREE.Mesh(F.geo(), new THREE.MeshLambertMaterial({ map: texBilletes(), vertexColors: true })); BO.g.add(BO.b); }
-  if (BO.g.parent !== t) t.add(BO.g); const k = .55 + .5 * clamp(o.lleva / o.cap, 0, 1); BO.g.position.set(-.02, 1.2, -.12 - .15 * k); BO.g.rotation.set(.1, 0, -.42); BO.g.scale.set(.8 + k * .25, k, k); BO.b.visible = o.cosas.some(c => c.t === 'fajo') && k > .85;
+const estadoBolsa = p => { let b = BO.de.get(p); if (!b) BO.de.set(p, b = { g: null, frente: 0, abre: 0, quieta: 0, tiron: 0, tv: 0, n: '' }); return b; };
+// arco de lona de a0 a a1 (0 es arriba), a lo largo del eje x
+function lonaBO(r, a0, a1, l, n) { const g = new THREE.CylinderGeometry(r, r, l, n, 1, true, a0, a1 - a0); g.rotateZ(Math.PI / 2); g.rotateX(-Math.PI / 2); return g; }
+function geosBolsa() {
+  if (BO.geo) return BO.geo; const R = .17, HU = .62, B = new Batch(), lona = '#3d4636', cu = '#7a5a34', gi = (g, x) => { g.rotateZ(Math.PI / 2); g.translate(x, 0, 0); return g; };
+  B.add(lonaBO(R, HU, Math.PI * 2 - HU, .5, 16), lona); B.add(lonaBO(R - .012, HU, Math.PI * 2 - HU, .49, 12), '#14170f'); for (const s of [-1, 1]) { B.add(gi(new THREE.CylinderGeometry(R + .004, R + .004, .02, 16), s * .25), '#262c22'); const r = lonaBO(R + .006, HU, Math.PI * 2 - HU, .035, 14); r.translate(s * .12, 0, 0); B.add(r, cu); const as = new THREE.TorusGeometry(.075, .011, 5, 12, Math.PI); as.translate(0, R * .82, s * R * .62); B.add(as, cu); }
+  const solapa = s => { const C = new Batch(), g = lonaBO(R, s > 0 ? 0 : -HU, s > 0 ? HU : 0, .49, 5), y = R * Math.cos(HU), z = s * R * Math.sin(HU); g.translate(0, -y, -z); C.add(g, '#48523f'); const q = new THREE.BoxGeometry(.47, .008, .012); q.translate(0, R - y, -z + s * .006); C.add(q, '#c9a24a'); return C.geo(); };
+  const F = new Batch(); for (let i = 0; i < 12; i++) fajo(F, i % 3, -.16 + i % 4 * .105, .0 + (i / 8 | 0) * .03, (i / 4 | 0) % 2 * .1 - .05, 1.4 + i * .5); const J = new Batch(); for (let i = 0; i < 7; i++) { const g = new THREE.OctahedronGeometry(.022 + i % 3 * .006, 0); g.translate(-.13 + i * .043, .07 + i % 2 * .02, (i % 3 - 1) * .045); J.add(g, ['#e8b84a', '#2f9f6a', '#e8b84a', '#d8f0ff', '#c23a5a'][i % 5]); }
+  return BO.geo = { R, HU, cuerpo: B.geo(), sol: [solapa(-1), solapa(1)], fajos: F.geo(), joyas: J.geo() };
 }
+function montaBolsa(b) {
+  { const c = new THREE.TorusGeometry(.33, .013, 4, 30); c.rotateY(Math.PI / 2); c.scale(1.6, 1, .6); c.rotateZ(-.56); const B = new Batch(); B.add(c, '#7a5a34'); b.correa = new THREE.Mesh(B.geo(), BO.mat || (BO.mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))); b.correa.position.set(-.045, 1.29, .005); }
+  const G = geosBolsa(), m = BO.mat || (BO.mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), g = b.g = new THREE.Group(); g.add(new THREE.Mesh(G.cuerpo, m)); b.sol = [-1, 1].map((s, i) => { const q = new THREE.Mesh(G.sol[i], m); q.position.set(0, G.R * Math.cos(G.HU), s * G.R * Math.sin(G.HU)); g.add(q); return q; });
+  b.fa = new THREE.Mesh(G.fajos, new THREE.MeshLambertMaterial({ map: texBilletes(), vertexColors: true })); b.jo = new THREE.Mesh(G.joyas, m); g.add(b.fa, b.jo); if (AU.mats.lingote) { b.li = new THREE.InstancedMesh(lingoteGeo(true), AU.mats.lingote, LING); b.li.frustumCulled = false; const o = new THREE.Object3D(); for (let i = 0; i < LING; i++) { const f = i < 4 ? 0 : i < 8 ? 1 : 2; o.position.set(-.165 + (f === 2 ? .11 : 0) + i % 4 * .11, -.115 + f * .064, 0); o.rotation.set(0, Math.PI / 2 + ((i * 7) % 5 - 2) * .03, 0); o.updateMatrix(); b.li.setMatrixAt(i, o.matrix); b.li.setColorAt(i, lin(i % 3 ? '#ffcb55' : '#ffd670')); } g.add(b.li); }
+}
+// dt: si se da, la bolsa se mueve; al poco de no meter nada se cierra y vuelve a la espalda
+function vistaBolsa(o, p = P, dt = 0) {
+  const b = estadoBolsa(p), t = p.mesh && p.mesh.userData.torso; if (!t) return; if (!o || !o.lleva && !p.rec && b.frente < .02) { if (b.g && b.g.parent) { b.correa.parent.remove(b.correa); b.g.parent.remove(b.g); } b.frente = b.abre = b.tiron = 0; return; }
+  if (!b.g) montaBolsa(b); if (b.g.parent !== t) t.add(b.g, b.correa); if (dt && !p.rec) { if ((b.quieta -= dt) < 0) { b.abre = Math.max(0, b.abre - dt * 3); if (b.abre < .3) b.frente = Math.max(0, b.frente - dt * 2.6); } } b.tiron = Math.max(0, b.tiron - dt * 3.2);
+  const k = .72 + .28 * clamp(o.lleva / o.cap, 0, 1), f = b.frente * b.frente * (3 - 2 * b.frente), arco = Math.sin(f * Math.PI), y = Math.sin(b.tiron * 9) * b.tiron * .07, g = b.g, mez = (a, c) => a + (c - a) * f;
+  g.position.set(mez(-.02, -.37) - arco * .16, mez(1.2, 1.03) - y, mez(-.12 - .15 * k, .1)); g.rotation.set(mez(.1, 0) + y, mez(0, Math.PI / 2), mez(-.42, 0), 'YXZ'); g.scale.set(.86 + k * .14, k, k); b.sol[0].rotation.x = -b.abre * 1.75; b.sol[1].rotation.x = b.abre * 1.75;
+  const nl = lingotesDe(o), nf = o.cosas.some(c => c.t === 'fajo'), ve = b.abre > .05; if (b.li) { b.li.count = nl; b.li.visible = ve && nl > 0; } b.fa.visible = ve && nf; b.fa.position.y = -.1 + Math.min(.13, nl * .02); b.jo.visible = ve && o.cosas.some(c => c.t === 'joya'); b.jo.position.y = -.12 + Math.min(.13, nl * .02);
+}
+// centro de la boca, en el mundo
+const bocaBolsa = (p, v) => estadoBolsa(p).g.localToWorld(v.set(0, .12, 0));
 // con la bolsa a reventar y corriendo, se va dejando un reguero
 function gotea(dt, o) { if (!o || !o.llena || P.speed < 3 || !o.cosas.some(c => c.t === 'fajo')) return; if ((BO.gotea -= dt) < 0) { BO.gotea = rand(.35, .8); sueltaBillete(Math.random() < .7 ? 0 : 1, P.x - OX_B - Math.sin(P.a) * .35, 1.25, P.z - Math.cos(P.a) * .35, rand(-.4, .4), rand(.3, 1), rand(-.4, .4)); } }
 const limpiaBilletes = () => { BI.L.length = 0; BI.sucia = true; };
 
-export { bolsaNueva, fajo, gotea, limpiaBilletes, meteBolsa, montaBilletes, mueveBilletes, texBilletes, tiraBillete, vistaBolsa };
+export { bocaBolsa, bolsaNueva, cabeBolsa, estadoBolsa, fajo, gotea, limpiaBilletes, lingotesDe, meteBolsa, montaBilletes, mueveBilletes, texBilletes, tiraBillete, vistaBolsa };

@@ -1,5 +1,5 @@
 /* Tiendas: junta la carta (src/contenido/cartas.js) con lo que necesita programa propio, como el casino o el taller. */
-import { pick } from '../nucleo/utiles.js';
+import { eur, pick } from '../nucleo/utiles.js';
 import { earn, escucha, save } from '../nucleo/eventos.js';
 import { WEAPONS } from '../contenido/armas.js';
 import { OUTFITS } from '../contenido/ropa.js';
@@ -33,7 +33,7 @@ const TIENDAS = {
       return { icon: weaponIcon(k), ...item(unico ? w.name : `${w.name} (+${w.ammo} ${w.unidad || 'balas'})`, S.ammo[k] === undefined || unico ? w.price : Math.round(w.price * .3), () => giveWeapon(k), `${w.name} lista. Cambia de arma con el botón ARMA.`, unico && S.ammo.bate > 0) };
     }) };
   },
-  banco: () => ({ text: `Llevas encima ${S.money} €. «¿En qué puedo ayudarle?»` }),
+  banco: () => ({ text: `Llevas encima ${eur(S.money)}. «¿En qué puedo ayudarle?»` }),
   disco: (pl, openShop) => ({ items: [{ t: '🎵 Cambiar de música', f: () => openShop(pl, 'Suena: ' + Snd.nextStation()) }] }),
   taberna: () => ({ text: `La Chata: «${CHATA[Math.min(S.mission, CHATA.length - 1)]}»` }),
   atocha: () => ({ items: TRAINS.map(([n, pr, x, z, a]) => ({ t: `🚆 ${n} · ${pr} €`, off: S.money < pr || wanted > 2, f: () => { S.money -= pr; closePanel(); travel(x, z, a, 'Próxima parada: ' + n); } })) }),
@@ -92,5 +92,5 @@ escucha('tienda', function openShop(pl, note) {
   const text = propia.text || texto || '', items = [...propia.items || [], ...(c.carta || []).map(([n, precio, efecto, frase, tope]) => item(n, precio, () => { for (const k in efecto) EFECTOS[k](efecto[k]); }, frase, tope && lleno[tope]()))];
   const cl = LOOT[pl.id] && !P.car && nearClerk();
   if (cl) items.push({ t: armed() ? '🔫 ¡Esto es un atraco!' : '🔫 Atracar (necesitas un arma en la mano)', off: !armed() || T < cl.robbed, f: () => { closePanel(); startRob(cl); } });
-  openPanel(pl.name, (note ? note + '\n\n' : '') + text + `\nDinero: ${S.money} €`, [...items, back('Cerrar')]);
+  openPanel(pl.name, (note ? note + '\n\n' : '') + text + `\nDinero: ${eur(S.money)}`, [...items, back('Cerrar')]);
 });

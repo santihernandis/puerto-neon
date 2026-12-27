@@ -207,6 +207,7 @@ import './juego/banco/sotano_ronda.js';
 import './juego/banco/sotano_logica.js';
 import './juego/banco/sotano.js';
 import './juego/banco/camara_oro.js';
+import './juego/banco/camara_recoge.js';
 import './juego/banco/camara_puerta.js';
 import './juego/banco/camara_billetes.js';
 import './juego/banco/camara_sala.js';

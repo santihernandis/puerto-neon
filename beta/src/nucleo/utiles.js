@@ -8,4 +8,7 @@ const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-export { $, angDiff, clamp, dist, pick, rand, sstep };
+// 4750000 → «4.750.000 €»
+const eur = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
+
+export { $, angDiff, clamp, dist, eur, pick, rand, sstep };

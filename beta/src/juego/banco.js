@@ -1,6 +1,6 @@
 /* El banco en marcha: controles, sospecha, alarma, guardias, botín y salida por el montacargas.
    El plano está en contenido/banco.js y lo de cada zona, en src/juego/banco/. */
-import { $, angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { $, angDiff, clamp, dist, eur, pick, rand } from '../nucleo/utiles.js';
 import { crime, primera, save, toast } from '../nucleo/eventos.js';
 import { CONTROLES, FALSAS_B, RAMPAS_B, SITIOS_B, SOTANO } from '../contenido/banco.js';
 import { P, S, T, armed, camPitch, camYaw, cambia, cops, peds, wanted } from '../nucleo/estado.js';
@@ -131,7 +131,7 @@ BK.contexto = () => {
   if (en('consola', 2)) return o('Consola de seguridad', consola); if (!BK.uniforme && en('uniforme', 1.7)) return o('Coger gorra y acreditación', () => { BK.uniforme = true; BK.gorra = gorra(P.mesh); toast('Gorra y acreditación de vigilante.\nDe lejos, cuelas', 3); });
   if (en('cafe', 1.5) && S.hp < 100) return o('Tomar un café', () => { S.hp = Math.min(100, S.hp + 20); Snd.metro('pago'); toast('Café de máquina. Cura más el susto que el sabor'); });
   for (const y of ZONAS_B) for (const id in y.botin || {}) if (!cogido(id) && c(y.botin[id][0], y.botin[id][1], 1.9)) return o(y.botin[id][2], () => cogeBotin(id, y.botin[id]));
-  if (en('saldo', 1.6)) return o('Mirar el saldo', () => toast(`Saldo disponible: ${S.money} €.\nEl banco le recuerda que podría ser más`)); if (en('maqueta', 3) && x > -26) return o('Ver la maqueta', () => toast('Maqueta de seguridad: tarjeta, clave, mano, láseres y cámara.\nY un montacargas que sube del archivo', 4.5));
+  if (en('saldo', 1.6)) return o('Mirar el saldo', () => toast(`Saldo disponible: ${eur(S.money)}.\nEl banco le recuerda que podría ser más`)); if (en('maqueta', 3) && x > -26) return o('Ver la maqueta', () => toast('Maqueta de seguridad: tarjeta, clave, mano, láseres y cámara.\nY un montacargas que sube del archivo', 4.5));
   for (const q of FALSAS_B) if (c(q[0], q[1], 1.5)) return o('Probar la puerta', () => { Snd.metro('cierra'); toast(q[4]); });
   const k = clerks.find(q => q.room === BK), v = nearPed(); if (k && z > 16 && z < 18.6 && Math.abs(x + 3) < 9.6) return o('Ventanilla', () => talk(BK.place)); return v ? { label: 'Hablar', ped: v, run: () => hablar(v) } : null;
 };
