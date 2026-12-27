@@ -32,8 +32,8 @@ BK.alEntrar = () => {
   for (const z of ZONAS_B) for (const f of z.gente || []) empleaB(f); todasB('alEntrar', BK);
 };
 function empleaB(f) {
-  const g = f.q === 'guardia', e = f.q === 'empleado', p = makeNPC(OX_B + f.r[0][0], f.r[0][1], g ? '#2b3340' : e ? pick(['#d8d2c6', '#cfe0ea', '#2f5d50']) : pick(PED_COLORS), g ? '#1b1f27' : pick(['#2c2d31', '#2b3f5c', '#4a3b33']));
-  Object.assign(p, { room: BK, keep: true, fijo: e, agente: g, f, i: 0, t: rand(1, f.r[0][4]), a: f.r[0][2], hp: g ? 90 : 60 }); p.hp0 = p.hp; p.loop = [{ x: p.x, z: p.z }]; p.k = 0; p.walk = 1.4; genio(p); if (g) gorra(p.mesh); peds.push(p); return p;
+  const g = f.q === 'guardia', e = f.q === 'empleado', p = makeNPC(OX_B + f.r[0][0], f.r[0][1], f.ropa ? f.ropa[0] : g ? '#2b3340' : e ? pick(['#d8d2c6', '#cfe0ea', '#2f5d50']) : pick(PED_COLORS), f.ropa ? f.ropa[1] : g ? '#1b1f27' : pick(['#2c2d31', '#2b3f5c', '#4a3b33']), f.look);
+  Object.assign(p, { room: BK, keep: true, fijo: e, agente: g, f, i: 0, t: rand(1, f.r[0][4]), a: f.r[0][2], hp: g ? 90 : 60 }); p.hp0 = p.hp; p.loop = [{ x: p.x, z: p.z }]; p.k = 0; p.walk = 1.4; genio(p); if (g && !f.sinGorra) gorra(p.mesh); peds.push(p); if (f.nace) f.nace(p); return p;
 }
 function gorra(m) { const q = new THREE.Group(), u = m.userData; if (!u.neck) return null; const a = new THREE.Mesh(new THREE.CylinderGeometry(.135, .125, .09, 10), new THREE.MeshLambertMaterial({ color: lin('#1b1f27') })), v = new THREE.Mesh(new THREE.BoxGeometry(.2, .02, .12), a.material), e = new THREE.Mesh(new THREE.BoxGeometry(.06, .05, .02), new THREE.MeshLambertMaterial({ color: lin('#e0b44a') })); a.position.y = .24; v.position.set(0, .2, .16); e.position.set(0, .24, .135); q.add(a, v, e); u.neck.add(q); return q; }
 function vaciaBanco() { for (const l of [peds, cops]) for (let i = l.length - 1; i >= 0; i--) if (l[i].room === BK) { scene.remove(l[i].mesh); l.splice(i, 1); } for (let i = rags.length - 1; i >= 0; i--) if (rags[i].room === BK && !rags[i].player) dropRag(i); }
@@ -95,7 +95,7 @@ function teclado(p) {
   let v = ''; const pinta = () => openPanel('Control 3 · Clave', `${BK.clave ? 'En tu nota pone: ' + BK.clave + '\n\n' : 'No tienes la clave.\n\n'}[ ${(v + '····').slice(0, 4).split('').join(' ')} ]`, [...'1234567890'].map(n => ({ t: n, f: () => { v += n; if (v.length < 4) return pinta(); closePanel(); if (v === BK.codigo) { abreP(p); toast('Clave correcta'); } else { BK.fallos = (BK.fallos || 0) + 1; Snd.metro('cierra'); if (BK.fallos > 1) { BK.fallos = 0; suenaAlarma('Clave incorrecta dos veces'); } else toast('Clave incorrecta.\nA la segunda salta la alarma'); } } })).concat(back('Dejarlo'))); pinta();
 }
 function accionPuerta(p) {
-  const c = CONTROLES[p.tipo], g = BK.golpe; if (BK.fuerza) return null; if (g && g.control) { const a = g.control(p, () => abreP(p), porque => suenaAlarma(porque, 75)); if (a) return a; }
+  const c = CONTROLES[p.tipo], g = BK.golpe; if (BK.fuerza) return null; const z_ = primeraB('puerta', p, BK); if (z_) return z_; if (g && g.control) { const a = g.control(p, () => abreP(p), porque => suenaAlarma(porque, 75)); if (a) return a; }
   const o = (label, run) => ({ label, run }), pista = () => { p.probada = true; Snd.metro('cierra'); toast(`${c[0]} · ${c[1]}\n${c[2]}`, 3.5); };
   if (p.tipo === 'tarjeta' && BK.tarjeta) return o('Pasar la tarjeta', () => abreP(p)); if (p.tipo === 'clave' && BK.clave) return o('Teclear la clave', () => teclado(p));
   if (p.tipo === 'mano' && BK.autoriza) return o('Poner la mano', () => { abreP(p); toast('Mano reconocida.\nHoy te llamas Gutiérrez'); });
