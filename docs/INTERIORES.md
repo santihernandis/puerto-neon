@@ -24,7 +24,7 @@ El nivel es el del **Banco de España** (`docs/BANCO.md`) y las **tres casas** (
 - Con el juego de piezas del banco (`src/juego/banco/kit.js`): lotes, `K.torno`, `K.geo`, `K.hoja`, `K.foco`. No con cajas sueltas (`bx`), que además cuestan un dibujo cada una.
 - Un archivo por local, partido si pasa de unas 300 líneas. Se carga al entrar y se vacía al salir.
 - En alta, menos de 120 mallas y 90 000 triángulos; en `gfx.low`, la mitad de detalle. Entrar tarda menos de 400 ms.
-- Todo inventado: ni marcas, ni logotipos, ni personas, ni locales existentes copiados.
+- Todo inventado: ni marcas, ni logotipos, ni personas, ni locales existentes copiados. Excepción: el museo y sus cuadros históricos, según `docs/MUSEO.md`.
 
 ## Cómo se entrega
 1. **Primero el plan**, en el chat: historia, planta con medidas, lista de objetos, acciones y sorpresas. Se espera respuesta.
