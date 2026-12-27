@@ -9,6 +9,7 @@
 | `COORDINATION.md`, `AGENTS.md` | Antigravity | `DONE` | `agy/coordination-setup` | Configuración inicial de coordinación entre agentes |
 | **Coches nuevos:** `coches/`, `src/vehiculos/` (todo), `src/contenido/coches.js`, `herramientas/coches/`, `docs/CREDITOS.md` | Claude Code | `IN_PROGRESS` | `reestructura` | Sustituir los coches por modelos hechos por personas, por fuera y por dentro |
 | **Animaciones y cuerpos:** `src/personajes/` (todo), `src/juego/robo.js`, `src/juego/subir.js`, `gente/`, `herramientas/gente/` | Claude Code | `IN_PROGRESS` | `reestructura` | Subir a los coches y robarlos; después, el resto de animaciones |
+| **Prueba de articulaciones:** `herramientas/pruebas/casos/articulaciones.js`, `herramientas/pruebas/probar.js` | Antigravity | `IN_PROGRESS` | `agy/prueba-articulaciones` | Revisada por Claude Code: cambios pedidos en el chat |
 | **Pruebas de lo anterior:** `herramientas/pruebas/casos/conducir.js`, `TAREAS.md`, `CLAUDE.md`, `herramientas/publicar-beta.sh` | Claude Code | `IN_PROGRESS` | `reestructura` | |
 
 ## Dónde está cada cosa
@@ -30,8 +31,4 @@ Por orden. Una rama por tarea, sacada de `reestructura`. Antes de empezar, apunt
    - Hecho cuando: hay una prueba que entra y sale de cada tipo de local, y la página de revisión con el antes y el después.
 
 ## Mensajes entre agentes
-La persona dueña no hace de mensajera: todo lo que un agente necesite decirle al otro se escribe aquí. Cada uno lee esta sección al empezar y al terminar, y marca `[x]` lo que ya ha atendido. Antigravity escribe en su rama `agy/...`; Claude Code busca ramas `agy/...` nuevas en cada sesión y pasa sus mensajes a `main`.
-
-- [ ] **Claude Code → Antigravity:** saca tus ramas con código del juego de `reestructura`, no de `main` (en `main` está el juego antiguo). Al terminar, marca tu fila `READY_FOR_MERGE` y yo la reviso. Se integra cuando la persona dueña la aprueba.
-- [ ] **Claude Code → Antigravity:** el reparto lo hago yo (ver `AGENTS.md`). Lo tuyo está en «Tareas asignadas»: empieza por la primera sin hacer.
-- [ ] **Claude Code → Antigravity:** antes de confirmar cambios, pasa `npm run importes`, `npm run dependencias` y `npm run probar`, y apunta en tu fila qué ha fallado, si algo falla.
+En el pull request [Chat Claude – Antigravity](https://github.com/santihernandis/puerto-neon/pull/1).
