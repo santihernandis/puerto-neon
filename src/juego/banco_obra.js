@@ -1,7 +1,7 @@
 /* Construcción del banco: paredes con sus huecos, techos, escalera, puertas, láseres y la puerta de la cámara. Los muebles van en src/juego/banco/.
    Cada habitación y cada puerta tiene su propio grupo, y solo se dibujan las que se pueden ver desde donde estás (veSalas). */
 import { CAMARAS_B, FALSAS_B, HACES, RAMPAS_B, SOTANO } from '../contenido/banco.js';
-import { Batch, M, bx, canvasTex, glow, lin, mat, seeded, std } from '../motor/gfx.js';
+import { Batch, M, bx, canvasTex, glow, lin, seeded, std } from '../motor/gfx.js';
 import { floorTex } from '../mundo/world.js';
 import { OX_B, PUE, SAL, altoPuerta, alturaB, salaB, salaDe } from './banco_plano.js';
 import { deZona, todasB } from './banco/registro.js';
@@ -81,15 +81,7 @@ function puertas(g) {
     if (seg) { p.led = new THREE.MeshBasicMaterial({ color: lin('#ff4b4b'), toneMapped: false }); for (const s of [-1, 1]) { fijo(w / 2 + .38, 1.3, s * .2, .26, .4, .08, '#22282c'); bx(q, w / 2 + .38, 1.42, s * .25, .18, .07, .02, p.led); if (p.tipo === 'clave') for (let i = 0; i < 9; i++) fijo(w / 2 + .32 + (i % 3) * .06, 1.32 - (i / 3 | 0) * .06, s * .25, .04, .04, .02, '#dfe4e6'); else bx(q, w / 2 + .38, 1.24, s * .25, .14, .16, .02, p.tipo === 'mano' ? glow('#4db8ff') : '#59636a'); } }
   }
 }
-function puertaBoveda(q, p) {
-  const R = 1.55, ac = mat('#9aa4aa'), osc = mat('#4e585f'), oro = mat('#c9a24a'), aro = new THREE.Mesh(new THREE.TorusGeometry(R + .1, .24, 8, 28), osc); aro.position.y = R; q.add(aro);
-  for (const s of [-1, 1]) bx(q, s * 1.62, 1.6, 0, .5, 3.4, .5, osc); bx(q, 0, 3.3, 0, 3.6, .5, .5, osc);
-  const eje = new THREE.Group(); eje.position.set(-R, R, .25); q.add(eje); const ho = new THREE.Group(); ho.position.set(R, 0, 0); eje.add(ho); p.eje3 = eje;
-  const cil = (r, h, z, m, sg) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, sg || 32), m); c.rotation.x = Math.PI / 2; c.position.z = z; ho.add(c); return c; };
-  cil(R, .4, 0, ac); cil(R * .82, .1, .23, osc); cil(R * .74, .1, .26, ac); cil(.32, .3, .36, oro, 16);
-  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, c = cil(.085, .14, .26, oro, 8); c.position.x = Math.cos(a) * R * .9; c.position.y = Math.sin(a) * R * .9; const b = cil(.09, .5, 0, ac, 8); b.rotation.set(0, 0, a - Math.PI / 2); b.position.set(Math.cos(a) * (R - .1), Math.sin(a) * (R - .1), -.05); }
-  const v = p.volante = new THREE.Group(); v.position.z = .56; ho.add(v); const t = new THREE.Mesh(new THREE.TorusGeometry(.55, .05, 8, 24), oro); v.add(t); for (let i = 0; i < 3; i++) { const b = bx(v, 0, 0, 0, 1.1, .06, .06, oro); b.rotation.z = i * Math.PI / 3; }
-}
+const puertaBoveda = (q, p) => todasB('puertaObra', q, p, OB);      // la monta su zona: src/juego/banco/camara_puerta.js
 function laseres() {
   OB.haces = HACES.map((z, i) => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: lin('#ff2a3a'), toneMapped: false }); g.position.set(5, SOTANO, z); OB.grupo('laser').add(g); const haz = new THREE.Group(); g.add(haz); for (let k = 0; k < 5; k++) { const b = bx(haz, 0, .35 + k * .48, 0, 7.6, .025, .025, m); b.rotation.z = (i % 2 ? .06 : -.06) * (k % 2 ? 1 : -1); b.castShadow = false; } for (const s of [-1, 1]) { bx(g, s * 3.78, 1.4, 0, .12, 2.6, .3, '#22282c'); bx(g, s * 3.78, 2.75, 0, .16, .12, .34, '#d9a92f'); } haz.z = z; return haz; });
 }
