@@ -2,7 +2,7 @@
 const base = h => `S.time=${h};paused=true;P.car&&exitCar(true);if(P.inside)leave();clearWanted();P.stun=P.dead=0;P.ocio=null;S.casas=['casa','casa2','casa3'];input.x=input.y=0;const paso=n=>{for(let i=0;i<n;i++){S.hp=100;paused=false;update(1/30);paused=true;clearWanted()}};`;
 const plaza = (h, x, y, z, tx, ty, tz, f) => `${base(h)}P.x=${x};P.z=${z};P.y=0;P.mx=undefined;paso(40);const g=alturaDe(-176,-40);P.mesh.visible=false;CAP.pinta(${x},g+${y},${z},${tx},g+${ty},${tz},${f});`;
 const casa = (h, x, z, cx, cy, cz, tx, ty, tz, f) => `${base(h)}enter(place('casa3'));const C=P.inside;P.x=C.ox+${x};P.z=${z};P.a=Math.PI;P.mx=undefined;paso(30);camera.fov=${f};camera.updateProjectionMatrix();CAP.pinta(C.ox+${cx},${cy},${cz},C.ox+${tx},${ty},${tz},${f});`;
-const e = (titulo, mira, codigo) => ({ titulo, mira, calidad: 'media', compresion: .6, codigo });
+const e = (titulo, mira, codigo) => ({ titulo, mira, calidad: 'media', compresion: .5, codigo });
 module.exports = {
   titulo: 'Puerta del Sol y su ático',
   resumen: ['La Puerta del Sol es peatonal: los coches la rodean por dos calles nuevas.', 'Fuentes nuevas, boca de metro acristalada, farolas, bancos y quiosco de flores.', 'El ático solo dibuja lo que se ve desde la habitación en la que estás.', 'Barandilla sin hueco: te asomas por cualquier punto y saltar es treparla.', 'El ático se ve desde la calle y se puede aterrizar en su terraza.'],

@@ -49,9 +49,9 @@ function tramosCerca(R) {
 function spawnPed(far) {
   for (let tries = 0; tries < 50; tries++) {
     let sitio, x, z; const aqui = alrededor(), plz = Math.random() < .3 && aqui.plazas.length && pick(aqui.plazas);
-    if (plz) { x = plz[0] + rand(-plz[2], plz[2]); z = plz[1] + rand(-plz[3], plz[3]); if (enCalzada(x, z)) continue; sitio = { plz }; }
+    if (plz) { x = plz[0] + rand(-plz[2], plz[2]); z = plz[1] + rand(-plz[3], plz[3]); sitio = { plz }; }
     else { const c = aqui.calles.length && pick(aqui.calles); if (!c) return; const e = c[0], a = Math.max(c[1], e.a.cl || 5), b = Math.min(c[2], e.len - (e.b.cl || 5)); if (b - a < 8) continue; const s = e.ped ? 1 : Math.random() < .5 ? 1 : -1, l = rand(-1, 1), q = edgePt(e, rand(a, b), s * andaPor(e, l)); x = q.x; z = q.z; sitio = { e, s, l, dir: Math.random() < .5 ? 1 : -1 }; }
-    const d = Math.hypot(x - P.x, z - P.z); if ((far && (d < 34 || enPantalla(x, z))) || d > Q().pfar + 20 || tapado(x, z, .6)) continue;
+    const d = Math.hypot(x - P.x, z - P.z); if ((far && (d < 34 || enPantalla(x, z))) || d > Q().pfar + 20 || tapado(x, z, .6) || enCalzada(x, z)) continue;      // junto a un cruce, la acera de una calle puede caer en la calzada de otra
     const of = eligeOficio(), p = makeNPC(x, z, ...vestir(of)); nace(p, of, sitio); p.a = sitio.e ? Math.atan2(sitio.e.dx * sitio.dir, sitio.e.dz * sitio.dir) : rand(0, 6.28); peds.push(p); return;
   }
 }
