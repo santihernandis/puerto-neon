@@ -324,4 +324,4 @@ function buildCity() {
   sheet(3800, 3200, -70, -.45, 0);
 }
 
-export { BRIDGES, EDGES, FACE, LAKE, LANDS, MARKS_, METRO, NODES, PIER, WORLD, andaPor, barrioAt, buildCity, carriles, curbAt, edgeBy, edgePt, ejeCarril, explanadas, findRoute, inCity, inRect, isWater, landDist, nearestEdge, obb };
+export { BARRIOS, BRIDGES, EDGES, FACE, LAKE, LANDS, MARKS_, METRO, NODES, PIER, WORLD, andaPor, barrioAt, buildCity, carriles, curbAt, edgeBy, edgePt, ejeCarril, explanadas, findRoute, inCity, inRect, isWater, landDist, nearestEdge, obb };

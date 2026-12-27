@@ -1,43 +1,40 @@
 /* Controles táctiles, HUD, mapa, menús y tiendas */
-import { $, angDiff, clamp, eur } from '../nucleo/utiles.js';
-import { aporta, escucha, exitCar, releaseAll, resize, save, toast } from '../nucleo/eventos.js';
+import { $, clamp, eur } from '../nucleo/utiles.js';
+import { escucha, exitCar, releaseAll, resize, save, toast } from '../nucleo/eventos.js';
 import { WEAPONS } from '../contenido/armas.js';
 import { CAST } from '../contenido/personajes.js';
-import { NET, P, S, camYaw, cambia, cars, cops, hidden, input, melee_, mission, paused, peds, started, taxi, wanted } from '../nucleo/estado.js';
+import { NET, P, S, cambia, cars, hidden, input, melee_, mission, paused, peds, started, taxi, wanted } from '../nucleo/estado.js';
 import { camera, renderer, scene } from '../motor/escena.js';
 import { alzaCamara } from '../motor/relieve.js';
 import { Q, QUALITY, applyPixelRatio, gfx, guessQuality, setQuality, updateGfx } from '../motor/gfx.js';
 import { LZ } from '../motor/luces.js';
-import { places } from '../mundo/world.js';
 import { isAir } from '../vehiculos/modelos.js';
-import { BRIDGES, EDGES, LAKE, LANDS, METRO, NODES, PIER, barrioAt, findRoute, inCity, isWater, nearestEdge } from '../mundo/madrid.js';
-import { BASE, ISLAND, RAMPS } from '../mundo/mapa2.js';
+import { barrioAt, nearestEdge } from '../mundo/madrid.js';
 import { Radio } from '../motor/radio.js';
 import { Snd } from '../motor/audio.js';
 import { back, closePanel, openPanel } from '../motor/paneles.js';
 import { KEY, load } from '../juego/guardado.js';
-import { solids } from '../motor/colisiones.js';
 import { removeCar } from '../vehiculos/vehiculos.js';
 import { enPantalla } from '../personajes/peatones.js';
-import { guns } from '../juego/combate.js';
 import { alternaAgachado, nearestCar } from '../juego/jugador.js';
 import { subeA } from '../juego/subir.js';
 import { context } from '../juego/acciones.js';
-import { MISSIONS, START, failMission, startMission, target } from '../juego/encargos.js';
+import { MISSIONS, failMission, startMission } from '../juego/encargos.js';
 import { SIGUE, cambiaSigue } from '../juego/camara_sigue.js';
 import { initGame, startGame, update } from '../juego/bucle.js';
 import { robbable } from '../juego/robos.js';
 import { canFire } from '../juego/militar.js';
-import { DEALS, openCheats } from '../juego/negocios.js';
+import { openCheats } from '../juego/negocios.js';
 import { weaponIcon } from '../juego/armas.js';
 import { CINE, cineFrame } from '../historia/cine.js';
 import { atracar, hablar, provocar } from '../personajes/gestos.js';
 import { hasMate, scene_, tapTalk } from '../historia/historia.js';
-import { netFrame, netPlayers, openChat, openOnline } from '../online/online.js';
+import { netFrame, openChat, openOnline } from '../online/online.js';
 import { VECINOS } from '../historia/vecinos.js';
 import { pintaVista } from '../juego/casas/vista.js';
 import { VIDA, swapHero } from '../historia/vidas.js';
 import { closeNav, openNav, rutaPrueba } from './pruebas.js';
+import { cierraMapa, drawMapBase, drawMini, openMap, sitioCerca } from './mapa.js';
 let toastT = 0, redT = 0;
 escucha('toast', (msg, secs) => { $('toast').textContent = msg; toastT = secs || 2; });
 escucha('daño', () => { redT = .25; });
@@ -82,90 +79,6 @@ function openMenu() {
   ]);
 }
 
-/* ---------- mapa ---------- */
-const mapBase = document.createElement('canvas');
-const MB = gfx.low ? 1000 : 1560, MSZ = 2760, MAP = { x0: -1810, z0: -1180, s: MB / MSZ };
-function drawMapBase() {
-  mapBase.width = mapBase.height = MB;
-  const g = mapBase.getContext('2d'), s = MAP.s; g.setTransform(s, 0, 0, s, -MAP.x0 * s, -MAP.z0 * s);
-  const rect = (x0, z0, x1, z1, c) => { g.fillStyle = c; g.fillRect(x0, z0, x1 - x0, z1 - z0); }, disc = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); };
-  rect(-1810, -1180, 950, 1580, '#1f8aa6');
-  for (const orilla of [1, 0]) for (const l of LANDS) { g.fillStyle = orilla ? '#e3cf9f' : l.green ? '#5f8f55' : '#d3ccc0'; g.strokeStyle = '#e3cf9f'; g.lineWidth = 26; g.beginPath(); g.moveTo(l.x - l.hw + l.r, l.z - l.hd); g.arcTo(l.x + l.hw, l.z - l.hd, l.x + l.hw, l.z + l.hd, l.r); g.arcTo(l.x + l.hw, l.z + l.hd, l.x - l.hw, l.z + l.hd, l.r); g.arcTo(l.x - l.hw, l.z + l.hd, l.x - l.hw, l.z - l.hd, l.r); g.arcTo(l.x - l.hw, l.z - l.hd, l.x + l.hw, l.z - l.hd, l.r); g.closePath(); if (orilla) g.stroke(); g.fill(); }
-  for (const b of BRIDGES) rect(b.x0, b.z0, b.x1, b.z1, '#55555f'); disc(ISLAND.x, ISLAND.z, ISLAND.r, '#f2d492'); disc(ISLAND.x, ISLAND.z, 38, '#63b85c'); rect(PIER.x0, PIER.z0, PIER.x1, PIER.z1, '#9c6b43'); rect(-187, 372, 23, 404, '#f2d492');
-  rect(BASE.x0, BASE.z0, BASE.x1, BASE.z1, '#8c8f7c'); rect(589.7, 156.5, 843.7, 184.5, '#4a4a55'); rect(-986, 149.5, -746, 181.5, '#6b6b70'); rect(-948, 69.5, -891, 149.5, '#7d7d80'); rect(-1700, -452, -780, -408, '#55555f'); rect(-1610, -365, -860, -188, '#8f8f94'); rect(-1560, -188, -900, -148, '#e6dcc4'); rect(-1560, -144, -756, -128, '#55555f'); rect(-768, -144, -754, 172, '#55555f'); for (const r of RAMPS) disc(r.x, r.z, 6, '#c98a3a');
-  for (const [x0, z0, x1, z1] of [[278, -155.5, 410, 273.5], [-619, -332.5, -541, -260.5], [-595, -179.5, -517, -137.5], [-451, -334, -373, -295]]) rect(x0, z0, x1, z1, '#63b85c'); rect(LAKE.x - LAKE.hw, LAKE.z - LAKE.hd, LAKE.x + LAKE.hw, LAKE.z + LAKE.hd, '#1f8aa6');
-  for (const o of solids) if (o.x1 - o.x0 > 5) { if (!o.r) rect(o.x0, o.z0, o.x1, o.z1, '#a59d92'); else { const r = o.r; g.save(); g.translate(r.cx, r.cz); g.rotate(Math.atan2(r.s, r.c)); rect(-r.hw, -r.hd, r.hw, r.hd, '#a59d92'); g.restore(); } }
-  g.lineCap = 'round'; for (const e of EDGES) { g.strokeStyle = e.ped ? '#e6cfb2' : '#4a4a55'; g.lineWidth = e.hw * 2; g.beginPath(); g.moveTo(e.a.x, e.a.z); g.lineTo(e.b.x, e.b.z); g.stroke(); }
-  for (const n of Object.values(NODES)) if (n.rb) { disc(n.x, n.z, n.rb, '#4a4a55'); disc(n.x, n.z, n.rb * .4, '#63b85c'); }
-}
-function markers() {
-  const list = places.map(p => ({ x: p.x, z: p.z, i: p.icon, c: p.color }));
-  list.push({ x: -82, z: 430, i: '⛵', c: '#fff' }, { x: 715.7, z: 48.5, i: '✖', c: '#ff5964' }, { x: -1230, z: -168, i: '✈', c: '#ffd166' }, { x: ISLAND.x, z: ISLAND.z, i: '?', c: '#8dff9a' });
-  for (const d of DEALS) list.push({ x: d.x, z: d.z, i: S.deals.includes(d.id) ? '✓' : '€', c: '#4ade80' });
-  for (const r of netPlayers()) list.push({ x: r.x, z: r.z, i: r.name[0], c: r.tint, edge: true });
-  if (!mission) { list.push({ x: START.x, z: START.z, i: 'M', c: '#c77dff', edge: true }); for (const v of VECINOS) if (S.arcs[v.id] < 3) list.push({ x: v.x, z: v.z, i: '!', c: '#ffd166' }); }
-  for (const m of METRO) list.push({ x: m.x, z: m.z, i: '', c: '#4d8dff' });
-  for (const c of cops) if (!c.down) list.push({ x: c.x, z: c.z, i: '', c: '#ff2030' });
-  for (const o of guns) if (o.wait <= 0) list.push({ x: o.x, z: o.z, i: '', c: '#3ee6e0' });
-  for (const c of cars) if (c.chase) list.push({ x: c.x, z: c.z, i: '', c: '#ff2030' });
-  const t = target(); if (t) list.push({ x: t.x, z: t.z, i: '★', c: '#ffd166', edge: true });
-  return list;
-}
-let rt = { t: 0 };
-function route(to) {      // recorrido por las calles; se recalcula dos veces por segundo
-  if (isAir(P.car) || (P.car && P.car.type === 'lancha') || isWater(P.x, P.z)) return [[P.x, P.z], [to.x, to.z]];
-  const now = performance.now(); if (now > rt.t || rt.x !== to.x || rt.z !== to.z) rt = { t: now + 500, x: to.x, z: to.z, r: findRoute(P, to, !!P.car) };
-  rt.r[0] = [P.x, P.z]; return rt.r;
-}
-function dot(g, x, y, r, m) {
-  g.fillStyle = m.c; g.beginPath(); g.arc(x, y, m.i ? r : r * .55, 0, 7); g.fill();
-  if (m.i) { g.fillStyle = '#140f2a'; g.font = `900 ${r * 1.3}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.i, x, y + 1); }
-}
-function drawMini() {
-  const g = $('mini').getContext('2d'), R = 112, z = P.car && isAir(P.car) ? .7 : 1.4;
-  const c = Math.cos(camYaw), s = Math.sin(camYaw);
-  const proj = (x, zz) => { const dx = x - P.x, dz = zz - P.z; return [R + (-dx * c + dz * s) * z, R - (dx * s + dz * c) * z]; };
-  g.save(); g.beginPath(); g.arc(R, R, R, 0, 7); g.clip();
-  g.fillStyle = '#1f8aa6'; g.fillRect(0, 0, 224, 224);
-  if (P.inside && P.inside.mini) P.inside.mini(g, (x, zz) => { const q = proj(x, zz); return [R + (q[0] - R) * 3, R + (q[1] - R) * 3]; });
-  if (!P.inside) {
-    const o = proj(MAP.x0, MAP.z0), k = z / MAP.s;
-    g.setTransform(-c * k, -s * k, s * k, -c * k, o[0], o[1]); g.drawImage(mapBase, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
-    const t = target();
-    if (t) { g.strokeStyle = '#ff4fa3'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath(); route(t).forEach((p, i) => { const q = proj(p[0], p[1]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); }
-    for (const m of markers()) {
-      let [x, y] = proj(m.x, m.z); const d = Math.hypot(x - R, y - R);
-      if (d > R - 12) { if (!m.edge) continue; x = R + (x - R) * (R - 14) / d; y = R + (y - R) * (R - 14) / d; }
-      dot(g, x, y, 12, m);
-    }
-  }
-  g.translate(R, R); g.rotate(P.inside && !P.inside.mini ? 0 : angDiff(camYaw, P.a));
-  g.fillStyle = '#fff'; g.strokeStyle = '#140f2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fill(); g.stroke();
-  g.restore();
-}
-// el mapa grande enseña toda la isla o solo el centro
-let mapAll = false;
-const mapView = () => mapAll ? { x0: -705, z0: -510, w: 1560 } : { x0: -372, z0: -358, w: 1240 * .7 };
-function drawFullMap() {
-  const g = $('mapCv').getContext('2d'), v = mapView(), s = 1200 / v.w;
-  const X = x => (x - v.x0) * s, Y = z => (z - v.z0) * s;
-  g.fillStyle = '#1f8aa6'; g.fillRect(0, 0, 1200, 900);
-  g.drawImage(mapBase, (MAP.x0 - v.x0) * s, (MAP.z0 - v.z0) * s, MSZ * s, MSZ * s);
-  const t = target(), here = P.inside ? P.back : P;
-  if (t && !P.inside) { g.strokeStyle = '#ff4fa3'; g.lineWidth = 7; g.beginPath(); route(t).forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); }
-  for (const m of markers()) dot(g, X(m.x), Y(m.z), mapAll ? 13 : 17, m);
-  dot(g, X(here.x), Y(here.z), 21, { i: 'TÚ', c: '#fff' }); $('mapZoom').textContent = mapAll ? '🔍 Ver el centro' : '🗺️ Ver toda la isla';
-}
-function openMap() { cambia.paused(true); releaseAll(); Snd.engine(-1); Snd.siren(0); $('mapScreen').classList.add('on'); const h = P.inside ? P.back : P; mapAll = !inCity(h.x, h.z); drawFullMap(); }
-$('mapZoom').onclick = () => { mapAll = !mapAll; drawFullMap(); };
-$('mapCv').addEventListener('pointerdown', e => {
-  const r = e.currentTarget.getBoundingClientRect(), v = mapView();
-  cambia.waypoint({ x: (e.clientX - r.left) / r.width * v.w + v.x0, z: (e.clientY - r.top) / r.height * v.w * .75 + v.z0 });
-  drawFullMap();
-  if (mission || taxi) toast('El GPS sigue la misión activa');
-});
-$('mapClose').onclick = () => { $('mapScreen').classList.remove('on'); cambia.paused(false); };
-
 /* ---------- controles ---------- */
 const keys = {};
 let stickId = null, camId = null, lastX = 0, lastY = 0;
@@ -197,7 +110,6 @@ let ctx = null;
 $('bAg').addEventListener('pointerdown', e => { e.preventDefault(); if (!paused) alternaAgachado(); });
 $('bUse').addEventListener('pointerdown', e => { e.preventDefault(); if (ctx && !paused) ctx.run(); });
 $('bUse2').addEventListener('pointerdown', e => { e.preventDefault(); if (ctx && ctx.also && !paused) ctx.also.run(); });
-$('mini').addEventListener('pointerdown', openMap);
 $('menuBtn').onclick = openMenu; $('chatBtn').onclick = openChat; $('heroBtn').onclick = () => { if (!paused) swapHero(); };
 document.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -210,7 +122,7 @@ addEventListener('keydown', e => {
   if (!started) return;
   if (e.target.tagName === 'INPUT') return;
   if (scene_) { if (/^(Space|Enter|KeyE|Escape)$/.test(e.code) && !e.repeat && !scene_.lines[scene_.i].choice) { e.preventDefault(); tapTalk(); } return; }
-  if (e.code === 'Escape') { if (VIDA.cambia) return; if (paused) { $('mapScreen').classList.remove('on'); closeNav(); closePanel(); } else openMenu(); return; }
+  if (e.code === 'Escape') { if (VIDA.cambia) return; if (paused) { cierraMapa(); closeNav(); closePanel(); } else openMenu(); return; }
   if (paused) return;
   if (KEYMAP[e.code]) { input[KEYMAP[e.code]] = true; e.preventDefault(); }
   else if (/Enter$/.test(e.code)) { e.preventDefault(); if (e.repeat || P.dead || P.stun > 0) return; const near = !P.car && !P.inside && nearestCar(); if (P.car) exitCar(); else if (near) subeA(near); else if (ctx) ctx.run(); }      // Enter: subir y bajar
@@ -265,7 +177,7 @@ function updateHud(dt) {
   set('speed', 'textContent', c ? `${Math.round(Math.abs(c.v) * 4)} km/h` + (isAir(c) ? ` · ${Math.round(c.y)} m` : c.marcha ? ` · ${c.v < -.5 ? 'R' : c.marcha + 'ª'}` : '') + (c.hp < c.t.hp * .4 ? ' ⚠️' : '') : '');
   set('objective', 'textContent', mission ? mission.d.text(mission) : taxi ? (taxi.stage ? 'Lleva al pasajero a su destino' : 'Recoge al pasajero') : '');
   set('heroBtn', 'textContent', S.hero ? '⇄ Nico' : '⇄ Vera'); const hb = hasMate() ? '' : 'none'; if ($('heroBtn').style.display !== hb) $('heroBtn').style.display = hb;
-  if (!P.inside) { const n = nearestEdge(P.x, P.z); set('zone', 'textContent', barrioAt(P.x, P.z) + (n.d < n.e.hw + 5 && n.e.name !== barrioAt(P.x, P.z) ? ' · ' + n.e.name : '')); } else set('zone', 'textContent', P.inside.place ? P.inside.place.name + (P.inside.donde ? P.inside.donde() : '') : '');
+  if (!P.inside) { const n = nearestEdge(P.x, P.z); const c_ = sitioCerca(); set('zone', 'textContent', c_ || barrioAt(P.x, P.z) + (n.d < n.e.hw + 5 && n.e.name !== barrioAt(P.x, P.z) ? ' · ' + n.e.name : '')); } else set('zone', 'textContent', P.inside.place ? P.inside.place.name + (P.inside.donde ? P.inside.donde() : '') : '');
   drawMini();
 }
 
@@ -343,7 +255,5 @@ function boot(data) {
 // lo pide src/main.js cuando ya están cargados todos los archivos
 escucha('arrancar', () => { window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {}); });
 escucha('redibuja', () => { drawT = 9; });
-
-aporta('plano', () => ({ MAP, mapBase }));
 
 export { begin };

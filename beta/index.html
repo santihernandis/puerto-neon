@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>window.BETA='88e00e1';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
+<script>window.BETA='d1d0d74';(p=>{for(const k of ['getItem','setItem','removeItem']){const f=p[k];p[k]=function(n,...a){return f.call(this,'beta:'+n,...a)}}})(Storage.prototype)</script>
 <title>BETA · Madrid Neón</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="estilos/juego.css?v=17">
@@ -12,7 +12,7 @@
 <div id="hud">
   <div id="stickZone"></div>
   <div id="stick"><div id="knob"></div></div>
-  <canvas id="mini" width="224" height="224" aria-label="Minimapa (toca para abrir el mapa)"></canvas>
+  <canvas id="mini" width="308" height="308" aria-label="Minimapa (toca para abrir el mapa)"></canvas>
   <div id="stats">
     <div id="money">0 €</div><div id="stars"></div>
     <div class="bar" id="hp"><i></i></div><div class="bar" id="ar"><i></i></div>
@@ -38,13 +38,14 @@
 <div id="flash"></div>
 <div id="cambio" aria-live="polite"><canvas id="cambioCv"></canvas><div><b id="cambioQuien"></b><span id="cambioDonde"></span> · <span id="cambioHora"></span></div></div>
 <div id="nav" role="dialog" aria-label="Navegador de misiones"><header><h1>Navegador de misiones</h1><button class="btn small" id="navClose" type="button">Cerrar</button></header><div id="navTabs" role="tablist"><button role="tab" data-t="historia" type="button">Historia</button><button role="tab" data-t="vecinos" type="button">Vecinos</button><button role="tab" data-t="vidas" type="button">Vidas</button><button role="tab" data-t="coches" type="button">Coches</button><button role="tab" data-t="lugares" type="button">Lugares</button></div><p id="navNota">Tu partida guardada no cambia mientras pruebas. <label id="navEsc"><input type="checkbox" id="navSin"> Saltar la escena inicial</label></p><div id="navLista"></div></div>
-<div class="screen" id="mapScreen"><h2>Mapa</h2><canvas id="mapCv" width="1200" height="900"></canvas><p>Toca el mapa para marcar un destino GPS.</p><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div></div>
+<div class="screen" id="mapScreen"><div id="mapCaja"><canvas id="mapCv"></canvas><div id="mapVista"><button id="mapMas" aria-label="Acercar">+</button><button id="mapMenos" aria-label="Alejar">−</button><button id="mapYo" aria-label="Ir a donde estoy">◎</button></div><div id="mapFicha"></div></div><div id="mapLado"><div id="mapBtns"><button class="btn" id="mapZoom"></button><button class="btn main" id="mapClose">Volver</button></div><div id="mapLista"></div></div></div>
 <script src="librerias/three.min.js"></script>
 <!-- módulos: lo escribe «npm run importes» -->
 <script type="importmap">{"imports":{
 "./src/nucleo/utiles.js":"./src/nucleo/utiles.js?v=9fd3657b",
 "./src/nucleo/plano.js":"./src/nucleo/plano.js?v=04bfa696",
 "./src/nucleo/eventos.js":"./src/nucleo/eventos.js?v=0db4f2a3",
+"./src/contenido/plano.js":"./src/contenido/plano.js?v=0c6118e5",
 "./src/contenido/cimas.js":"./src/contenido/cimas.js?v=a84fe684",
 "./src/contenido/armas.js":"./src/contenido/armas.js?v=3a287e5a",
 "./src/contenido/ropa.js":"./src/contenido/ropa.js?v=0cabe015",
@@ -84,7 +85,7 @@
 "./src/vehiculos/ruedas.js":"./src/vehiculos/ruedas.js?v=4c633db2",
 "./src/vehiculos/modelos.js":"./src/vehiculos/modelos.js?v=78a633a8",
 "./src/mundo/monumentos.js":"./src/mundo/monumentos.js?v=b13e1db0",
-"./src/mundo/madrid.js":"./src/mundo/madrid.js?v=3de376db",
+"./src/mundo/madrid.js":"./src/mundo/madrid.js?v=43179e5f",
 "./src/mundo/relieve.js":"./src/mundo/relieve.js?v=9807d8a8",
 "./src/mundo/costa.js":"./src/mundo/costa.js?v=c9e802a4",
 "./src/mundo/retiro.js":"./src/mundo/retiro.js?v=227222ea",
@@ -107,7 +108,7 @@
 "./src/mundo/sombras.js":"./src/mundo/sombras.js?v=51056a5e",
 "./src/mundo/terminal.js":"./src/mundo/terminal.js?v=3a1d8bfa",
 "./src/mundo/aeropuerto.js":"./src/mundo/aeropuerto.js?v=e32008e1",
-"./src/mundo/mapa2.js":"./src/mundo/mapa2.js?v=a0e5da76",
+"./src/mundo/mapa2.js":"./src/mundo/mapa2.js?v=58681f81",
 "./src/vehiculos/modelos_militares.js":"./src/vehiculos/modelos_militares.js?v=3889ef70",
 "./src/vehiculos/modelos_helicopteros.js":"./src/vehiculos/modelos_helicopteros.js?v=d2fc4299",
 "./src/vehiculos/modelos_aviones.js":"./src/vehiculos/modelos_aviones.js?v=60c25464",
@@ -250,7 +251,7 @@
 "./src/juego/banco/sotano_logica.js":"./src/juego/banco/sotano_logica.js?v=d7e4f00f",
 "./src/juego/banco/sotano.js":"./src/juego/banco/sotano.js?v=9e73d346",
 "./src/juego/banco/camara_oro.js":"./src/juego/banco/camara_oro.js?v=19af46b8",
-"./src/juego/banco/camara_recoge.js":"./src/juego/banco/camara_recoge.js?v=968601ec",
+"./src/juego/banco/camara_recoge.js":"./src/juego/banco/camara_recoge.js?v=5e03e4f6",
 "./src/juego/banco/camara_puerta.js":"./src/juego/banco/camara_puerta.js?v=ddf6d467",
 "./src/juego/banco/camara_billetes.js":"./src/juego/banco/camara_billetes.js?v=441bbe5c",
 "./src/juego/banco/camara_sala.js":"./src/juego/banco/camara_sala.js?v=e6178dfd",
@@ -294,9 +295,10 @@
 "./src/historia/vidas.js":"./src/historia/vidas.js?v=cc6ee3ab",
 "./src/interfaz/pruebas.js":"./src/interfaz/pruebas.js?v=a1ba82e9",
 "./src/interfaz/sin_zoom.js":"./src/interfaz/sin_zoom.js?v=e6280a21",
-"./src/interfaz/ui.js":"./src/interfaz/ui.js?v=ea415dc6",
+"./src/interfaz/mapa.js":"./src/interfaz/mapa.js?v=4dd59f97",
+"./src/interfaz/ui.js":"./src/interfaz/ui.js?v=f651a84a",
 "./src/interfaz/tiendas.js":"./src/interfaz/tiendas.js?v=6787bcd4",
-"./src/main.js":"./src/main.js?v=4020b281"
+"./src/main.js":"./src/main.js?v=d7640a8b"
 }}</script>
 <script>
 // adelanta la descarga; los móviles sin mapa de módulos cargan los archivos sin versión y no deben bajarlos dos veces
@@ -304,6 +306,6 @@ if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.
 </script>
 <script type="module">import './src/main.js';</script>
 <!-- fin de módulos -->
-<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA 88e00e1</div>
+<div style="position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#ffd166;color:#140f2a;font:700 10px system-ui;padding:1px 8px;border-radius:0 0 6px 6px;pointer-events:none">BETA d1d0d74</div>
 </body>
 </html>

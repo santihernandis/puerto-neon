@@ -3,6 +3,7 @@
 import './nucleo/utiles.js';
 import './nucleo/plano.js';
 import './nucleo/eventos.js';
+import './contenido/plano.js';
 import './contenido/cimas.js';
 import './contenido/armas.js';
 import './contenido/ropa.js';
@@ -252,6 +253,7 @@ import './juego/conservatorio.js';
 import './historia/vidas.js';
 import './interfaz/pruebas.js';
 import './interfaz/sin_zoom.js';
+import './interfaz/mapa.js';
 import './interfaz/ui.js';
 import './interfaz/tiendas.js';
 import { avisa } from './nucleo/eventos.js';
