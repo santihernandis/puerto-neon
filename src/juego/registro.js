@@ -38,4 +38,4 @@ function registra(c) {
     animatePerson(m, T, P.speed, false); updatePlayerPose(dt); updateHead(m, 1, 'neutro', null, dt); remata(m, dt, P, false); return true;
   };
 }
-aporta('registrar', () => { if (P.car || P.y > .3 || P.ocio || P.stun > 0) return null; const c = caidoCerca(); return c && { label: 'Registrar', run: () => registra(c) }; });
+aporta('registrar', () => { if (P.car || P.y > .3 || P.ocio || P.arrastra || P.stun > 0) return null; const c = caidoCerca(); return c && { label: 'Registrar', run: () => registra(c) }; });
