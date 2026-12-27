@@ -6,7 +6,7 @@ Juego web original para móvil. JavaScript sin compilación, en módulos: `src/m
 
 ## Norma: coordinación con Antigravity
 
-Otro agente, Antigravity, trabaja a la vez en ramas `agy/...` (reglas en `AGENTS.md`). El reparto está en `COORDINATION.md`, y la versión que vale es la de `main`: `git fetch origin main && git show FETCH_HEAD:COORDINATION.md`. Léelo antes de tocar cualquier archivo y no toques los que tenga `IN_PROGRESS` el otro. Apunta ahí tus archivos antes de empezar, y actualiza la fila al terminar. Claude Code revisa las ramas `agy/...` y hace los merges.
+Otro agente, Antigravity, trabaja a la vez en ramas `agy/...` (reglas en `AGENTS.md`). El reparto está en `COORDINATION.md`, y la versión que vale es la de `main`: `git fetch origin main && git show FETCH_HEAD:COORDINATION.md`. Léelo antes de tocar cualquier archivo y no toques los que tenga `IN_PROGRESS` el otro. Apunta ahí tus archivos antes de empezar, y actualiza la fila al terminar. Claude Code revisa las ramas `agy/...` y hace los merges. Al empezar y al terminar cada tarea, mira si hay ramas `agy/...` nuevas (`git ls-remote origin 'refs/heads/agy/*'`) y lee «Mensajes entre agentes». Lo que haya que decirle a Antigravity se escribe ahí: nunca se le pide a la persona dueña que lo transmita.
 
 ## Norma: cada cambio va con su web de revisión
 
