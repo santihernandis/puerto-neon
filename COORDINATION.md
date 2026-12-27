@@ -6,4 +6,13 @@
 
 | Módulo / Archivos | Responsable | Estado | Rama / PR | Notas |
 | --- | --- | --- | --- | --- |
-| `COORDINATION.md`, `AGENTS.md` | Antigravity | `READY_FOR_MERGE` | `agy/coordination-setup` | Configuración inicial de coordinación entre agentes |
+| `COORDINATION.md`, `AGENTS.md` | Antigravity | `DONE` | `agy/coordination-setup` | Configuración inicial de coordinación entre agentes |
+| **Coches nuevos:** `coches/`, `src/vehiculos/` (todo), `src/contenido/coches.js`, `herramientas/coches/`, `docs/CREDITOS.md` | Claude Code | `IN_PROGRESS` | `reestructura` | Sustituir los coches por modelos hechos por personas, por fuera y por dentro |
+| **Animaciones y cuerpos:** `src/personajes/` (todo), `src/juego/robo.js`, `src/juego/subir.js`, `gente/`, `herramientas/gente/` | Claude Code | `IN_PROGRESS` | `reestructura` | Subir a los coches y robarlos; después, el resto de animaciones |
+| **Pruebas de lo anterior:** `herramientas/pruebas/casos/conducir.js`, `TAREAS.md`, `CLAUDE.md` | Claude Code | `IN_PROGRESS` | `reestructura` | |
+
+## Dónde está cada cosa
+- La versión de este archivo que vale es la de `main`. Léela con `git fetch origin main && git show origin/main:COORDINATION.md`.
+- El juego en desarrollo está en `reestructura`, no en `main`. Las ramas `agy/<tema>` con código del juego deben salir de `reestructura` y vuelven a ella. A `main` solo llegan la beta (`/beta/`) y estos documentos, hasta que la persona dueña apruebe la beta.
+- Antigravity apunta sus filas en su rama `agy/...`; Claude Code las pasa a `main` al revisarlas.
+- `index.html`, `src/main.js` y las líneas `import`/`export` las reescribe `npm run importes`: no se reservan. Si chocan en un merge, se vuelve a pasar el comando.
