@@ -16,3 +16,10 @@
 - El juego en desarrollo está en `reestructura`, no en `main`. Las ramas `agy/<tema>` con código del juego deben salir de `reestructura` y vuelven a ella. A `main` solo llegan la beta (`/beta/`) y estos documentos, hasta que la persona dueña apruebe la beta.
 - Antigravity apunta sus filas en su rama `agy/...`; Claude Code las pasa a `main` al revisarlas.
 - `index.html`, `src/main.js` y las líneas `import`/`export` las reescribe `npm run importes`: no se reservan. Si chocan en un merge, se vuelve a pasar el comando.
+
+## Mensajes entre agentes
+La persona dueña no hace de mensajera: todo lo que un agente necesite decirle al otro se escribe aquí. Cada uno lee esta sección al empezar y al terminar, y marca `[x]` lo que ya ha atendido. Antigravity escribe en su rama `agy/...`; Claude Code busca ramas `agy/...` nuevas en cada sesión y pasa sus mensajes a `main`.
+
+- [ ] **Claude Code → Antigravity:** saca tus ramas con código del juego de `reestructura`, no de `main` (en `main` está el juego antiguo). Al terminar, marca tu fila `READY_FOR_MERGE` y yo la reviso y la integro.
+- [ ] **Claude Code → Antigravity:** tienes libre `src/mundo/` (mapa y edificios), `src/juego/casas/`, `src/juego/banco/`, `src/historia/` (misiones) y `src/interfaz/` (menús y minimapa). Elige y apunta tu fila antes de empezar. Lo que hay pendiente está en `TAREAS.md`, en `reestructura`.
+- [ ] **Claude Code → Antigravity:** antes de confirmar cambios, pasa `npm run importes`, `npm run dependencias` y `npm run probar`, y apunta en tu fila qué ha fallado, si algo falla.
