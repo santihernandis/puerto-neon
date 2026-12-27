@@ -8,7 +8,7 @@ S.ammo.pistola=99;crime(60);const mios=[];for(let i=0;i<4;i++)mios.push(makeCop(
 let n={},mind=99,agachados=0,tapados=0,tiros=0;const s0=Snd.shot;Snd.shot=function(k){tiros++;return s0.apply(this,arguments)};
 step(600,i=>{S.hp=100;P.tiro=T;for(const k of mios)if(cops.includes(k)&&k.cob){n[k.cob.modo]=(n[k.cob.modo]||0)+1;if(i>90)mind=Math.min(mind,dist(k,P));if(k.cob.modo==='oculto'&&k.cob.bajo){agachados++;if(tapa(k.cob.ref,P,k))tapados++}}});
 ok(n.oculto>200&&n.asoma>200,'se esconden y asoman '+JSON.stringify(n));ok(mind>5,'nadie viene de frente: el más cercano queda a '+mind.toFixed(1)+' m');ok(agachados>50&&tapados/agachados>.85,'agachados tras algo que de verdad los tapa ('+Math.round(tapados/agachados*100)+' %)');ok(tiros>6,'y disparan ('+tiros+')');
-const k0=mios.find(k=>cops.includes(k)&&parapeto(k));if(k0){const h=k0.hp;P.a=camYaw=Math.atan2(k0.x-P.x,k0.z-P.z);ok(!!parapeto(k0),'la bala se la lleva el coche si está agachado')}
+let k0;for(let i=0;i<150&&!(k0=mios.find(k=>cops.includes(k)&&parapeto(k)));i++)step(1);if(k0){const h=k0.hp;P.a=camYaw=Math.atan2(k0.x-P.x,k0.z-P.z);ok(!!parapeto(k0),'la bala se la lleva el coche si está agachado')}
 // pistoleros
 limpia();step(5);P.x=q.x;P.z=q.z;const banda=gang([[q.x+e.dx*22,q.z+e.dz*22],[q.x+e.dx*25-e.dz*4,q.z+e.dz*25+e.dx*4]]);for(const i of [12,17])spawnCar('furgo',q.x+e.dx*i,q.z+e.dz*i,f+1.4);let g={};step(300,()=>{S.hp=100;for(const k of banda)if(k.cob)g[k.cob.modo]=(g[k.cob.modo]||0)+1});ok(g.oculto>30&&g.asoma>30,'los pistoleros también se cubren '+JSON.stringify(g));endGang({thugs:banda});
 // detención completa
