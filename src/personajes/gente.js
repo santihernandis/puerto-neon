@@ -149,10 +149,10 @@ class Cuerpo extends THREE.Skeleton {
     for (const [l, h] of [['R', 7], ['L', 13]]) {
       const p = con.manos[l]; if (!p) continue; const z = p.w === undefined ? 1 : p.w; if (z < .001) continue; VM.copy(p.loc);
       if (p.palma) { const i = h * 3, dx = PO[i] - VM.x, dy = PO[i + 1] - VM.y, dz = PO[i + 2] - VM.z, n = .075 / (Math.hypot(dx, dy, dz) || 1); VM.x += dx * n; VM.y += dy * n; VM.z += dz * n; }
-      this.alcanzaG(h, h + 1, h + 2, h + 5, VM, z, 0);
+      this.frenaMano(h, VM, z); this.alcanzaG(h, h + 1, h + 2, h + 5, VM, 1, 0);
       const cie = z * (p.agarra === undefined ? .5 : p.agarra), e = this.c.eje[h === 7 ? 0 : 1]; for (let j = 0; j < 2; j++) { const an = cie * (j ? 1.7 : .85) * .62, s = Math.sin(an); Q0[0] = e.x * s; Q0[1] = e.y * s; Q0[2] = e.z * s; Q0[3] = Math.cos(an); const f = (h + 3 + j) * 4; mulQ(D, f, D, (h + 2) * 4, Q0, 0); }
     }
-    if (this.hielo) this.funde(con.funde === undefined ? 1 : con.funde);
+    this.cuello(); if (this.hielo) this.funde(con.funde === undefined ? 1 : con.funde);
   }
   // guarda la postura tal como se ve ahora, en el mundo, para salir de ella sin saltos (de una caída, por ejemplo)
   congela() { const g = this.g, D = this.D, h = this.hielo = { q: new Float32Array(NC * 4), p: g.localToWorld(new THREE.Vector3(...this.R)) }; pasaQ(Q1, 0, g.quaternion); for (let b = 0; b < NC; b++) mulQ(h.q, b * 4, Q1, 0, D, b * 4); }
@@ -172,9 +172,20 @@ class Cuerpo extends THREE.Skeleton {
   /* lleva la muñeca o el tobillo (m) a X con peso w, girando lo justo desde como estaba: así conserva la torsión y el lado del codo de la grabación. fin: hasta qué hueso arrastra */
   alcanzaG(a, b, m, fin, X, w, ade) {
     const D = this.D, PO = this.PO, v = i => new THREE.Vector3(PO[i * 3], PO[i * 3 + 1], PO[i * 3 + 2]), A = v(a), B = v(b), M = v(m), L1 = A.distanceTo(B), L2 = B.distanceTo(M), t = M.clone().lerp(X, w), n = t.clone().sub(A), d = Math.max(Math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * PLIEGUE), Math.min((L1 + L2) * .998, n.length())); n.normalize();
-    const po = B.clone().sub(A); po.z += ade; po.addScaledVector(n, -po.dot(n)); if (po.lengthSq() < 1e-6) po.set(0, 0, ade ? 1 : -1).addScaledVector(n, -n.z * (ade ? 1 : -1)); po.normalize(); this.sano(po, n, A, ade); const x = (L1 * L1 - L2 * L2 + d * d) / (2 * d), y = Math.sqrt(Math.max(0, L1 * L1 - x * x)), E = A.clone().addScaledVector(n, x).addScaledVector(po, y), F = A.clone().addScaledVector(n, d);
+    const po = B.clone().sub(A); po.z += ade; po.addScaledVector(n, -po.dot(n)); if (po.lengthSq() < 1e-6) po.set(0, 0, ade ? 1 : -1).addScaledVector(n, -n.z * (ade ? 1 : -1)); po.normalize(); this.sano(po, n, A, ade);
+    const V = this.polos || (this.polos = {}), g = V[a] || (V[a] = { p: new THREE.Vector3(), T: -9 }), dt = T - g.T; if (dt < .2) { const k = Math.exp(-dt * 14); VS.copy(g.p).addScaledVector(n, -g.p.dot(n)); if (VS.lengthSq() > .04) { VS.normalize(); po.lerp(VS, k); po.addScaledVector(n, -po.dot(n)).normalize(); } } if (dt) { g.p.copy(po); g.T = T; }      // el codo no cambia de lado de golpe
+    const x = (L1 * L1 - L2 * L2 + d * d) / (2 * d), y = Math.sqrt(Math.max(0, L1 * L1 - x * x)), E = A.clone().addScaledVector(n, x).addScaledVector(po, y), F = A.clone().addScaledVector(n, d);
     const q = new THREE.Quaternion().setFromUnitVectors(B.clone().sub(A).normalize(), E.clone().sub(A).normalize()), r = M.sub(B).applyQuaternion(q).normalize(), q2 = new THREE.Quaternion().setFromUnitVectors(r, F.clone().sub(E).normalize()).multiply(q);
     pasaQ(Q0, 0, q); mulQ(D, a * 4, Q0, 0, D, a * 4); pasaQ(Q0, 0, q2); for (let i = b; i < fin; i++) mulQ(D, i * 4, Q0, 0, D, i * 4);
+  }
+  // la cabeza respecto al pecho: gira hasta 50 grados, asiente y se ladea lo que da un cuello
+  cuello() {
+    const D = this.D; invQ(Q0, 0, D, 12); mulQ(Q1, 0, Q0, 0, D, H_CAB * 4); EC.setFromQuaternion(QM.set(Q1[0], Q1[1], Q1[2], Q1[3]), 'YXZ'); const y = Math.max(-.87, Math.min(.87, EC.y)), x = Math.max(-.6, Math.min(.65, EC.x)), z = Math.max(-.2, Math.min(.2, EC.z));
+    if (y === EC.y && x === EC.x && z === EC.z) return; EC.set(x, y, z); pasaQ(Q0, 0, QM.setFromEuler(EC)); mulQ(D, H_CAB * 4, D, 12, Q0, 0); mezQ(D, 16, D, 12, D, H_CAB * 4, .5);
+  }
+  // ninguna mano va más deprisa que una mano: si el destino salta, llega un poco después
+  frenaMano(h, X, w) {
+    const R = this.rastro || (this.rastro = {}), q = R[h] || (R[h] = { p: new THREE.Vector3(), T: -9 }), i = (h + 2) * 3; VS.set(this.PO[i], this.PO[i + 1], this.PO[i + 2]).lerp(X, w); const dt = T - q.T, d = VS.distanceTo(q.p); if (dt > 0 && dt < .2 && d > dt * 7) VS.sub(q.p).multiplyScalar(dt * 7 / d).add(q.p); if (dt) { q.p.copy(VS); q.T = T; } X.copy(q.p);
   }
   /* hacia dónde puede apuntar la articulación: la rodilla, adelante; el codo, abajo, atrás y algo hacia fuera. Si la grabación la deja en otro lado, vuelve a lo humano */
   sano(po, n, A, ade) {
@@ -194,7 +205,7 @@ class Cuerpo extends THREE.Skeleton {
   lado() { return W[0] < .5 && /phone|picture|drink/.test(this.clip.n0) ? 1 : 0; }
   mano() { const h = this.u.hand, D = this.D, PO = this.PO, b = this.lado() ? 15 : 9; invQ(Q0, 0, this.c.C, b * 4); mulQ(Q1, 0, D, b * 4, Q0, 0); giraV(Q1, 0, 0, -.06, .012, VG3); QM.set(Q1[0], Q1[1], Q1[2], Q1[3]).multiply(h.quaternion); VM.set(PO[b * 3] + VG3[0], PO[b * 3 + 1] + VG3[1], PO[b * 3 + 2] + VG3[2]); h.matrixWorld.compose(VM, QM, h.scale).premultiply(this.g.matrixWorld); for (const x of h.children) x.updateMatrixWorld(true); }
 }
-const HUESOS_G = Array.from({ length: NH }, () => new THREE.Bone()), INV_G = HUESOS_G.map(() => new THREE.Matrix4()), Q0 = new Float64Array(4), Q1 = new Float64Array(4), QUNO = [0, 0, 0, 1], VG3 = [0, 0, 0], R2 = [0, 0, 0], W = [0, 0], QM = new THREE.Quaternion(), VM = new THREE.Vector3(), VS = new THREE.Vector3(), PLIEGUE = Math.cos(.62);      // codos y rodillas doblan hasta unos 145 grados, como los de verdad
+const HUESOS_G = Array.from({ length: NH }, () => new THREE.Bone()), INV_G = HUESOS_G.map(() => new THREE.Matrix4()), Q0 = new Float64Array(4), Q1 = new Float64Array(4), QUNO = [0, 0, 0, 1], VG3 = [0, 0, 0], R2 = [0, 0, 0], W = [0, 0], QM = new THREE.Quaternion(), VM = new THREE.Vector3(), VS = new THREE.Vector3(), EC = new THREE.Euler(), PLIEGUE = Math.cos(.62);      // codos y rodillas doblan hasta unos 145 grados, como los de verdad
 // articulaciones del mando, en giro respecto a la persona: torso, cuello, brazos, codos, piernas, rodillas y pies
 const ART_G = [['torso'], ['neck', 0], ['armL'], ['elbL', 2], ['armR'], ['elbR', 4], ['legL'], ['kneeL', 6], ['pieL', 7], ['legR'], ['kneeR', 9], ['pieR', 10]], PIERNA_G = [9, 10, 11, 11, 6, 7, 8, 8], MG = new Float32Array(ART_G.length * 4), DG = new Float32Array(ART_G.length * 4), ANG = new Float32Array(ART_G.length), REPARTO = { 1: .35, 2: .65, 3: 1, 4: 1, 5: 1, 6: 1, 12: 1 };
 function mandoG(u, o) { for (let i = 0; i < ART_G.length; i++) { const [k, p] = ART_G[i], j = u[k]; if (!j) { o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = 0; o[i * 4 + 3] = 1; continue; } pasaQ(Q1, 0, j.quaternion); if (p === undefined) for (let c = 0; c < 4; c++) o[i * 4 + c] = Q1[c]; else mulQ(o, i * 4, o, p * 4, Q1, 0); } }

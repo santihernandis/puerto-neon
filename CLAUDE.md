@@ -37,3 +37,6 @@ La persona dueña del proyecto comprueba el trabajo comparando el antes y el des
 - Articulaciones: ni codos ni rodillas doblan más de 170 grados ni hacia el lado contrario, y muñecas y tobillos se quedan en lo humano. La mano va a un objeto solo cuando el cuerpo ya está delante.
 
 Contenido nuevo (coches, armas, tiendas, misiones, vecinos): sigue `docs/ANADIR.md` y pasa `npm run probar -- fichas`.
+
+## Nivel de los interiores
+Todo interior nuevo tiene el nivel del Banco de España y de las tres casas: `docs/INTERIORES.md`. Los interiores de los comercios los hace Antigravity.

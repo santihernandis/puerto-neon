@@ -30,11 +30,12 @@ function escena(c, lado, yo, otro) {
     libreF: () => libre(enTorso(yo, F === 'R' ? .3 : -.3, 1.02, .13)), libreA: () => libre(enTorso(yo, F === 'R' ? -.3 : .3, 1.02, .13)),      // brazo suelto, con el cuerpo
     muneca: () => marca(yo.userData['elb' + F].localToWorld(V3(0, -.16, 0))), hombroYo: () => enTorso(yo, F === 'R' ? .14 : -.14, 1.5, .1),
   };
-  const donde = k => typeof k === 'string' ? SITIOS[k]() : k.isVector3 ? k : k.length === 2 ? suelo(k[0], k[1]) : punto(k[0], k[1], k[2]);
+  const DEL_OTRO = ['solapa', 'nuca', 'axila'], ultimo = {}, suelto = { on: false }, agarre = k => { if (!DEL_OTRO.includes(k)) return SITIOS[k](); if (!suelto.on) { const p = SITIOS[k](); ultimo[k] = yo.worldToLocal(p.clone()); return p; } return marca(yo.localToWorld((ultimo[k] || V3(0, 1.1, .3)).clone()), 0); };
+  const donde = k => typeof k === 'string' ? agarre(k) : k.isVector3 ? k : k.length === 2 ? suelo(k[0], k[1]) : punto(k[0], k[1], k[2]);
   // de coordenadas del mundo a las del coche, para arrancar desde la postura en la que esté cada uno
   const aCoche = v => { const q = v.clone().sub(c.mesh.position).applyQuaternion(c.mesh.quaternion.clone().invert()); return [q.x * lado, q.y, q.z]; };
   const frente = m => marca(m.userData.neck.localToWorld(V3(0, .15, .13)));
-  return { d, F, A, punto, donde, aCoche, frente };
+  return { d, F, A, punto, donde, aCoche, frente, suelto };
 }
 const cabeza = m => m.userData.neck.localToWorld(V3(0, .12, 0));
 /* aplica un guion a un cuerpo en el instante t. G: { cad, rum, inc, lad, gir, cue, mira, F, A (manos), pF, pA (pies) } */
@@ -61,9 +62,9 @@ function guionYo(E, i) {
     gir: [[0, 0], [.55, .3], [.86, 0], [1, -.22], [1.14, .36], [1.6, 0], [2.4, 0], [2.8, -.28], [3, 0]], lad: [[0, 0], [1.8, 0], [2.05, .1], [2.4, 0], [3.2, 0], [3.46, -.2], [3.66, -.06], [3.86, 0]],
     clip: [[0, 'try_door_outwards', .9, 3.4], [.62, 'idle_angry_01', 1, 1], [2.86, 'walk_neutral', .2, 1.3], [3.1, 'sit_down_chair_left', 1.7, 1.75], [3.95, 'sit_chair_idle_neutral_01', 2, 1]],
     tron: [[0, .3], [.5, .5], [.8, 1], [2.9, 1], [3.2, .8], [3.9, .75]],
-    mira: [[0, .4], [.4, 1], [2.75, 1], [2.95, .7], [3.15, 0]], cue: [[0, 0, 0], [3.2, 0, 0], [3.46, .16, 0], [3.8, 0, 0]],
+    mira: [[0, .4], [.4, .9], [1.7, .7], [2.1, .4], [2.8, .4], [3, .2], [3.15, 0]], cue: [[0, 0, 0], [3.2, 0, 0], [3.46, .16, 0], [3.8, 0, 0]],
     F: [[0, 0, i.mF], [.03, .22, 'asa'], [.5, .82, 'solapa'], [2.78, 2.98, 'libreF'], [3.04, 3.26, 'canto'], [3.62, 3.82, 'volanteF', .04], [3.86, 3.98, 'tirador'], [4.24, 4.32, 'volanteF']],
-    A: [[0, 0, i.mA], [.12, .42, [w + 1, 1, zb - .75]], [.64, .85, 'nuca', .1], [1.42, 1.66, 'axila', .08], [2.8, 3, 'libreA'], [3.2, 3.5, 'volanteA']],
+    A: [[0, 0, i.mA], [.12, .42, [w + 1, 1, zb - .75]], [.84, 1.08, 'axila', .03], [2.8, 3, 'libreA'], [3.2, 3.5, 'volanteA']],
     pF: [[0, 0, i.pF], [.02, .2, [w + .5, zb + .04], .07], [.6, .82, [w + .2, zb + .3 + q], .12], [1.98, 2.18, [w + .66, zb + .34], .08], [2.42, 2.62, [w + 1.24, zb - .3], .1], [2.94, 3.14, [w + .4, zb + .3], .12], [3.42, 3.74, 'pedalF', .2]],
     pA: [[0, 0, i.pA], [.26, .48, [w + 1.06, zb - .5], .08], [.76, .97, [w + .56, zb - .06 + q], .1], [1.76, 1.97, [w + 1.02, zb - .06], .08], [2.18, 2.4, [w + 1.42, zb + .04], .08], [2.66, 2.84, [w + 1.3, zb - .62], .1], [2.9, 3.08, [w + .9, zb], .08], [3.2, 3.5, 'pedalA', .28]],
   };
@@ -72,7 +73,7 @@ function guionOtro(E, i) {
   const { w, S, V, z0, cint, zb } = E.d; return {
     cad: [[0, ...S], [.55, S[0] - .05, S[1], S[2]], [1, ...S], [1.14, S[0], S[1], S[2] - .07], [1.3, S[0], S[1], S[2] - .05], [1.72, ...S], [1.98, w * .64, S[1] + .05, S[2]], [2.2, w + .1, S[1] + .12, S[2] + .03], [2.42, w + .56, .62, S[2] - .06], [2.62, w + .76, .66, S[2] - .5], [2.8, w + .82, .72, S[2] - 1.05]],
     rum: [[0, 0], [1.72, 0], [2.05, .7], [2.35, 1.5], [2.6, 2.3], [2.8, 2.9]],
-    inc: [[0, -.5], [.35, -.5], [.62, -.52], [.86, -.4], [1, -.5], [1.14, .74], [1.3, .64], [1.46, .7], [1.72, .34], [2, .34], [2.25, .85], [2.5, 1], [2.8, .92]],
+    inc: [[0, -.5], [.35, -.5], [.6, -.48], [.82, -.12], [1, .08], [1.14, .74], [1.3, .64], [1.46, .7], [1.72, .34], [2, .34], [2.25, .85], [2.5, 1], [2.8, .92]],
     lad: [[0, 0], [.3, 0], [.6, .26], [.86, .1], [1.14, 0], [1.72, -.15], [2, -.72], [2.25, -.5], [2.5, -.1], [2.8, 0]], gir: [[0, 0], [.25, 0], [.5, .5], [.86, .2], [1.1, 0], [1.72, .2], [2, .5], [2.4, .2], [2.8, 0]],
     clip: [[0, 'sit_chair_idle_neutral_01', 1, 1], [1.76, 'sit_stand_up_chair_left', .55, 1.5], [2.3, 'run_injured', .1, .9]], tron: [[0, .8], [1.7, 1], [2.1, .75], [2.8, .9]],
     mira: [[0, 0], [.25, 0], [.42, 1], [.84, .8], [.96, 0], [1.7, 0], [2, .5], [2.4, 0]], cue: [[0, 0, 0], [.86, 0, 0], [1, -.55, 0], [1.14, .62, .05], [1.24, .32, .1], [1.46, .5, .22], [1.72, .2, .3], [2, 0, .2], [2.4, .35, 0], [2.8, -.3, 0]],
@@ -83,27 +84,27 @@ function guionOtro(E, i) {
 }
 /* ---------- coche vacío ---------- */
 /* en segundos de verdad. Primero llega el cuerpo; solo entonces va la mano al tirador. Abre, se gira, mete la pierna de dentro, se sienta, recoge la otra y cierra */
-const VACIO = { puerta: .78, abierta: 1.24, dentro: 2.6, cierra: 3.0, fin: 3.6 };
-const HOJA_YO = [[.72, 0], [.84, .1], [1.24, .98], [1.8, .98], [2.3, .7], [3.0, .7], [3.34, 0]];      // la puerta: la abre, la sujeta mientras baja, se la trae y la cierra
+const VACIO = { puerta: .78, abierta: 1.1, dentro: 2.6, cierra: 3.0, fin: 3.6 };
+const HOJA_YO = [[.72, 0], [.8, .08], [1.08, 1], [1.5, .8], [1.9, .74], [3.0, .74], [3.34, 0]];      // la puerta: un tirón, sigue sola, rebota un poco en su tope y espera; al final se cierra de otro tirón
 function guionVacio(E, i) {
   const { w, zb, S } = E.d; return {
-    cad: [[0, ...i.cad], [.42, w + .36, .87, zb - .01], [.58, w + .31, .74, zb + .04], [.8, w + .32, .74, zb + .03], [.92, w + .4, .83, zb - .05], [1.1, w + .46, .88, zb + .02], [1.36, w + .34, .89, zb + .28], [1.6, w + .22, .86, zb + .34], [1.84, w + .02, .7, zb + .28], [2.06, S[0] + .2, S[1] + .08, S[2] + .06], [2.3, S[0] + .03, S[1] + .01, S[2] + .02], [2.6, ...S], [3.6, ...S]],
+    cad: [[0, ...i.cad], [.42, w + .36, .87, zb - .01], [.58, w + .31, .74, zb + .04], [.8, w + .32, .74, zb + .03], [.92, w + .48, .85, zb - .16], [1.12, w + .5, .88, zb - .1], [1.36, w + .34, .89, zb + .28], [1.6, w + .22, .86, zb + .34], [1.84, w + .02, .7, zb + .28], [2.06, S[0] + .2, S[1] + .08, S[2] + .06], [2.3, S[0] + .03, S[1] + .01, S[2] + .02], [2.6, ...S], [3.6, ...S]],
     rum: [[0, i.rum], [.46, -1.3], [1.1, -1.1], [1.36, -.6], [1.6, -.28], [1.84, -.12], [2.1, 0], [2.6, 0]],
-    inc: [[0, 0], [.4, .2], [.56, .4], [.8, .38], [.96, .22], [1.1, .06], [1.4, .1], [1.66, .26], [1.86, .4], [2.06, .3], [2.3, .02], [2.6, -.56], [2.8, -.5], [2.98, -.36], [3.3, -.56], [3.6, -.58]],
-    lad: [[0, 0], [1.6, 0], [1.84, -.24], [2.06, -.52], [2.28, -.5], [2.6, -.06], [2.8, -.16], [2.98, -.3], [3.3, 0], [3.6, 0]], gir: [[0, 0], [.7, .12], [1.1, .1], [1.4, 0], [2.7, 0], [2.98, .4], [3.34, .05], [3.6, 0]],
-    clip: [[0, 'walk_neutral', .2, 1], [.44, 'try_door_outwards', 1.3, 1], [1.3, 'sit_down_chair_left', 1.35, 1.35], [2.6, 'sit_chair_idle_neutral_01', 2, 1]], tron: [[0, .3], [.5, .5], [1.3, .5], [1.7, .85], [2.6, .9]],
+    inc: [[0, 0], [.4, .2], [.56, .4], [.78, .36], [.92, -.02], [1.1, .06], [1.4, .1], [1.66, .26], [1.86, .4], [2.06, .3], [2.3, .02], [2.6, -.56], [2.8, -.5], [2.98, -.36], [3.3, -.56], [3.6, -.58]],
+    lad: [[0, 0], [1.6, 0], [1.84, -.24], [2.06, -.52], [2.28, -.5], [2.6, -.06], [2.8, -.16], [2.98, -.3], [3.3, 0], [3.6, 0]], gir: [[0, 0], [.7, .16], [.92, -.24], [1.16, -.1], [1.4, 0], [2.7, 0], [2.98, .4], [3.34, .05], [3.6, 0]],
+    clip: [[0, 'walk_neutral', .2, 1], [.44, 'idle_neutral_02', 1, 1], [1.3, 'sit_down_chair_left', 1.35, 1.35], [2.6, 'sit_chair_idle_neutral_01', 2, 1]], tron: [[0, .3], [.5, .5], [1.3, .5], [1.7, .85], [2.6, .9]],
     mira: [[0, 0]], cue: [[0, 0, 0], [.4, .3, 0], [.9, .25, 0], [1.3, .1, 0], [1.75, .25, 0], [2.1, .3, 0], [2.6, .42, 0], [3.6, .44, 0]],
-    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [1.06, 1.26, 'canto'], [2.24, 2.5, 'libreF'], [2.6, 2.94, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
+    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [.94, 1.22, 'libreF'], [2.6, 2.94, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
     pF: [[0, 0, i.pF], [.04, .26, [w + .36, zb + .1], .08], [1.1, 1.32, [w + .26, zb + .38], .07], [2.2, 2.62, 'pedalF', .2]], pA: [[0, 0, i.pA], [.24, .46, [w + .46, zb - .2], .08], [1.24, 1.46, [w + .3, zb + .16], .06], [1.5, 1.9, 'pedalA', .2]],
   };
 }
 /* robar = abrir como arriba, el forcejeo y entrar como arriba. Tramos: el guion del forcejeo cuenta en su propio tiempo y aquí se pasa a segundos */
-const DESDE_F = .55, HASTA_F = 2.8, aSeg = t => t < DESDE_F ? t * 1.36 / DESDE_F : 1.36 + (t - DESDE_F) / .78, SALTO_F = aSeg(HASTA_F) - 1.2;
+const DESDE_F = .55, HASTA_F = 2.8, aSeg = t => t < DESDE_F ? t * 1.36 / DESDE_F : 1.36 + (t - DESDE_F) / .78, SALTO_F = aSeg(HASTA_F) - .85;
 const DOBLES = ['F', 'A', 'pF', 'pA'], enTiempo = (G, f) => Object.fromEntries(Object.entries(G).map(([k, L]) => [k, L.map(q => DOBLES.includes(k) ? [f(q[0]), f(q[1]), ...q.slice(2)] : k === 'clip' ? [f(q[0]), q[1], q[2], q[3] * .78] : [f(q[0]), ...q.slice(1)])]));
 function unidoRobo(E, i) {
   const V = guionVacio(E, i), L = enTiempo(guionYo(E, i), aSeg), a = aSeg(DESDE_F), b = aSeg(HASTA_F), G = {};
   for (const k of new Set([...Object.keys(V), ...Object.keys(L)])) G[k] = [...(V[k] || []).filter(q => q[0] < a - .2), ...(L[k] || []).filter(q => q[0] >= a - .13 && q[0] <= b + .01), ...(V[k] || []).filter(q => q[0] > 1.3).map(q => DOBLES.includes(k) ? [q[0] + SALTO_F, q[1] + SALTO_F, ...q.slice(2)] : [q[0] + SALTO_F, ...q.slice(1)])];
-  G.F = G.F.filter(q => q[2] !== 'canto'); G.F.push([b + .1, b + .34, 'canto']); G.F.sort((p, q) => p[0] - q[0]); G.pF.push([b + .04, b + .24, [E.d.w + .36, E.d.zb + .3], .1]); G.pF.sort((p, q) => p[0] - q[0]); return G;
+  const { w, zb } = E.d; G.pF.push([b + .02, b + .24, [w + .78, zb - .02], .08], [b + .42, b + .62, [w + .28, zb + .36], .08]); G.pA.push([b + .22, b + .44, [w + .5, zb + .1], .08]); for (const k of ['pF', 'pA']) G[k].sort((p, q) => p[0] - q[0]); for (const q of G.cad) if (q[0] > b - .01 && q[0] < b + .8) q[2] = Math.min(q[2], .85); return G;
 }
 const MARCAS_R = { ...Object.fromEntries(['grito', 'golpe', 'arrastre', 'tope', 'suelta'].map(k => [k, aSeg(MARCAS[k])])), puerta: VACIO.puerta, abierta: VACIO.abierta, dentro: VACIO.dentro + SALTO_F, cierra: VACIO.cierra + SALTO_F, fin: VACIO.fin + SALTO_F };
 /* ---------- bajar ---------- */
@@ -187,7 +188,7 @@ function representa(dt) {
   }
   const [l, , f] = actua(E, c, lado, P.mesh, a.yo, Math.min(t, M.fin), a.otro), p = E.punto(l, 0, f); P.x = p.x; P.z = p.z; P.a = P.mesh.rotation.y; P.speed = 0; if (a.tipo === 'monta' && t > .9 && (c.t.air || c.t.big)) P.mesh.visible = false;      // ya dentro del casco
   if (P.gun) P.gun.visible = false; P.manosLibres = true; updateHead(P.mesh, 1, a.otro ? 'enfado' : 'neutro', null, dt);
-  for (const m of ['grito', 'golpe', 'suelta']) alPasar(m, () => { if (a.avisos[m]) a.avisos[m](); if (m === 'suelta') a.otro = null; });
+  for (const m of ['grito', 'golpe', 'suelta']) alPasar(m, () => { if (a.avisos[m]) a.avisos[m](); if (m === 'suelta') { a.otro = null; E.suelto.on = true; } });
   if (t >= M.fin) { acabaActo(); return false; } return true;
 }
 function acabaActo() { if (!ACTO.on) return; ACTO.on = false; ACTO.otro = ACTO.el = null; sueltaPose(P.mesh); P.manosLibres = false; if (P.gun) P.gun.visible = true; }
