@@ -103,8 +103,9 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Voces grabadas.** 342 frases y 24 voces inventadas para historia, calle, radio y metro, con labios a la par.
 - [x] **Vigilante del banco.** Desde la ronda del combate, el que sube del sótano a veces se queda cubierto a unos 16 m en vez de acercarse; la prueba «banco» falla más o menos la mitad de las veces.
 
-## Banco de España por dentro (en pausa, rama `banco-espana`)
+## Banco de España por dentro 
 - [x] Cimientos: plano de 33 salas (`src/contenido/banco.js`), una zona por archivo en `src/juego/banco/`, juego de piezas (`kit.js`) y dibujo solo de las salas que se ven. Se llega andando a 32 salas; la obra está vacía, sin muebles.
-- [ ] Repartir entre agentes, a petición de la persona dueña: patio, oficinas, privados, sótano, cámara del oro y sigilo (agacharse, silenciador, chalecos, patrullas, cámaras que avisan).
-- [ ] Dibujar el plano en `docs/BANCO.md`, cambiar el nombre a «Banco de España» (textos y voces), adaptar las misiones 9 y 10 y la prueba `banco`, que siguen con las medidas antiguas. No publicar antes.
+- [x] Salas amuebladas, sigilo, cámara del oro y taladro, misiones 18 y 19.
+- [x] Plano en `docs/BANCO.md`, nombre nuevo, misiones 9 y 10 y prueba `banco`.
+- [ ] Exterior del banco: lo verá la persona dueña más adelante.
 - Herramientas: `herramientas/banco/foto.js` (fotos) y `rutas.js` (se llega a todas las salas).
