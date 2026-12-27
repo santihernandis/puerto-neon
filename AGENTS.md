@@ -3,16 +3,16 @@
 Este repositorio se desarrolla en paralelo entre **Claude Code** y **Antigravity**.
 
 ## Quién manda
-**Claude Code dirige.** La persona dueña le da las tareas a Claude Code, que las divide, decide quién hace cada una, revisa el resultado y lo integra. Antigravity hace las que tiene en «Tareas asignadas» de `COORDINATION.md`, por orden, y no empieza otras por su cuenta. Si una tarea no está clara o cree que hay una forma mejor, lo escribe en «Mensajes entre agentes» y sigue con la siguiente. Una instrucción directa de la persona dueña va siempre por delante.
+**La persona dueña es la jefa de Claude Code, y Claude Code dirige a Antigravity.** La persona dueña le da las tareas a Claude Code, que las divide, decide quién hace cada una y revisa el resultado. **Ninguna rama se integra sin que la persona dueña la haya visto y aprobado**: Claude Code la revisa, se la enseña (vídeo o página de revisión, con lo que falla) y espera su visto bueno. Antigravity hace las que tiene en «Tareas asignadas» de `COORDINATION.md`, por orden, y no empieza otras por su cuenta. Si una tarea no está clara o cree que hay una forma mejor, lo escribe en «Mensajes entre agentes» y sigue con la siguiente. Una instrucción directa de la persona dueña va siempre por delante.
 
 ## Flujo de trabajo y ramas
-- **Claude Code** controla `main`: revisa las ramas `agy/...` y se encarga de hacer merge a `main`.
+- **Claude Code** controla `main`: revisa las ramas `agy/...` y hace el merge solo cuando la persona dueña lo aprueba.
 - **Antigravity** trabaja **siempre** en su propia rama (`agy/<tema>`), nunca directamente sobre `main`.
 
 ## Regla de oro de coordinación (`COORDINATION.md`)
 1. **Antes de editar nada:** lee `COORDINATION.md` para comprobar qué módulos o archivos están en `IN_PROGRESS` por el otro agente. No toques archivos en los que esté trabajando el otro agente.
 2. **Al empezar un módulo:** añade o actualiza tu fila en `COORDINATION.md` marcando el estado como `IN_PROGRESS`, indicando los archivos afectados y tu rama.
-3. **Al terminar un módulo:** actualiza tu fila en `COORDINATION.md` a `READY_FOR_MERGE` (y cuando Claude Code haga el merge a `main`, se marca como `DONE`).
+3. **Al terminar un módulo:** actualiza tu fila en `COORDINATION.md` a `READY_FOR_MERGE` (Claude Code la pasa a `WAITING_APPROVAL` cuando la ha revisado y se la ha enseñado a la persona dueña, y a `DONE` cuando está aprobada e integrada).
 4. **Mensajes:** lo que tengas que decirle al otro agente va en «Mensajes entre agentes» de `COORDINATION.md`. No se le pide a la persona dueña que lo transmita.
 5. **Ramas:** el código del juego sale de `reestructura` y vuelve a ella; a `main` solo van la beta y los documentos de coordinación.
 
