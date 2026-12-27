@@ -2,21 +2,19 @@
    Diseños propios. Todo se escribe en coordenadas del plano; las piezas, en metros del mundo (k = PZK). */
 import { ESC, alPlano, enX, enZ } from '../nucleo/plano.js';
 import { escucha } from '../nucleo/eventos.js';
-import { scene } from '../motor/escena.js';
-import { alturaDe } from '../motor/relieve.js';
 import { Batch, M, gfx, lin, std, waterNormal } from '../motor/gfx.js';
 import { lampSpots } from '../motor/luces.js';
 import { matSuelo } from '../motor/pavimentos.js';
 import { corta } from './calzada.js';
 import { addSolid, city } from './world.js';
-import { en } from './jardin.js';
+import { chorros, en } from './jardin.js';
 import { lotes, ponObra } from './sol.js';
 const PZK = 1 / ESC, PZ_EJE = { x: -6, z: -8 };
 const PZ_FUENTES = [[PZ_EJE.x - 15, PZ_EJE.z], [PZ_EJE.x + 15, PZ_EJE.z]], PZ_METRO = [22, -13];
 const PZ_FAROLAS = [[-31, 4], [-13, 4], [2, 4], [31, 6], [-31, -21], [-13, -21], [2, -21], [17, -21]];
 const PZ_BANCOS = [[-22, -20, 0], [-4, -20, 0], [10, -20, 0], [-6, 3.5, 0], [-31, -15, Math.PI / 2], [33, -9, Math.PI / 2]];
 const PZ_SUELO = [[-38, 13.4], [-40, -4], [-36, -22], [-8, -27.5], [12, -27], [30, -21], [39, -7], [36, 10], [20, 13.4]];
-const PZ_GOTAS = { m: null, base: [] };
+const PZ_GOTAS = { m: [] };
 // ¿está este punto del mundo dentro de la plaza? (ahí no se ponen las farolas de calle)
 const pzDentro = (x, z) => { const [a, b] = alPlano(x, z); return a > -40 && a < 38 && b > -26 && b < 14; };
 
@@ -59,31 +57,15 @@ function pzFuentes(B, agua) {
     anillo([[R - .6, .46], [R - .6, .1]], '#8f8981');
     { const g = new THREE.CircleGeometry(R - .58, n); g.rotateX(-Math.PI / 2); g.translate(0, .34, 0); agua.add(g, '#ffffff', f.m); }
     f.torno(0, 0, 0, [[.55, 0], [.5, .5], [.3, .58], [.12, .6]], '#b4ada3', 12);
-    // surtidores: uno alto en el centro y una corona inclinada hacia dentro
-    PZ_GOTAS.base.push([x, z, 0, 0, 3.1, 0]); const c = gfx.low ? 6 : 10;
-    for (let i = 0; i < c; i++) { const a = i / c * 6.2832; PZ_GOTAS.base.push([x, z, Math.cos(a) * 2.7, Math.sin(a) * 2.7, 1.5, i + 1]); }
+    // surtidores: uno alto en el centro y una corona de arcos hacia dentro
+    const L = [[[0, .6, 0], [0, 6.6, 0], 1.38, 90, .45]], c = gfx.low ? 6 : 12; for (let i = 0; i < c; i++) { const a = i / c * 6.2832, u = Math.cos(a), v = Math.sin(a); L.push([[u * 3.3, .4, v * 3.3], [-u * 1.7, 4.3, -v * 1.7], .88, 30, .16]); }
+    PZ_GOTAS.m.push(chorros(city, x, z, L, 6));
     addSolid(x - R * .72 * PZK, x + R * .72 * PZK, z - R * .72 * PZK, z + R * .72 * PZK, 1.1);
     for (const [u, v] of [[R * .86, 0], [-R * .86, 0], [0, R * .86], [0, -R * .86]]) addSolid(x + (u - .9) * PZK, x + (u + .9) * PZK, z + (v - .9) * PZK, z + (v + .9) * PZK, .8);
     lampSpots.push([x, z]);
   }
 }
-function pzSurtidores() {
-  const g = new THREE.CylinderGeometry(.045, .13, 1, 6, 1, true); g.translate(0, .5, 0);
-  const m = PZ_GOTAS.m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xcfe6ee, transparent: true, opacity: .75, depthWrite: false }), PZ_GOTAS.base.length);
-  m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.fijo = true; scene.add(m); pzAgua(0);
-}
-function pzAgua(t) {
-  const m = PZ_GOTAS.m, M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
-  PZ_GOTAS.base.forEach(([x, z, u, v, alto, i], k) => {
-    const X = enX(x) + u, Z = enZ(z) + v, h = alto * (.86 + .1 * Math.sin(t * 5.3 + i * 1.7) + .06 * Math.sin(t * 11 + i * 4.1)), inc = i ? .32 : 0, r = Math.hypot(u, v) || 1;
-    q.setFromEuler(e.set(-v / r * inc, 0, u / r * inc)); m.setMatrixAt(k, M4.compose(p.set(X, alturaDe(X, Z) + .34, Z), q, s.set(i ? 1 : 1.7, h, i ? 1 : 1.7)));
-  });
-  m.instanceMatrix.needsUpdate = true;
-}
-escucha('luces', (cam, t, dentro) => {
-  const m = PZ_GOTAS.m; if (!m) return; const d = Math.hypot(cam.position.x - enX(PZ_EJE.x), cam.position.z - enZ(PZ_EJE.z));
-  if (!(m.visible = !dentro && d < (gfx.low ? 80 : 160))) return; m.material.color.setHex(0xcfe6ee).multiplyScalar(1 - gfx.night * .45); pzAgua(performance.now() / 1000);
-});
+escucha('luces', cam => { if (!PZ_GOTAS.m.length) return; const v = Math.hypot(cam.position.x - enX(PZ_EJE.x), cam.position.z - enZ(PZ_EJE.z)) < (gfx.low ? 60 : 130); for (const m of PZ_GOTAS.m) m.visible = v; });
 
 /* ---------- acceso al metro: bóveda de costillas de acero y vidrio sobre la boca ---------- */
 function pzMetro(B, vidrio) {
@@ -134,12 +116,12 @@ function pzMobiliario(B) {
 }
 
 function construyePlaza() {
-  const B = lotes(), agua = new Batch(), vidrio = new Batch(); PZ_GOTAS.base.length = 0;
+  const B = lotes(), agua = new Batch(), vidrio = new Batch(); PZ_GOTAS.m.length = 0;
   pzSuelo(); pzFuentes(B, agua); pzMetro(B, vidrio); pzMobiliario(B); ponObra(B, true);
   const liso = gfx.flat, mAgua = liso ? new THREE.MeshLambertMaterial({ color: lin('#4c8f9c') }) : M(std({ color: lin('#4f98a8'), roughness: .1, metalness: .2, normalMap: waterNormal, normalScale: new THREE.Vector2(.5, .5) }, 1.1));
   const mVidrio = liso ? new THREE.MeshLambertMaterial({ color: lin('#9fc4d4') }) : M(std({ color: lin('#a9cbd9'), roughness: .06, metalness: .4 }, 1.3));
   Object.assign(mVidrio, { transparent: true, opacity: .24, depthWrite: false, side: THREE.DoubleSide });
-  city.add(agua.mesh(mAgua, false), vidrio.mesh(mVidrio, false)); pzSurtidores();
+  city.add(agua.mesh(mAgua, false), vidrio.mesh(mVidrio, false));
 }
 
 export { construyePlaza, pzDentro };

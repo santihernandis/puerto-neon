@@ -9,7 +9,7 @@ const CASOS = [
   { id: 'conducir', t: 'Conducción: tráfico sin choques ni apariciones, reacciones al golpe, puertas, forcejeo, caída, motos, faros y batería', a: ['conducir'], pide: [t => n(/^OK /gm, t) === 59], veta: [/^MAL/m] },
   { id: 'foco', t: 'Foco del helicóptero: sigue con retraso, alumbra, hace sombra, lo cortan los edificios y de día se apaga', a: ['foco_heli'], pide: [t => n(/^OK /gm, t) === 13], veta: [/^FALLA/m] },
   { id: 'mapa', t: 'Mapa: isla entera, símbolos con nombre, lista, zoom, GPS y botones dentro de la pantalla', a: ['mapa'], pide: [t => n(/^OK /gm, t) === 22], veta: [/^MAL/m, /^FALLA/m] },
-  { id: 'casas', t: 'Las tres casas: compra, vistas de la calle, todo lo que se puede hacer y el salto desde el ático', a: ['casas'], pide: [t => n(/^OK /gm, t) === 32], veta: [/^MAL/m, /^FALLA/m] },
+  { id: 'casas', t: 'Las tres casas: compra, vistas de la calle, todo lo que se puede hacer y el salto desde el ático', a: ['casas'], pide: [t => n(/^OK /gm, t) === 33], veta: [/^MAL/m, /^FALLA/m] },
   { id: 'fichas', t: 'Fichas de contenido completas y piezas nuevas que aparecen solas', a: ['fichas'], pide: [t => n(/^OK /gm, t) === 12], veta: [/^MAL/m] },
   { id: 'publicado', t: 'Tal como se publica: portada, enlaces directos y móviles antiguos', a: ['publicado'], pide: [t => n(/^OK /gm, t) === 5], veta: [/^MAL/m] },
   { id: 'retiro', t: 'El Retiro: estanque, barcas, jardines, palacio de cristal, laguna, animales, mobiliario, gente, ocio y ambiente', a: ['retiro'], pide: [t => n(/^OK /gm, t) === 46], veta: [/^MAL/m] },

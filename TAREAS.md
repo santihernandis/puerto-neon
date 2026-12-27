@@ -113,3 +113,6 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Tres casas** (`docs/CASAS.md`): cuarto de la Ronda, segundo en La Latina (800.000 €) y ático de Sol (6 millones). Se amuebla con `pieza()` en `src/juego/casas/`; fotos con `herramientas/casas/foto.js`; prueba `casas`.
 - [x] **Mapa.** Isla entera, símbolos con nombre, lista que hace de leyenda, zoom y GPS (`src/interfaz/mapa.js`; símbolos en `src/contenido/plano.js`; prueba `mapa`).
 - [x] **Pruebas más cómodas.** «Añadir 100.000 €» en el navegador y el menú de pruebas; «Ir ya» en el mapa.
+- [x] **Ático de Sol.** Solo se dibuja lo que se ve (`miraHuecos` en `src/juego/casas/vista.js`), barandilla que se trepa y volumen exterior donde aterrizar (`atico_fuera.js`).
+- [x] **Puerta del Sol peatonal** (`src/mundo/sol_plaza.js`): el tráfico pasa por Sevilla e Hileras.
+- [ ] Recortes del ático por decidir: preparar materiales al entrar, juntar objetos pequeños, ciudad lejana simplificada, menos resolución.

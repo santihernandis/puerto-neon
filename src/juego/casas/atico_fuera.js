@@ -10,13 +10,13 @@ import { solids } from '../../motor/colisiones.js';
 import { enter } from '../acciones.js';
 import { fundido } from './usos.js';
 import { AS_C, asLamina } from './atico_social_muebles.js';
-// en metros de la azotea: u hacia la plaza, v a lo ancho. FR: frente acristalado; el resto hasta el borde es terraza
+// en metros de la azotea: u hacia la plaza, v a lo ancho. FR: frente acristalado, a 4,5 m del borde; el resto hasta el borde es terraza
 const FUERA = { s: null, mallas: [], FR: 4.7, aviso: 0 };
 function aAzotea(x, z) { const r = FUERA.s.r, dx = x - r.cx, dz = z - r.cz; return [dx * r.c + dz * r.s, dx * r.s - dz * r.c]; }
 function deAzotea(u, v) { const r = FUERA.s.r; return [r.cx + u * r.c + v * r.s, r.cz + u * r.s - v * r.c]; }
 escucha('relieve', () => {
   const [bx_, bz] = CASAS.casa3.azotea, s = FUERA.s = solids.find(q => q.r && q.big && q.h > 12 && Math.hypot(q.r.cx - bx_, q.r.cz - bz) < 3); if (!s) return;
-  const U = s.r.hw, V = s.r.hd, y = s.casa + s.h + .22, F = FUERA.FR, W = V - .55, H = 3.7, m = new THREE.Matrix4().set(s.r.s, 0, s.r.c, s.r.cx, 0, 1, 0, y, -s.r.c, 0, s.r.s, s.r.cz, 0, 0, 0, 1);      // x = v, z = u
+  const U = s.r.hw, V = s.r.hd, y = s.casa + s.h + .22, F = FUERA.FR = U - 4.5, W = V - .55, H = 3.7, m = new THREE.Matrix4().set(s.r.s, 0, s.r.c, s.r.cx, 0, 1, 0, y, -s.r.c, 0, s.r.s, s.r.cz, 0, 0, 0, 1);      // x = v, z = u
   const b = new Batch(), l = new Batch(), h = new Batch(), prof = U + F - .6, zc = F - prof / 2;
   // muros de piedra, losa del techo con vuelo y suelo de madera
   b.box(0, H / 2, zc - .15, W * 2, H, prof - .3, '#77767a').box(0, H + .16, zc + .5, W * 2 + .7, .34, prof + 1.3, '#d9d3c6').box(0, H + .36, zc, W * 2 - .6, .1, prof - .4, '#8f8a80').box(0, .02, (F + U) / 2, W * 2 + .9, .05, U - F - .1, '#8a6548');

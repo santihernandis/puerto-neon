@@ -38,7 +38,7 @@ function techoDe(s, x, z) {
   if (t.t === 'aguas') return .2 + m * .42 * clamp(Math.min((b - Math.abs(v)) / b, (a - Math.abs(u)) / m), 0, 1);
   if (t.t === 'mansarda') return .2 + 3 * clamp(e / 1.3, 0, 1);
   if (t.cup && Math.hypot(u - t.cup[0], v - t.cup[1]) < t.cup[2] + .2) return MURO + Math.sqrt(Math.max(0, (t.cup[2] + .2) ** 2 - (u - t.cup[0]) ** 2 - (v - t.cup[1]) ** 2));
-  return Math.abs(u - a * .3) < 1.7 * k && Math.abs(v + b * .2) < 1.6 * k ? MURO : ((t.lo || 0) + (e < .2 * k ? 1.05 : .2)) * k;
+  return !t.limpia && Math.abs(u - a * .3) < 1.7 * k && Math.abs(v + b * .2) < 1.6 * k ? MURO : ((t.lo || 0) + (e < .2 * k ? 1.05 : .2)) * k;
 }
 // lo que se puede pisar: edificios y cosas bajas
 const aguanta = s => s.h !== undefined && (s.losa || (s.big ? s.h > 2 : s.h - (s.b || 0) < 1.7 || (s.x1 - s.x0) * (s.z1 - s.z0) > 5));
