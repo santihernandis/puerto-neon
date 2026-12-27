@@ -20,7 +20,7 @@ import { solids } from '../motor/colisiones.js';
 import { removeCar } from '../vehiculos/vehiculos.js';
 import { enPantalla } from '../personajes/peatones.js';
 import { guns } from '../juego/combate.js';
-import { nearestCar } from '../juego/jugador.js';
+import { alternaAgachado, nearestCar } from '../juego/jugador.js';
 import { subeA } from '../juego/subir.js';
 import { context } from '../juego/acciones.js';
 import { MISSIONS, START, failMission, startMission, target } from '../juego/encargos.js';
@@ -70,7 +70,7 @@ function openMenu() {
     { t: NET.on ? '🌐 Online: sala ' + NET.code : '🌐 Jugar online', f: () => openOnline() },
     { t: '🗺️ Mapa y GPS', f: () => { $('panel').classList.remove('on'); openMap(); } },
     { t: '🃏 Trucos', f: openCheats },
-    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar. La cámara se coloca sola detrás de ti; si la mueves con el dedo, manda el dedo. CORRER: mantén pulsado, o da un toque para dejarlo puesto.\nCon la gente: acércate y elige HABLAR, PROVOCAR o ATRACAR; cada cual reacciona según su carácter.\nTeclado: Enter sube y baja de los vehículos, Mayús corre, 1-2-3 hablan, provocan y atracan, R cambia de emisora. PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Hay uno en las Cuatro Torres y otro en el aeródromo.\nHABLAR: acércate a cualquiera. Los vecinos con ! tienen su propia historia. El metro (puntos azules) te lleva por la ciudad.\nVera te acompaña desde la segunda misión: 👥 cambia de personaje.\nAviones: ACELERA y, con velocidad, joystick arriba para despegar; izquierda y derecha para virar. En el aire, el botón rosa salta en paracaídas.\nTanque, caza y helicóptero militar: botón FUEGO. Desde un coche también puedes disparar.\nBase militar al este, aeródromo con rampas al oeste, isla al sur. Compra negocios (discos verdes) para ganar dinero.\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nAtracos: entra en cualquier negocio con un arma en la mano, acércate al mostrador y pulsa ATRACAR. Quédate cerca hasta vaciar la caja.\nPolicía: si te paras, bajan del coche e intentan sacarte del tuyo. ¡Acelera!\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 gatos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J (gas o disparar), K (freno), espacio, L y E.', [back()]) },
+    { t: '❓ Cómo se juega', f: () => openPanel('Cómo se juega', 'A pie: joystick para andar. La cámara se coloca sola detrás de ti; si la mueves con el dedo, manda el dedo. CORRER: mantén pulsado, o da un toque para dejarlo puesto. AGACHAR (tecla X): vas sin hacer ruido y te tapa cualquier mueble bajo; corriendo o saltando te levantas.\nCon la gente: acércate y elige HABLAR, PROVOCAR o ATRACAR; cada cual reacciona según su carácter.\nTeclado: Enter sube y baja de los vehículos, Mayús corre, 1-2-3 hablan, provocan y atracan, R cambia de emisora. PEGAR / DISPARAR, SALTAR y ARMA.\nEn coche o moto: joystick para girar, GAS, FRENO (marcha atrás), DERRAPE y CLAXON.\nHelicóptero: SUBIR, BAJAR y joystick. Hay uno en las Cuatro Torres y otro en el aeródromo.\nHABLAR: acércate a cualquiera. Los vecinos con ! tienen su propia historia. El metro (puntos azules) te lleva por la ciudad.\nVera te acompaña desde la segunda misión: 👥 cambia de personaje.\nAviones: ACELERA y, con velocidad, joystick arriba para despegar; izquierda y derecha para virar. En el aire, el botón rosa salta en paracaídas.\nTanque, caza y helicóptero militar: botón FUEGO. Desde un coche también puedes disparar.\nBase militar al este, aeródromo con rampas al oeste, isla al sur. Compra negocios (discos verdes) para ganar dinero.\nLancha: al final del muelle de la playa.\nEl botón rosa sirve para subir, robar, entrar y comprar.\nAtracos: entra en cualquier negocio con un arma en la mano, acércate al mostrador y pulsa ATRACAR. Quédate cerca hasta vaciar la caja.\nPolicía: si te paras, bajan del coche e intentan sacarte del tuyo. ¡Acelera!\nUn taxi permite trabajar de taxista. En los locales, acércate al mostrador.\nArmas: ARMA cambia entre las que llevas; hay más en la armería (A) y tiradas por la calle (puntos azules del mapa).\nBusca los 10 gatos de cristal rosas.\nPara perder a la policía: escóndete, paga, duerme o ve al taller.\nTeclado: WASD, J (gas o disparar), K (freno), espacio, L y E.', [back()]) },
     { t: '📻 Emisora: ' + Radio.name, f: () => { Snd.nextStation(); openMenu(); } }, { t: Radio.voices ? '🎙️ Voces: sí' : '🎙️ Voces: no', f: () => { Radio.toggleVoices(); openMenu(); } },
     { t: `🔦 Deslumbramiento: ${LZ.suave ? 'suave' : 'realista'}`, f: () => { LZ.suave = !LZ.suave; try { localStorage.setItem('neonCiega', LZ.suave ? '0' : '1'); } catch (e) { /* sin almacenamiento */ } openMenu(); } },
     { t: `🎥 Cámara al caminar: ${SIGUE.libre ? 'libre' : 'te sigue sola'}`, f: () => { cambiaSigue(); openMenu(); } },
@@ -193,6 +193,7 @@ for (const [id, k] of [['bA', 'a'], ['bB', 'b'], ['bC', 'c'], ['bD', 'd'], ['bE'
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { input[k] = false; b.classList.remove('on'); });
 }
 let ctx = null;
+$('bAg').addEventListener('pointerdown', e => { e.preventDefault(); if (!paused) alternaAgachado(); });
 $('bUse').addEventListener('pointerdown', e => { e.preventDefault(); if (ctx && !paused) ctx.run(); });
 $('bUse2').addEventListener('pointerdown', e => { e.preventDefault(); if (ctx && ctx.also && !paused) ctx.also.run(); });
 $('mini').addEventListener('pointerdown', openMap);
@@ -215,7 +216,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyE' && !e.repeat) { if (ctx) ctx.run(); }
   else if (/^Digit[123]$/.test(e.code) && ctx && ctx.ped) [hablar, provocar, atracar][e.code[5] - 1](ctx.ped);
   else if (e.code === 'KeyR' && Radio.on) Snd.nextStation();
-  else if (e.code === 'KeyM') openMap(); else if (e.code === 'KeyC') swapHero();
+  else if (e.code === 'KeyM') openMap(); else if (e.code === 'KeyC') swapHero(); else if (e.code === 'KeyX' && !e.repeat) alternaAgachado();      // la C ya cambia de personaje
   else if (/^(Key[WASD]|Arrow)/.test(e.code)) { keys[e.code] = true; keyAxes(); e.preventDefault(); }
 });
 addEventListener('keyup', e => {
@@ -244,13 +245,14 @@ function updateHud(dt) {
     const melee = WEAPONS[S.weapon].melee;
     if (robbable()) padLabel('bA', '💰', 'ATRACAR');
     else padLabel('bA', S.weapon === 'punos' ? '👊' : melee ? '🏏' : S.weapon === 'cohete' ? '🚀' : S.weapon === 'granada' ? '💣' : '🔫', melee ? 'PEGAR' : 'DISPARAR');
-    padLabel('bB', '🏃', P.run ? 'CORRIENDO' : 'CORRER'); $('bB').classList.toggle('on', !!P.run); padLabel('bC', '⤴', 'SALTAR'); padLabel('bD', '🔁', 'ARMA');
+    padLabel('bB', '🏃', P.run ? 'CORRIENDO' : 'CORRER'); $('bB').classList.toggle('on', !!P.run); padLabel('bC', '⤴', 'SALTAR'); padLabel('bD', '🔁', 'ARMA'); padLabel('bAg', P.agachado ? '⤒' : '⤓', P.agachado ? 'DE PIE' : 'AGACHAR'); $('bAg').classList.toggle('on', !!P.agachado);
   } else if (c.t.plane) { padLabel('bA', '▲', 'ACELERAR'); padLabel('bB', '▼', 'FRENAR'); padLabel('bC', '📻', 'RADIO'); padLabel('bD', '–', ''); }
   else if (c.t.heli) { padLabel('bA', '▲', 'SUBIR'); padLabel('bB', '▼', 'BAJAR'); padLabel('bC', '📻', 'RADIO'); padLabel('bD', '–', ''); }
   else { padLabel('bA', '▲', 'GAS'); padLabel('bB', '▼', 'FRENO'); const rd = c.type === 'lancha' || c.t.big; padLabel('bC', rd ? '📻' : '⟲', rd ? 'RADIO' : 'DERRAPE'); padLabel('bD', '📢', 'CLAXON'); }
   const fire = c ? canFire(c) : S.weapon === 'franco' && !P.inside, fd = fire ? '' : 'none'; if ($('bE').style.display !== fd) $('bE').style.display = fd;
   if (fire) padLabel('bE', c ? '💥' : '🎯', c ? 'FUEGO' : 'MIRA'); const cr = P.zoom ? 'block' : 'none'; if ($('cross').style.display !== cr) $('cross').style.display = cr;
   const hd = c && isAir(c) ? 'none' : ''; if ($('bD').style.display !== hd) $('bD').style.display = hd;
+  const ag = c ? 'none' : ''; if ($('bAg').style.display !== ag) $('bAg').style.display = ag;
   set('money', 'textContent', S.money + ' €');
   set('stars', 'textContent', wanted ? '★'.repeat(wanted) + '☆'.repeat(5 - wanted) : '');
   set('stars', 'className', wanted && hidden > 1 ? 'blink' : '');

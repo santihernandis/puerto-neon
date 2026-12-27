@@ -16,7 +16,7 @@ import { Snd } from '../motor/audio.js';
 import { collide, pisaTejado, pisoDe, soporte } from '../motor/colisiones.js';
 import { poseRider } from '../vehiculos/vehiculos.js';
 import { driveCar } from '../vehiculos/conduccion.js';
-import { agacha, remata, sacude, tambaleo } from '../personajes/cuerpo.js';
+import { agacha, agazapa, hundeC, remata, sacude, tambaleo } from '../personajes/cuerpo.js';
 import { PED_COLORS, makeNPC } from '../personajes/peatones.js';
 import { intentaTrepar, trepa } from '../personajes/trepar.js';
 import { clearWanted, makeCop } from './policia.js';
@@ -31,15 +31,16 @@ import { robbable, startRob } from './robos.js';
 import { chute, vuela } from './paracaidas.js';
 import { updateHead } from '../personajes/rostro.js';
 import { act, dice, genio, huir, updatePlayerPose } from '../personajes/gestos.js';
+import { ponChaleco, quitaChaleco } from './banco/sigilo_equipo.js';
 const VERA_LOOK = { id: 'vera' };
 function heroMesh(h) { const o = OUTFITS[S.outfit]; return h ? makePerson('#3f5a43', '#2b2b33', '#d9c08a', VERA_LOOK) : makePerson(o.shirt, o.pants, '#2b1b12'); }
 function dressPlayer() {
   if (P.mesh) scene.remove(P.mesh);
-  P.mesh = heroMesh(S.hero); scene.add(P.mesh);
+  P.mesh = heroMesh(S.hero); scene.add(P.mesh); if (S.chaleco && S.armor > 0) ponChaleco(P.mesh, 'negro');
 }
 escucha('herida', function hurt(n, imp) {
   if (P.dead || P.invul > 0) return;
-  if (S.armor > 0) { const a = Math.min(S.armor, n * .8); S.armor -= a; n -= a; }
+  if (S.armor > 0) { const a = Math.min(S.armor, n * .8); S.armor -= a; n -= a; if (S.armor < 1 && S.chaleco) { S.chaleco = false; quitaChaleco(P.mesh); } }
   S.hp -= n; P.lastHurt = T; flashRed(); if (imp && !P.car && P.mesh) sacude(P.mesh, imp);
   if (S.hp <= 0) die('HAS CAÍDO', 'hospital', Math.min(S.money, 100), imp);
 });
@@ -47,7 +48,7 @@ function die(title, where, cost, imp) {
   if (P.dead) return;
   const arrest = where === 'poli';
   if (P.car) exitCar(true);
-  P.arrest = arrest; P.dead = arrest ? 3 : 2.3; P.stun = 0; S.hp = 0; Snd.fail(); toast(`${title}\n-${cost} €`, 4);
+  P.arrest = arrest; P.dead = arrest ? 3 : 2.3; P.stun = 0; S.hp = 0; P.agachado = false; P.agK = 0; agazapa(P.mesh, 0, 0); Snd.fail(); toast(`${title}\n-${cost} €`, 4);
   if (!arrest) { P.mesh.visible = true; P.rag = startRag(P.mesh, imp || { x: rand(-1.5, 1.5), y: .4, z: rand(-1.5, 1.5), kind: 'shot' }, { player: true, room: P.inside, y: P.inside ? 0 : P.suelo || 0, vx: Math.sin(P.a) * P.speed * .7, vz: Math.cos(P.a) * P.speed * .7 }); }
   if (mission) failMission('');
   cambia.taxi(null);
@@ -110,9 +111,19 @@ function pisaTerreno(o, x0, z0, dt) {
   if (o.y > 0) return; const gx = pendiente(o.x, o.z, 1, 0, .4), gz = pendiente(o.x, o.z, 0, 1, .4), g = Math.hypot(gx, gz); if (g > 1.1) { const X = o.x, Z = o.z; o.x -= gx / g * 7 * dt; o.z -= gz / g * 7 * dt; collide(o, .55, o.y); if (desnivel(X, Z, o.x, o.z) < 0) { o.x = X; o.z = Z; } }
 }
 let pressed = { c: false, d: false, a: false };
+/* agachado: se alterna; corriendo, saltando o subiendo a un coche se levanta, y donde no cabe de pie no se puede */
+const techoBajo = () => !!(P.inside && P.inside.techoBajo && P.inside.techoBajo(P.x, P.z)), nadando = () => !P.inside && P.y < 1 && enMar(P.x, P.z);
+function alternaAgachado() {
+  if (P.agachado) { if (techoBajo()) toast('Aquí no cabes de pie'); else P.agachado = false; return; }
+  if (P.car || P.dead || P.air || P.trepa || P.ocio || P.stun > 0 || P.y > (P.suelo || 0) + .3 || nadando()) return; P.agachado = true; P.run = false;
+}
+function pasoAgachado(dt) {
+  const bajo = techoBajo(); if (bajo && !P.dead) P.agachado = true; else if (P.car || P.dead || P.air || P.trepa || P.stun > 0 || P.agachado && nadando()) P.agachado = false; if (P.arrastra && !P.dead) P.agachado = true; if (P.agachado) P.run = false;
+  const va = (a, b, v) => a + clamp(b - a, -dt * v, dt * v); P.agK = va(P.agK || 0, P.agachado && !P.ocio ? 1 : 0, 4.6); P.hondo = va(P.hondo || 0, bajo ? 1 : 0, 3.4); return bajo;
+}
 function updatePlayer(dt) {
-  P.cool -= dt; P.invul -= dt; P.aimT = (P.aimT || 0) - dt;
-  const cEdge = input.c && !pressed.c, dEdge = input.d && !pressed.d, aEdge = input.a && !pressed.a;
+  P.cool -= dt; P.invul -= dt; P.aimT = (P.aimT || 0) - dt; const bajo_ = pasoAgachado(dt);
+  const cEdge = input.c && !pressed.c && !(bajo_ || P.arrastra), dEdge = input.d && !pressed.d, aEdge = input.a && !pressed.a;
   pressed = { c: input.c, d: input.d, a: input.a };
   if (P.dead) { P.dead -= dt; P.speed = 0;
     if (P.rag) { P.x = (P.rag.p.hL.x + P.rag.p.sR.x) / 2; P.z = (P.rag.p.hL.z + P.rag.p.sR.z) / 2; P.y = Math.max(-.6, P.rag.p.hL.y - .5); cambia.camYaw(camYaw + (dt * .35)); cambia.camPitch(camPitch + ((.62 - camPitch) * dt * 1.5)); }
@@ -129,7 +140,7 @@ function updatePlayer(dt) {
     Snd.engine(Math.abs(c.v), c.type, c.marcha && c.rpm);
     return;
   }
-  if (P.ocio) { if (P.ocio(dt)) return; P.ocio = null; }      // sentado en un banco o remando (ocio.js)
+  if (P.ocio) { agazapa(P.mesh, 0, 0); if (P.ocio(dt)) { if (P.agK > .01 && P.ocio) hundeC(P.mesh, .3 * P.agK); return; } P.ocio = null; }      // sentado en un banco o remando (ocio.js)
   if (P.stun > 0) {   // en el suelo; se levanta al final
     P.stun -= dt; P.speed = 0; P.vx = P.vz = 0; const k = clamp(P.stun / .5, 0, 1);
     P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z) + (P.y > 2 ? P.y : 0)) + .16 * k, P.z); P.mesh.rotation.set(-Math.PI / 2 * k, P.a, 0, 'YXZ'); animatePerson(P.mesh, 0, 0, false);
@@ -141,9 +152,9 @@ function updatePlayer(dt) {
   if (trepa(dt, cEdge)) return; const swim = !P.inside && P.y < 1 && enMar(P.x, P.z), x0 = P.x, z0 = P.z;
   let firme = P.inside ? P.y === 0 : P.y <= (P.suelo || 0) + .02; let jx = input.x, jy = input.y, m = Math.min(1, Math.hypot(jx, jy));
   // CORRER: mantener pulsado, o un toque para dejarlo puesto hasta que te pares
-  if (input.b && !P.bWas) { P.bT = T; P.bOn = P.run; P.run = true; } else if (!input.b && P.bWas && (T - P.bT > .3 || P.bOn)) P.run = false; P.bWas = input.b;
+  if (input.b && !P.bWas && !bajo_ && !P.arrastra) { P.agachado = false; P.bT = T; P.bOn = P.run; P.run = true; } else if (!input.b && P.bWas && (T - P.bT > .3 || P.bOn)) P.run = false; P.bWas = input.b;
   P.still = m < .12 ? (P.still || 0) + dt : 0; if (P.still > .6 && !input.b) P.run = false; const sprint = P.run;
-  const cuesta = !P.inside && !swim && P.y === 0 && P.speed > .5 ? clamp(1 - pendiente(P.x, P.z, Math.sin(P.a), Math.cos(P.a)) * .9, .7, 1.12) : 1, sp = cuesta * (m < .12 ? 0 : swim ? (sprint ? 5 : 3.5) : sprint ? 10.5 : 5.6 * Math.max(.45, m));
+  const cuesta = !P.inside && !swim && P.y === 0 && P.speed > .5 ? clamp(1 - pendiente(P.x, P.z, Math.sin(P.a), Math.cos(P.a)) * .9, .7, 1.12) : 1, sp = cuesta * (m < .12 ? 0 : swim ? (sprint ? 5 : 3.5) : P.arrastra ? 1.5 * m : P.agachado ? (bajo_ ? 1.6 : 2.7) * Math.max(.45, m) : sprint ? 10.5 : 5.6 * Math.max(.45, m));
   // el cuerpo pesa: cuanto más rápido va, más le cuesta girar, y avanza hacia donde mira. Para darse la vuelta corriendo hay que frenar antes
   {
     let tx = 0, tz = 0, w = 0; const v0 = Math.hypot(P.vx || 0, P.vz || 0), aire = !firme, apunta = P.aimT > 0;
@@ -155,27 +166,27 @@ function updatePlayer(dt) {
     P.vx = P.vx || 0; P.vz = P.vz || 0; const ex = tx - P.vx, ez = tz - P.vz, e = Math.hypot(ex, ez), q = Math.min(1, (aire ? 10 : swim ? 14 : sp ? v0 > 5 ? 24 : 32 : 27) * dt / (e || 1)); P.vx += ex * q; P.vz += ez * q; P.x += P.vx * dt; P.z += P.vz * dt;
   }
   const va = Math.hypot(P.vx, P.vz), tras = tambaleo(P, dt); P.speed = va < .05 ? 0 : va;
-  if (cEdge && firme && !swim && (!P.salto || P.salto.fase === 'suelo')) { if (intentaTrepar()) return; pideSalto(P.speed, moon); }
+  if (cEdge && firme && !swim && (!P.salto || P.salto.fase === 'suelo')) { P.agachado = false; if (intentaTrepar()) return; pideSalto(P.speed, moon); }
   if (swim) P.salto = null; else if (pasoSalto(dt, firme, P.golpeS)) P.vy = P.salto.v0;
   if (!P.inside && P.y > 1.5) pisaTejado(P, x0, z0); const bajo = P.inside || swim ? 0 : soporte(P.x, P.z, P.y); if (firme && bajo > 0 && P.vy <= 0 && P.y - bajo < .5) P.y = bajo;
   P.vy -= (moon ? 7 : 20.5) * dt;
   if (P.y > bajo && P.y + P.vy * dt <= bajo && P.vy < -19 && !swim) hurt((-P.vy - 17) * 6); if (P.dead) return;
   P.y = Math.max(bajo, P.y + P.vy * dt); P.suelo = bajo; if (firme = P.y === bajo) { if (P.vy < -2) P.golpeS = -P.vy; P.vy = 0; } else if (P.vy < -9 && P.y - bajo > 14 && !P.borde && !P.inside && !swim) { P.air = true; avisa('ha saltado del aire', P.vx, P.vz); }
-  if (P.inside && P.inside.paso) { collide(P, .4, P.y, P.inside.boxes); P.inside.paso(P); }
+  if (P.inside && P.inside.paso) { collide(P, P.agachado ? .3 : .4, P.y, P.inside.boxes); P.inside.paso(P); }
   else if (P.inside) {
     const r = P.inside;
     P.x = clamp(P.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); P.z = clamp(P.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5);
-    collide(P, .5, 0, r.boxes);
+    collide(P, P.agachado ? .36 : .5, 0, r.boxes);
   } else {
-    choqueGente(); collide(P, .55, P.y);
+    choqueGente(); collide(P, P.agachado ? .4 : .55, P.y);
     for (const c of cars) if (Math.abs(c.y - P.y) < 1.6 && dist(c, P) < 2) { const d = dist(c, P) || 1; P.x += (P.x - c.x) / d * (2 - d); P.z += (P.z - c.z) / d * (2 - d); if (Math.abs(c.v) > 6 && c.driver) hurt(Math.abs(c.v) * .8, { x: Math.sin(c.a) * c.v * .75, y: 2.5, z: Math.cos(c.a) * c.v * .75, kind: 'car' }), c.v *= .3; if (P.dead) return; }
     P.x = clamp(P.x, WORLD.x0, WORLD.x1); P.z = clamp(P.z, WORLD.z0, WORLD.z1); if (!(firme && bajo > 0)) pisaTerreno(P, x0, z0, dt);
   }
   if (!input.a) P.noFire = false;
   const shop = aEdge && robbable();
   if (shop) startRob(shop);
-  else if (input.a && !P.noFire && (S.weapon === 'metra' || S.weapon === 'fusil' || aEdge)) attack();
-  if (dEdge) {
+  else if (input.a && !P.noFire && !P.arrastra && (S.weapon === 'metra' || S.weapon === 'fusil' || aEdge)) attack();
+  if (dEdge && !P.arrastra) {
     const owned = Object.keys(WEAPONS).filter(k => k === 'punos' || S.ammo[k] > 0);
     P.aimT = 0;
     S.weapon = owned[(owned.indexOf(S.weapon) + 1) % owned.length];
@@ -183,14 +194,14 @@ function updatePlayer(dt) {
   }
   P.mesh.visible = true;
   P.mesh.position.set(P.x, P.y + (swim ? -1.75 : P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)), P.z);
-  P.mesh.rotation.set(0, P.a, 0, 'YXZ');
-  P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, !firme ? 0 : Math.max(P.speed, tras * 1.3), P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt); const ws = poseSalto(P.mesh);
+  P.mesh.rotation.set(0, P.a + (P.arrastra ? Math.PI : 0), 0, 'YXZ');      // tirando de alguien se va de espaldas
+  P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, !firme ? 0 : Math.max(P.speed, tras * 1.3), P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt); const ws = poseSalto(P.mesh); agazapa(P.mesh, dt, P.agK, P.hondo, firme ? P.speed * (P.arrastra ? -1 : 1) : 0, P.aimT > 0 && !WEAPONS[S.weapon].melee);
   updateHead(P.mesh, 1, P.aimT > 0 ? 'enfado' : S.hp < 30 ? 'cansado' : 'neutro', null, dt);
-  for (const k of ['golpeo', 'saca', 'recoge']) P[k] = Math.max(0, (P[k] || 0) - dt); holdWeapon(); if (P.recoge && !swim) agacha(P.mesh, Math.sin(P.recoge / .55 * Math.PI)); P.quieto = !firme || swim || ws > .5;
+  for (const k of ['golpeo', 'saca', 'recoge']) P[k] = Math.max(0, (P[k] || 0) - dt); holdWeapon(); if (P.recoge && !swim) agacha(P.mesh, Math.sin(P.recoge / .55 * Math.PI) * (1 - .8 * P.agK)); P.quieto = !firme || swim || ws > .5;
   remata(P.mesh, dt, P, P.aimT > 0 && !WEAPONS[S.weapon].melee);
   P.zoom = input.e && S.weapon === 'franco' && !P.inside; if (P.zoom) { P.a = camYaw; P.aimT = .1; }
   if (S.hp < 50 && T - (P.lastHurt || 0) > 8) S.hp = Math.min(50, S.hp + dt * 3);
   if (P.inside && P.inside.id === 'disco' && !sp) { const u = P.mesh.userData; u.armL.rotation.x = -2.5 + Math.sin(T * 8); u.armR.rotation.x = -2.5 - Math.sin(T * 8); P.mesh.rotation.y = P.a + Math.sin(T * 4); }
 }
 
-export { busted, dressPlayer, enterCar, heroMesh, nearestCar, updatePlayer };
+export { alternaAgachado, busted, dressPlayer, enterCar, heroMesh, nearestCar, updatePlayer };

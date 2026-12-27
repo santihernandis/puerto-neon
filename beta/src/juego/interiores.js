@@ -23,7 +23,7 @@ function buildInterior(id, idx, scene) {
   if (id === 'banco') return interiors[id] = preparaBanco(scene, makePerson('#2f6b4f', '#333'));
   if (id === 'conservatorio') return interiors[id] = preparaConservatorio(scene);
   const ox = 2000 + idx * 100, oz = 0, [W, D] = { prado: [32, 16], palacio: [30, 18], catedral: [18, 26], atocha: [34, 18], mercado: [26, 16], tablao: [20, 16] }[id] || [18, 14];
-  const g = new THREE.Group(); g.position.set(ox, 0, oz); scene.add(g);
+  const g = new THREE.Group(); g.position.set(ox, 0, oz); scene.add(g); g.userData.local = true;
   const theme = {
     casa: ['#a9794f', '#d9cbb8'], armas: ['#6a5a4a', '#6b3a34'], burger: ['#d8d0c2', '#c98a1c'], ropa: ['#b99c7c', '#8d7a9c'],
     casino: ['#7a1f3d', '#2b1035'], disco: ['#1a1230', '#3b1a55'], hospital: ['#e8f4f8', '#9fd0d8'],
