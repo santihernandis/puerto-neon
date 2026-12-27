@@ -110,3 +110,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] Recoger el botín con animación (`camara_recoge.js`), bolsa que se abre, diez lingotes, bolsa de la pareja y golpe de millones.
 - [ ] Exterior del banco: lo verá la persona dueña más adelante.
 - Herramientas: `herramientas/banco/foto.js` (fotos) y `rutas.js` (se llega a todas las salas).
+- [x] **Tres casas** (`docs/CASAS.md`): cuarto de la Ronda, segundo en La Latina (800.000 €) y ático de Sol (6 millones). Se amuebla con `pieza()` en `src/juego/casas/`; fotos con `herramientas/casas/foto.js`; prueba `casas`.

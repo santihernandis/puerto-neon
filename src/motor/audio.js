@@ -37,6 +37,9 @@ const Snd = (() => {
       noise(.035, crack * v, 9000); noise(len * .45, body * v, 2200); noise(len * 1.6, tail * v, 700); tone(f * 1.8, len * .5, 'sine', body * v, 0, f * .4);
       if (ac && !d && (kind === 'escopeta' || kind === 'franco')) { noise(.05, .16, 3500, ac.currentTime + .38); noise(.06, .2, 2600, ac.currentTime + .52); }
     },
+    // piezas sueltas para sonidos propios: nota (frecuencia, segundos, onda, volumen, retraso, frecuencia final) y soplo (segundos, volumen, corte en Hz, retraso)
+    nota(f, d, onda, v, tarda, hasta) { if (ac) tone(f, d, onda || 'sine', Math.min(.3, v || .1), ac.currentTime + (tarda || 0), hasta); },
+    soplo(d, v, corte, tarda) { if (ac) noise(d, Math.min(.4, v || .1), corte || 1200, ac.currentTime + (tarda || 0)); },
     punch() { noise(.09, .35, 600); },
     crash(v) { noise(.3, Math.min(.6, v), 1200); },
     boom() { noise(1.1, .9, 500); tone(80, .8, 'sine', .6, 0, 25); },

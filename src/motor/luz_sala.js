@@ -6,9 +6,9 @@
 import { P, T, cops, mate, peds } from '../nucleo/estado.js';
 import { scene } from './escena.js';
 const u_ = v => ({ value: v });
-const LS = { a: u_(null), b: u_(null), c: u_(null), w: u_(new THREE.Vector4(0, 0, 1, 1)), k: u_(new THREE.Vector4(0, 0, 0, 0)), sol: u_(new THREE.Vector3(0, 1, 0)), solc: u_(new THREE.Vector3()), v: u_(new THREE.Vector4()), vy: u_(-1), sala: null, sirena: 0, corte: 1, cristal: null };
-const PASO_L = .25, LEJOS = 9.5;
-const LS_CAB = 'uniform sampler2D lsA, lsB, lsC; uniform vec4 lsW, lsK, lsV; uniform vec3 lsSol, lsSolC; uniform float lsVy;\n';
+const LS = { a: u_(null), b: u_(null), c: u_(null), w: u_(new THREE.Vector4(0, 0, 1, 1)), k: u_(new THREE.Vector4(0, 0, 0, 0)), sol: u_(new THREE.Vector3(0, 1, 0)), solc: u_(new THREE.Vector3()), v: u_(new THREE.Vector4()), vy: u_(-1), f: u_(new THREE.Vector4()), fz: u_(new THREE.Vector3()), sala: null, sirena: 0, corte: 1, cristal: null };
+const EJE_SALA = new THREE.Vector3(0, 1, 0), PASO_L = .25, LEJOS = 9.5;
+const LS_CAB = 'uniform sampler2D lsA, lsB, lsC; uniform vec4 lsW, lsK, lsV; uniform vec3 lsSol, lsSolC; uniform float lsVy; uniform vec4 lsF; uniform vec3 lsFz;\n';
 const LS_LUZ = `
     if (lsK.x > .001) { vec3 n = normalize(vLzN + vec3(0., 1e-4, 0.));
       #ifdef DOUBLE_SIDED
@@ -22,6 +22,8 @@ const LS_LUZ = `
         e += vec3(.86, .94, 1.) * c.r * c.r * 4. * lsK.y * (.62 + .38 * n.y); e += vec3(1., .05, .035) * c.g * c.g * 4. * lsK.z * (.7 + .3 * abs(n.y));
         // rayo de sol: se sigue hacia arriba hasta la claraboya; los nervios dejan sombra
         if (lsVy > 0. && lsSolC.r > .01) { float s = dot(n, lsSol); if (s > 0. && vLzP.y < lsVy) { vec2 p = vLzP.xz + lsSol.xz * (lsVy - vLzP.y) / lsSol.y; if (p.x > lsV.x && p.y > lsV.y && p.x < lsV.z && p.y < lsV.w) { vec2 r = abs(fract((p - lsV.xy) / vec2(2.1, 1.9)) - .5); e += lsSolC * s * smoothstep(.5, .455, max(r.x, r.y)); } } }
+        // sol por la fachada: el rayo sale por la abertura (lsF: x0, x1, y0, y1) del plano lsFz.x y no pasa de lsFz.y; lsFz.z, ancho de cada hoja
+        if (lsFz.z > 0. && lsSolC.r > .01) { float s = dot(n, lsSol); if (s > 0. && vLzP.z < lsFz.y) { float k = 1.; if (vLzP.z > lsFz.x) { float t = (lsFz.x - vLzP.z) / min(lsSol.z, -1e-3); vec2 p = vLzP.xy + lsSol.xy * t; k = step(lsSol.z, -.02) * step(lsF.x, p.x) * step(p.x, lsF.y) * step(lsF.z, p.y) * step(p.y, lsF.w) * smoothstep(.5, .475, abs(fract((p.x - lsF.x) / lsFz.z) - .5)); } e += lsSolC * s * k * .8; } }
         float mt = 0.;
         #ifdef STANDARD
           mt = metalnessFactor; vec3 v = normalize(cameraPosition - vLzP), L = normalize(vec3(d.x * sqrt(R), h, d.y * sqrt(R)) + 1e-4); float pu = 1. - roughnessFactor;
@@ -29,7 +31,7 @@ const LS_LUZ = `
         #endif
         reflectedLight.indirectDiffuse += e * diffuseColor.rgb * (1. - mt * .45);
       } }`;
-function ponUniformesSala(s) { s.uniforms.lsA = LS.a; s.uniforms.lsB = LS.b; s.uniforms.lsC = LS.c; s.uniforms.lsW = LS.w; s.uniforms.lsK = LS.k; s.uniforms.lsV = LS.v; s.uniforms.lsVy = LS.vy; s.uniforms.lsSol = LS.sol; s.uniforms.lsSolC = LS.solc; }
+function ponUniformesSala(s) { s.uniforms.lsA = LS.a; s.uniforms.lsB = LS.b; s.uniforms.lsC = LS.c; s.uniforms.lsW = LS.w; s.uniforms.lsK = LS.k; s.uniforms.lsV = LS.v; s.uniforms.lsVy = LS.vy; s.uniforms.lsF = LS.f; s.uniforms.lsFz = LS.fz; s.uniforms.lsSol = LS.sol; s.uniforms.lsSolC = LS.solc; }
 
 /* ---------- cálculo del mapa ----------
    sala.focos: [{ x, y, z, c: color, i: intensidad, dia | sirena }] en metros de la sala; sala.tapaLuz(a, b) corta el paso entre habitaciones */
@@ -71,8 +73,8 @@ function sombrasSala(s) {
 function enciendeSala(s, noche, sol) {
   if (!s || !s.focos) { LS.k.value.x = 0; LS.sala = null; if (LS.som) LS.som.visible = false; return false; }
   if (!s.luz) s.luz = calculaLuz(s);
-  if (LS.sala !== s) { const L = s.luz; LS.sala = s; LS.a.value = L.a; LS.b.value = L.b; LS.c.value = L.c; LS.w.value.set(L.x0, L.z0, 1 / L.W, 1 / L.D); const v = s.claraboya; LS.vy.value = v ? v[4] : -1; if (v) LS.v.value.set(s.ox + v[0], v[1], s.ox + v[2], v[3]); }
-  const claro = 1 - noche; LS.k.value.set(LS.corte, .05 + claro * .95, LS.sirena, 0); LS.sol.value.copy(sol); const alto = Math.max(0, Math.min(1, (sol.y - .12) * 4)) * claro; LS.solc.value.set(2.1, 1.9, 1.55).multiplyScalar(alto); if (LS.cristal) LS.cristal.color.setRGB(.05 + .75 * claro, .07 + .85 * claro, .13 + .87 * claro);
+  if (LS.sala !== s || LS.a.value !== s.luz.a) { const L = s.luz; LS.sala = s; LS.a.value = L.a; LS.b.value = L.b; LS.c.value = L.c; LS.w.value.set(L.x0, L.z0, 1 / L.W, 1 / L.D); const v = s.claraboya; LS.vy.value = v ? v[4] : -1; if (v) LS.v.value.set(s.ox + v[0], v[1], s.ox + v[2], v[3]); const q = s.solPor; LS.fz.value.set(0, 0, 0); if (q) { LS.f.value.set(s.ox + q[0], s.ox + q[1], q[2], q[3]); LS.fz.value.set(q[4], q[5], q[6]); } }
+  const claro = 1 - noche; LS.k.value.set(LS.corte, .05 + claro * .95, LS.sirena, 0); LS.sol.value.copy(sol); if (s.giro) LS.sol.value.applyAxisAngle(EJE_SALA, -s.giro); const alto = Math.max(0, Math.min(1, (sol.y - .12) * 4)) * claro; LS.solc.value.set(2.1, 1.9, 1.55).multiplyScalar(alto); if (LS.cristal) LS.cristal.color.setRGB(.05 + .75 * claro, .07 + .85 * claro, .13 + .87 * claro);
   if (T !== somT) { somT = T; sombrasSala(s); } return true;
 }
 const cristalCalle = () => LS.cristal || (LS.cristal = new THREE.MeshBasicMaterial({ color: 0xcfe6f5, toneMapped: false }));
