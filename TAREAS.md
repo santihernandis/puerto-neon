@@ -107,5 +107,6 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] Cimientos: plano de 33 salas (`src/contenido/banco.js`), una zona por archivo en `src/juego/banco/`, juego de piezas (`kit.js`) y dibujo solo de las salas que se ven. Se llega andando a 32 salas; la obra está vacía, sin muebles.
 - [x] Salas amuebladas, sigilo, cámara del oro y taladro, misiones 18 y 19.
 - [x] Plano en `docs/BANCO.md`, nombre nuevo, misiones 9 y 10 y prueba `banco`.
+- [x] Recoger el botín con animación (`camara_recoge.js`), bolsa que se abre, diez lingotes, bolsa de la pareja y golpe de millones.
 - [ ] Exterior del banco: lo verá la persona dueña más adelante.
 - Herramientas: `herramientas/banco/foto.js` (fotos) y `rutas.js` (se llega a todas las salas).
