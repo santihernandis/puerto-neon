@@ -1,5 +1,5 @@
 /* Negocios, tuning, trucos y saltos acrobáticos */
-import { dist, pick } from '../nucleo/utiles.js';
+import { dist, eur, pick } from '../nucleo/utiles.js';
 import { crime, earn, escucha, save, toast } from '../nucleo/eventos.js';
 import { WEAPONS } from '../contenido/armas.js';
 import { NEGOCIOS } from '../contenido/negocios.js';
@@ -19,7 +19,7 @@ let dealMarks = [], payT = 0;
 function buildDeals() { dealMarks = DEALS.map(d => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .16, 16), glow('#4ade80')); m.rotation.z = Math.PI / 2; m.position.set(d.x, 1.5, d.z); scene.add(m); return m; }); }
 const nearDeal = () => !P.car && !P.inside && DEALS.find(d => !S.deals.includes(d.id) && dist(d, P) < 2.6);
 function offerDeal(d) {
-  openPanel(d.name, `En venta por ${d.price} €.\nTe dará ${d.pay} € cada dos minutos de juego.\nDinero: ${S.money} €`, [{ t: `Comprar · ${d.price} €`, main: true, off: S.money < d.price, f: () => { S.money -= d.price; S.deals.push(d.id); Snd.win(); closePanel(); toast(`${d.name} es tuyo`); } }, { t: 'Ahora no', f: closePanel }]);
+  openPanel(d.name, `En venta por ${d.price} €.\nTe dará ${d.pay} € cada dos minutos de juego.\nDinero: ${eur(S.money)}`, [{ t: `Comprar · ${d.price} €`, main: true, off: S.money < d.price, f: () => { S.money -= d.price; S.deals.push(d.id); Snd.win(); closePanel(); toast(`${d.name} es tuyo`); } }, { t: 'Ahora no', f: closePanel }]);
 }
 function updateDeals(dt) {
   dealMarks.forEach((m, i) => { m.visible = !S.deals.includes(DEALS[i].id); m.rotation.y += dt * 2; });

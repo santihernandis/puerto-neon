@@ -1,9 +1,10 @@
 /* La Cámara del Oro: cose sus partes (puerta, taladro, sala, cajas, billetes) y pone lo que se puede hacer dentro.
    Estado para la misión en BK.oro (camara_billetes.js): { cap, lleva, valor, llena, caido, abierta, cobrada }. Fuera de una misión se cobra al salir; si la misión lo paga ella, que ponga cobrada = true. */
-import { pick, rand } from '../../nucleo/utiles.js';
+import { clamp, eur, pick, rand } from '../../nucleo/utiles.js';
 import { crime, save, toast } from '../../nucleo/eventos.js';
 import { SOTANO } from '../../contenido/banco.js';
-import { P, S, T, peds, wanted } from '../../nucleo/estado.js';
+import { P, S, T, mate, peds, wanted } from '../../nucleo/estado.js';
+import { Batch } from '../../motor/gfx.js';
 import { animatePerson } from '../../personajes/persona.js';
 import { Snd } from '../../motor/audio.js';
 import { updateHead } from '../../personajes/rostro.js';
@@ -12,14 +13,15 @@ import { OX_B } from '../banco_plano.js';
 import { OB } from '../banco_obra.js';
 import { zonaBanco } from './registro.js';
 import { brillaOro, lingoteGeo, matsOro } from './camara_oro.js';
+import { PAR, VALOR_LINGOTE, cogeRC, devuelve, lingoteCerca, llenaPareja, oroSuelto, quitaLingote, reponLingotes, sueltaCoge } from './camara_recoge.js';
 import { PB, muevePuerta, obraPuerta, reponPuerta } from './camara_puerta.js';
-import { bolsaNueva, gotea, limpiaBilletes, meteBolsa, mueveBilletes, vistaBolsa } from './camara_billetes.js';
+import { bolsaNueva, cabeBolsa, fajo, gotea, limpiaBilletes, lingotesDe, meteBolsa, mueveBilletes, vistaBolsa } from './camara_billetes.js';
 import { CMO, matsSala, montaSala, reguero } from './camara_sala.js';
 import { CC, cierraCC, encuadra, ruedaCC, tomaCC } from './camara_cine.js';
 import { empiezaTaladro, guardaTaladro } from './camara_taladro.js';
 import { CJ, matsCajas, montaCajas, recogeCaja, reponCajas, taladraCaja } from './camara_cajas.js';
 const CM = { dos: 0, corre: 0, llave: false, cuerda: 0, gema: false, notas: 0, murmullo: 4, peso: 0, dorm: null, avisado: false, visto: false };
-const dentroCO = z => z < -86.2, llevaCO = (BK, id) => BK.tomado[id] !== undefined && T - BK.tomado[id] < 600;
+const PERISTA = .02, dentroCO = z => z < -86.2, llevaCO = (BK, id) => BK.tomado[id] !== undefined && T - BK.tomado[id] < 600;
 const DORMIDO = ['…doscientos doce, doscientos trece…', 'zzz… ese lingote es mío, mamá…', '…cinco minutos más, Paquita…', '…zzz… no, señor director, no estaba durmiendo…', '…y con lo que sobre, una croqueta…'];
 /* el vigilante que duerme sobre el oro: tumbado de espaldas en la ladera del monte */
 function duermeCO(p) { p.ido = true; p.sinSombra = true; CM.dorm = p; }
@@ -51,18 +53,33 @@ function asombroCO() {
   CM.visto = true; const z0 = P.z; ruedaCC([
     { d: 2.9, cam: k => { const e = k * k * (3 - 2 * k); encuadra(5 + 2.6 * (1 - e), .55 + e * 2.3, z0 + 1.0 - e * 3.4, 5, 2.2 + e * .5, -104, 66); }, cada(dt) { P.mesh.position.set(P.x, BK_piso(), P.z); animatePerson(P.mesh, T, 0, false); } },
     { d: 2.6, cam: k => encuadra(3.7 - k * .9, 1.75 - k * .25, -90.6 - k * 1.3, 1.1, .8, -92.7, 50) },
-  ], () => toast('La Cámara del Oro.\nLa bolsa aguanta cien kilos, elige bien', 4), { corte: true }); }
+  ], () => toast('La Cámara del Oro.\nCaben diez lingotes en la bolsa, elige bien', 4), { corte: true }); }
 const BK_piso = () => SOTANO + P.y;
-function cogeCO(BK, id, c, texto) { if (!meteBolsa(BK.oro, c)) return false; P.recoge = .55; Snd.coin(); if (id) BK.tomado[id] = T; if (BK.oro.cosas.length % 3 === 1) crime(2); toast(`${texto}\n+${c.valor} € en la bolsa · ${BK.oro.lleva}/${BK.oro.cap}`, 1.8); return true; }
+const apuntaCO = (BK, c, texto) => { Snd.coin(); if (BK.oro.cosas.length % 3 === 1) crime(2); toast(`${texto}\n+${eur(c.valor)} · bolsa: ${eur(BK.oro.valor)}`, 1.8); };
+// la primera vez de cada visita, si nadie te persigue, se ve de cerca
+const deCerca = BK => { if (CM.cerca || BK.alarma || wanted) return false; return CM.cerca = true; };
+function cogeLingote(BK, q) {
+  let ido = null; const cosa = { n: 'Lingote', valor: VALOR_LINGOTE, peso: 12, t: 'lingote' }, texto = q.x < -9 ? 'De la jaula abierta,\nque para algo estaba abierta' : q.x > 12 ? 'Un lingote de la balda.\nEl hueco se nota muchísimo' : 'Un lingote. Doce kilos\nque parecen veinte';
+  if (!cabeBolsa(BK.oro, cosa)) return meteBolsa(BK.oro, cosa); cogeRC(P, { de: [q.x, q.y, q.z], giro: q.e[3], objeto: oroSuelto(CMO.geoL), pesa: 1, metal: true, bolsa: BK.oro, cosa, cine: deCerca(BK), quita: () => { ido = quitaLingote(q); }, repon: () => { if (ido) devuelve(ido); }, alMeter: si => { if (si) apuntaCO(BK, cosa, texto); else if (ido) devuelve(ido); } });
+}
+let ladrillos = null;      // fajos retractilados: lo que se coge de la mesa de una vez
+function cogeFajos(BK, x, z) {
+  if (!ladrillos) ladrillos = [0, 1, 2].map(i => { const B = new Batch(); for (let k = 0; k < 8; k++) fajo(B, i, 0, (k >> 1) * .027, (k % 2 - .5) * .1, Math.PI * (k % 3 === 1)); return new THREE.Mesh(B.geo(), OB.mats.camara_billetes); });
+  const v = pick([0, 1, 1, 2]), cosa = { n: 'Fajos', valor: [180000, 270000, 360000][v], peso: 6, t: 'fajo' }, [bx, bz] = CMO.MESA; if (!cabeBolsa(BK.oro, cosa)) return meteBolsa(BK.oro, cosa);
+  cogeRC(P, { de: [bx + clamp(x - bx, -1.3, 1.3), .83, bz + clamp(z - bz, -.42, .42)], objeto: ladrillos[v].clone(), pesa: .35, medio: .12, bolsa: BK.oro, cosa, alMeter: si => { if (si) apuntaCO(BK, cosa, ['Fajos de veinte', 'Fajos de cien', 'Fajos de quinientos'][v]); } });
+}
+function cogeGema(BK) {
+  const cosa = { n: 'El Corazón de Neón', valor: 600000, peso: 6, t: 'joya' }, m = new THREE.Vector3(), g = CMO.gema.clone(); if (!cabeBolsa(BK.oro, cosa)) return meteBolsa(BK.oro, cosa); CMO.gema.getWorldPosition(m); g.scale.setScalar(.62); g.visible = true; const a = Math.atan2(P.x - m.x, P.z - m.z);
+  cogeRC(P, { de: [P.x - OX_B - Math.sin(a) * .62, 1.5, P.z - Math.cos(a) * .62], objeto: g, pesa: .5, medio: .13, bolsa: BK.oro, cosa, cine: deCerca(BK), quita: () => { CM.vacio = true; }, repon: () => { CM.vacio = false; }, alMeter: si => { if (!si) { CM.vacio = false; return; } BK.tomado.corazon_oro = T; apuntaCO(BK, cosa, 'El Corazón de Neón.\nEstá templado, como si latiera'); } });
+}
 function contextoCO(x, z, o, c, BK) {
-  if (!dentroCO(z) || CC.on || !BK.oro) return null; const b = BK.oro;
+  if (!dentroCO(z) || CC.on || !BK.oro || P.rec) return null; const b = BK.oro;
   for (const q of CJ.L) if (Math.abs(z - q.z) < 1 && x > 21.6) return q.abierta ? q.llena ? o('Recoger lo que quedó', () => recogeCaja(BK, q)) : null : o('Taladrar la caja ' + ['I', 'II', 'III', 'IV', 'V', 'VI'][q.i], () => taladraCaja(BK, q));
-  const [ax, az] = CMO.ALTAR; if (Math.hypot(x - ax, z - az) < 4.3 && !CM.vacio) return CM.gema ? o('Coger el Corazón de Neón', () => { if (cogeCO(BK, 'corazon_oro', { n: 'El Corazón de Neón', valor: 2500, peso: 6, t: 'joya' }, 'El Corazón de Neón.\nEstá templado, como si latiera')) CM.vacio = true; }) : CM.llave ? o('Dar cuerda al Astrolabio', () => cuerdaCO(BK)) : o('Mirar el Astrolabio', () => toast('Una esfera de aros de oro con un rubí dentro.\nEn el pie hay un hueco con forma de sol', 3.4));
+  const [ax, az] = CMO.ALTAR; if (Math.hypot(x - ax, z - az) < 4.3 && !CM.vacio) return CM.gema ? o('Coger el Corazón de Neón', () => cogeGema(BK)) : CM.llave ? o('Dar cuerda al Astrolabio', () => cuerdaCO(BK)) : o('Mirar el Astrolabio', () => toast('Una esfera de aros de oro con un rubí dentro.\nEn el pie hay un hueco con forma de sol', 3.4));
   const [mx, mz] = CMO.MONTE; if (!CM.llave && !CM.vacio && Math.hypot(x - mx, z - mz - 2.6) < 1.9) return o(CM.dorm && peds.includes(CM.dorm) ? 'Quitarle la llave al dormido' : 'Coger la llave del montón', () => llaveCO(BK));
-  const [bx_, bz_] = CMO.MESA; if (Math.abs(x - bx_) < 2.9 && Math.abs(z - bz_) < 1.95) return o(b.llena ? 'Meter otro fajo a presión' : 'Meter fajos en la bolsa', () => { const v = pick([0, 1, 1, 2]), valor = [40, 90, 160][v]; cogeCO(BK, null, { n: 'Fajos', valor, peso: 9, t: 'fajo' }, ['Fajos de veinte', 'Fajos de cien', 'Fajos de quinientos'][v]); });
-  for (const q of CMO.carretas) if (Math.abs(x - q.x) < 1.5 && Math.abs(z - q.z) < 1.7) { const extremo = Math.abs(z - q.z) > .95 && Math.abs(x - q.x) < .8; if (q.movil && extremo && !q.v) return o('Empujar la carreta', () => empujaCO(q)); return o('Coger un lingote', () => cogeCO(BK, null, { n: 'Lingote', valor: 520, peso: 20, t: 'lingote' }, 'Un lingote. Doce kilos\nque parecen veinte')); }
-  if (x < -9.3 && Math.abs(z + 96.4) < 2.6) return o('Coger un lingote', () => cogeCO(BK, null, { n: 'Lingote', valor: 520, peso: 20, t: 'lingote' }, 'De la jaula abierta,\nque para algo estaba abierta'));
-  if (Math.abs(x - 16.2) < 2.9 && [-91.4, -97.4, -103.4].some(q => Math.abs(z - q) < 1.3)) return o('Coger un lingote', () => cogeCO(BK, null, { n: 'Lingote', valor: 520, peso: 20, t: 'lingote' }, 'Un lingote de la balda.\nEl hueco se nota muchísimo'));
+  const [bx_, bz_] = CMO.MESA; if (Math.abs(x - bx_) < 2.9 && Math.abs(z - bz_) < 1.95) return P.rec ? null : o(b.lleva + 6 > b.cap ? 'Meter otro fajo a presión' : 'Meter fajos en la bolsa', () => cogeFajos(BK, x, z));
+  for (const q of CMO.carretas) if (q.movil && !q.v && Math.abs(x - q.x) < .8 && Math.abs(z - q.z) > .95 && Math.abs(z - q.z) < 1.7) return o('Empujar la carreta', () => empujaCO(q));
+  const l = !P.rec && lingoteCerca(x, z, CMO.carretas); if (l) return o(`Coger un lingote · ${lingotesDe(b)}/${b.maxLing}`, () => cogeLingote(BK, l));
   if (c(...CMO.BASCULA, 1.1)) return o('Subirse a la báscula', () => { const k = (S.hero ? 61 : 78) + b.lleva * .6; CM.peso = k; Snd.metro('rueda', .5); toast(`${k.toFixed(1).replace('.', ',')} kilos${b.lleva ? ', bolsa incluida' : ''}.\nEn oro valdrías ${(k * 78300 / 1e6).toFixed(2).replace('.', ',')} millones`, 3.4); });
   return null;
 }
@@ -71,16 +88,18 @@ zonaBanco({
   materiales(M_, ob) { matsOro(M_, ob); matsSala(M_); matsCajas(M_); }, amuebla(K) { montaSala(K, lingoteGeo(true)); montaCajas(K); },
   gente: [{ q: 'guardia', id: 'dormilon', r: [[-5.4, -104.9, 0, null, 1e9]], look: { v: 4 }, nace: duermeCO }],
   alEntrar(BK) {
-    if (!BK.tomaOro) { const antes = BK.camara; BK.camara = () => CC.on ? tomaCC() : antes(); BK.tomaOro = true; } const vacio = llevaCO(BK, 'corazon_oro'); Object.assign(CM, { llave: false, cuerda: vacio ? 1 : 0, gema: false, vacio, avisado: false, visto: false, corre: 0, muerto: false }); BK.oro = bolsaNueva(); vistaBolsa(null); limpiaBilletes(); reguero(); reponPuerta(); reponCajas(BK); guardaTaladro(); for (const c of CMO.carretas) { c.v = 0; c.z = c.z0; c.g.position.z = c.z; c.caja.z0 = c.z - .86; c.caja.z1 = c.z + .86; }
+    if (!BK.tomaOro) { const antes = BK.camara; BK.camara = () => CC.on ? tomaCC() : antes(); BK.tomaOro = true; } const vacio = llevaCO(BK, 'corazon_oro'); Object.assign(CM, { llave: false, cuerda: vacio ? 1 : 0, gema: false, vacio, avisado: false, visto: false, corre: 0, muerto: false }); sueltaCoge(P); sueltaCoge(mate); mate.ocio = null; Object.assign(PAR, { bolsa: BK.oroP = bolsaNueva(), c: null, atasco: 0, pausa: 1.2 }); CM.cerca = false; reponLingotes(); BK.oro = bolsaNueva(); vistaBolsa(null); vistaBolsa(null, mate); limpiaBilletes(); reguero(); reponPuerta(); reponCajas(BK); guardaTaladro(); for (const c of CMO.carretas) { c.v = 0; c.z = c.z0; c.g.position.z = c.z; c.caja.z0 = c.z - .86; c.caja.z1 = c.z + .86; }
   },
   puerta(p, BK) { if (p.tipo !== 'boveda' || CC.on) return null; if (!p.probada && !BK.golpe) return { label: 'Examinar la cámara', run() { p.probada = true; Snd.metro('cierra'); toast('Cámara del oro · Puerta n.º 1\nCuarenta centímetros de acero.\nTocará taladrar', 3.5); } }; return { label: 'Taladrar la cámara', run: () => empiezaTaladro(BK, () => BK.abre('camara')) }; },
   contexto: contextoCO,
   cada(dt, x, z, BK) {
-    if (CC.on) { if (P.dead) { CC.fin = null; CC.saltada = true; cierraCC(); guardaTaladro(); PB.manda = null; } else { if (P.ocio !== CC.pasa) P.ocio = CC.pasa; if (!BK.alarma) BK.sus = CC.sus; } } else CC.sus = BK.sus; muevePuerta(dt); const cerca = z < -70; if (!cerca) return; if (P.dead) CM.muerto = true; CM.corre = P.speed > 4.6 ? 1.8 : Math.max(0, CM.corre - dt); brillaOro();
+    if (CC.on) { if (P.dead) { CC.fin = null; CC.saltada = true; cierraCC(); guardaTaladro(); PB.manda = null; } else { if (P.ocio !== CC.pasa) P.ocio = CC.pasa; if (!BK.alarma) BK.sus = CC.sus; } } else CC.sus = BK.sus; muevePuerta(dt); const cerca = z < -70; if (!cerca) return; if (P.dead) CM.muerto = true; if (P.rec && P.ocio !== P.rec.fn && !CC.on) sueltaCoge(P); if (!P.rec) vistaBolsa(BK.oro, P, dt); llenaPareja(dt, CMO.carretas, CMO.geoL, dentroCO(z) && BK.oro.cosas.length > 0); if (!mate.rec) vistaBolsa(BK.oroP, mate, dt); CM.corre = P.speed > 4.6 ? 1.8 : Math.max(0, CM.corre - dt); brillaOro();
     BK.oro.abierta = PB.p.abierta; if (!OB.grupos.camara.visible) return; mueveBilletes(dt, x, z); gotea(dt, BK.oro); tumbaCO(dt); giraCO(dt); ruedaCO(dt); if (CMO.aguja) { const enc = Math.hypot(x - CMO.BASCULA[0], z - CMO.BASCULA[1]) < .75; CMO.aguja.rotation.z += ((enc ? 2.35 - ((S.hero ? 61 : 78) + BK.oro.lleva * .6) / 200 * 4.7 : 2.35) - CMO.aguja.rotation.z) * Math.min(1, dt * 4); }
     if (!CM.visto && z < -88 && Math.abs(x - 5) < 3 && !CC.on) { if (BK.alarma || wanted) CM.visto = true; else asombroCO(); }
   },
   apaga(BK) {
-    if (CC.on) { CC.fin = null; cierraCC(); } guardaTaladro(); vistaBolsa(null); const o = BK.oro; if (!o || !o.valor || o.cobrada) return; if (CM.muerto || S.hp <= 0) toast('La bolsa se queda en el banco'); else { S.money += o.valor; Snd.coin(); toast(`Vacías la bolsa: +${o.valor} €${o.caido ? `\nEn el suelo se han quedado ${o.caido} €` : ''}`, 4); save(); } o.cobrada = true;
+    if (CC.on) { CC.fin = null; cierraCC(); } sueltaCoge(P); sueltaCoge(mate); mate.ocio = null; guardaTaladro(); vistaBolsa(null); vistaBolsa(null, mate); const o = BK.oro; if (!o || !o.valor || o.cobrada) return;
+    // van numerados: sin el comprador de la misión del golpe, un perista da el dos por ciento
+    if (CM.muerto || S.hp <= 0) toast('La bolsa se queda en el banco'); else { const n = Math.round(o.valor * PERISTA); S.money += n; Snd.coin(); toast(`Todo va numerado. Sin comprador,\nun perista te da ${eur(n)}${o.caido ? `\nEn el suelo se han quedado ${eur(o.caido)}` : ''}`, 4.5); save(); } o.cobrada = true;
   },
 });

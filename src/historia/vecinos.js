@@ -1,5 +1,5 @@
 /* Vida en la calle: conversar con la gente, encargos, vecinos con historia, metro, trenes y combates en Las Ventas */
-import { dist, pick } from '../nucleo/utiles.js';
+import { dist, eur, pick } from '../nucleo/utiles.js';
 import { aporta, crime, escucha, save, talkScene, toast } from '../nucleo/eventos.js';
 import { WEAPONS } from '../contenido/armas.js';
 import { CAST } from '../contenido/personajes.js';
@@ -67,7 +67,7 @@ const nearMetro = () => !P.car && !P.inside && P.y < 1.5 && METRO.find(m => dist
 function travel(x, z, a, msg) { P.x = x; P.z = z; P.a = cambia.camYaw(a || 0); P.y = 0; P.inside = null; mate.ride = false; mate.room = null; mate.x = x + 1.5; mate.z = z; collide(P, .55, 0); S.time = (S.time + .3) % 24; toast(msg); save(); }
 function openMetro(st) {
   if (wanted > 2) return toast('Han cerrado la estación por la policía');
-  openPanel('Metro · ' + st.name, `Billete sencillo: 2 €\nDinero: ${S.money} €`, [...METRO.filter(m => m !== st).map(m => ({ t: m.name, off: S.money < 2, f: () => { S.money -= 2; closePanel(); travel(m.x + Math.sin(m.a || 0) * 3, m.z + Math.cos(m.a || 0) * 3, m.a, 'Próxima estación: ' + m.name); } })), back('Salir')]);
+  openPanel('Metro · ' + st.name, `Billete sencillo: 2 €\nDinero: ${eur(S.money)}`, [...METRO.filter(m => m !== st).map(m => ({ t: m.name, off: S.money < 2, f: () => { S.money -= 2; closePanel(); travel(m.x + Math.sin(m.a || 0) * 3, m.z + Math.cos(m.a || 0) * 3, m.a, 'Próxima estación: ' + m.name); } })), back('Salir')]);
 }
 
 /* ---------- Las Ventas ---------- */

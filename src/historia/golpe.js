@@ -1,5 +1,5 @@
 /* El golpe al banco: planes, equipo, pizarra y minijuegos. */
-import { pick } from '../nucleo/utiles.js';
+import { eur, pick } from '../nucleo/utiles.js';
 import { save } from '../nucleo/eventos.js';
 import { CAST } from '../contenido/personajes.js';
 import { S } from '../nucleo/estado.js';
@@ -9,10 +9,11 @@ import { Snd } from '../motor/audio.js';
 import { back, closePanel, openPanel } from '../motor/paneles.js';
 import { S_, bags } from './ayudas.js';
 /* ---------- el atraco: elección y minijuegos ---------- */
+const BOTIN = 19e6;      // dos bolsas de diez lingotes; k: lo que paga de más el comprador según el plan
 const PLANS = {
-  sigilo: { n: 'Sigilo', d: 'Anular las alarmas y entrar como fantasmas. Hace falta un inhibidor que está en la Isla del Tesorillo.', loot: 24000, gear: 'Recoge el inhibidor en la Isla del Tesorillo (lancha o helicóptero)' },
-  disfraz: { n: 'Disfraz', d: 'Entrar por la puerta como la contrata de limpieza. Hace falta su furgoneta y memorizar datos del banco.', loot: 28000, gear: 'Roba la furgoneta de limpieza y tráela a la taberna' },
-  bruto: { n: 'A lo bruto', d: 'Explosivos, ruido y mucha policía. Hace falta un todoterreno militar. Es el mayor botín.', loot: 38000, gear: 'Roba un todoterreno militar y tráelo a la taberna' },
+  sigilo: { n: 'Sigilo', d: 'Anular las alarmas y entrar como fantasmas. Hace falta un inhibidor que está en la Isla del Tesorillo.', k: 1, gear: 'Recoge el inhibidor en la Isla del Tesorillo (lancha o helicóptero)' },
+  disfraz: { n: 'Disfraz', d: 'Entrar por la puerta como la contrata de limpieza. Hace falta su furgoneta y memorizar datos del banco.', k: 1.1, gear: 'Roba la furgoneta de limpieza y tráela a la taberna' },
+  bruto: { n: 'A lo bruto', d: 'Explosivos, ruido y mucha policía. Hace falta un todoterreno militar. Es el que mejor paga el comprador.', k: 1.25, gear: 'Roba un todoterreno militar y tráelo a la taberna' },
 };
 const CREW = { hacker: [['wifi', 'Tito Wifi · 15 %', 15, 'Rápido y presumido. Secuencias cortas.'], ['maruja', 'Maruja · 7 %', 7, 'Cajera jubilada del banco. Va despacio, pero avisa antes de la alarma.']], driver: [['bruno', 'Bruno Motores · 12 %', 12, 'Coche de huida blindado y rápido.'], ['nadie', 'Conduce Vera · 0 %', 0, 'Nos apañamos con lo que robemos.']] };
 const newHeist = () => ({ plan: null, hacker: null, driver: null, recon: [], gear: false, car: false });
@@ -20,7 +21,7 @@ function heistCut() { const h = S.heist, f = (k, id) => (CREW[k].find(c => c[0] 
 function openBoard() {
   const h = S.heist, crew = (k, title) => openPanel(title, k === 'hacker' ? '¿Quién se ocupa de las alarmas?' : '¿Quién espera con el motor en marcha?', CREW[k].map(c => ({ t: `${c[1]}: ${c[3]}`, main: h[k] === c[0], f: () => { h[k] = c[0]; save(); openBoard(); } })));
   const ok = v => v ? '✅' : '⬜', ready = h.plan && h.hacker && h.driver;
-  openPanel('La pizarra del golpe', `Objetivo: Banco de España, junto a Cibeles.\n${h.plan ? `Botín estimado: ${PLANS[h.plan].loot} €. Reparto del equipo: ${heistCut()} %.` : 'Primero, el plan.'}\n\n${ready ? `${ok(h.recon.length > 2)} Reconocer el banco (${h.recon.length}/3)\n${ok(h.gear)} ${PLANS[h.plan].gear}\n${ok(h.car)} Dejar un vehículo rápido en la salida de emergencia` : ''}${h.plan === 'bruto' && S.cangrejoLibre ? '\nEl Cangrejo os debe una: pone los hombres gratis.' : ''}`, [
+  openPanel('La pizarra del golpe', `Objetivo: Banco de España, junto a Cibeles.\n${h.plan ? `Botín si llenáis las dos bolsas: ${eur(BOTIN * PLANS[h.plan].k)}. Reparto del equipo: ${heistCut()} %.` : 'Primero, el plan.'}\n\n${ready ? `${ok(h.recon.length > 2)} Reconocer el banco (${h.recon.length}/3)\n${ok(h.gear)} ${PLANS[h.plan].gear}\n${ok(h.car)} Dejar un vehículo rápido en la salida de emergencia` : ''}${h.plan === 'bruto' && S.cangrejoLibre ? '\nEl Cangrejo os debe una: pone los hombres gratis.' : ''}`, [
     { t: `1 · Plan: ${h.plan ? PLANS[h.plan].n : 'elegir'}`, main: !h.plan, off: h.gear, f: () => openPanel('Elige el plan', '', Object.keys(PLANS).map(k => ({ t: `${PLANS[k].n}: ${PLANS[k].d}`, f: () => { h.plan = k; save(); openBoard(); } }))) },
     { t: `2 · Alarmas: ${h.hacker ? CAST[h.hacker][0] : 'elegir'}`, main: h.plan && !h.hacker, off: !h.plan, f: () => crew('hacker', 'El equipo') }, { t: `3 · Conductor: ${h.driver ? (CAST[h.driver] || ['Vera'])[0] : 'elegir'}`, main: h.hacker && !h.driver, off: !h.plan, f: () => crew('driver', 'El equipo') }, back(ready ? 'A preparar el golpe' : 'Cerrar')]);
 }

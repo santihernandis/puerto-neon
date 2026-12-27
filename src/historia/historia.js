@@ -77,7 +77,7 @@ function updateMate(dt) {
     mate.wait = 0;
     if (mate.ride) { mate.ride = false; mate.x = P.x - Math.cos(P.a) * 2; mate.z = P.z + Math.sin(P.a) * 2; collide(mate, .5, 0, P.inside ? P.inside.boxes : undefined); }
     if ((mate.room || null) !== (P.inside || null)) { mate.room = P.inside || null; mate.x = P.x + 1.3; mate.z = P.z + (P.inside ? -.6 : .8); }
-    const d = dist(mate, P); mate.speed = 0;
+    const d = dist(mate, P); mate.speed = 0; if (mate.ocio) { mate.aim = false; shootMate(dt, false); if (mate.ocio(dt)) return; }
     if (d > 45 || (isWater(mate.x, mate.z) && !isWater(P.x, P.z))) { mate.x = P.x - Math.sin(camYaw) * 6; mate.z = P.z - Math.cos(camYaw) * 6; if (isWater(mate.x, mate.z)) { mate.x = P.x; mate.z = P.z; } }
     else if (P.y < 3) { const sx = P.x - Math.cos(camYaw) * 1.9 + Math.sin(camYaw) * .7, sz = P.z + Math.sin(camYaw) * 1.9 + Math.cos(camYaw) * .7, e = Math.hypot(sx - mate.x, sz - mate.z); if (d > (mate.aim ? 7 : 2.8) || (e > 1.6 && !P.speed)) walkTo(mate, sx, sz, d > 9 ? 10.5 : d > 4.5 ? 7.4 : 4, dt); else if (!P.speed) mate.a = P.a; }
     if (mate.room && mate.room.paso) mate.room.paso(mate); else if (mate.room) { const r = mate.room; mate.x = clamp(mate.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); mate.z = clamp(mate.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5); collide(mate, .5, 0, r.boxes); } else collide(mate, .5, 0);

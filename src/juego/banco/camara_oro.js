@@ -83,9 +83,9 @@ function matsOro(M_, ob) {
   M_.camara_oro = metalOro({ vertexColors: true, roughness: .27 }, 1.25); M_.camara_monedas = metalOro({ map: monedasTex(), vertexColors: true, roughness: .34 }, 1.35); M_.camara_acero = metalOro({ vertexColors: true, roughness: .3, metalness: .85 }, 1.05, true);
 }
 function plantaOro(K) {
-  const gr = K.OB.grupo('camara'), y0 = K.suelo(5, -100), o = new THREE.Object3D(); o.rotation.order = 'YXZ';
+  const gr = K.OB.grupo('camara'), y0 = K.suelo(5, -100), o = new THREE.Object3D(); o.rotation.order = 'YXZ'; AU.mallas = [];
   for (const [l, geo, mat, k] of [[AU.ling, lingoteGeo(gfx.low), AU.mats.lingote, .95], [AU.lingL, lingoteGeo(true), AU.mats.lingote, .95], [AU.mon, monedaGeo(), AU.mats.moneda, 1]]) {
-    const im = new THREE.InstancedMesh(geo, mat, l.length); l.forEach((q, i) => { o.position.set(q[0], y0 + q[1], q[2]); o.rotation.set(q[4], q[3], q[5]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, lin(TONOS_AU[(i * 7 + (i >> 3)) % 5]).multiplyScalar(k * (.9 + rO() * .14))); }); im.frustumCulled = false; gr.add(im);
+    const im = new THREE.InstancedMesh(geo, mat, l.length); l.forEach((q, i) => { o.position.set(q[0], y0 + q[1], q[2]); o.rotation.set(q[4], q[3], q[5]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, lin(TONOS_AU[(i * 7 + (i >> 3)) % 5]).multiplyScalar(k * (.9 + rO() * .14))); }); im.frustumCulled = false; gr.add(im); if (l !== AU.mon) AU.mallas.push([l, im]);
   }
   // destellos: estrellas de cuatro puntas que solo aparecen al pasar la mirada por el ángulo justo
   const n = AU.chispa.length, p = new Float32Array(n * 3), d = new Float32Array(n * 3); AU.chispa.forEach((q, i) => { p.set([q[0], y0 + q[1] + .01, q[2]], i * 3); const a = rO() * 6.28, e = .1 + rO() * .75; d.set([Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], i * 3); });

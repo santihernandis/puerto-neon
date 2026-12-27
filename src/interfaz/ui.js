@@ -1,5 +1,5 @@
 /* Controles táctiles, HUD, mapa, menús y tiendas */
-import { $, angDiff, clamp } from '../nucleo/utiles.js';
+import { $, angDiff, clamp, eur } from '../nucleo/utiles.js';
 import { aporta, escucha, exitCar, releaseAll, resize, save, toast } from '../nucleo/eventos.js';
 import { WEAPONS } from '../contenido/armas.js';
 import { CAST } from '../contenido/personajes.js';
@@ -45,7 +45,7 @@ escucha('daño', () => { redT = .25; });
 
 escucha('oferta', function offerMission() {
   const d = MISSIONS[S.mission % MISSIONS.length];
-  openPanel(d.name, `${d.brief}\n\nRecompensa: ${d.pay} €`, [{ t: 'Aceptar', main: true, f: () => { closePanel(); startMission(); } }, { t: 'Ahora no', f: closePanel }]);
+  openPanel(d.name, `${d.brief}\n\nRecompensa: ${d.pay ? eur(d.pay) : 'lo que saquéis de la cámara'}`, [{ t: 'Aceptar', main: true, f: () => { closePanel(); startMission(); } }, { t: 'Ahora no', f: closePanel }]);
 });
 
 function openCast() {
@@ -253,7 +253,7 @@ function updateHud(dt) {
   if (fire) padLabel('bE', c ? '💥' : '🎯', c ? 'FUEGO' : 'MIRA'); const cr = P.zoom ? 'block' : 'none'; if ($('cross').style.display !== cr) $('cross').style.display = cr;
   const hd = c && isAir(c) ? 'none' : ''; if ($('bD').style.display !== hd) $('bD').style.display = hd;
   const ag = c ? 'none' : ''; if ($('bAg').style.display !== ag) $('bAg').style.display = ag;
-  set('money', 'textContent', S.money + ' €');
+  set('money', 'textContent', eur(S.money));
   set('stars', 'textContent', wanted ? '★'.repeat(wanted) + '☆'.repeat(5 - wanted) : '');
   set('stars', 'className', wanted && hidden > 1 ? 'blink' : '');
   $('hp').firstChild.style.width = clamp(S.hp, 0, 100) + '%';

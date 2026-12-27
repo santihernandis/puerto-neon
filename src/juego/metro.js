@@ -1,6 +1,6 @@
 /* El metro por dentro: vestíbulo, tornos, escaleras, andenes, túnel y trenes en los que se viaja de verdad.
    Línea, rótulos, murales, anuncios y trenes son inventados. Una sola estación se redecora según dónde estés. */
-import { $, angDiff, clamp, dist, pick, rand } from '../nucleo/utiles.js';
+import { $, angDiff, clamp, dist, eur, pick, rand } from '../nucleo/utiles.js';
 import { avisa, crime, hurt, maybeCrime, save, toast } from '../nucleo/eventos.js';
 import { P, S, T, camPitch, camYaw, cambia, cops, mate, paused, peds, wanted } from '../nucleo/estado.js';
 import { camera, scene } from '../motor/escena.js';
@@ -320,7 +320,7 @@ function eligeParada() {
   openPanel('¿Dónde te bajas?', 'El tren va parada a parada. Si eliges una, te duermes y te despiertas justo antes de llegar.', [{ t: `Seguir: próxima, ${siguiente(t)}`, main: true, f: () => { METROI.pide = null; closePanel(); } }, ...PARADAS.map((p, i) => ({ t: p[0], off: i === METROI.i, f: () => { METROI.pide = i; closePanel(); toast('Próxima parada: ' + p[0]); } }))]);
 }
 function maquina() {
-  openPanel('Máquina de billetes', `Dinero: ${S.money} €`, [{ t: 'Billete sencillo · 2 €', main: true, off: METROI.pase || S.money < 2, f: () => { S.money -= 2; METROI.pase = true; Snd.metro('pago'); closePanel(); toast('Billete comprado\nPasa por los tornos'); } }, { t: 'Con prisa: viaje directo a otra estación', off: S.money < 2, f: () => avisa('metro directo', METROI.st) }, back('Salir')]);
+  openPanel('Máquina de billetes', `Dinero: ${eur(S.money)}`, [{ t: 'Billete sencillo · 2 €', main: true, off: METROI.pase || S.money < 2, f: () => { S.money -= 2; METROI.pase = true; Snd.metro('pago'); closePanel(); toast('Billete comprado\nPasa por los tornos'); } }, { t: 'Con prisa: viaje directo a otra estación', off: S.money < 2, f: () => avisa('metro directo', METROI.st) }, back('Salir')]);
 }
 METROI.mini = (g, proj) => {      // plano de la estación en el minimapa
   const caja = (x0, z0, x1, z1, c) => { g.fillStyle = c; g.beginPath(); [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].forEach(q => g.lineTo(...proj(MX + q[0], q[1]))); g.fill(); };
