@@ -78,4 +78,4 @@ function contextoCasa(C) {
 }
 const interruptor = (C, x, z, g, enciende, n) => C.usos.push({ x, z, r: .9, rotulo: () => (C.apagadas[g] ? 'Encender ' : 'Apagar ') + (n || 'la luz'), run: () => { Snd.metro('pago'); enciende(C, g, !!C.apagadas[g]); } });
 
-export { camaraCasa, contextoCasa, despide, mueveMoviles, sueltaCasa };
+export { asomar, camaraCasa, contextoCasa, cosaMano, despide, dormir, movil, mueveMoviles, posar, sentar, sueltaCasa, toma, tumbar };
