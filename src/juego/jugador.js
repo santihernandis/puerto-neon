@@ -140,7 +140,8 @@ function updatePlayer(dt) {
     Snd.engine(Math.abs(c.v), c.type, c.marcha && c.rpm);
     return;
   }
-  if (P.ocio) { agazapa(P.mesh, 0, 0); if (P.ocio(dt)) { if (P.agK > .01 && P.ocio) hundeC(P.mesh, .3 * P.agK); return; } P.ocio = null; }      // sentado en un banco o remando (ocio.js)
+  if (P.ocio) { const o = P.ocio; agazapa(P.mesh, 0, 0); if (o(dt)) { if (P.agK > .01 && P.ocio) hundeC(P.mesh, .3 * P.agK); return; } if (P.ocio !== o && P.ocio) return; P.ocio = null; }   // al acabar una postura puede empezar otra
+       // sentado en un banco o remando (ocio.js)
   if (P.stun > 0) {   // en el suelo; se levanta al final
     P.stun -= dt; P.speed = 0; P.vx = P.vz = 0; const k = clamp(P.stun / .5, 0, 1);
     P.mesh.visible = true; P.mesh.position.set(P.x, (P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z) + (P.y > 2 ? P.y : 0)) + .16 * k, P.z); P.mesh.rotation.set(-Math.PI / 2 * k, P.a, 0, 'YXZ'); animatePerson(P.mesh, 0, 0, false);
