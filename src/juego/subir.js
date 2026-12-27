@@ -73,7 +73,7 @@ function pasoSubir(dt) {
     const d = dist(P, t), v = Math.min(5.2, 2 + d * 3); mira(t, dt); P.x += (t.x - P.x) / (d || 1) * Math.min(d, v * dt); P.z += (t.z - P.z) / (d || 1) * Math.min(d, v * dt); collide(P, .3, P.y); P.speed = v; dePie(dt, v);
     if (t === H && d < .12 && Math.abs(c.v) < 1 || s.t > 3.2) return conGuion(); return true;
   }
-  if (representa(dt)) { const t = ACTO.t, M = ACTO.M; s.f = t < M.grito ? 'abre' : !s.hay ? 'mete' : M.golpe && t < 1.5 ? 'cabezazo' : t < M.suelta ? 'forcejeo' : t < M.suelta + .4 ? 'aparta' : 'mete'; return true; } acabaSubir(true); return true;
+  if (representa(dt)) { const t = ACTO.t, M = ACTO.M; s.f = t < M.grito ? 'abre' : !s.hay ? 'mete' : M.golpe && t < M.golpe + .46 ? 'cabezazo' : t < M.suelta ? 'forcejeo' : t < M.suelta + .4 ? 'aparta' : 'mete'; return true; } acabaSubir(true); return true;
 }
 // ya en la puerta: a partir de aquí manda el guion (robo.js)
 function conGuion() {

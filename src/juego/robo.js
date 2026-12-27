@@ -1,6 +1,6 @@
 /* Guiones de puerta: robar un coche o una moto, subir a uno vacío y bajar. Cada guion son pistas en el tiempo para uno o dos cuerpos (coreografia.js).
    Las posiciones van en metros del coche: [hacia fuera por el lado de la puerta, altura, hacia delante]; con dos números, pisan el suelo. Al otro lado del coche salen reflejadas. */
-import { P, input } from '../nucleo/estado.js';
+import { P, S, T, input } from '../nucleo/estado.js';
 import { groundH } from '../mundo/world.js';
 import { medidas } from '../vehiculos/cajas.js';
 import { abre, conPuertas, delCoche, vano } from '../vehiculos/puertas.js';
@@ -43,8 +43,8 @@ const cabeza = m => m.userData.neck.localToWorld(V3(0, .12, 0));
 const TOMAS = [-.075, -.0375, 0, .0375, .075], PESOS = [.1, .24, .32, .24, .1];
 function blanda(K, t) { const fin = K[K.length - 1][0], ini = K[0][0], o = curva(K, t).fill(0), r = Math.min(1, (t - ini) / .08, (fin - t) / .08), a = Math.max(0, r); TOMAS.forEach((d, i) => curva(K, t + d * a).forEach((x, j) => { o[j] += x * PESOS[i]; })); return o; }
 const ANTES = { mira: .16, cue: .12, rum: .03, inc: -.03, gir: -.05, lad: -.03 };
-function actua(E, c, lado, m, G, t, aQuien) {
-  const v = (k, z) => G[k] ? blanda(G[k], t + (ANTES[k] || 0) * Math.min(1, t * 5))[0] : z || 0, [l, y, f] = blanda(G.cad, t), cadera = E.punto(l, y, f), dn = k => k === 'frente' ? E.frente(m) : E.donde(k);
+function actua(E, c, lado, m, G, t, aQuien, tira) {
+  const v = (k, z) => G[k] ? blanda(G[k], t + (ANTES[k] || 0) * Math.min(1, t * 5))[0] : z || 0, [l, y, f] = blanda(G.cad, t), cadera = tira ? E.punto(l, y, f).add(tira) : E.punto(l, y, f), dn = k => k === 'frente' ? E.frente(m) : E.donde(k);
   const manos = {}, pies = {}; manos[E.F] = pista(G.F, t, dn); manos[E.A] = pista(G.A, t, dn); pies[E.F] = pista(G.pF, t, dn); pies[E.A] = pista(G.pA, t, dn);
   const cu = G.cue ? blanda(G.cue, t + ANTES.cue) : [0, 0]; posa(m, { cadera, a: c.a + lado * v('rum'), inc: v('inc'), lad: lado * v('lad'), gir: lado * v('gir'), cuello: [cu[0], 0, lado * cu[1]], mira: aQuien && cabeza(aQuien), cuanto: v('mira'), manos, pies, clips: G.clip && grabado(G.clip, t), tronco: G.tron ? curva(G.tron, t)[0] : 1 }); return [l, y, f];
 }
@@ -70,7 +70,7 @@ function guionYo(E, i) {
 }
 function guionOtro(E, i) {
   const { w, S, V, z0, cint, zb } = E.d; return {
-    cad: [[0, ...S], [.55, S[0] - .05, S[1], S[2]], [1.72, ...S], [1.98, w * .64, S[1] + .05, S[2]], [2.2, w + .1, S[1] + .12, S[2] + .03], [2.42, w + .56, .62, S[2] - .06], [2.62, w + .76, .66, S[2] - .5], [2.8, w + .82, .72, S[2] - 1.05]],
+    cad: [[0, ...S], [.55, S[0] - .05, S[1], S[2]], [1, ...S], [1.14, S[0], S[1], S[2] - .07], [1.3, S[0], S[1], S[2] - .05], [1.72, ...S], [1.98, w * .64, S[1] + .05, S[2]], [2.2, w + .1, S[1] + .12, S[2] + .03], [2.42, w + .56, .62, S[2] - .06], [2.62, w + .76, .66, S[2] - .5], [2.8, w + .82, .72, S[2] - 1.05]],
     rum: [[0, 0], [1.72, 0], [2.05, .7], [2.35, 1.5], [2.6, 2.3], [2.8, 2.9]],
     inc: [[0, -.5], [.35, -.5], [.62, -.52], [.86, -.4], [1, -.5], [1.14, .74], [1.3, .64], [1.46, .7], [1.72, .34], [2, .34], [2.25, .85], [2.5, 1], [2.8, .92]],
     lad: [[0, 0], [.3, 0], [.6, .26], [.86, .1], [1.14, 0], [1.72, -.15], [2, -.72], [2.25, -.5], [2.5, -.1], [2.8, 0]], gir: [[0, 0], [.25, 0], [.5, .5], [.86, .2], [1.1, 0], [1.72, .2], [2, .5], [2.4, .2], [2.8, 0]],
@@ -83,17 +83,17 @@ function guionOtro(E, i) {
 }
 /* ---------- coche vacío ---------- */
 /* en segundos de verdad. Primero llega el cuerpo; solo entonces va la mano al tirador. Abre, se gira, mete la pierna de dentro, se sienta, recoge la otra y cierra */
-const VACIO = { puerta: .72, abierta: 1.2, dentro: 2.6, cierra: 3.0, fin: 3.6 };
-const HOJA_YO = [[.66, 0], [.78, .1], [1.2, .98], [1.8, .98], [2.3, .7], [3.0, .7], [3.34, 0]];      // la puerta: la abre, la sujeta mientras baja, se la trae y la cierra
+const VACIO = { puerta: .78, abierta: 1.24, dentro: 2.6, cierra: 3.0, fin: 3.6 };
+const HOJA_YO = [[.72, 0], [.84, .1], [1.24, .98], [1.8, .98], [2.3, .7], [3.0, .7], [3.34, 0]];      // la puerta: la abre, la sujeta mientras baja, se la trae y la cierra
 function guionVacio(E, i) {
   const { w, zb, S } = E.d; return {
-    cad: [[0, ...i.cad], [.46, w + .4, .88, zb - .02], [.64, w + .3, .8, zb + .02], [.86, w + .4, .82, zb - .06], [1.1, w + .46, .88, zb + .02], [1.36, w + .34, .89, zb + .28], [1.6, w + .22, .86, zb + .34], [1.84, w + .02, .7, zb + .28], [2.06, S[0] + .2, S[1] + .08, S[2] + .06], [2.3, S[0] + .03, S[1] + .01, S[2] + .02], [2.6, ...S], [3.6, ...S]],
+    cad: [[0, ...i.cad], [.42, w + .36, .87, zb - .01], [.58, w + .31, .74, zb + .04], [.8, w + .32, .74, zb + .03], [.92, w + .4, .83, zb - .05], [1.1, w + .46, .88, zb + .02], [1.36, w + .34, .89, zb + .28], [1.6, w + .22, .86, zb + .34], [1.84, w + .02, .7, zb + .28], [2.06, S[0] + .2, S[1] + .08, S[2] + .06], [2.3, S[0] + .03, S[1] + .01, S[2] + .02], [2.6, ...S], [3.6, ...S]],
     rum: [[0, i.rum], [.46, -1.3], [1.1, -1.1], [1.36, -.6], [1.6, -.28], [1.84, -.12], [2.1, 0], [2.6, 0]],
-    inc: [[0, 0], [.46, .2], [.62, .46], [.86, .3], [1.1, .06], [1.4, .1], [1.66, .26], [1.86, .4], [2.06, .3], [2.3, .02], [2.6, -.56], [2.8, -.5], [2.98, -.36], [3.3, -.56], [3.6, -.58]],
+    inc: [[0, 0], [.4, .2], [.56, .4], [.8, .38], [.96, .22], [1.1, .06], [1.4, .1], [1.66, .26], [1.86, .4], [2.06, .3], [2.3, .02], [2.6, -.56], [2.8, -.5], [2.98, -.36], [3.3, -.56], [3.6, -.58]],
     lad: [[0, 0], [1.6, 0], [1.84, -.24], [2.06, -.52], [2.28, -.5], [2.6, -.06], [2.8, -.16], [2.98, -.3], [3.3, 0], [3.6, 0]], gir: [[0, 0], [.7, .12], [1.1, .1], [1.4, 0], [2.7, 0], [2.98, .4], [3.34, .05], [3.6, 0]],
     clip: [[0, 'walk_neutral', .2, 1], [.44, 'try_door_outwards', 1.3, 1], [1.3, 'sit_down_chair_left', 1.35, 1.35], [2.6, 'sit_chair_idle_neutral_01', 2, 1]], tron: [[0, .3], [.5, .5], [1.3, .5], [1.7, .85], [2.6, .9]],
     mira: [[0, 0]], cue: [[0, 0, 0], [.4, .3, 0], [.9, .25, 0], [1.3, .1, 0], [1.75, .25, 0], [2.1, .3, 0], [2.6, .42, 0], [3.6, .44, 0]],
-    F: [[0, 0, 'libreF'], [.44, .66, 'asa'], [1.04, 1.24, 'canto'], [2.24, 2.5, 'libreF'], [2.6, 2.94, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
+    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [1.06, 1.26, 'canto'], [2.24, 2.5, 'libreF'], [2.6, 2.94, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
     pF: [[0, 0, i.pF], [.04, .26, [w + .36, zb + .1], .08], [1.1, 1.32, [w + .26, zb + .38], .07], [2.2, 2.62, 'pedalF', .2]], pA: [[0, 0, i.pA], [.24, .46, [w + .46, zb - .2], .08], [1.24, 1.46, [w + .3, zb + .16], .06], [1.5, 1.9, 'pedalA', .2]],
   };
 }
@@ -165,9 +165,17 @@ function empiezaActo(tipo, c, lado, otro, o) {
 const alPasar = (m, f) => { const a = ACTO; if (a.M[m] !== undefined && a.t >= a.M[m] && !a.hechos[m]) { a.hechos[m] = 1; f(); } };
 function puertaA(ang) { if (ang < .004 && !ACTO.c.puertas) return; const h = abre(ACTO.c, ACTO.lado); if (!h || h.rota) return; if (h.quiere < h.pide - .02) ACTO.tope = Math.min(ACTO.tope, h.quiere); ang = Math.min(ang, ACTO.tope); h.ang = ang; h.vel = 0; h.quiere = h.pide = ang; }      // la mueve la mano; si da con algo, no pasa de ahí
 // devuelve true mientras dure
+function aRastras(a, dt) {
+  const e = a.tira || (a.tira = new THREE.Vector3()), C = P.mesh.userData.cuerpo, con = P.mesh.userData.contacto, viva = C && con && a.t > a.M.arrastre && Math.abs(T - C.t0) < .1; let falta = 0;
+  if (viva) for (const [l, h] of [['R', 7], ['L', 13]]) {
+    const p = con.manos[l]; if (!p || p.libre || !p.palma || !(p.w > .5)) continue; const v = i => new THREE.Vector3(C.PO[i * 3], C.PO[i * 3 + 1], C.PO[i * 3 + 2]), A = P.mesh.localToWorld(v(h)), n = p.clone().sub(A), f = n.length() - (v(h).distanceTo(v(h + 1)) + v(h + 1).distanceTo(v(h + 2))) * .97 - .075;
+    if (f > falta) { falta = f; e.addScaledVector(n, -Math.min(f, .3) / n.length() * (1 - Math.exp(-dt * 14))); }
+  }
+  if (!falta) e.multiplyScalar(Math.exp(-dt * 1.5)); e.y = 0; if (e.length() > .3) e.setLength(.3); return e;      // tira de él, no lo levanta
+}
 function representa(dt) {
-  const a = ACTO, { M, c, lado, E } = a; if (!a.on) return false; let v = PASO_ACTO[a.tipo] || 1; const gas = input.a || input.y < -.55;
-  if (a.el && M.arrastre && a.t >= M.arrastre && a.t < M.tope) v /= a.aguante; else if (M.dentro && a.t > (M.suelta || M.puerta) && gas || /baja|desmonta/.test(a.tipo) && Math.hypot(input.x, input.y) > .5) v = 1.45;      // con prisa se da prisa
+  const a = ACTO, { M, c, lado, E } = a; if (!a.on) return false; let v = PASO_ACTO[a.tipo] || 1; const gas = input.a || input.y < -.55 || S.wanted > 0 && a.tipo !== 'baja';
+  if (a.el && M.arrastre && a.t >= M.arrastre && a.t < M.tope) v /= a.aguante; else if (M.dentro && a.t > (M.suelta || 0) && gas || /baja|desmonta/.test(a.tipo) && Math.hypot(input.x, input.y) > .5) v = a.tipo === 'vacio' ? 1.7 : 1.45;      // con prisa se da prisa
   a.t += dt * v; const t = a.t;
   if (c.t.m && conPuertas(c)) {
     if (a.tipo === 'baja') { if (t > M.puerta) puertaA(curva([[M.puerta, 0], [.34, 1.12]], t)[0]); }
@@ -175,7 +183,7 @@ function representa(dt) {
   }
   if (a.el && a.otro) {      // quien se resiste tira hacia dentro a sacudidas
     const m = a.otro; let q = t; if (a.aguante > 1 && t > M.arrastre && t < M.tope) { const k = (t - M.arrastre) / (M.tope - M.arrastre); q = t - Math.max(0, Math.sin(k * Math.PI * 3)) * .07 * a.aguante; c.bv = (c.bv || 0) + Math.cos(k * 19) * dt * 1.8 * lado; }
-    actua(E, c, lado, m, a.el, q, P.mesh); updateHead(m, 2, 'miedo', null, dt);
+    actua(E, c, lado, m, a.el, q, P.mesh, aRastras(a, dt)); updateHead(m, 2, 'miedo', null, dt);
   }
   const [l, , f] = actua(E, c, lado, P.mesh, a.yo, Math.min(t, M.fin), a.otro), p = E.punto(l, 0, f); P.x = p.x; P.z = p.z; P.a = P.mesh.rotation.y; P.speed = 0; if (a.tipo === 'monta' && t > .9 && (c.t.air || c.t.big)) P.mesh.visible = false;      // ya dentro del casco
   if (P.gun) P.gun.visible = false; P.manosLibres = true; updateHead(P.mesh, 1, a.otro ? 'enfado' : 'neutro', null, dt);
