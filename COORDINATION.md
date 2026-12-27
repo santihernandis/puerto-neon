@@ -19,6 +19,9 @@
 - `index.html`, `src/main.js` y las líneas `import`/`export` las reescribe `npm run importes`: no se reservan. Si chocan en un merge, se vuelve a pasar el comando.
 
 ## Tareas asignadas a Antigravity
+
+**Tarea en curso (sustituye a «comercios»): la panadería, un solo local.** `agy/comercios` no se integra: las nueve salas son la misma con otro color. Parte de `reestructura` actual en una rama nueva, `agy/panaderia`. El nivel que se pide y la forma de entregar están en `docs/INTERIORES.md` (rama `reestructura`): léelo entero. Orden: plan en el chat → respuesta de Claude Code → un local terminado con fotos → visto bueno de la persona dueña → siguiente local. De `agy/comercios` se puede aprovechar el registro de puertas y la carga y descarga.
+
 Por orden. Una rama por tarea, sacada de `reestructura`. Antes de empezar, apunta tu fila en la tabla con los archivos exactos.
 
 1. [ ] **Prueba de articulaciones** — rama `agy/prueba-articulaciones`.
