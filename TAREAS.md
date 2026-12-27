@@ -45,7 +45,7 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 ## Edificios de Madrid (pedido el 25 de diciembre)
 - [x] La Latina con planta y alturas de OpenStreetMap (72 edificios; plantas reales en 44, estimadas en 28)
 - [ ] Afinar cada fachada con fotos de referencia: el Catastro deniega el acceso al servidor de trabajo (403), hacen falta fotos aportadas por el usuario
-- [ ] Comercios que se abren, con interiores generados
+- [ ] (Antigravity) Comercios que se abren, con interiores generados
 - [ ] Más barrios
 
 - **Dinámica de cuerpos** (hecha): `src/vehiculos/dinamica.js` (inercia de giro, derrape, balanceo, dos ruedas y vuelco; las cifras de cada vehículo están en `APOYO`) y `src/personajes/cuerpo.js` (peso, golpes, agarre y desenfundado; las armas, en `AGARRE`). La vigila `casos/dinamica.js`. La prueba `huella` ya no exige que la simulación sea idéntica a la antigua, solo que sea sana.
@@ -120,6 +120,6 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Gente nueva.** 60 cuerpos y 107 animaciones grabadas (Rocketbox, MIT); conversor en `herramientas/gente/`, juego en `src/personajes/gente.js`.
 - [x] **Comprar casas desde el menú de pruebas.**
 - [ ] **Protagonistas con cuerpo grabado.** Nico, Vera, vecinos y escenas de cine; ropa de la tienda; militares; más caras de policía.
-- [ ] **Coches hechos por personas.** El sedán ya está, entero y con interior al abrir la puerta. Falta el visto bueno para cambiar los demás con la misma serie (compacto, ranchera, furgoneta, camión, pickup). Antes decía: Interior de coche, primero uno. Buscar interiores con licencia libre que cuadren con nuestros coches; si hace falta, cambiar el coche entero. Enseñarlo antes de pasar a los demás. Solo se carga al abrir la puerta.
+- [ ] **Coches hechos por personas.** El sedán ya está, entero y con interior al abrir la puerta. Gesto y ritmo de subir y robar aprobados. Queda cambiar los demás con la misma serie (compacto, ranchera, furgoneta, camión, pickup). Antes decía: Interior de coche, primero uno. Buscar interiores con licencia libre que cuadren con nuestros coches; si hace falta, cambiar el coche entero. Enseñarlo antes de pasar a los demás. Solo se carga al abrir la puerta.
 - [ ] **Articulaciones posibles (regla general).** Codo y rodilla nunca doblan más de 170 grados ni al revés; tobillos y muñecas, dentro de lo humano. Vale para todas las animaciones y lleva su prueba.
 - [ ] **Abrir la puerta del coche.** La mano va al tirador solo cuando el cuerpo ya está delante, no antes ni de lejos. Al meter las piernas, rodillas y tobillos sin dobleces imposibles. Después del interior.

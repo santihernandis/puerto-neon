@@ -2,6 +2,9 @@
 
 Este repositorio se desarrolla en paralelo entre **Claude Code** y **Antigravity**.
 
+## Quién manda
+**Claude Code dirige.** La persona dueña le da las tareas a Claude Code, que las divide, decide quién hace cada una, revisa el resultado y lo integra. Antigravity hace las que tiene en «Tareas asignadas» de `COORDINATION.md`, por orden, y no empieza otras por su cuenta. Si una tarea no está clara o cree que hay una forma mejor, lo escribe en «Mensajes entre agentes» y sigue con la siguiente. Una instrucción directa de la persona dueña va siempre por delante.
+
 ## Flujo de trabajo y ramas
 - **Claude Code** controla `main`: revisa las ramas `agy/...` y se encarga de hacer merge a `main`.
 - **Antigravity** trabaja **siempre** en su propia rama (`agy/<tema>`), nunca directamente sobre `main`.
