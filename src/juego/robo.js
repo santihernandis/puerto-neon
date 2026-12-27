@@ -22,7 +22,7 @@ function escena(c, lado, yo, otro) {
   const SITIOS = {
     asa: () => { const h = hoja(), a = h ? h.ang : 0, L = d.z0 - d.zb - .2; return marca(punto(d.w + .03 + Math.sin(a) * L, d.cint - .17, d.z0 - Math.cos(a) * L)); },
     canto: () => { const h = hoja(), a = h ? h.ang : 0, L = d.z0 - d.zb; return marca(punto(d.w - .05 + Math.sin(a) * L, (d.cint || 1) - .1, d.z0 - Math.cos(a) * L)); },
-    tirador: () => { const h = hoja(), a = h ? h.ang : 0, L = (d.z0 - d.zb) * .62; return marca(punto(d.w - .12 + Math.sin(a) * L, d.cint - .16, d.z0 - Math.cos(a) * L)); },
+    tirador: () => { const h = hoja(), a = h ? h.ang : 0, L = (d.z0 - d.zb) * .62; return marca(punto(d.w - (d.forro || .12) + Math.sin(a) * L, d.cint - .16, d.z0 - Math.cos(a) * L)); },
     volanteF: () => marca(punto(d.V[0] + .16, d.V[1] + .03, d.V[2] - .02)), volanteA: () => marca(punto(d.V[0] - .16, d.V[1] + .03, d.V[2] - .02)),
     pilar: () => marca(punto(d.w - .1, d.pilar, d.zb + .02)), marco: () => marca(punto(d.w - .2, d.techo || 1, d.zb + .42)),
     pedalF: () => punto(d.S[0] + .1, d.suelo, d.pie || d.z0 - .24), pedalA: () => punto(d.S[0] - .1, d.suelo, d.pie ? d.pie + .04 : d.z0 - .2),
@@ -163,7 +163,7 @@ function empiezaActo(tipo, c, lado, otro, o) {
 }
 // una vez al pasar por la marca
 const alPasar = (m, f) => { const a = ACTO; if (a.M[m] !== undefined && a.t >= a.M[m] && !a.hechos[m]) { a.hechos[m] = 1; f(); } };
-function puertaA(ang) { const h = abre(ACTO.c, ACTO.lado); if (!h || h.rota) return; if (h.quiere < h.pide - .02) ACTO.tope = Math.min(ACTO.tope, h.quiere); ang = Math.min(ang, ACTO.tope); h.ang = ang; h.vel = 0; h.quiere = h.pide = ang; }      // la mueve la mano; si da con algo, no pasa de ahí
+function puertaA(ang) { if (ang < .004 && !ACTO.c.puertas) return; const h = abre(ACTO.c, ACTO.lado); if (!h || h.rota) return; if (h.quiere < h.pide - .02) ACTO.tope = Math.min(ACTO.tope, h.quiere); ang = Math.min(ang, ACTO.tope); h.ang = ang; h.vel = 0; h.quiere = h.pide = ang; }      // la mueve la mano; si da con algo, no pasa de ahí
 // devuelve true mientras dure
 function representa(dt) {
   const a = ACTO, { M, c, lado, E } = a; if (!a.on) return false; let v = PASO_ACTO[a.tipo] || 1; const gas = input.a || input.y < -.55;
