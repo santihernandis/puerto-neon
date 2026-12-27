@@ -25,7 +25,7 @@ let camCerca = 0;      // cuánto se acerca la cámara a una situación
 let camSala = 0;       // a qué distancia ha quedado del jugador
 // dentro de un local: la misma cámara libre que en la calle, sin atravesar paredes, techo ni muebles altos
 function camaraSala(r, dt) {
-  const ty = P.y + 1.62, cp = Math.cos(camPitch), D = camera.aspect < 1 ? 5.8 : 5, altos = r.boxes.filter(b => b.h === undefined || b.h > 1.5), M = .3;
+  const ty = P.y + 1.62 - .42 * (P.agK || 0), cp = Math.cos(camPitch), D = camera.aspect < 1 ? 5.8 : 5, altos = r.boxes.filter(b => b.h === undefined || b.h > 1.5), M = .3;
   const largo = (dx, dy, dz, m) => { let d = .2; for (; d < m; d += .1) { const x = P.x + dx * d, y = ty + dy * d, z = P.z + dz * d; if (Math.abs(x - r.ox) > r.W / 2 - M || Math.abs(z - r.oz) > r.D / 2 - M || y > (r.alto || 4.5) - .3 || y < .3 || altos.some(b => (b.h || 0) > y && x > b.x0 - .12 && x < b.x1 + .12 && z > b.z0 - .12 && z < b.z1 + .12)) break; } return Math.max(.2, d - .1); };
   const dx = -Math.sin(camYaw) * cp, dz = -Math.cos(camYaw) * cp, dy = Math.sin(camPitch) * .8, q = largo(dx, dy, dz, D), d = camSala = q < camSala ? q : Math.min(q, camSala + dt * 5);
   let cx = P.x + dx * d, cy = ty + dy * d, cz = P.z + dz * d, tx = P.x - dx * 2, y2 = ty - dy * 1.2, tz = P.z - dz * 2;
@@ -50,7 +50,7 @@ function updateCamera(dt) {
   const va = vistaActo(); camActo = clamp(camActo + (va ? dt * 2.2 : -dt * 1.4), 0, 1);      // al robar un coche la cámara se acerca y busca el lado bueno, salvo que la lleve el dedo
   if (va && camIdle > .8) { cambia.camYaw(camYaw + angDiff(va.a, camYaw) * Math.min(1, dt * 3.2)); cambia.camPitch(camPitch + (.24 - camPitch) * Math.min(1, dt * 2)); } if (camActo && (va || !c)) d += ((va ? va.cerca : 5) - d) * camActo * camActo * (3 - 2 * camActo);
   if (camera.aspect < 1) d *= 1.4;
-  const ty = P.y + (c ? 2 : 1.8);
+  const ty = P.y + (c ? 2 : 1.8 - .5 * (P.agK || 0));
   const dx = -Math.sin(camYaw) * Math.cos(camPitch), dz = -Math.cos(camYaw) * Math.cos(camPitch), dy = Math.sin(camPitch);
   // acercar la cámara si hay un edificio en medio
   for (let s = 1.5; s <= d; s += .5) {

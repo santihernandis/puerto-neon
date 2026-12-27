@@ -68,6 +68,12 @@ function weaponModel(k) {
   for (const [geo, m] of [[c.me, gunMetal], [c.ma, gunMatte]]) if (geo) { const q = new THREE.Mesh(geo, M(m)); q.castShadow = true; q.userData.std = m; i.add(q); }
   const mz = new THREE.Object3D(); mz.position.set(0, -c.muz[0], c.muz[1]); i.add(mz); g.userData.muz = mz; g.userData.long = !['pistola', 'granada', 'bate'].includes(k); g.userData.kind = k; return g;
 }
+// el silenciador se enrosca en la boca de la pistola, y la bala sale por su punta
+let geoSil = null;
+function ponSilenciador(g) {
+  if (!geoSil) { const [k, me, ma] = gunKit(); k.tube(me, .134, .148, .036, .0125, G_.steel).tube(ma, .148, .272, .036, .0165, G_.black).tube(me, .272, .277, .036, .0155, G_.dark, .013).tube(me, .2768, .2775, .036, .0055, '#000000'); k.ribs(ma, .156, .186, .036, .0345, .0345, 4, G_.dark); geoSil = [me.geo(), ma.geo()]; }
+  const i = g.children[0]; geoSil.forEach((q, n) => { const m = new THREE.Mesh(q, M(n ? gunMatte : gunMetal)); m.castShadow = true; m.userData.std = n ? gunMatte : gunMetal; i.add(m); }); g.userData.muz.position.set(0, -.278, .036); g.userData.mudo = true; return g;
+}
 // miniatura para la tienda y el marcador
 const iconCache = {};
 function weaponIcon(k) {
@@ -84,6 +90,7 @@ function weaponIcon(k) {
 const mzv = new THREE.Vector3();
 function muzzle(gun, who, k) {
   if (!gun || !gun.userData.muz || !gun.parent) return null; gun.updateWorldMatrix(true, false); gun.userData.muz.getWorldPosition(mzv); const p = { x: mzv.x, y: mzv.y, z: mzv.z }, big = k === 'escopeta' || k === 'franco' ? 1.7 : 1, a = who.a;
+  if (gun.userData.mudo) { particle(p.x, p.y, p.z, '#8a8a88', .07, Math.sin(a) * 1.4, .4, Math.cos(a) * 1.4, .3, -1); who.kick = .2; return p; }      // con silenciador, ni fogonazo ni luz
   luzBreve(p.x + Math.sin(a), p.z + Math.cos(a), 9, .9 * big, .09);
   const s = new THREE.Sprite(softMat('#ffd27a', true)); s.position.set(p.x + Math.sin(a) * .12, p.y, p.z + Math.cos(a) * .12); s.scale.setScalar((.34 + Math.random() * .16) * big); scene.add(s); fx.push({ m: s, vx: 0, vy: 0, vz: 0, life: .045, grav: 0 });
   if (!gfx.flat) { for (let i = 0; i < 2; i++) particle(p.x, p.y, p.z, '#8a8a88', .1 * big, Math.sin(a) * 2 + rand(-.3, .3), .5, Math.cos(a) * 2 + rand(-.3, .3), .35, -1); }
@@ -91,4 +98,4 @@ function muzzle(gun, who, k) {
   who.kick = { pistola: .3, escopeta: .5, franco: .5, fusil: .13, metra: .1 }[k] || .2; return p;
 }
 
-export { muzzle, weaponIcon, weaponModel };
+export { muzzle, ponSilenciador, weaponIcon, weaponModel };

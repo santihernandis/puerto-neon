@@ -57,12 +57,17 @@ function buscaCobertura(k, foe) {
 }
 // lo que protege a quien está agachado detrás de algo
 const parapeto = k => k.cob && T - k.cob.vivo < .3 && k.cob.modo === 'oculto' && k.cob.bajo ? k.cob.ref : null;
+// tú, agachado tras un mueble o un murete: también para las balas
+function tuParapeto(k) {
+  if (!P.agachado || P.car) return null; for (const s of P.inside ? P.inside.boxes : near(P.x, P.z)) if (s.h >= .75 && s.h < 1.9 && s.x1 > P.x - 2.4 && s.x0 < P.x + 2.4 && s.z1 > P.z - 2.4 && s.z0 < P.z + 2.4 && tapa(s, k, P)) return s; return null;
+}
 /* ---------- disparar al jugador ---------- */
 function bala(k, o) {
   const d = dist(k, P), g = k.mesh.userData.hand.children.find(h => h.userData.muz); Snd.shot(o.arma, d); const de = (o.boca && o.boca(g, k, o.arma)) || { x: k.x + Math.sin(k.a) * .6, y: 1.45 + pisoDe(k.room, k.x, k.z), z: k.z + Math.cos(k.a) * .6 };
   const coche = !P.car && !P.inside && cars.find(c => vale(c) && dist(c, P) < 4.2 && tapa(c, k, P)), y = P.y + 1.2 + pisoDe(k.room, P.x, P.z);
   if (coche && Math.random() < .6) { tracer(de, { x: coche.x, y: .9, z: coche.z }); damageCar(coche, 2); return; }      // si te cubres tras un coche, se lleva él las balas
-  tracer(de, { x: P.x + rand(-1, 1), y, z: P.z + rand(-1, 1) }); if (Math.random() < o.acierto * clamp(1.25 - d / 60, .5, 1)) P.car ? damageCar(P.car, P.car.t.big ? 1 : 5) : hurt(o.dano, shotImp(k, P, 2.7));
+  const muro = tuParapeto(k); if (muro && Math.random() < .85) { const q = cajaDe(muro); tracer(de, { x: q.x + rand(-.4, .4), y: y - .5, z: q.z + rand(-.4, .4) }); return; }
+  tracer(de, { x: P.x + rand(-1, 1), y: y - .55 * (P.agK || 0), z: P.z + rand(-1, 1) }); if (Math.random() < o.acierto * clamp(1.25 - d / 60, .5, 1)) P.car ? damageCar(P.car, P.car.t.big ? 1 : 5) : hurt(o.dano, shotImp(k, P, 2.7));
 }
 /* ---------- el plan de cada uno ---------- */
 const encara = (k, o, dt) => { k.a += clamp(Math.atan2(Math.sin(Math.atan2(o.x - k.x, o.z - k.z) - k.a), Math.cos(Math.atan2(o.x - k.x, o.z - k.z) - k.a)), -9 * dt, 9 * dt); };

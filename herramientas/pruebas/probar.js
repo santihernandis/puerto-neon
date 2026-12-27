@@ -27,6 +27,7 @@ const CASOS = [
   { id: 'disfraz', t: 'Golpe con disfraz, jugando con Vera', a: ['historia', 8, 9, 'disfraz', 'wifi', 'bruno', 1], pide: [/controles:.*tarjeta.*vigilante.*Remedios/, /alarma false/, t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA/] },
   { id: 'vecinos', t: 'Vecinos, metro rápido, trenes, locales y atracos', a: ['vecinos_locales'], pide: [t => n(/ENCARGO SUPERADO|-> [123] /g, t) >= 12, /arena victorias [1-9]/, /heroe [01]/], veta: [/^contexto|sin encargo|^METRO /m] },
   { id: 'vehiculos', t: 'Coche, huida, puentes, caza, lancha, tanque y partida antigua', a: ['vehiculos'], pide: [/sacado\/detenido 1/, /caza altura [1-9]\d/, /lancha .*agua true/, /cañon true|cañon false/, /rampa salto [2-9]/, /reaparece en .* hp 100/, /"m":7777,"w":"metra","mi":0/] },
+  { id: 'agachado', t: 'Agacharse en todo el juego y sigilo en el banco: vista, oído, silenciador, chalecos, cuerpos y cámaras', a: ['agachado'], pide: [t => n(/^OK /gm, t) === 44], veta: [/^MAL/m] },
   { id: 'controles', t: 'Teclado, botones, radio y trato con la gente', a: ['calle', 'ctrl'], pide: [t => n(/^OK /gm, t) >= 8], veta: [/^MAL/m] },
   { id: 'azoteas', t: 'Tejados: trepar a cualquier edificio, andar arriba, caídas, paracaídas, y posar helicóptero, caza y coche', a: ['azoteas'], pide: [t => n(/^OK /gm, t) === 13], veta: [/^MAL/m] },
   { id: 'avion', t: 'El reactor por dentro: pasarela, cabina, remolque, vuelo con pasaje, cazas y paracaídas', a: ['avion'], pide: [t => n(/^OK /gm, t) === 21], veta: [/^MAL/m] },
