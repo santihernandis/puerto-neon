@@ -61,6 +61,7 @@ const CASOS = [
   { id: 'navegador', t: 'Navegador de misiones, cambio de personaje y guardado', a: ['navegador'], pide: [t => n(/^OK /gm, t) >= 15], veta: [/^FALLA/m] },
   { id: 'metro', t: 'Recorrido completo del metro', a: ['metro'], pide: [/fuera true/, /arrollado true/, /revive true/, /torno sin pagar ATASCADO/, t => n(/ATASCADO/g, t) === 1], veta: [/EXC|NaN/] },
   { id: 'online', t: 'Online en local con tres jugadores', a: ['online'], pide: [/muerta C true/, /C rehace sala true,true/, /img 0/], veta: [/fallo/] },
+  { id: 'comercios', t: 'Comercios de calle que se abren: carga al entrar, interior por tipo y descarga al salir', a: ['comercios'], pide: [t => n(/^OK /gm, t) === 12], veta: [/^FALLA/m] },
 ];
 const args = process.argv.slice(2), cambios = args.includes('--cambios'), res = {};
 let elegidos = args.filter(a => !a.startsWith('--')), todas = false;

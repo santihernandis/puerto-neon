@@ -12,6 +12,7 @@ import { construyeCalzada, enVia, trazaVias } from './calzada.js';
 import { envejece, pintaBaches } from './firme.js';
 import { LOCALES, MEZCLA, TONES, facadeMat, shopMat, zonaDe } from './fachadas.js';
 import { addSign, addSolid, city, groundH, places, ponWindowMat, rng } from './world.js';
+import { registraComercio } from './comercios.js';
 import { buildLandmarks, buildParque } from './monumentos.js';
 import { MUELLE, recorta } from './retiro.js';
 import { enLaguna } from './palacio.js';
@@ -230,6 +231,7 @@ function buildCity() {
       for (let j = 0; j < nf;) { const w0 = shop || !y0 || style === 2 ? rowOf(j) : 7; let n = 1; if (w0 !== 7) while (j + n < nf && rowOf(j + n) === w0 + n) n++; wall(y0 + j * fh, y0 + (j + n) * fh, w0 / 8, (w0 + n) / 8, j ? [1, 1, 1, 1] : [.86, .86, 1, 1]); j += n; }
       if (y0 && shop) { const su = Math.max(1, Math.round(len / 5)) / LOCALES.length, w = s0 / LOCALES.length; shops.quad([a[0], 0, a[1]], [e[0], 0, e[1]], [e[0], y0, e[1]], [a[0], y0, a[1]], [[w, 0], [w + su, 0], [w + su, 1], [w, 1]], '#ffffff', [.7, .7, 1, 1]); } else if (y0) wall(0, y0, .885, .886, [.6, .6, .85, .85]); };
     const c = [F.pt(-W, D), F.pt(W, D), F.pt(W, -D), F.pt(-W, -D)]; side(c[0], c[1], true); side(c[1], c[2], true); side(c[2], c[3]); side(c[3], c[0], true);
+    if (y0 && opt.comercio) { const q0 = F.pt(0, D + 1.5); registraComercio(s0, q0[0], q0[1], -F.s, F.c); }
     if (y0) F.box(0, y0, 0, W * 2 + .5, .26, D * 2 + .5, '#d8cfbf'); F.box(0, h, 0, W * 2 + .8, .4, D * 2 + .8, '#d8cfbf');
     let cup; const own = !opt.flat && !opt.place, near3 = !gfx.low && y0, cw = W * 2 / cells(W * 2), uAt = k => -W + cw * (k + .5);
     if (own && style === 6) {                       // mansarda de pizarra con buhardillas
@@ -299,7 +301,7 @@ function buildCity() {
     let t = 2; while (t < e.len - 4) {
       let ok = false; for (const w of [23, 18, 13, 9]) {
         const W = w * (.9 + r() * .2) / 2, hd = 7.5 + r() * 2.5, p = edgePt(e, t + W, sd * (e.hw + e.ac + .2 + hd)), o = { cx: p.x, cz: p.z, hw: W, hd, c: -e.dx * sd, s: -e.dz * sd };
-        if (t + W * 2 > e.len - 2 || !free(o)) continue; placed.push(o); levanta(o, () => building(o, tall(p.x, p.z), { calle: e.name })); t += W * 2 + .02; ok = true; break;
+        if (t + W * 2 > e.len - 2 || !free(o)) continue; placed.push(o); levanta(o, () => building(o, tall(p.x, p.z), { calle: e.name, comercio: !despejado(o) })); t += W * 2 + .02; ok = true; break;
       } if (!ok) t += 2.5;
     }
   }

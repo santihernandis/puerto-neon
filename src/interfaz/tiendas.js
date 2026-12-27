@@ -90,7 +90,7 @@ const TIENDAS = {
 escucha('tienda', function openShop(pl, note) {
   const buy = (price, fn, msg) => () => { if (S.money < price) return openShop(pl, 'No te llega el dinero.'); S.money -= price; fn(); Snd.coin(); save(); openShop(pl, msg); };
   const item = (label, price, fn, msg, off) => ({ t: price ? `${label} · ${price} €` : label, off: off || S.money < price, f: buy(price, fn, msg || 'Hecho.') });
-  const c = CARTAS[pl.id] || {}, propia = TIENDAS[pl.id] ? TIENDAS[pl.id](pl, openShop, item) : {}, texto = typeof c.texto === 'function' ? c.texto() : c.texto;
+  const c = CARTAS[pl.id] || CARTAS[pl.tipo] || {}, propia = TIENDAS[pl.id] ? TIENDAS[pl.id](pl, openShop, item) : {}, texto = typeof c.texto === 'function' ? c.texto() : c.texto;
   const text = propia.text || texto || '', items = [...propia.items || [], ...(c.carta || []).map(([n, precio, efecto, frase, tope]) => item(n, precio, () => { for (const k in efecto) EFECTOS[k](efecto[k]); }, frase, tope && lleno[tope]()))];
   const cl = LOOT[pl.id] && !P.car && nearClerk();
   if (cl) items.push({ t: armed() ? '🔫 ¡Esto es un atraco!' : '🔫 Atracar (necesitas un arma en la mano)', off: !armed() || T < cl.robbed, f: () => { closePanel(); startRob(cl); } });

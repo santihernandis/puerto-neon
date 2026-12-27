@@ -13,6 +13,15 @@ const CARTAS = {
   tablao: { texto: () => S.arcs.julian > 2 ? '«La mesa de Julián está siempre reservada».' : '«Hoy canta la casa entera».',
     carta: [['Pedir un vino y ver el espectáculo', 15, { salud: 25 }, '¡Olé!'], ['Echar unas monedas al guitarrista', 5, { fama: 1 }, 'Te dedica la siguiente.']] },
   atocha: { texto: 'Panel de salidas. El jardín tropical está a los lados.' },
+  taberna_barrio: { texto: '«¿Qué te pongo, vecino?»', carta: [['Tapa de aceitunas y caña (+35 salud)', 5, { salud: 35 }, '«De las buenas.»'], ['Plato del día (salud completa)', 15, { salud: 100 }, '«Hecho esta mañana.»']] },
+  ultramarinos: { texto: '«Aquí hay de todo, desde garbanzos hasta jabón.»', carta: [['Refresco frío (+25 salud)', 4, { salud: 25 }], ['Bocadillo de queso curado (+60 salud)', 9, { salud: 60 }, '«Recién cortado.»'], ['Cesta de provisiones (salud completa)', 16, { salud: 100 }]] },
+  panaderia: { texto: 'Huele a pan recién salido del horno.', carta: [['Bollo de mantequilla (+30 salud)', 4, { salud: 30 }], ['Hogaza caliente (+70 salud)', 8, { salud: 70 }, '«Cruje por fuera.»'], ['Docena de porras (salud completa)', 12, { salud: 100 }]] },
+  farmacia: { texto: '«Buenas. ¿Qué necesitas hoy?»', carta: [['Tiritas y vendas (+45 salud)', 12, { salud: 45 }, '«Con esto aguantas el día.»'], ['Botiquín completo (salud completa)', 30, { salud: 100 }, 'Como nuevo.', 'salud']] },
+  libreria: { texto: 'Estanterías hasta el techo y olor a papel viejo.', carta: [['Novela de bolsillo (+1 fama)', 10, { fama: 1 }, 'Te da tema de conversación para toda la semana.'], ['Guía antigua del barrio (+2 fama)', 22, { fama: 2 }, 'Ahora conoces atajos que ni los taxistas saben.']] },
+  fruteria: { texto: '«¡Naranjas dulces y tomates de huerta!»', carta: [['Manzana brillante (+25 salud)', 3, { salud: 25 }], ['Bolsa de fruta variada (+65 salud)', 8, { salud: 65 }, '«Pesa un poco más, te lo regalo.»']] },
+  peluqueria: { texto: '«Siéntate, que en diez minutos sales nuevo.»', carta: [['Corte clásico (+1 fama)', 14, { fama: 1 }, '«Impecable.»'], ['Arreglo completo y colonia (+2 fama)', 26, { fama: 2 }, 'Sales oliendo a limpio desde la esquina.']] },
+  floristeria: { texto: 'Cubos de flores frescas y tierra húmeda.', carta: [['Clavel para la solapa (+1 fama)', 6, { fama: 1 }, '«Muy castizo.»'], ['Ramo de temporada (+2 fama)', 18, { fama: 2 }, '«Para quedar de diez.»']] },
+  cafeteria: { texto: '«Café recién molido y tostadas al momento.»', carta: [['Café solo (+25 salud)', 3, { salud: 25 }, '«Bien cargado.»'], ['Desayuno completo (+75 salud)', 9, { salud: 75 }, '«Con zumo natural.»']] },
 };
 
 export { CARTAS };

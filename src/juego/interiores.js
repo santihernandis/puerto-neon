@@ -2,6 +2,7 @@
 import { bx, canvasTex, glow, lin, mat, seeded, std } from '../motor/gfx.js';
 import { cristalCalle } from '../motor/luz_sala.js';
 import { floorTex } from '../mundo/world.js';
+import { construyeComercio, sueltaComercio } from '../mundo/comercios.js';
 import { makePerson } from '../personajes/persona.js';
 import { makeCar } from '../vehiculos/modelos.js';
 import { preparaBanco } from './banco.js';
@@ -106,7 +107,22 @@ function buildInterior(id, idx, scene) {
   }
   extra.clerkShirt = id === 'hospital' ? '#ffffff' : id === 'poli' ? '#1c2f66' : id === 'disco' ? '#3ee6e0' : theme[1];
   return interiors[id] = Object.assign({ id, g, ox, oz, W, D, boxes, focos: focos.concat(LUZ_EXTRA[id] || []), quietos: gente }, extra);
-
 }
 
-export { buildInterior, interiors };
+function ensureInterior(pl, scene) {
+  if (interiors[pl.id]) return interiors[pl.id];
+  if (!pl.tipo) return null;
+  const r = construyeComercio(pl, scene);
+  const p = makePerson(r.clerkShirt, '#333');
+  p.position.set(0, 0, -4.4);
+  r.g.add(p);
+  r.clerk = p;
+  r.quietos.push({ x: r.ox, z: -4.4, room: true, fija: true });
+  return r;
+}
+
+function sueltaInterior(r, scene) {
+  if (r && r.dinamico) sueltaComercio(r, scene);
+}
+
+export { buildInterior, ensureInterior, interiors, sueltaInterior };
