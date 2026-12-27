@@ -108,7 +108,7 @@ const tobilloDe = (c, r, p) => { const h = c.rotation.x, k = h + r.rotation.x; r
 function piernaA(c, r, p, baja, z, m) { const d = clamp(Math.hypot(baja, z), .2, MUS + ESP - .004), a = Math.acos(clamp((MUS * MUS + d * d - ESP * ESP) / (2 * MUS * d), -1, 1)); c.rotation.x = Math.atan2(-z, baja) - a; r.rotation.x = Math.PI - Math.acos(clamp((MUS * MUS + ESP * ESP - d * d) / (2 * MUS * ESP), -1, 1)); p.rotation.x = m - c.rotation.x - r.rotation.x; }
 function agazapa(mesh, dt, q, hondo, v, apunta) {
   const u = mesh.userData, A = u.ag || (u.ag = { f: 0, a: 0, on: false }); if (!(q > .001)) { if (A.on) { A.on = false; u.pelvis.rotation.x = 0; } return; } A.on = true;
-  const e = suave(clamp(q, 0, 1)), paso = medio(.35, .25, hondo); A.a += (clamp(v / 1.1, 0, 1) - A.a) * Math.min(1, dt * 9); A.f += dt * v / mesh.scale.y * Math.PI / (2 * paso); const an = A.a, resp = Math.sin(A.t = (A.t || 0) + dt * 1.8) * .006 * (1 - an);
+  const e = suave(clamp(q, 0, 1)), paso = medio(.35, .25, hondo); A.a += (clamp(Math.abs(v) / 1.1, 0, 1) - A.a) * Math.min(1, dt * 9); A.f += dt * v / mesh.scale.y * Math.PI / (2 * paso); const an = A.a, resp = Math.sin(A.t = (A.t || 0) + dt * 1.8) * .006 * (1 - an);
   const cad = medio(.6, .45, hondo) + .018 * an * Math.cos(A.f * 2 - .6) + resp, y0 = u.legL.position.y, y1 = medio(y0, cad, e), incl = medio(apunta ? .3 : .56, 1.0, hondo) + .03 * Math.sin(A.f * 2) * an;
   for (const [c, r, p, s, fase] of [[u.legL, u.kneeL, u.pieL, -1, 0], [u.legR, u.kneeR, u.pieR, 1, Math.PI]]) {
     const [b0, z0, m0] = tobilloDe(c, r, p), f = ((A.f + fase) % 6.283185 + 6.283185) % 6.283185, t = f / Math.PI, aire = t > 1;

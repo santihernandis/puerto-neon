@@ -130,4 +130,4 @@ function recogida(M, f, D) {
   const [y, z] = eje(trenza ? .92 : .03), g = new THREE.TorusGeometry(.017, .007, 5, 10); if (trenza) g.rotateX(1.57); g.translate(0, y, z); M.pieza(g, ['#b8434a', '#2b2b33', '#d8c27a'][(f.v || 0) % 3], trenza ? MEL : CUE);
 }
 
-export { viste };
+export { cuerpoDe, viste };

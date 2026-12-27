@@ -31,6 +31,7 @@ import { robbable, startRob } from './robos.js';
 import { chute, vuela } from './paracaidas.js';
 import { updateHead } from '../personajes/rostro.js';
 import { act, dice, genio, huir, updatePlayerPose } from '../personajes/gestos.js';
+import { ponChaleco, quitaChaleco } from './banco/sigilo_equipo.js';
 const VERA_LOOK = { id: 'vera' };
 function heroMesh(h) { const o = OUTFITS[S.outfit]; return h ? makePerson('#3f5a43', '#2b2b33', '#d9c08a', VERA_LOOK) : makePerson(o.shirt, o.pants, '#2b1b12'); }
 function dressPlayer() {
@@ -117,7 +118,7 @@ function alternaAgachado() {
   if (P.car || P.dead || P.air || P.trepa || P.ocio || P.stun > 0 || P.y > (P.suelo || 0) + .3 || nadando()) return; P.agachado = true; P.run = false;
 }
 function pasoAgachado(dt) {
-  const bajo = techoBajo(); if (bajo && !P.dead) P.agachado = true; else if (P.car || P.dead || P.air || P.trepa || P.stun > 0 || P.agachado && nadando()) P.agachado = false; if (P.agachado) P.run = false;
+  const bajo = techoBajo(); if (bajo && !P.dead) P.agachado = true; else if (P.car || P.dead || P.air || P.trepa || P.stun > 0 || P.agachado && nadando()) P.agachado = false; if (P.arrastra && !P.dead) P.agachado = true; if (P.agachado) P.run = false;
   const va = (a, b, v) => a + clamp(b - a, -dt * v, dt * v); P.agK = va(P.agK || 0, P.agachado && !P.ocio ? 1 : 0, 4.6); P.hondo = va(P.hondo || 0, bajo ? 1 : 0, 3.4); return bajo;
 }
 function updatePlayer(dt) {
@@ -184,8 +185,8 @@ function updatePlayer(dt) {
   if (!input.a) P.noFire = false;
   const shop = aEdge && robbable();
   if (shop) startRob(shop);
-  else if (input.a && !P.noFire && (S.weapon === 'metra' || S.weapon === 'fusil' || aEdge)) attack();
-  if (dEdge) {
+  else if (input.a && !P.noFire && !P.arrastra && (S.weapon === 'metra' || S.weapon === 'fusil' || aEdge)) attack();
+  if (dEdge && !P.arrastra) {
     const owned = Object.keys(WEAPONS).filter(k => k === 'punos' || S.ammo[k] > 0);
     P.aimT = 0;
     S.weapon = owned[(owned.indexOf(S.weapon) + 1) % owned.length];
@@ -193,8 +194,8 @@ function updatePlayer(dt) {
   }
   P.mesh.visible = true;
   P.mesh.position.set(P.x, P.y + (swim ? -1.75 : P.inside ? pisoDe(P.inside, P.x, P.z) : groundH(P.x, P.z)), P.z);
-  P.mesh.rotation.set(0, P.a, 0, 'YXZ');
-  P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, !firme ? 0 : Math.max(P.speed, tras * 1.3), P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt); const ws = poseSalto(P.mesh); agazapa(P.mesh, dt, P.agK, P.hondo, firme ? P.speed : 0, P.aimT > 0 && !WEAPONS[S.weapon].melee);
+  P.mesh.rotation.set(0, P.a + (P.arrastra ? Math.PI : 0), 0, 'YXZ');      // tirando de alguien se va de espaldas
+  P.kick = Math.max(0, (P.kick || 0) - dt * 2.6); P.mesh.kick = P.kick; animatePerson(P.mesh, T, !firme ? 0 : Math.max(P.speed, tras * 1.3), P.aimT > 0 && !WEAPONS[S.weapon].melee); updatePlayerPose(dt); const ws = poseSalto(P.mesh); agazapa(P.mesh, dt, P.agK, P.hondo, firme ? P.speed * (P.arrastra ? -1 : 1) : 0, P.aimT > 0 && !WEAPONS[S.weapon].melee);
   updateHead(P.mesh, 1, P.aimT > 0 ? 'enfado' : S.hp < 30 ? 'cansado' : 'neutro', null, dt);
   for (const k of ['golpeo', 'saca', 'recoge']) P[k] = Math.max(0, (P[k] || 0) - dt); holdWeapon(); if (P.recoge && !swim) agacha(P.mesh, Math.sin(P.recoge / .55 * Math.PI) * (1 - .8 * P.agK)); P.quieto = !firme || swim || ws > .5;
   remata(P.mesh, dt, P, P.aimT > 0 && !WEAPONS[S.weapon].melee);
