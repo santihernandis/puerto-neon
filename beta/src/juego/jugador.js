@@ -154,8 +154,8 @@ function updatePlayer(dt) {
   let firme = P.inside ? P.y === 0 : P.y <= (P.suelo || 0) + .02; let jx = input.x, jy = input.y, m = Math.min(1, Math.hypot(jx, jy));
   // CORRER: mantener pulsado, o un toque para dejarlo puesto hasta que te pares
   if (input.b && !P.bWas && !bajo_ && !P.arrastra) { P.agachado = false; P.bT = T; P.bOn = P.run; P.run = true; } else if (!input.b && P.bWas && (T - P.bT > .3 || P.bOn)) P.run = false; P.bWas = input.b;
-  P.still = m < .12 ? (P.still || 0) + dt : 0; if (P.still > .6 && !input.b) P.run = false; const sprint = P.run;
-  const cuesta = !P.inside && !swim && P.y === 0 && P.speed > .5 ? clamp(1 - pendiente(P.x, P.z, Math.sin(P.a), Math.cos(P.a)) * .9, .7, 1.12) : 1, sp = cuesta * (m < .12 ? 0 : swim ? (sprint ? 5 : 3.5) : P.arrastra ? 1.5 * m : P.agachado ? (bajo_ ? 1.6 : 2.7) * Math.max(.45, m) : sprint ? 10.5 : 5.6 * Math.max(.45, m));
+  P.still = m < .12 ? (P.still || 0) + dt : 0; if (P.still > .6 && !input.b) P.run = false; const sprint = P.run && !(P.inside && P.inside.casa);      // en casa no se corre y el paso es más corto
+  const cuesta = !P.inside && !swim && P.y === 0 && P.speed > .5 ? clamp(1 - pendiente(P.x, P.z, Math.sin(P.a), Math.cos(P.a)) * .9, .7, 1.12) : 1, sp = cuesta * (m < .12 ? 0 : swim ? (sprint ? 5 : 3.5) : P.arrastra ? 1.5 * m : P.agachado ? (bajo_ ? 1.6 : 2.7) * Math.max(.45, m) : sprint ? 10.5 : (P.inside && P.inside.casa ? 3.2 : 5.6) * Math.max(.45, m));
   // el cuerpo pesa: cuanto más rápido va, más le cuesta girar, y avanza hacia donde mira. Para darse la vuelta corriendo hay que frenar antes
   {
     let tx = 0, tz = 0, w = 0; const v0 = Math.hypot(P.vx || 0, P.vz || 0), aire = !firme, apunta = P.aimT > 0;
