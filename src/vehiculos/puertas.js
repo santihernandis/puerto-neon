@@ -54,7 +54,7 @@ function hojaHecha(c, lado) {
   for (const [o, k] of par) { let b = d.base.find(q => q[0] === o); if (!b) d.base.push(b = [o, o.geometry, false]); cuelga(D.m[k], o.material, k === 'pintura'); o.geometry = b[3] = geoH(D.m[k], quedan); }
   if (!d.cab) { d.cab = new THREE.Group(); c.mesh.add(d.cab); } c.mesh.add(g);
   pideInterior(u.hecho, () => {
-    if (c.puertas !== d) return; const m = matH(D, 'interior'); cuelga(D.int.interior, m); d.cab.clear(); for (const [k, p] of [['interior', '012'.split('').filter(x => x === '0' || !d.hojas[x === '1' ? 1 : -1]).join('')], ['volante', '012']]) { const o = new THREE.Mesh(geoH(D.int[k], p), m); o.userData.comun = true; d.cab.add(o); }
+    if (c.puertas !== d) return; const m = matH(D, 'interior'); cuelga(D.int.interior, m); d.cab.clear(); for (const [k, p] of [['interior', '012'.split('').filter(x => x === '0' || x !== '' + n && !d.hojas[x === '1' ? 1 : -1]).join('')], ['volante', '012']]) { const o = new THREE.Mesh(geoH(D.int[k], p), m); o.userData.comun = true; d.cab.add(o); }
     if (!gfx.flat) { const v = u.glass.material; if (v !== lunaClara()) d.luna = v; c.mesh.traverse(o => { if (o.material === v) o.material = lunaClara(); }); }
   });
   return d.hojas[lado] = { g, lado, ang: 0, vel: 0, quiere: 0, largo: h.z0 - h.z1, z0: h.z0, x: B[0], y: h.y0, quieto: 0, rota: false };
