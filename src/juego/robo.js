@@ -13,7 +13,7 @@ const PI2 = Math.PI / 2, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 /* ---------- medidas del coche ---------- */
 function planoCoche(c) {
   if (!conPuertas(c)) { const w = medidas(c)[0]; if (c.type !== 'moto') return { w, zb: -.1, z0: .6, S: [.3, 1.02, 0], V: [.3, 1.14, .44], suelo: .42, pilar: 1.4 }; return { w, zb: -.3, z0: .5, S: [0, .92, -.38], V: [.3, 1.02, .35], suelo: .3, pilar: 1 }; }
-  const { e, z0, z1, W } = vano(c), zm = (z1 + z0 - .53) / 2; return { w: W, zb: z1, z0, S: [W * .42, Math.min(e.roof - 1.09, Math.max(e.gy + .54, e.belt - .5)), zm - .2], V: [W * .42, e.belt - .02, z0 - .46], suelo: e.gy + .16, pilar: e.roof - .2, techo: e.roof, cint: e.belt };
+  const { e, z0, z1, W } = vano(c); if (e.sitio) return { w: W, zb: z1, z0, pilar: e.roof - .2, techo: e.roof, cint: e.belt, ...e.sitio }; const zm = (z1 + z0 - .53) / 2; return { w: W, zb: z1, z0, S: [W * .42, Math.min(e.roof - 1.09, Math.max(e.gy + .54, e.belt - .5)), zm - .2], V: [W * .42, e.belt - .02, z0 - .46], suelo: e.gy + .16, pilar: e.roof - .2, techo: e.roof, cint: e.belt };
 }
 function escena(c, lado, yo, otro) {
   const d = planoCoche(c), F = lado > 0 ? 'R' : 'L', A = lado > 0 ? 'L' : 'R', punto = (l, y, f) => delCoche(c, l * lado, y, f), marca = (v, ag) => { v.palma = true; v.agarra = ag === undefined ? 1 : ag; return v; }, libre = v => { v.libre = true; return v; };
@@ -25,7 +25,7 @@ function escena(c, lado, yo, otro) {
     tirador: () => { const h = hoja(), a = h ? h.ang : 0, L = (d.z0 - d.zb) * .62; return marca(punto(d.w - .12 + Math.sin(a) * L, d.cint - .16, d.z0 - Math.cos(a) * L)); },
     volanteF: () => marca(punto(d.V[0] + .16, d.V[1] + .03, d.V[2] - .02)), volanteA: () => marca(punto(d.V[0] - .16, d.V[1] + .03, d.V[2] - .02)),
     pilar: () => marca(punto(d.w - .1, d.pilar, d.zb + .02)), marco: () => marca(punto(d.w - .2, d.techo || 1, d.zb + .42)),
-    pedalF: () => punto(d.S[0] + .1, d.suelo, d.z0 - .24), pedalA: () => punto(d.S[0] - .1, d.suelo, d.z0 - .2),
+    pedalF: () => punto(d.S[0] + .1, d.suelo, d.pie || d.z0 - .24), pedalA: () => punto(d.S[0] - .1, d.suelo, d.pie ? d.pie + .04 : d.z0 - .2),
     solapa: () => enTorso(otro, (F === 'R' ? .08 : -.08), 1.46, .16), nuca: () => marca(otro.userData.neck.localToWorld(V3(0, .1, -.13))), axila: () => enTorso(otro, (F === 'R' ? .2 : -.2), 1.42, -.06),
     libreF: () => libre(enTorso(yo, F === 'R' ? .3 : -.3, 1.02, .13)), libreA: () => libre(enTorso(yo, F === 'R' ? -.3 : .3, 1.02, .13)),      // brazo suelto, con el cuerpo
     muneca: () => marca(yo.userData['elb' + F].localToWorld(V3(0, -.16, 0))), hombroYo: () => enTorso(yo, F === 'R' ? .14 : -.14, 1.5, .1),
@@ -54,44 +54,58 @@ function arranque(E, c, lado, m) { const q = posturaActual(m), r = (m.rotation.y
 /* ---------- robar un coche ---------- */
 const MARCAS = { puerta: .3, grito: .52, golpe: 1.14, arrastre: 1.76, tope: 2.16, suelta: 2.8, dentro: 3.86, cierra: 3.98, fin: 4.32 };
 function guionYo(E, i) {
-  const { w, zb, S } = E.d; return {
-    cad: [[0, ...i.cad], [.24, w + .5, .9, zb - .06], [.34, w + .56, .89, zb - .1], [.55, w + .8, .87, zb - .24], [.86, w + .48, .82, zb + .18], [1.0, w + .58, .85, zb + .08], [1.14, w + .4, .78, zb + .3], [1.36, w + .42, .78, zb + .27], [1.62, w + .52, .75, zb + .18], [1.8, w + .66, .71, zb + .1], [2.05, w + .98, .71, zb + .08], [2.35, w + 1.3, .77, zb + .06], [2.62, w + 1.32, .83, zb - .1], [2.8, w + 1.18, .85, zb - .34], [3, w + .94, .9, zb - .06], [3.24, w + .46, .87, zb + .1], [3.46, w + .08, Math.max(S[1] + .14, .66), S[2] + .04], [3.66, S[0] + .1, S[1] + .03, S[2] + .05], [3.86, ...S]],
+  const { w, zb, S } = E.d, q = Math.max(0, S[2] - zb - .06), hy = Math.min(0, S[1] - .56); return {
+    cad: [[0, ...i.cad], [.24, w + .5, .9, zb - .06], [.34, w + .56, .89, zb - .1], [.55, w + .46, .87, zb + .02], [.74, w + .36, .8 + hy, zb + .12 + q], [.86, w + .3, .76 + hy, zb + .18 + q], [1.0, w + .38, .82 + hy, zb + .1 + q], [1.14, w + .26, .76 + hy, zb + .28 + q], [1.36, w + .28, .75 + hy, zb + .25 + q], [1.62, w + .34, .74 + hy, zb + .18 + q], [1.8, w + .5, .72, zb + .1 + q], [2.05, w + .74, .74, zb + .04 + q], [2.35, w + 1.08, .8, zb + .1], [2.62, w + 1.2, .84, zb - .12], [2.8, w + 1.18, .85, zb - .34], [3, w + .94, .9, zb - .06], [3.24, w + .46, .87, zb + .1], [3.46, w + .08, Math.max(S[1] + .14, .66), S[2] + .04], [3.66, S[0] + .1, S[1] + .03, S[2] + .05], [3.86, ...S]],
     rum: [[0, i.rum], [.24, -1.5], [.86, -1.55], [1, -1.62], [1.14, -1.2], [1.4, -1.25], [1.7, -1.5], [2.1, -1.6], [2.35, -1.8], [2.62, -2.4], [2.8, -2.8], [3, -1.9], [3.24, -.62], [3.46, -.12], [3.7, 0]],
-    inc: [[0, 0], [.24, .14], [.55, -.12], [.86, .74], [1, .6], [1.14, .98], [1.36, .92], [1.62, .7], [1.8, .38], [2.05, 0], [2.35, .02], [2.62, .34], [2.8, .62], [3, .14], [3.24, .16], [3.46, .36], [3.66, .2], [3.86, -.22]],
+    inc: [[0, 0], [.24, .14], [.55, .1], [.72, .62], [.86, .92], [1, .74], [1.14, .98], [1.36, .92], [1.62, .7], [1.8, .38], [2.05, 0], [2.35, .02], [2.62, .34], [2.8, .62], [3, .14], [3.24, .16], [3.46, .36], [3.66, .2], [3.86, -.22]],
     gir: [[0, 0], [.55, .3], [.86, 0], [1, -.22], [1.14, .36], [1.6, 0], [2.4, 0], [2.8, -.28], [3, 0]], lad: [[0, 0], [1.8, 0], [2.05, .1], [2.4, 0], [3.2, 0], [3.46, -.2], [3.66, -.06], [3.86, 0]],
     clip: [[0, 'try_door_outwards', .9, 3.4], [.62, 'idle_angry_01', 1, 1], [2.86, 'walk_neutral', .2, 1.3], [3.1, 'sit_down_chair_left', 1.7, 1.75], [3.95, 'sit_chair_idle_neutral_01', 2, 1]],
     tron: [[0, .3], [.5, .5], [.8, 1], [2.9, 1], [3.2, .8], [3.9, .75]],
     mira: [[0, .4], [.4, 1], [2.75, 1], [2.95, .7], [3.15, 0]], cue: [[0, 0, 0], [3.2, 0, 0], [3.46, .16, 0], [3.8, 0, 0]],
     F: [[0, 0, i.mF], [.03, .22, 'asa'], [.5, .82, 'solapa'], [2.78, 2.98, 'libreF'], [3.04, 3.26, 'canto'], [3.62, 3.82, 'volanteF', .04], [3.86, 3.98, 'tirador'], [4.24, 4.32, 'volanteF']],
     A: [[0, 0, i.mA], [.12, .42, [w + 1, 1, zb - .75]], [.64, .85, 'nuca', .1], [1.42, 1.66, 'axila', .08], [2.8, 3, 'libreA'], [3.2, 3.5, 'volanteA']],
-    pF: [[0, 0, i.pF], [.02, .2, [w + .5, zb + .04], .07], [.6, .82, [w + .27, zb + .33], .12], [1.98, 2.18, [w + .84, zb + .36], .08], [2.42, 2.62, [w + 1.24, zb - .3], .1], [2.94, 3.14, [w + .4, zb + .3], .12], [3.42, 3.74, 'pedalF', .2]],
-    pA: [[0, 0, i.pA], [.26, .48, [w + 1.06, zb - .5], .08], [.76, .97, [w + .72, zb - .08], .1], [1.76, 1.97, [w + 1.24, zb - .06], .08], [2.18, 2.4, [w + 1.64, zb + .06], .08], [2.66, 2.84, [w + 1.3, zb - .62], .1], [2.9, 3.08, [w + .9, zb], .08], [3.2, 3.5, 'pedalA', .28]],
+    pF: [[0, 0, i.pF], [.02, .2, [w + .5, zb + .04], .07], [.6, .82, [w + .2, zb + .3 + q], .12], [1.98, 2.18, [w + .66, zb + .34], .08], [2.42, 2.62, [w + 1.24, zb - .3], .1], [2.94, 3.14, [w + .4, zb + .3], .12], [3.42, 3.74, 'pedalF', .2]],
+    pA: [[0, 0, i.pA], [.26, .48, [w + 1.06, zb - .5], .08], [.76, .97, [w + .56, zb - .06 + q], .1], [1.76, 1.97, [w + 1.02, zb - .06], .08], [2.18, 2.4, [w + 1.42, zb + .04], .08], [2.66, 2.84, [w + 1.3, zb - .62], .1], [2.9, 3.08, [w + .9, zb], .08], [3.2, 3.5, 'pedalA', .28]],
   };
 }
 function guionOtro(E, i) {
   const { w, S, V, z0, cint, zb } = E.d; return {
     cad: [[0, ...S], [.55, S[0] - .05, S[1], S[2]], [1.72, ...S], [1.98, w * .64, S[1] + .05, S[2]], [2.2, w + .1, S[1] + .12, S[2] + .03], [2.42, w + .56, .62, S[2] - .06], [2.62, w + .76, .66, S[2] - .5], [2.8, w + .82, .72, S[2] - 1.05]],
     rum: [[0, 0], [1.72, 0], [2.05, .7], [2.35, 1.5], [2.6, 2.3], [2.8, 2.9]],
-    inc: [[0, -.22], [.35, -.22], [.62, -.3], [.86, -.12], [1, -.32], [1.14, .74], [1.3, .64], [1.46, .7], [1.72, .34], [2, .34], [2.25, .85], [2.5, 1], [2.8, .92]],
+    inc: [[0, -.5], [.35, -.5], [.62, -.52], [.86, -.4], [1, -.5], [1.14, .74], [1.3, .64], [1.46, .7], [1.72, .34], [2, .34], [2.25, .85], [2.5, 1], [2.8, .92]],
     lad: [[0, 0], [.3, 0], [.6, .26], [.86, .1], [1.14, 0], [1.72, -.15], [2, -.72], [2.25, -.5], [2.5, -.1], [2.8, 0]], gir: [[0, 0], [.25, 0], [.5, .5], [.86, .2], [1.1, 0], [1.72, .2], [2, .5], [2.4, .2], [2.8, 0]],
     clip: [[0, 'sit_chair_idle_neutral_01', 1, 1], [1.76, 'sit_stand_up_chair_left', .55, 1.5], [2.3, 'run_injured', .1, .9]], tron: [[0, .8], [1.7, 1], [2.1, .75], [2.8, .9]],
     mira: [[0, 0], [.25, 0], [.42, 1], [.84, .8], [.96, 0], [1.7, 0], [2, .5], [2.4, 0]], cue: [[0, 0, 0], [.86, 0, 0], [1, -.55, 0], [1.14, .62, .05], [1.24, .32, .1], [1.46, .5, .22], [1.72, .2, .3], [2, 0, .2], [2.4, .35, 0], [2.8, -.3, 0]],
     F: [[0, 0, 'volanteF'], [.4, .62, [w * .74, V[1] + .32, S[2] + .34], .05], [.92, 1.1, 'volanteF'], [1.5, 1.72, 'muneca', .06], [2.42, 2.62, [w + .62, .74, S[2] - 1.1]], [2.62, 2.8, [w + .58, .5, S[2] - 1.8]]],
-    A: [[0, 0, 'volanteA'], [.94, 1.1, [w * .12, cint + .04, z0 - .28]], [1.4, 1.6, 'frente'], [1.78, 1.94, 'volanteA'], [2.18, 2.32, 'pilar', .08], [2.46, 2.64, [w + 1.06, .8, S[2] - 1.1]], [2.64, 2.8, [w + 1.12, .55, S[2] - 1.75]]],
+    A: [[0, 0, 'volanteA'], [.94, 1.1, [w * .12, cint + .04, z0 - .28]], [1.4, 1.6, 'frente'], [1.72, 1.86, 'volanteA'], [2.0, 2.14, 'pilar', .06], [2.24, 2.5, [w + 1.06, .8, S[2] - 1.1]], [2.64, 2.8, [w + 1.12, .55, S[2] - 1.75]]],
     pF: [[0, 0, 'pedalF'], [2, 2.2, [w + .28, zb + .22], .16], [2.38, 2.54, [w + .84, S[2] - .3], .1], [2.6, 2.76, [w + .7, S[2] - 1], .1]], pA: [[0, 0, 'pedalA'], [2.12, 2.4, [w + .5, zb + .02], .3], [2.5, 2.7, [w + 1, S[2] - .75], .14]],
   };
 }
 /* ---------- coche vacío ---------- */
-const VACIO = { puerta: .28, dentro: 1.5, cierra: 1.6, fin: 1.92 };
+/* en segundos de verdad. Primero llega el cuerpo; solo entonces va la mano al tirador. Abre, se gira, mete la pierna de dentro, se sienta, recoge la otra y cierra */
+const VACIO = { puerta: .72, abierta: 1.2, dentro: 2.6, cierra: 3.0, fin: 3.6 };
+const HOJA_YO = [[.66, 0], [.78, .1], [1.2, .98], [1.8, .98], [2.3, .7], [3.0, .7], [3.34, 0]];      // la puerta: la abre, la sujeta mientras baja, se la trae y la cierra
 function guionVacio(E, i) {
   const { w, zb, S } = E.d; return {
-    cad: [[0, ...i.cad], [.22, w + .5, .9, zb - .06], [.33, w + .56, .89, zb - .1], [.55, w + .84, .88, zb - .2], [.8, w + .5, .88, zb + .1], [1.06, w + .08, Math.max(S[1] + .14, .66), S[2] + .04], [1.28, S[0] + .1, S[1] + .03, S[2] + .05], [1.5, ...S]],
-    rum: [[0, i.rum], [.22, -1.5], [.52, -1.35], [.8, -.7], [1.06, -.12], [1.3, 0]], inc: [[0, 0], [.22, .12], [.52, -.06], [.8, .16], [1.06, .36], [1.28, .2], [1.5, -.22]], lad: [[0, 0], [.8, 0], [1.06, -.2], [1.28, -.06], [1.5, 0]], gir: [[0, 0], [.52, .2], [.8, 0]],
-    clip: [[0, 'try_door_outwards', .9, 3.2], [.66, 'sit_down_chair_left', 1.45, 1.8], [1.55, 'sit_chair_idle_neutral_01', 2, 1]], tron: [[0, .3], [.6, .4], [.9, .8], [1.5, .75]],
-    F: [[0, 0, i.mF], [.03, .2, 'asa'], [.46, .72, 'canto'], [1.26, 1.46, 'volanteF', .04], [1.5, 1.6, 'tirador'], [1.84, 1.92, 'volanteF']], A: [[0, 0, i.mA], [.04, .3, 'libreA'], [.82, 1.1, 'volanteA']],
-    pF: [[0, 0, i.pF], [.02, .19, [w + .5, zb + .04], .06], [.56, .76, [w + .34, zb + .36], .08], [1.06, 1.38, 'pedalF', .2]], pA: [[0, 0, i.pA], [.24, .44, [w + .98, zb - .4], .07], [.6, .8, [w + .72, zb + .02], .07], [.84, 1.12, 'pedalA', .28]],
+    cad: [[0, ...i.cad], [.46, w + .4, .88, zb - .02], [.64, w + .3, .8, zb + .02], [.86, w + .4, .82, zb - .06], [1.1, w + .46, .88, zb + .02], [1.36, w + .34, .89, zb + .28], [1.6, w + .22, .86, zb + .34], [1.84, w + .02, .7, zb + .28], [2.06, S[0] + .2, S[1] + .08, S[2] + .06], [2.3, S[0] + .03, S[1] + .01, S[2] + .02], [2.6, ...S], [3.6, ...S]],
+    rum: [[0, i.rum], [.46, -1.3], [1.1, -1.1], [1.36, -.6], [1.6, -.28], [1.84, -.12], [2.1, 0], [2.6, 0]],
+    inc: [[0, 0], [.46, .2], [.62, .46], [.86, .3], [1.1, .06], [1.4, .1], [1.66, .26], [1.86, .4], [2.06, .3], [2.3, .02], [2.6, -.56], [2.8, -.5], [2.98, -.36], [3.3, -.56], [3.6, -.58]],
+    lad: [[0, 0], [1.6, 0], [1.84, -.24], [2.06, -.52], [2.28, -.5], [2.6, -.06], [2.8, -.16], [2.98, -.3], [3.3, 0], [3.6, 0]], gir: [[0, 0], [.7, .12], [1.1, .1], [1.4, 0], [2.7, 0], [2.98, .4], [3.34, .05], [3.6, 0]],
+    clip: [[0, 'walk_neutral', .2, 1], [.44, 'try_door_outwards', 1.3, 1], [1.3, 'sit_down_chair_left', 1.35, 1.35], [2.6, 'sit_chair_idle_neutral_01', 2, 1]], tron: [[0, .3], [.5, .5], [1.3, .5], [1.7, .85], [2.6, .9]],
+    mira: [[0, 0]], cue: [[0, 0, 0], [.4, .3, 0], [.9, .25, 0], [1.3, .1, 0], [1.75, .25, 0], [2.1, .3, 0], [2.6, .42, 0], [3.6, .44, 0]],
+    F: [[0, 0, 'libreF'], [.44, .66, 'asa'], [1.04, 1.24, 'canto'], [2.24, 2.5, 'libreF'], [2.6, 2.94, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
+    pF: [[0, 0, i.pF], [.04, .26, [w + .36, zb + .1], .08], [1.1, 1.32, [w + .26, zb + .38], .07], [2.2, 2.62, 'pedalF', .2]], pA: [[0, 0, i.pA], [.24, .46, [w + .46, zb - .2], .08], [1.24, 1.46, [w + .3, zb + .16], .06], [1.5, 1.9, 'pedalA', .2]],
   };
 }
+/* robar = abrir como arriba, el forcejeo y entrar como arriba. Tramos: el guion del forcejeo cuenta en su propio tiempo y aquí se pasa a segundos */
+const DESDE_F = .55, HASTA_F = 2.8, aSeg = t => t < DESDE_F ? t * 1.36 / DESDE_F : 1.36 + (t - DESDE_F) / .78, SALTO_F = aSeg(HASTA_F) - 1.2;
+const DOBLES = ['F', 'A', 'pF', 'pA'], enTiempo = (G, f) => Object.fromEntries(Object.entries(G).map(([k, L]) => [k, L.map(q => DOBLES.includes(k) ? [f(q[0]), f(q[1]), ...q.slice(2)] : k === 'clip' ? [f(q[0]), q[1], q[2], q[3] * .78] : [f(q[0]), ...q.slice(1)])]));
+function unidoRobo(E, i) {
+  const V = guionVacio(E, i), L = enTiempo(guionYo(E, i), aSeg), a = aSeg(DESDE_F), b = aSeg(HASTA_F), G = {};
+  for (const k of new Set([...Object.keys(V), ...Object.keys(L)])) G[k] = [...(V[k] || []).filter(q => q[0] < a - .2), ...(L[k] || []).filter(q => q[0] >= a - .13 && q[0] <= b + .01), ...(V[k] || []).filter(q => q[0] > 1.3).map(q => DOBLES.includes(k) ? [q[0] + SALTO_F, q[1] + SALTO_F, ...q.slice(2)] : [q[0] + SALTO_F, ...q.slice(1)])];
+  G.F = G.F.filter(q => q[2] !== 'canto'); G.F.push([b + .1, b + .34, 'canto']); G.F.sort((p, q) => p[0] - q[0]); G.pF.push([b + .04, b + .24, [E.d.w + .36, E.d.zb + .3], .1]); G.pF.sort((p, q) => p[0] - q[0]); return G;
+}
+const MARCAS_R = { ...Object.fromEntries(['grito', 'golpe', 'arrastre', 'tope', 'suelta'].map(k => [k, aSeg(MARCAS[k])])), puerta: VACIO.puerta, abierta: VACIO.abierta, dentro: VACIO.dentro + SALTO_F, cierra: VACIO.cierra + SALTO_F, fin: VACIO.fin + SALTO_F };
 /* ---------- bajar ---------- */
 const BAJA = { puerta: .1, fin: .98 };
 function guionBaja(E, fin) {
@@ -138,12 +152,12 @@ function motoOtro(E, r, i) {
 }
 
 /* ---------- función ---------- */
-const PASO_ACTO = { robo: .8, vacio: .72, baja: .74, moto: .8, motoVacia: .75, monta: .78, desmonta: .75 };      // un cuerpo de verdad se toma su tiempo
+const PASO_ACTO = { robo: 1, vacio: 1, baja: .74, moto: .8, motoVacia: .75, monta: .78, desmonta: .75 };      // un cuerpo de verdad se toma su tiempo
 const ACTO = { on: false };      // el que se está representando
 /* tipo: 'robo', 'vacio', 'moto', 'motoVacia' o 'baja'. aguante: cuánto se resiste. avisos: { grito, golpe, suelta } se llaman una vez en su momento */
 function empiezaActo(tipo, c, lado, otro, o) {
-  const E = escena(c, lado, P.mesh, otro), M = { robo: MARCAS, vacio: VACIO, baja: BAJA, moto: MOTO, motoVacia: MOTO, monta: MONTA, desmonta: DESMONTA }[tipo], sale = tipo === 'baja' || tipo === 'desmonta', i = sale ? null : arranque(E, c, lado, P.mesh); let yo, el = null;
-  if (tipo === 'robo') { yo = guionYo(E, i); el = guionOtro(E); } else if (tipo === 'vacio') yo = guionVacio(E, i); else if (tipo === 'monta') yo = guionMonta(E, i); else if (sale) yo = (tipo === 'baja' ? guionBaja : guionDesmonta)(E, E.aCoche(V3(o.fin.x, groundH(o.fin.x, o.fin.z) + .907, o.fin.z)), c.type === 'moto');
+  const E = escena(c, lado, P.mesh, otro), M = { robo: MARCAS_R, vacio: VACIO, baja: BAJA, moto: MOTO, motoVacia: MOTO, monta: MONTA, desmonta: DESMONTA }[tipo], sale = tipo === 'baja' || tipo === 'desmonta', i = sale ? null : arranque(E, c, lado, P.mesh); let yo, el = null;
+  if (tipo === 'robo') { yo = unidoRobo(E, i); el = enTiempo(guionOtro(E), aSeg); } else if (tipo === 'vacio') yo = guionVacio(E, i); else if (tipo === 'monta') yo = guionMonta(E, i); else if (sale) yo = (tipo === 'baja' ? guionBaja : guionDesmonta)(E, E.aCoche(V3(o.fin.x, groundH(o.fin.x, o.fin.z) + .907, o.fin.z)), c.type === 'moto');
   else { const j = otro && arranque(E, c, lado, otro), r = j ? j.cad : E.d.S; yo = motoYo(E, i, r); if (j) el = motoOtro(E, r, j); if (c.type !== 'moto') { yo.pF[yo.pF.length - 1] = [1.62, 1.84, 'pedalF', .12]; yo.pA[yo.pA.length - 1] = [1.36, 1.68, 'pedalA', .3]; } }
   Object.assign(ACTO, { on: true, tipo, c, lado, otro, E, M, yo, el, t: tipo === 'motoVacia' ? 1.12 : 0, hechos: {}, aguante: 1, avisos: {}, tope: 9, cerrar: true }, o); if (tipo === 'motoVacia') { for (const k of ['cad', 'rum']) yo[k] = [[1.12, ...[].concat(i[k])], ...yo[k].filter(q => q[0] > 1.2)]; yo.inc = [[1.12, 0], [1.4, .25], [1.86, .3]]; for (const [k, z] of [['F', i.mF], ['A', i.mA], ['pF', i.pF], ['pA', i.pA]]) yo[k] = [[0, 0, z], ...yo[k].filter(q => q[0] > 1.15)]; }
 }
@@ -157,7 +171,7 @@ function representa(dt) {
   a.t += dt * v; const t = a.t;
   if (c.t.m && conPuertas(c)) {
     if (a.tipo === 'baja') { if (t > M.puerta) puertaA(curva([[M.puerta, 0], [.34, 1.12]], t)[0]); }
-    else if (t > M.puerta - .06) { const cie = a.cerrar !== false && t > M.cierra; if (t > M.dentro && gas && !cie) a.cerrar = false; if (a.cerrar === false && t > M.dentro) a.t = M.fin; else if (cie) { puertaA(curva([[M.cierra, 1.28], [M.fin - .06, 0]], t)[0]); alPasar('fin', () => 0); } else puertaA(curva([[M.puerta - .06, .02], [M.puerta + .04, .12], [M.puerta + .3, 1.28]], t)[0]); }
+    else if (t > M.puerta - .06) { const cie = a.cerrar !== false && t > M.cierra; if (t > M.dentro && gas && !cie) a.cerrar = false; if (a.cerrar === false && t > M.dentro) a.t = M.fin; else { const x = t - (M.fin - VACIO.fin); puertaA(curva(HOJA_YO, a.tipo === 'robo' && x < 1.3 ? Math.min(1.3, t) : x)[0]); } }
   }
   if (a.el && a.otro) {      // quien se resiste tira hacia dentro a sacudidas
     const m = a.otro; let q = t; if (a.aguante > 1 && t > M.arrastre && t < M.tope) { const k = (t - M.arrastre) / (M.tope - M.arrastre); q = t - Math.max(0, Math.sin(k * Math.PI * 3)) * .07 * a.aguante; c.bv = (c.bv || 0) + Math.cos(k * 19) * dt * 1.8 * lado; }

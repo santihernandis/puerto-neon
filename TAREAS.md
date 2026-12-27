@@ -120,3 +120,6 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Gente nueva.** 60 cuerpos y 107 animaciones grabadas (Rocketbox, MIT); conversor en `herramientas/gente/`, juego en `src/personajes/gente.js`.
 - [x] **Comprar casas desde el menú de pruebas.**
 - [ ] **Protagonistas con cuerpo grabado.** Nico, Vera, vecinos y escenas de cine; ropa de la tienda; militares; más caras de policía.
+- [ ] **Coches hechos por personas.** El sedán ya está, entero y con interior al abrir la puerta. Falta el visto bueno para cambiar los demás con la misma serie (compacto, ranchera, furgoneta, camión, pickup). Antes decía: Interior de coche, primero uno. Buscar interiores con licencia libre que cuadren con nuestros coches; si hace falta, cambiar el coche entero. Enseñarlo antes de pasar a los demás. Solo se carga al abrir la puerta.
+- [ ] **Articulaciones posibles (regla general).** Codo y rodilla nunca doblan más de 170 grados ni al revés; tobillos y muñecas, dentro de lo humano. Vale para todas las animaciones y lleva su prueba.
+- [ ] **Abrir la puerta del coche.** La mano va al tirador solo cuando el cuerpo ya está delante, no antes ni de lejos. Al meter las piernas, rodillas y tobillos sin dobleces imposibles. Después del interior.

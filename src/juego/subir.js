@@ -33,7 +33,7 @@ const cabeEn = (c, lado) => { const [w, f] = sitioPuerta(c), p = punto(c, lado *
 const CLARAS = new Map();
 const PUESTAS = new WeakMap();      // fuera de userData: allí solo puede haber datos que se puedan copiar
 function lunas(c, claras) {
-  const u = c.mesh.userData, puestas = PUESTAS.get(c); if (!u.glass || claras === !!puestas) return;
+  const u = c.mesh.userData, puestas = PUESTAS.get(c); if (!u.glass || u.hecho || claras === !!puestas) return;      // en los coches hechos, las lunas las aclara la puerta (puertas.js)
   let par = puestas; if (claras) { const de = u.glass.material; let a = CLARAS.get(de); if (!a) { const datos = de.userData; de.userData = {}; a = de.clone(); de.userData = datos; a.userData.mate = datos.mate; a.transparent = true; a.opacity = .26; a.depthWrite = false; CLARAS.set(de, a); } par = [de, a]; PUESTAS.set(c, par); }
   const [de, a] = par, x = claras ? de : a, y = claras ? a : de; c.mesh.traverse(m => { if (m.material === x) m.material = y; }); if (!claras) PUESTAS.delete(c);
 }

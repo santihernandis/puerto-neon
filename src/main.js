@@ -78,6 +78,7 @@ import './motor/radio.js';
 import './motor/audio.js';
 import './motor/paneles.js';
 import './vehiculos/cajas.js';
+import './vehiculos/hechos.js';
 import './vehiculos/puertas.js';
 import './vehiculos/conductores.js';
 import './vehiculos/choques.js';

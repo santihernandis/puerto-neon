@@ -1,0 +1,72 @@
+# coche.py modelo.glb carpeta nombre: pasa un coche de la serie de DanielZhabotinsky al formato del juego, sin tocar su forma.
+#   nombre.bin/json  exterior · nombre_int.bin/json  interior (solo se pide al abrir una puerta) · texturas aparte
+# Ejes de salida, en metros: x a la izquierda, y arriba, z hacia el morro; origen en el suelo, entre los ejes.
+import bpy,sys,json,re,numpy as np
+from PIL import Image
+f,O,NOM=sys.argv[-3:]
+bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f); bpy.context.view_layer.update()
+ms=[o for o in bpy.data.objects if o.type=='MESH']
+def pts(o):
+    n=len(o.data.vertices); c=np.empty(n*3); o.data.vertices.foreach_get('co',c); M=np.array(o.matrix_world); return c.reshape(-1,3)@M[:3,:3].T+M[:3,3]
+W={k:next(o for o in ms if o.name.startswith('Wheel_'+k)) for k in('FL','FR','RL','RR')}
+todo=np.vstack([pts(o) for o in ms]); K=.0254 if np.ptp(todo[:,0])>20 else 1
+cen={k:(pts(o).min(0)+pts(o).max(0))/2 for k,o in W.items()}; x0=(cen['FL'][0]+cen['RL'][0])/2; y0=min(pts(o)[:,2].min() for o in W.values())
+sw=lambda a:np.stack([-a[:,1],a[:,2],-a[:,0]],1); O0=np.array([0,y0,-x0])
+def tex(m):
+    p=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'); l=p.inputs['Base Color'].links
+    if not l: return None
+    s=l[0].from_node
+    while s.type!='TEX_IMAGE': s=next(k.from_node for i in s.inputs for k in i.links)
+    return s.image
+PX={}
+def px(i):
+    if i.name not in PX: w,h=i.size; PX[i.name]=np.array(i.pixels[:],dtype='f4').reshape(h,w,4)
+    return PX[i.name]
+def malla(o,quita=None):
+    me=o.data; me.calc_loop_triangles(); L=len(me.loops); vi=np.empty(L,int); me.loops.foreach_get('vertex_index',vi)
+    p=(sw(pts(o)[vi])-O0)*K; M=np.array(o.matrix_world)[:3,:3]; no=np.array([c.vector for c in me.corner_normals])@np.linalg.inv(M); no/=np.linalg.norm(no,axis=1,keepdims=True)+1e-9; no=sw(no)
+    if quita is not None: p=p-quita
+    uv=np.zeros(L*2); 
+    if me.uv_layers: me.uv_layers[0].data.foreach_get('uv',uv)
+    uv=uv.reshape(-1,2); im=tex(me.materials[0]); col=np.ones((L,3))
+    T=np.array([t.loops for t in me.loop_triangles])
+    if np.linalg.det(M)<0: T=T[:,::-1]
+    if im:      # color medio de cada triángulo, para la versión sin texturas y la de lejos
+        a=px(im); h,w=a.shape[:2]
+        for t in T:
+            g=np.vstack([uv[t],uv[t].mean(0,keepdims=True),(uv[t]+uv[t].mean(0))/2])%1; col[t]=(a[(g[:,1]*(h-1)).astype(int),(g[:,0]*(w-1)).astype(int),:3]**2.2).mean(0)
+    A=np.round(np.hstack([p,no,uv,col]),4).astype('f4'); A,inv=np.unique(A,axis=0,return_inverse=True); return A,inv.reshape(-1)[T]
+PINT,PIEZ,LUZ,INS,PLA,INT,CRI,RUE='Bodycolor','UCB_BOTTOM','headlights','BADGES','Numberplates','INTERIOR','GLASS','RIMSTOCK'
+mat=lambda o:o.data.materials[0].name
+class Archivo:
+    def __init__(s): s.b=b''; s.j={}
+    def pon(s,n,partes):   # partes: [fijo, puerta izquierda, puerta derecha]
+        V=[];I=[];c=[];n0=0
+        for l in partes:
+            k=0
+            for A,T in l: V.append(A);I.append(T+n0);n0+=len(A);k+=T.size
+            c.append(k)
+        if not V: return
+        A=np.vstack(V);T=np.vstack(I).astype('u2' if n0<65536 else 'u4'); s.j[n]=dict(o=len(s.b),nv=len(A),n=c); s.b+=A.tobytes()+T.tobytes(); s.b+=b'\0'*(-len(s.b)%4); print(n,len(A),[k//3 for k in c],A[:,:3].min(0),A[:,:3].max(0))
+    def guarda(s,n,extra={}): open(f'{O}/{n}.bin','wb').write(s.b); json.dump({**extra,'m':s.j},open(f'{O}/{n}.json','w'))
+def lado(o):
+    n=o.name
+    return 1 if re.search(r'_FL',n) and re.match('Door|Glass_door|Door_Glass',n) else 2 if re.search(r'_FR',n) and re.match('Door|Glass_door|Door_Glass',n) else 0
+def reune(sel):
+    r=[[],[],[]]
+    for o in ms:
+        if sel(o): r[lado(o)].append(malla(o))
+    return r
+E=Archivo(); tr=lambda o:re.match('Brakelights|Stoplight',o.name)
+E.pon('pintura',reune(lambda o:PINT in mat(o))); E.pon('piezas',reune(lambda o:PIEZ in mat(o) and not o.name.startswith('Engine'))); E.pon('cristal',reune(lambda o:CRI in mat(o)))
+E.pon('luces',reune(lambda o:LUZ in mat(o) and not tr(o))); E.pon('atras',reune(tr)); E.pon('insignias',reune(lambda o:INS in mat(o))); E.pon('placas',reune(lambda o:PLA in mat(o)))
+rue=[]
+for k,o in W.items():
+    c=(sw(cen[k][None])[0]-O0)*K; E.pon('rueda'+k,[[malla(o,c)]]); rue.append([round(float(v),4) for v in c])
+def foc(pre):
+    p=np.vstack([malla(o)[0][:,:3] for o in ms if re.match(pre,o.name)]); return [[round(float(v),3) for v in p[p[:,0]*s>0].mean(0)] for s in(1,-1)]
+E.guarda(NOM,{'ruedas':rue,'focos':{'del':foc('Headlights_glass|Headlights_Glass'),'tras':foc('Brakelights')}})
+I=Archivo(); I.pon('interior',reune(lambda o:INT in mat(o) and not o.name.startswith('Steering'))); I.pon('volante',reune(lambda o:o.name.startswith('Steering'))); I.guarda(NOM+'_int')
+for m in {mat(o):o.data.materials[0] for o in ms}.values():
+    im=tex(m); n=next((v for k,v in {PIEZ:'piezas',LUZ:'luces',INS:'insignias',PLA:'placas',INT:'interior',RUE:'rueda'}.items() if k in m.name),None)
+    if im and n: a=(px(im)[::-1,:,:3]*255).clip(0,255).astype('u1'); Image.fromarray(a).save(f'{O}/{NOM}_{n}.jpg',quality=82); print('TEX',n,im.size[0])

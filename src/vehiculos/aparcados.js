@@ -44,6 +44,7 @@ function montaAparcados() {
   for (const k in cuantas) { const i = APARCA.modelos[k] = malla(simple(funde(k), gfx.low ? .07 : .025), M(partsMat), Math.min(cuantas[k], 150)); const j = APARCA.lejos[k] = malla(SILUETAS[k] = simple(i.geometry, gfx.low ? .13 : .16), lowOf(partsMat), i.instanceMatrix.count); j.name = k; APARCA.fondo[k] = malla(simple(i.geometry, .27), lowOf(partsMat), i.instanceMatrix.count); }
   APARCA.sombra = malla(blobGeo, blobMat, 160); APARCA.sombra.renderOrder = 1; for (const [k] of TRAFICO) if (k !== 'moto') siluetaDe(k);
 }
+escucha('modelo', k => { delete SILUETAS[k]; const m = APARCA.modelos[k]; if (!m) return; m.geometry = simple(funde(k), .06); APARCA.lejos[k].geometry = SILUETAS[k] = simple(m.geometry, gfx.low ? .13 : .16); APARCA.fondo[k].geometry = simple(m.geometry, .27); });
 const maA = new THREE.Matrix4(), maE = new THREE.Euler(0, 0, 0, 'YXZ'), maQ = new THREE.Quaternion(), maV = new THREE.Vector3(), maS = new THREE.Vector3(), TAL_CUAL = new THREE.Vector3(1, 1, 1);
 function sitio(l) {      // a ras de la calzada y con su cuesta
   const s = Math.sin(l.a), c = Math.cos(l.a), h = alturaDe(l.x, l.z), px = -Math.atan((alturaDe(l.x + s * 1.5, l.z + c * 1.5) - alturaDe(l.x - s * 1.5, l.z - c * 1.5)) / 3), rz = Math.atan((alturaDe(l.x + c, l.z - s) - alturaDe(l.x - c, l.z + s)) / 2);

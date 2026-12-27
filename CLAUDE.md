@@ -29,4 +29,7 @@ La persona dueña del proyecto comprueba el trabajo comparando el antes y el des
 - El metro es una sola sala (`METROI`) que `decora(i)` cambia según la parada. Quien ande por ella pasa por `METROI.paso` (alturas y zonas en `zona(x, z)`); la altura visible la da `METROI.piso`.
 - Las luces de noche se pintan en dos mapas vistos desde arriba (`src/motor/luces.js`; qué se enciende, en `src/juego/luces_calle.js`) que leen todos los materiales Standard y Lambert: para añadir un foco usa `mancha`, `luzBreve` o `lampSpots`; no pongas luces de three.js ni manchas aditivas en el suelo. Los baches están en `BACHES`. El foco del helicóptero es la única luz con dirección en altura: `LZ.foco` lo leen los materiales y `src/juego/foco_heli.js` decide adónde apunta.
 
+- El diseño hecho por personas (modelos, texturas y grabaciones de terceros) no se modifica: lo que se adapta es lo nuestro. Única excepción, tapar marcas reales. Cada pieza, con su autor y su licencia en el archivo que la carga y en `docs/CREDITOS.md`.
+- Articulaciones: ni codos ni rodillas doblan más de 170 grados ni hacia el lado contrario, y muñecas y tobillos se quedan en lo humano. La mano va a un objeto solo cuando el cuerpo ya está delante.
+
 Contenido nuevo (coches, armas, tiendas, misiones, vecinos): sigue `docs/ANADIR.md` y pasa `npm run probar -- fichas`.
