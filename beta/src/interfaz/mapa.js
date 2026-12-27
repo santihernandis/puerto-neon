@@ -1,21 +1,24 @@
 /* Minimapa y mapa grande. El plano se dibuja una vez en un lienzo; el grande lo repinta nítido cuando se para el dedo.
    Símbolos y categorías: src/contenido/plano.js. */
 import { $, angDiff, clamp, eur } from '../nucleo/utiles.js';
-import { aporta, releaseAll, toast } from '../nucleo/eventos.js';
+import { aporta, exitCar, releaseAll, toast } from '../nucleo/eventos.js';
 import { PLANO_CAT, PLANO_NEGOCIOS, PLANO_SITIOS } from '../contenido/plano.js';
 import { CAST } from '../contenido/personajes.js';
 import { CASAS } from '../contenido/casas.js';
-import { P, S, camYaw, cambia, cars, cops, mission, taxi } from '../nucleo/estado.js';
+import { NET, P, S, camYaw, cambia, cars, cops, mate, mission, taxi } from '../nucleo/estado.js';
 import { gfx } from '../motor/gfx.js';
 import { places } from '../mundo/world.js';
 import { isAir } from '../vehiculos/modelos.js';
 import { BARRIOS, BRIDGES, EDGES, LAKE, LANDS, METRO, NODES, PIER, findRoute, isWater } from '../mundo/madrid.js';
 import { BASE, ISLAND } from '../mundo/mapa2.js';
 import { Snd } from '../motor/audio.js';
-import { solids } from '../motor/colisiones.js';
+import { collide, solids } from '../motor/colisiones.js';
 import { guns } from '../juego/combate.js';
+import { leave } from '../juego/acciones.js';
 import { START, target } from '../juego/encargos.js';
+import { chute } from '../juego/paracaidas.js';
 import { DEALS } from '../juego/negocios.js';
+import { scene_ } from '../historia/historia.js';
 import { netPlayers } from '../online/online.js';
 import { VECINOS } from '../historia/vecinos.js';
 const mapBase = document.createElement('canvas');
@@ -110,8 +113,15 @@ function drawFullMap(rapido) {
 }
 function eligeM(m, centra) {
   elegida = m; const f = $('mapFicha'); f.classList.toggle('on', !!m); if (!m) return drawFullMap();
-  f.innerHTML = '<b></b><span><i></i><small></small></span><button></button>'; f.children[0].textContent = m.i; f.querySelector('i').textContent = m.n; f.querySelector('i').style.fontStyle = 'normal'; f.querySelector('small').textContent = [m.d, lejosM(m)].filter(Boolean).join(' · '); const b = f.querySelector('button'); b.textContent = 'Llévame'; b.onclick = () => { ponGps(m); b.textContent = '✓ En el GPS'; };
+  f.innerHTML = '<b></b><span><i></i><small></small></span><button></button><button class="ya">⚡ Ir ya</button>'; f.children[0].textContent = m.i; f.querySelector('i').textContent = m.n; f.querySelector('i').style.fontStyle = 'normal'; f.querySelector('small').textContent = [m.d, lejosM(m)].filter(Boolean).join(' · '); const b = f.querySelector('button'); b.textContent = 'Llévame'; b.onclick = () => { ponGps(m); b.textContent = '✓ En el GPS'; }; f.querySelector('.ya').onclick = () => saltaA(m);
   if (centra) { VM_.x = m.x; VM_.z = m.z; VM_.s = Math.max(VM_.s, .9); } drawFullMap(); for (const d of $('mapLista').children) d.classList.toggle('on', d.n_ === m.n && !!m.n);
+}
+// teletransporte: te deja a pie junto al sitio, vengas de donde vengas
+function saltaA(m) {
+  if (NET.on) return toast('En el modo online no hay teletransporte'); if (P.dead || P.arrest || P.rag || scene_) return toast('Ahora no puedes');
+  cierraMapa(); if (P.inside) leave(); if (P.car) { P.car.v = 0; exitCar(true); } if (P.inside) P.inside = null;
+  P.x = m.x; P.z = m.z; P.y = P.vy = P.stun = 0; P.air = P.chute = false; P.mx = undefined; chute.visible = false; collide(P, .55, 0); if (mate.mesh) { mate.ride = false; mate.room = null; mate.x = P.x + 1.5; mate.z = P.z; }
+  cambia.paused(false); toast(m.n);
 }
 function ponGps(q) { cambia.waypoint({ x: q.x, z: q.z }); drawFullMap(); if (mission || taxi) toast('El GPS sigue la misión activa'); }
 function listaM() {
