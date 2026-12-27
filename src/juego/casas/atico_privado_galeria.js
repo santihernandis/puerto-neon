@@ -30,7 +30,10 @@ const apGaleria = pieza('casa3', {
   materiales: apMateriales,
   amuebla(K, C) {
     const A = C.alto;
-    for (const x of [-12.6, -8.6, -4.6, -.6, 3.4, 7.4, 11.2, 13.9]) apDown(C, x, 4.2, 7, '#ffe6c2', 'ap_gal', 6);
+    for (const x of [-12.6, -8.6, -4.6, -.6, 3.4, 7.4, 11.2, 13.9]) apDown(C, x, 4.2, 10, '#fff0da', 'ap_gal', 6);
+    // bañadores de pared a media distancia, con su luz sobre el suelo
+    for (const x of [-13.4, -10.4, -6.6, -2.4, 1.8, 5.4, 9.4, 13.1]) for (const [z, s] of [[3.09, 1], [5.31, -1]]) { if (s > 0 && ((x > -.8 && x < 3.8) || (x > -11.6 && x < -9.4) || (x > 11.2 && x < 12.8))) continue; if (s < 0 && [[-11, 1.2], [-3, .9], [4, .9], [11, .8]].some(([u, a]) => Math.abs(x - u) < a)) continue;
+      K.c(x, .28, z + s * .02, .2, .09, .04, APR.laton, false, 'metal'); apBrillo(C, 'ap_gal', x, .272, z + s * .025, .14, .012, .03, '#ffdfae'); apFoco(C, x, .9, z + s * .35, .9, '#ffd8a4', 'ap_gal', 2.4); }
     for (const x of [-12, 0, 12]) K.foco(x, 3.4, 4.2, '#c9b59a', 2.2, { al: 8 });
     apFoseado(C, -14.9, 14.9, 3.08, 1, 'ap_gal'); apFoseado(C, -14.9, 14.9, 5.32, -1, 'ap_gal');
     // paños de nogal detrás de cada obra, con remate de latón

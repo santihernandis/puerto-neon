@@ -38,7 +38,7 @@ pieza('casa3', {
   carpinteria: { despacho: [APR.laton, APR.nogal, APR.laton], secreta: ['#8b9096', '#6d7278', '#c9ced4'] },
   amuebla(K, C) {
     const A = C.alto;
-    for (const [x, z] of [[2.2, 6.6], [5.6, 6.6], [2.2, 9.9], [5.4, 9.6]]) apDown(C, x, z, 6, '#ffd9a8', null, 6);
+    for (const [x, z] of [[2.7, 7.0], [5.2, 7.0], [2.7, 9.1], [5.0, 9.1]]) apDown(C, x, z, 4.2, '#ffd9a8', null, 6);
     // la librería de la pared del fondo: baldas, lomos y remates
     const tonos = ['#7a2a22', '#24435a', '#2f5a3c', '#8a6a2a', '#3a2a4a', '#d9cbb0', '#5a3324', '#1f2a2e'];
     const lomos = (caja, x0, x1, y, z, semilla) => { const r = seeded(semilla); for (let x = x0; x < x1 - .05;) { const w = .035 + r() * .04, h = .24 + r() * .12, col = tonos[(r() * 8) | 0]; if (r() < .08) { x += .09; continue; } caja(x + w / 2, y, z, w - .004, h, .14 + r() * .03, col); if (r() < .6) caja(x + w / 2, y + h * .7, z - .088, w - .004, .018, .004, APR.laton); x += w; } };
@@ -47,7 +47,7 @@ pieza('casa3', {
     for (const y of [.08, .55, 1.0, 1.45, 1.9, 2.35, 2.82]) K.c(3.12, y, 10.81, 4.06, .035, .22, APR.nogal2, false, 'ap_nogal');
     K.c(3.12, 2.9, 10.8, 4.12, .12, .24, APR.laton, false, 'metal'); K.c(3.12, 0, 10.9, 4.06, 2.9, .02, '#1e120b');
     [.115, .585, 1.035, 1.485, 1.935, 2.385].forEach((y, f) => { for (let i = 0; i < 4; i++) lomos(pon, 1.14 + i * 1.01, 2.07 + i * 1.01, y, 10.8, 90 + f * 7 + i); });
-    for (const x of [1.6, 3.6]) { apBrillo(C, null, x, 2.8, 10.72, .8, .015, .03, '#ffd9a0'); apFoco(C, x, 2.7, 10.35, 1.1, '#ffd2a0', null, 2.6); }
+    for (const x of [1.6, 3.6]) { apBrillo(C, null, x, 2.8, 10.72, .8, .015, .03, '#ffd9a0'); apFoco(C, x, 2.5, 9.9, .7, '#ffd2a0', null, 2.6); }
     K.solido(3.12, 10.8, 4.12, .24, 2.9); K.solido(6.5, 10.8, 1.0, .24, 1.0);
     // la hoja que se desliza: otra librería igual, colgada del hueco
     const h = C.huecos.find(q => q.tipo === 'secreta'), b = new Batch(), caja = (x, y, z, w, a, d, c) => b.box(x, y + a / 2, z, w, a, d, c);

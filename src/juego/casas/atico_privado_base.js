@@ -10,10 +10,10 @@ function apMateriales(X) {
   const linea = (g, p, c, a) => { g.strokeStyle = c; g.lineWidth = a; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); };
   const veteado = (g, w, h, r, base, tinta, n) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { let x = r() * w, y = r() * h; const p = [x, y]; for (let k = 0; k < 7; k++) { x += 14 + r() * 40; y += (r() - .45) * 46; p.push(x, y); } g.globalAlpha = .12 + r() * .5; linea(g, p, tinta, r() < .15 ? 2.6 : .5 + r()); } g.globalAlpha = 1; };
   const madera = (g, x, y, w, h, r, base, vert) => { g.fillStyle = base; g.fillRect(x, y, w, h); for (let i = 0; i < (vert ? w : h) * .8; i++) { g.fillStyle = `rgba(${r() < .6 ? '20,8,2' : '190,130,80'},${.07 + r() * .16})`; if (vert) g.fillRect(x + r() * w, y, .6 + r() * 2, h); else g.fillRect(x, y + r() * h, w, .6 + r() * 2); } };
-  X.ap_marmol = pul(rep(512, 512, (g, w, h, r) => { veteado(g, w, h, r, APR.marmol, APR.veta, 26); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, h); }), .16);
+  X.ap_marmol = pul(rep(512, 512, (g, w, h, r) => { veteado(g, w, h, r, '#2e3035', '#b3ada2', 40); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, h); }), .16);
   X.ap_crema = pul(rep(512, 512, (g, w, h, r) => { veteado(g, w, h, r, '#ddd3c0', '#a8957a', 30); g.fillStyle = 'rgba(80,60,40,.35)'; for (const v of [0, 256]) { g.fillRect(0, v, w, 2); g.fillRect(v, 0, 2, h); } }), .3);
   // lamas de nogal con junta en sombra: 1,2 m de pared por repetición
-  X.ap_nogal = pul(rep(512, 512, (g, w, h, r) => { for (let i = 0; i < 4; i++) { madera(g, i * 128, 0, 128, h, r, i % 2 ? '#553727' : APR.nogal2, true); g.fillStyle = '#160c06'; g.fillRect(i * 128, 0, 4, h); g.fillStyle = 'rgba(255,220,170,.16)'; g.fillRect(i * 128 + 4, 0, 2, h); } }), .68);
+  X.ap_nogal = pul(rep(512, 512, (g, w, h, r) => { for (let i = 0; i < 4; i++) { madera(g, i * 128, 0, 128, h, r, i % 2 ? '#553727' : APR.nogal2, true); g.fillStyle = '#160c06'; g.fillRect(i * 128, 0, 4, h); g.fillStyle = 'rgba(255,220,170,.16)'; g.fillRect(i * 128 + 4, 0, 2, h); } }), .82);
   X.ap_piedra = lam(rep(512, 512, (g, w, h, r) => { g.fillStyle = APR.piedra; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${r() < .5 ? '30,30,34' : '215,212,205'},${.05 + r() * .12})`; g.fillRect(r() * w, r() * h, 1 + r() * 5, 1 + r() * 3); } g.fillStyle = 'rgba(20,20,22,.5)'; for (const v of [0, 256]) { g.fillRect(0, v, w, 3); g.fillRect(v, 0, 3, h); } }));
   X.ap_espiga = pul(rep(512, 512, (g, w, h, r) => { g.fillStyle = '#2b1a10'; g.fillRect(0, 0, w, h); for (let c = 0; c < 4; c++) for (let i = -3; i < 11; i++) { g.save(); g.beginPath(); g.rect(c * 128, 0, 128, h); g.clip(); g.translate(c * 128 + 64, i * 64); g.rotate(c % 2 ? -.7 : .7); madera(g, -92, -22, 184, 43, r, ['#6b4630', '#5d3b27', '#77503a'][(r() * 3) | 0]); g.restore(); } }), .34);
   X.ap_moqueta = lam(rep(256, 256, (g, w, h, r) => { g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${.08 + r() * .14})`; g.fillRect(r() * w, r() * h, 2, 2); } g.strokeStyle = 'rgba(185,146,76,.55)'; g.lineWidth = 2; g.strokeRect(64, 64, 128, 128); }));
@@ -43,6 +43,8 @@ function apDown(C, x, z, i, col, g, al) {
 }
 // foseado: listón de latón con la tira de luz escondida
 function apFoseado(C, x0, x1, z, lado, g, col) { const w = Math.abs(x1 - x0), x = (x0 + x1) / 2; C.K.c(x, C.alto - .3, z + lado * .12, w, .03, .14, APR.nogal, false); C.K.c(x, C.alto - .3, z + lado * .2, w, .06, .02, APR.laton, false, 'metal'); apBrillo(C, g, x, C.alto - .26, z + lado * .11, w - .1, .025, .08, col || '#ffd9a0'); }
+// lo mismo a lo largo de una pared este u oeste (x), mirando hacia «lado»
+function apFoseadoZ(C, z0, z1, x, lado, g, col) { const d = Math.abs(z1 - z0), z = (z0 + z1) / 2; C.K.c(x + lado * .12, C.alto - .3, z, .14, .03, d, APR.nogal, false); C.K.c(x + lado * .2, C.alto - .3, z, .02, .06, d, APR.laton, false, 'metal'); apBrillo(C, g, x + lado * .11, C.alto - .26, z, .08, .025, d - .1, col || '#ffd9a0'); }
 /* ---------- cuadros y rótulos ---------- */
 const apRect = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const apDisco = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
@@ -68,4 +70,4 @@ function apBarbara(C, t, s) { toast('Bárbara: «' + t + '»', s || 4); Snd.nota
 // panel con texto; al pulsar un botón se cierra antes de actuar
 const apPanelTexto = (titulo, texto, botones) => openPanel(titulo, texto, [...(botones || []).map(([t, f]) => ({ t, f: () => { closePanel(); f(); } })), back('Cerrar')]);
 
-export { APR, apArte, apBarbara, apBrillo, apCuadro, apDisco, apDown, apFoco, apFoseado, apFundeBrillos, apLampara, apMateriales, apPanel, apPanelTexto, apRect, apTexto };
+export { APR, apArte, apBarbara, apBrillo, apCuadro, apDisco, apDown, apFoco, apFoseado, apFoseadoZ, apFundeBrillos, apLampara, apMateriales, apPanel, apPanelTexto, apRect, apTexto };

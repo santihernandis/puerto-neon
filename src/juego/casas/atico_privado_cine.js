@@ -67,7 +67,7 @@ pieza('casa3', {
   amuebla(K, C) {
     const A = C.alto, cx = -3;
     K.lote(cx, 9, 'ap_moqueta').floor(-6.92, .92, 5.48, 12.92, .006, 1.6, '#3b1a1e');
-    for (const [x, z] of [[-5.8, 6.4], [-.2, 6.4], [-5.8, 10.6], [-.2, 10.6]]) apDown(C, x, z, 5, '#ffcf94', 'ap_cine', 6);
+    for (const [x, z] of [[-5.8, 6.4], [-.2, 6.4], [-3, 8.6], [-5.8, 10.6], [-.2, 10.6]]) apDown(C, x, z, 8, '#ffd6a0', 'ap_cine', 7);
     // balizas del suelo y apliques: se quedan encendidas
     for (const z of [6, 7.5, 9, 10.5, 12]) for (const x of [-6.9, .9]) apBrillo(C, null, x, .06, z, .03, .05, .22, '#e0a050');
     for (const z of [6.8, 9.6, 12]) for (const x of [-6.9, .9]) { K.c(x, 1.9, z, .06, .5, .16, APR.laton, false, 'metal'); apBrillo(C, null, x + (x < 0 ? .045 : -.045), 1.95, z, .03, .4, .1, '#ffb866'); apFoco(C, x + (x < 0 ? .25 : -.25), 2.1, z, .55, '#ff9e50', null, 2.8); }
@@ -79,7 +79,12 @@ pieza('casa3', {
     K.c(cx, 0, 12.55, 7.5, .16, .7, APR.nogal, false, 'ap_nogal'); K.solido(cx, 12.55, 7.5, .7, .3); apBrillo(C, null, cx, .11, 12.19, 7.2, .02, .02, '#d99a4a');
     // butacas: fila delantera al suelo y fila trasera en escalón
     K.c(cx, 0, 7.6, 4.3, .25, 1.35, APR.nogal, false, 'ap_nogal'); K.solido(cx, 7.6, 4.3, 1.35, .7); apBrillo(C, null, cx, .2, 8.29, 4.2, .018, .012, '#e0a050');
-    const butaca = (x, z, y) => { K.c(x, y, z + .02, .66, .3, .66, APR.nogal); K.c(x, y + .3, z + .05, .62, .14, .62, APR.cuero, false, 'ap_cuero'); K.c(x, y + .3, z - .34, .66, .72, .18, APR.cuero, false, 'ap_cuero'); K.c(x, y + .98, z - .32, .44, .2, .15, '#6a3d2a', false, 'ap_cuero'); for (const s of [-1, 1]) { K.c(x + s * .39, y, z, .13, .62, .74, APR.cuero, false, 'ap_cuero'); K.c(x + s * .39, y + .62, z + .04, .14, .035, .66, APR.nogal2); K.cil(x + s * .39, y + .655, z + .27, .045, .045, .012, APR.laton, 10, 'metal'); } };
+    // acolchados de cantos redondos: un rectángulo romo extruido con bisel
+    const romo = (x, y, z, w, h, d, r, col, k) => { const s = new THREE.Shape(), a = w / 2 - .025, b = h - .05, q = Math.min(r, a, b / 2); s.moveTo(-a + q, 0); s.lineTo(a - q, 0); s.quadraticCurveTo(a, 0, a, q); s.lineTo(a, b - q); s.quadraticCurveTo(a, b, a - q, b); s.lineTo(-a + q, b); s.quadraticCurveTo(-a, b, -a, b - q); s.lineTo(-a, q); s.quadraticCurveTo(-a, 0, -a + q, 0);
+      const g = new THREE.ExtrudeGeometry(s, { depth: d - .05, bevelEnabled: true, bevelSize: .025, bevelThickness: .025, bevelSegments: 2, curveSegments: 4 }); g.translate(0, y + .025, -(d - .05) / 2); K.geo(x, z, g, col, k); };
+    const butaca = (x, z, y) => { romo(x, y, z + .02, .64, .3, .64, .05, '#3a2117'); romo(x, y + .28, z + .07, .62, .17, .6, .08, APR.cuero); romo(x, y + .34, z - .34, .66, .68, .2, .2, APR.cuero); romo(x, y + .94, z - .31, .48, .27, .17, .13, '#6a3d2a');
+      for (const s of [-.14, .14]) { K.c(x + s, y + .452, z + .08, .008, .006, .5, '#c9955f'); K.c(x + s, y + .46, z - .235, .008, .46, .006, '#c9955f'); K.c(x + s, y + .46, z - .445, .008, .46, .006, '#c9955f'); } K.c(x, y + .72, z - .236, .46, .008, .006, '#c9955f'); K.c(x, y + .72, z - .446, .46, .008, .006, '#c9955f');
+      for (const s of [-1, 1]) { romo(x + s * .39, y, z, .14, .63, .74, .07, '#4a281b'); const q = new THREE.CylinderGeometry(.075, .075, .66, 10); q.rotateX(Math.PI / 2); q.translate(0, y + .61, 0); K.geo(x + s * .39, z, q, APR.cuero); K.cil(x + s * .39, y + .68, z + .26, .042, .042, .012, APR.laton, 12, 'metal'); } };
     [-4.45, -3.48, -2.52, -1.55].forEach((x, i) => { butaca(x, 9.4, 0); butaca(x, 7.6, .25); });
     K.solido(cx, 9.4, 4.0, .8, 1.0);
     C.usa({ x: -5.5, z: 9.4, r: 1.2, rotulo: 'Butaca de primera fila', run: () => apButaca(C, -3.48, 9.5, .45) });
