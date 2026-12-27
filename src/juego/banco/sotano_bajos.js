@@ -31,7 +31,7 @@ function sotTecnica(K, Q) {
   /* luz: el fuego de las calderas, una campana en el cuadro y poco más */
   Q.campana(-14.9, -48.3, 2.7, { col: '#a4553a', i: 9, al: 4.6 }); Q.aplique(-6.15, 2.6, -39, -E, { i: 3.4, al: 4.6 }); Q.aplique(-11.5, 2.75, -49.85, 0, { i: 3.4, al: 4.4 }); Q.emergencia(-6.15, 2.95, -46, -E);
   const vapor = new THREE.CanvasTexture((() => { const q = document.createElement('canvas'); q.width = q.height = 64; const g = q.getContext('2d'), d = g.createRadialGradient(32, 32, 2, 32, 32, 32); d.addColorStop(0, 'rgba(255,255,255,.8)'); d.addColorStop(.5, 'rgba(255,255,255,.3)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); return q; })());
-  for (let i = 0; i < (gfx.low ? 8 : 16); i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: vapor, transparent: true, depthWrite: false, opacity: 0, color: lin('#8f9698') })); K.suelto(-11, -43, m); m.userData = { t: r(), purga: i > 3, o: [[-9.6, 3.2, -40.6], [-14.9, 2.7, -43.5], [-7, 1.2, -43.9], [-9.6, 3.2, -46.9]][i % 4], y: K.suelo(-11, -43), v: r() * 6 }; SOT.humo.push(m); }
+  for (let i = 0; i < (gfx.low ? 8 : 16); i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: vapor, transparent: true, depthWrite: false, opacity: 0, color: lin('#c3cacb') })); K.suelto(-11, -43, m); m.userData = { t: r(), purga: i > 3, o: [[-9.6, 3.2, -40.6], [-14.9, 2.7, -43.5], [-7, 1.2, -43.9], [-9.6, 3.2, -46.9]][i % 4], y: K.suelo(-11, -43), v: r() * 6 }; SOT.humo.push(m); }
 }
 
 function sotArchivo(K, Q) {
