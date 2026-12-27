@@ -68,30 +68,57 @@ function pzFuentes(B, agua) {
 escucha('luces', cam => { if (!PZ_GOTAS.m.length) return; const v = Math.hypot(cam.position.x - enX(PZ_EJE.x), cam.position.z - enZ(PZ_EJE.z)) < (gfx.low ? 60 : 130); for (const m of PZ_GOTAS.m) m.visible = v; });
 
 /* ---------- acceso al metro: caparazón de vidrio en triángulos, bajo por detrás y abierto en alto hacia el reloj ---------- */
-function pzMetro(B, vidrio) {
-  const [x, z] = PZ_METRO, f = en(B.br, x, z, 0, 0, PZK), p = en(B.pi, x, z, 0, 0, PZK), v = en(vidrio, x, z, 0, 0, PZK), ACERO = '#3d444a', OSC = '#2f353a';
-  const n = gfx.low ? 6 : 11, filas = gfx.low ? 5 : 11, Z0 = -5.2, Z1 = 2.7, Y0 = .55;
-  // sección s, de la cola (0) a la boca (1): se ensancha y crece, y la boca se echa hacia delante como una visera
-  const ancho = s => 3.15 * Math.pow(Math.sin((.1 + .8 * s) * Math.PI / 2), .62), alto = s => .5 + 3.75 * Math.pow(Math.sin((.03 + .9 * s) * Math.PI / 2), .8);
-  const punto = (k, s) => { const a = k * Math.PI, y = Math.pow(Math.sin(a), .82); return [Math.cos(a) * ancho(s), Y0 + y * alto(s), Z0 + (Z1 - Z0) * s + 1.5 * s * s * y]; };
-  // filas al tresbolillo: cada nudo cae entre dos de la siguiente y todo son triángulos
+// piel de triángulos sobre una rejilla al tresbolillo: punto(k, s) con k de lado a lado y s de la cola a la boca. Devuelve los nudos por filas
+function pzPiel(f, v, punto, n, filas, TONO, ACERO, grueso) {
   const F = []; for (let j = 0; j <= filas; j++) { const L = [], s = j / filas; if (j % 2) { L.push(punto(0, s)); for (let i = 0; i < n; i++) L.push(punto((i + .5) / n, s)); L.push(punto(1, s)); } else for (let i = 0; i <= n; i++) L.push(punto(i / n, s)); F.push(L); }
-  const hechas = new Set(), barra = (a, b, g, c) => { const k = [a, b].map(q => q.map(w => w.toFixed(2)).join()).sort().join('|'); if (!hechas.has(k)) { hechas.add(k); f.hueso(a, b, g, g, c, 4); } };
-  const TONO = ['#7fa6c4', '#6d95b6', '#8db3cc', '#5f88ab'], cara = (a, b, c, t) => { v.quad(a, b, c, c, TONO[t % 4]); for (const [q, r] of [[a, b], [b, c], [c, a]]) barra(q, r, .028, ACERO); };
-  for (let i = 0; i < F[filas].length - 1; i++) barra(F[filas][i], F[filas][i + 1], .1, OSC);      // marco de la boca
+  const hechas = new Set(), barra = (a, b, g, c) => { const k = [a, b].map(q => q.map(w => w.toFixed(2)).join()).sort().join('|'); if (!hechas.has(k) && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > .02) { hechas.add(k); f.hueso(a, b, g, g, c, 4); } };
+  const cara = (a, b, c, t) => { v.quad(a, b, c, c, TONO[t % 4]); for (const [q, r] of [[a, b], [b, c], [c, a]]) barra(q, r, grueso, ACERO); };
   for (let j = 0; j < filas; j++) { const P_ = j % 2 ? F[j + 1] : F[j], I = j % 2 ? F[j] : F[j + 1], g = (a, b, c, t) => j % 2 ? cara(a, c, b, t) : cara(a, b, c, t); for (let i = 0; i < n; i++) g(P_[i + 1], P_[i], I[i + 1], i * 3 + j); for (let i = 0; i <= n; i++) g(I[i], I[i + 1], P_[i], i * 5 + j * 2 + 1); }
-  // la cola se cierra en abanico
-  const c0 = [0, Y0, Z0 - .35]; for (let i = 0; i < n; i++) cara(F[0][i], F[0][i + 1], c0, i);
-  // zócalo de granito que sigue la planta, con remate claro
-  const lado = []; for (let j = 0; j <= filas; j++) lado.push([ancho(j / filas), Z0 + (Z1 - Z0) * j / filas]); const muro = (a, b, h, g, col) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), nx = dz / l * g, nz = -dx / l * g, A = (q, k, y) => [q[0] + nx * k, y, q[1] + nz * k]; p.quad(A(a, 1, 0), A(b, 1, 0), A(b, 1, h), A(a, 1, h), col); p.quad(A(b, -1, 0), A(a, -1, 0), A(a, -1, h), A(b, -1, h), col); p.quad(A(a, 1, h), A(b, 1, h), A(b, -1, h), A(a, -1, h), '#7d7b7c'); };
-  const planta = [...lado.map(q => [q[0], q[1]]).reverse(), [0, Z0 - .35], ...lado.map(q => [-q[0], q[1]])]; for (let i = 0; i < planta.length - 1; i++) muro(planta[i + 1], planta[i], Y0, .17, '#5b5a5c'); for (const s of [-1, 1]) p.box(s * ancho(1), Y0 / 2 + .02, Z1 + .12, .5, Y0 + .04, .34, '#5b5a5c');
-  // tiras de luz sobre el zócalo, que de noche encienden el vidrio por dentro
-  const l = en(B.es, x, z, 0, 0, PZK); for (let j = 1; j < filas; j++) for (const s of [-1, 1]) { const P = k => [s * (ancho(k / filas) - .24), Y0 + .05, Z0 + (Z1 - Z0) * k / filas]; l.hueso(P(j), P(j + 1), .045, .045, '#ffe6b8', 4); }
+  return { F, cara };
+}
+// zócalo de piedra por la línea que pisa el vidrio
+function pzZocalo(p, planta, h, g, col, tapa) {
+  for (let i = 0; i < planta.length - 1; i++) { const a = planta[i], b = planta[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (l < .01) continue; const nx = -dz / l * g, nz = dx / l * g, A = (q, k, y) => [q[0] + nx * k, y, q[1] + nz * k]; p.quad(A(b, 1, 0), A(a, 1, 0), A(a, 1, h), A(b, 1, h), col); p.quad(A(a, -1, 0), A(b, -1, 0), A(b, -1, h), A(a, -1, h), col); p.quad(A(b, 1, h), A(a, 1, h), A(a, -1, h), A(b, -1, h), tapa); }
+}
+function pzMetro(B, vidrio) {
+  const [x, z] = PZ_METRO, f = en(B.br, x, z, 0, 0, PZK), p = en(B.pi, x, z, 0, 0, PZK), v = en(vidrio, x, z, 0, 0, PZK), l = en(B.es, x, z, 0, 0, PZK), ACERO = '#8b949b', OSC = '#5b636a', PIEDRA = '#5b5a5c', TAPA = '#7d7b7c', TONO = ['#7fa6c4', '#6d95b6', '#8db3cc', '#5f88ab'];
+  /* 1. cubierta de entrada: nace en el suelo por detrás, sube en lomo y termina en un frente plano de chaflanes, cerrado con vidrio salvo las puertas */
+  const n = gfx.low ? 6 : 9, filas = gfx.low ? 6 : 10, Z0 = -7.4, Z1 = 2.7, Y0 = .55;
+  const ancho = s => 3.1 * Math.pow(Math.sin((.1 + .9 * s) * Math.PI / 2), .65), alto = s => .2 + 3.85 * Math.pow(Math.sin(Math.min(1, .04 + s * 1.08) * Math.PI / 2), 1.05) - .3 * Math.max(0, s - .85) / .15;
+  const PERFIL = [[1, 0], [.98, .5], [.83, .82], [.45, 1], [-.45, 1], [-.83, .82], [-.98, .5], [-1, 0]], LARGO = PERFIL.slice(1).map((q, i) => Math.hypot(q[0] - PERFIL[i][0], q[1] - PERFIL[i][1])), TODO = LARGO.reduce((a, b) => a + b);
+  const perfil = k => { let d = k * TODO, i = 0; while (i < LARGO.length - 1 && d > LARGO[i]) d -= LARGO[i++]; const t = d / LARGO[i], a = PERFIL[i], b = PERFIL[i + 1]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+  const punto = (k, s) => { const q = perfil(k); return [q[0] * ancho(s), Y0 + q[1] * alto(s), Z0 + (Z1 - Z0) * s]; };
+  // arriba, junto al frente, el lomo es de chapa clara
+  const chapa = { quad: (a, b, c, d, col) => { const zm = (a[2] + b[2] + c[2]) / 3, xm = (a[0] + b[0] + c[0]) / 3, ym = (a[1] + b[1] + c[1]) / 3; if (zm > Z1 - 4.2 && ym > Y0 + alto(1) * .9 && Math.abs(xm) < 1.9) p.quad(a, b, c, d, '#aab0b4'); else v.quad(a, b, c, d, col); } };
+  const { F, cara } = pzPiel(f, chapa, punto, n, filas, TONO, ACERO, .03);
+  const c0 = [0, Y0, Z0 - .3]; for (let i = 0; i < n; i++) cara(F[0][i], F[0][i + 1], c0, i);
+  for (let i = 0; i < F[filas].length - 1; i++) f.hueso(F[filas][i], F[filas][i + 1], .11, .11, OSC, 5);
+  // el frente: paños triangulados alrededor del hueco de las puertas
+  { const W = ancho(1), H = alto(1), PW = 1.45, PH = 2.75, tope = x => { const u = Math.min(1, Math.abs(x) / W); for (let i = 0; i < 3; i++) { const a = PERFIL[3 - i], b = PERFIL[2 - i]; if (u <= b[0]) return Y0 + H * (u <= a[0] ? a[1] : a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0])); } return Y0 + H * .5; };
+    const xs = [-W * .98, -W * .83, -(W * .83 + PW) / 2, -PW, -PW / 3, PW / 3, PW, (W * .83 + PW) / 2, W * .83, W * .98], z = Z1 + .01, niv = x => { const b = Math.abs(x) < PW + .01 ? PH + .05 : .05; return [b, b + (tope(x) - b) / 2, tope(x)]; };
+    for (let i = 0; i < xs.length - 1; i++) { const x0 = xs[i], x1 = xs[i + 1], dentro = Math.abs((x0 + x1) / 2) < PW, y0 = dentro ? [PH + .05, (PH + .05 + tope(x0)) / 2, tope(x0)] : [.05, tope(x0) / 2, tope(x0)], y1 = dentro ? [PH + .05, (PH + .05 + tope(x1)) / 2, tope(x1)] : [.05, tope(x1) / 2, tope(x1)];
+      for (let k = 0; k < 2; k++) { const A = [x0, y0[k], z], Bq = [x1, y1[k], z], C = [x1, y1[k + 1], z], D = [x0, y0[k + 1], z]; if ((i + k) % 2) { cara(A, Bq, C, i); cara(A, C, D, i + 1); } else { cara(A, Bq, D, i + 2); cara(Bq, C, D, i + 3); } } }
+    // portal metálico de las puertas, con las hojas recogidas a los lados
+    for (const s of [-1, 1]) { p.box(s * (PW + .09), PH / 2, Z1 + .1, .2, PH, .3, '#5d6062'); v.box(s * (PW - .2), (PH - .1) / 2, Z1 + .06, .38, PH - .1, .04, '#9fc0d4'); f.hueso([s * (PW - .4), .05, Z1 + .07], [s * (PW - .4), PH - .1, Z1 + .07], .035, .035, OSC, 4); }
+    p.box(0, PH + .28, Z1 + .12, PW * 2 + .6, .56, .34, '#6a6d6f'); }
+  const lado = []; for (let j = 0; j <= filas; j++) lado.push([ancho(j / filas), Z0 + (Z1 - Z0) * j / filas]);
+  pzZocalo(p, [...lado.slice().reverse(), [0, Z0 - .3], ...lado.map(q => [-q[0], q[1]])], Y0, .17, PIEDRA, TAPA);
+  /* 2. lucernario: una lente baja y redondeada que da luz al vestíbulo, detrás y un poco girada */
+  const m = gfx.low ? 8 : 12, anillos = gfx.low ? 2 : 3, CX = -.8, CZ = -11.6, RX = 3.1, RZ = 2.8, H2 = 2.75, CLARO = ['#dbe8ef', '#c6d9e4', '#eef4f7', '#b4cbd9'], N = [];
+  for (let j = 0; j <= anillos; j++) { const q = j / anillos * .84, a0 = j % 2 ? .5 : 0, L = []; for (let i = 0; i < m; i++) { const a = (i + a0) / m * 6.2832; L.push([CX + Math.cos(a) * RX * Math.cos(q * Math.PI / 2), .4 + H2 * Math.sin(q * Math.PI / 2), CZ + Math.sin(a) * RZ * Math.cos(q * Math.PI / 2)]); } N.push(L); }
+  { const d = pzPiel(f, v, () => [0, 0, 0], 1, 0, CLARO, ACERO, .035).cara;
+  for (let j = 0; j < anillos; j++) for (let i = 0; i < m; i++) { const A = N[j], C = N[j + 1], i1 = (i + 1) % m; if (j % 2) { d(A[i1], A[i], C[i1], i + j); d(A[i], C[i], C[i1], i * 3 + 1); } else { d(A[i1], A[i], C[i], i + j); d(A[i1], C[i], C[i1], i * 3 + 1); } }
+  const cima = [CX, .4 + H2, CZ]; for (let i = 0; i < m; i++) d(N[anillos][(i + 1) % m], N[anillos][i], cima, i * 3);
+  }
+  pzZocalo(p, [...N[0], N[0][0]].map(q => [q[0], q[2]]).reverse(), .4, .17, PIEDRA, TAPA);
+  // tiras de luz sobre los zócalos, que de noche encienden el vidrio por dentro
+  for (let j = 1; j < filas; j++) for (const s of [-1, 1]) { const P = k => [s * (ancho(k / filas) - .24), Y0 + .05, Z0 + (Z1 - Z0) * k / filas]; l.hueso(P(j), P(j + 1), .045, .045, '#ffe6b8', 4); }
   lampSpots.push([x, z - .6, 1]);
   // pasamanos que bajan con la escalera
   for (const s of [-1, 1]) { f.hueso([s * 1.15, 1.05, 1.75], [s * 1.15, .5, -1.3], .04, .04, OSC, 5); for (const q of [1.7, .2, -1.25]) f.hueso([s * 1.15, 0, q], [s * 1.15, .5 + .55 * (q + 1.3) / 3.05, q], .03, .03, OSC, 4); }
   const caja = (u0, u1, v0, v1, h) => addSolid(x + u0 * PZK, x + u1 * PZK, z + v0 * PZK, z + v1 * PZK, h);
-  const T = 4; for (let i = 0; i < T; i++) { const a = i / T, b = (i + 1) / T, w = ancho((a + b) / 2); for (const s of [-1, 1]) caja(s * w - .3, s * w + .3, Z0 + (Z1 - Z0) * a, Z0 + (Z1 - Z0) * b, 3); } caja(-1.6, 1.6, Z0 - .5, Z0 + .1, 1.5);
+  const T = 5; for (let i = 0; i < T; i++) { const a = i / T, b = (i + 1) / T, w = ancho((a + b) / 2); for (const s of [-1, 1]) caja(s * w - .3, s * w + .3, Z0 + (Z1 - Z0) * a, Z0 + (Z1 - Z0) * b, 3); } caja(-1.4, 1.4, Z0 - .4, Z0 + .2, 1.5);
+  caja(CX - RX * .75, CX + RX * .75, CZ - RZ * .75, CZ + RZ * .75, 2); caja(CX - RX, CX + RX, CZ - RZ * .4, CZ + RZ * .4, 1.3); caja(CX - RX * .4, CX + RX * .4, CZ - RZ, CZ + RZ, 1.3);
 }
 
 /* ---------- bancos corridos, farolas de brazos y quiosco de flores ---------- */
