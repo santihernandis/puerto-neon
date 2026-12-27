@@ -4,7 +4,8 @@ import bpy, sys, os, json
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); from huesos import H, C, corto, quat
 RB, lista, OUT, parte = sys.argv[1:5]; k, n = map(int, parte.split('/')); os.makedirs(OUT, exist_ok=True); FPS = 15; HH = H[:26]
-for f in open(lista).read().split()[k::n]:
+for f in open(lista).read().splitlines()[k::n]:
+    if not f.strip(): continue
     nom = os.path.basename(f).split('.')[0]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=f'{RB}/{f}'); sc = bpy.context.scene
     arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; ac = arm.animation_data.action; f0, f1 = ac.frame_range; fps = sc.render.fps / sc.render.fps_base; dur = (f1 - f0) / fps; N = max(2, round(dur * (30 if '_walk_' in nom or '_run_' in nom else FPS))); pb = {corto(b.name): b for b in arm.pose.bones}
     falta = [h for h in HH if h not in pb]; Q = np.zeros((N + 1, 26, 4)); R = np.zeros((N + 1, 3)); pie = []

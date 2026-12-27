@@ -1,0 +1,13 @@
+/* Ver grabaciones en tira de fotos, sin abrir el juego entero a mano.
+   Uso: node herramientas/gente/tira.js salida.jpg p24 'try_door_outwards,sit_down_chair_left' [fotos=9] [giro=1.2] [desde=0] [hasta=1]   (desde y hasta: fracción del clip) */
+const { abrir } = require('../pruebas/navegador'), fs = require('fs');
+(async () => {
+  const [, , out, id, lista, n = 9, giro = 1.2, d0 = 0, d1 = 1] = process.argv, L = lista.split(','), { b, p, errs } = await abrir('media', { width: 1700, height: 330 });
+  await p.waitForFunction(`GENTE.cargadas.some(c=>c.id==='p24'&&c.lista)`, null, { timeout: 40000 });
+  const tiras = await p.evaluate(`(()=>{autoQ=false;begin(true);skipTalk();paused=true;S.time=11;for(const c of [...cars])removeCar(c);for(const q of peds.splice(0))scene.remove(q.mesh);P.mesh.visible=false;const c=GENTE.cargadas.find(c=>c.id==='${id}')||GENTE.cargadas.find(c=>c.id==='p24'),N=${n},x0=344,z0=30,h=alturaDe(x0,z0),G=[];
+    for(let i=0;i<N;i++){const m=makePerson('#444','#333',null,{viejo:1,v:0});if(m.userData.cuerpo)m.userData.cuerpo.fin();const u=m.userData;u.cuerpo=new Cuerpo(m,c);u.piel.visible=u.head.visible=false;u.cuerpo.elige=()=>{};m.position.set(x0+(i-(N-1)/2)*1.05,0,z0);m.rotation.y=${giro};scene.add(m);G.push(m)}
+    camera.fov=20;camera.updateProjectionMatrix();const w=N*1.05,d=w/2/Math.tan(.1745)/(1700/330);camera.position.set(x0,h+1,z0+d);camera.lookAt(x0,h+.92,z0);updateGfx(scene,camera,11,1,x0,z0,false);
+    return ${JSON.stringify(L)}.map(q=>{const k=GENTE.clips[c.mujer?'f_'+q:'m_'+q]||GENTE.clips['m_'+q]||GENTE.clips['f_'+q];if(!k)return [q,0,null];G.forEach((m,i)=>{const C=m.userData.cuerpo,t=k.d*(${d0}+(${d1}-${d0})*i/(N-1))*.999;m.userData.vel=0;C.clip=k;C.mez=1;C.t0=T;C.fase=t;animatePerson(m,0,0,false);m.updateMatrixWorld(true);C.update()});renderer.render(scene,camera);renderer.render(scene,camera);return [q,k.d,renderer.domElement.toDataURL('image/jpeg',.88)]})})()`);
+  const w = []; tiras.forEach(([q, d, u], i) => { console.log(q, u ? 'dura ' + d : 'NO ESTÁ'); if (u) { const f = out.replace(/\.jpg$/, '') + '_' + i + '.jpg'; fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); w.push(f); } });
+  require('child_process').execFileSync('python3', ['-c', 'import sys;from PIL import Image\nL=[Image.open(f) for f in sys.argv[2:]];M=Image.new("RGB",(L[0].width,sum(i.height for i in L)));y=0\nfor i in L: M.paste(i,(0,y));y+=i.height\nM.save(sys.argv[1],quality=86)', out, ...w]); for (const f of w) fs.unlinkSync(f); console.log(out, errs.slice(0, 3)); await b.close();
+})().catch(e => { console.log(e.message.slice(0, 700)); process.exit(1); });

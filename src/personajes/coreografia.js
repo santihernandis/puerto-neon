@@ -1,8 +1,10 @@
 /* Coreografías: animaciones escritas a mano para uno o dos cuerpos. En vez de girar articulaciones se dice dónde está la cadera, cuánto se inclina el tronco,
    qué toca cada mano y dónde pisa cada pie; brazos y piernas se resuelven solos. Así lo que se agarra se agarra de verdad y los pies no patinan. */
 import { angDiff, clamp } from '../nucleo/utiles.js';
+import { T } from '../nucleo/estado.js';
 import { desdeCadera } from './persona.js';
 import { alcanza } from './cuerpo.js';
+const relojC = () => T;
 const CAD = .96, MUSLO = .45, ESPINILLA = .46, HOM = 1.55;
 const suaveC = k => { k = clamp(k, 0, 1); return k * k * k * (k * (k * 6 - 15) + 10); };
 
@@ -18,8 +20,8 @@ function curva(K, t) {
 /* pista de una mano o un pie: [[empieza, llega, destino, alza], …]. Entre destinos viaja; al llegar se queda pegada aunque el destino se mueva.
    donde(destino) devuelve el punto del mundo en este instante */
 function pista(L, t, donde) {
-  let i = 0; while (i + 1 < L.length && t >= L[i + 1][0]) i++; const B = donde(L[i][2]), b = B.clone(); b.palma = B.palma; if (!i || t >= L[i][1]) return b;
-  const k = suaveC((t - L[i][0]) / (L[i][1] - L[i][0])), A = donde(L[i - 1][2]), a = A.clone().lerp(b, k); a.y += Math.sin(k * Math.PI) * (L[i][3] || 0); a.palma = k > .5 ? B.palma : A.palma; return a;
+  let i = 0; while (i + 1 < L.length && t >= L[i + 1][0]) i++; const B = donde(L[i][2]), b = B.clone(), peso = v => v.libre ? 0 : 1, cie = v => v.agarra === undefined ? .35 : v.agarra; b.palma = B.palma; b.w = peso(B); b.agarra = cie(B); if (!i || t >= L[i][1]) return b;
+  const k = suaveC((t - L[i][0]) / (L[i][1] - L[i][0])), A = donde(L[i - 1][2]), a = (B.libre ? A.clone() : A.libre ? b.clone() : A.clone().lerp(b, k)); a.w = peso(A) + (peso(B) - peso(A)) * k; a.agarra = k < .3 ? cie(A) * (1 - k / .3) : k > .7 ? cie(B) * (k - .7) / .3 : 0; a.y += Math.sin(k * Math.PI) * (L[i][3] || 0); a.palma = k > .5 ? B.palma : A.palma; return a;
 }
 
 /* ---------- pierna de dos huesos ---------- */
@@ -51,7 +53,8 @@ function posa(m, p) {
     const h = p.manos && p.manos[k]; if (h) { wL.copy(h); m.worldToLocal(wL); if (h.palma) { w1.subVectors(b.position, wL).normalize(); wL.addScaledVector(w1, .085); } hombroA(b, wL, l); const cae = clamp((b.position.y - wL.y - .3) / .2, 0, 1); alcanza(b, c, wL.clone(), w2.set(l * (.75 - .6 * cae), -1 + .8 * cae, -.25 - .75 * cae).applyQuaternion(qTor).clone(), 1); }      // con la mano baja, el codo mira atrás y no a los lados
     const f = p.pies && p.pies[k]; if (f) { wL.copy(f); m.worldToLocal(wL); pisa(u['leg' + k], u['knee' + k], wL, w2.set(l * .16, .4, 1).clone()); }
   }
-  m.updateMatrixWorld(true);
+  m.updateMatrixWorld(true); for (const o of [p.manos, p.pies]) for (const k in o || {}) if (o[k]) o[k].loc = m.worldToLocal(o[k].clone());
+  u.contacto = { T: relojC(), clips: p.clips || [], tronco: p.tronco === undefined ? 1 : p.tronco, manos: p.manos || {}, pies: p.pies || {}, funde: p.funde, fijo: 1 };
 }
 // deja las articulaciones como las espera la animación normal
 function sueltaPose(m) { const u = m.userData; for (const k of ['legL', 'legR', 'kneeL', 'kneeR', 'armL', 'armR', 'elbL', 'elbR', 'torso']) u[k].rotation.set(0, 0, 0); u.torso.position.set(0, 0, 0); if (u.neck) u.neck.rotation.set(0, 0, 0); if (u.din) u.din.px = null; }
