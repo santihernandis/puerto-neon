@@ -9,7 +9,7 @@
 | `COORDINATION.md`, `AGENTS.md` | Antigravity | `DONE` | `agy/coordination-setup` | Configuración inicial de coordinación entre agentes |
 | **Coches nuevos:** `coches/`, `src/vehiculos/` (todo), `src/contenido/coches.js`, `herramientas/coches/`, `docs/CREDITOS.md` | Claude Code | `IN_PROGRESS` | `reestructura` | Sustituir los coches por modelos hechos por personas, por fuera y por dentro |
 | **Animaciones y cuerpos:** `src/personajes/` (todo), `src/juego/robo.js`, `src/juego/subir.js`, `gente/`, `herramientas/gente/` | Claude Code | `IN_PROGRESS` | `reestructura` | Subir a los coches y robarlos; después, el resto de animaciones |
-| **Pruebas de lo anterior:** `herramientas/pruebas/casos/conducir.js`, `TAREAS.md`, `CLAUDE.md` | Claude Code | `IN_PROGRESS` | `reestructura` | |
+| **Pruebas de lo anterior:** `herramientas/pruebas/casos/conducir.js`, `TAREAS.md`, `CLAUDE.md`, `herramientas/publicar-beta.sh` | Claude Code | `IN_PROGRESS` | `reestructura` | |
 
 ## Dónde está cada cosa
 - La versión de este archivo que vale es la de `main`. Léela con `git fetch origin main && git show origin/main:COORDINATION.md`.
