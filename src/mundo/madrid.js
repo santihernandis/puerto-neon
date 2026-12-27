@@ -284,7 +284,7 @@ function buildCity() {
       const F = frame(o.cx, o.cz, Math.atan2(o.s, o.c)), back = F.pt(0, -4); building({ cx: back[0], cz: back[1], hw, hd: 3.2, c: o.c, s: o.s }, 8, { style: 3, tint: '#dcd6ca', noShop: true, flat: true, place: true });
       F.box(0, 5.2, 4, 18, .5, 9, '#c0632a'); for (const s of [-8.4, 8.4]) { F.cyl(s, 2.6, 8, .22, .22, 5.2, '#8b8f93', 10); F.solid(s, 8, .6, .6, 5); } for (let k = 0; k < 4; k++) F.cyl(-10.5, .3 + k * .3, 1, .45, .45, .28, '#1d1d1f', 12); F.sign(sp.name, sp.color, 0, 6.3, 8.7, 12);
       const c = F.pt(0, 5), m = F.pt(6, .8); places.push(Object.assign({}, sp, { x: c[0], z: c[1], nx: -F.s, nz: F.c, mx: m[0], mz: m[1], ma: Math.atan2(-F.s, F.c) }));
-    } else door(building(o, sp.id === 'hospital' ? 18 : 13, { style: { casa: 1, armas: 1, coches: 3, hospital: 3, poli: 1 }[sp.id] || 4, place: true, tint: '#efe3cb' }), hd, sp);
+    } else door(building(o, sp.id === 'hospital' ? 18 : 13, { style: { casa: 1, armas: 1, coches: 3, hospital: 3, poli: 1 }[sp.id] || 4, place: true, tint: '#efe3cb' }), hd, sp); if (sp.portal) places.pop();      // edificio de viviendas corriente: solo el portal
   }
   const levanta = (o, f) => { if (!despejado(o)) return f(); const n = solids.length; sinDibujo(f); solids.length = n; };
   // viviendas alineadas a cada calle, sin pisar calzadas, plazas ni monumentos

@@ -1,7 +1,7 @@
 /* Locales en edificios corrientes, botines y trenes. Lo que vende cada uno está en cartas.js; el interior, en src/juego/interiores.js. */
 // locales en edificios corrientes: calle, fracción, lado
 const SHOPS = [
-  { id: 'casa', name: 'Tu piso', icon: 'C', color: '#3ee6e0', at: 'SBE TRI', f: .5, side: 1 }, { id: 'taberna', name: 'Taberna La Chata', icon: 'V', color: '#ff5964', at: 'TIR LAV', f: .5, side: 1 },
+  { id: 'casa', portal: true, name: 'Portal del Pez', icon: 'C', color: '#3ee6e0', at: 'SBE TRI', f: .5, side: 1 }, { id: 'taberna', name: 'Taberna La Chata', icon: 'V', color: '#ff5964', at: 'TIR LAV', f: .5, side: 1 },
   { id: 'armas', name: 'Armería El Trueno', icon: 'A', color: '#ff5964', at: 'LAV ARG', f: .45, side: 1 }, { id: 'burger', name: 'Bar El Calamar', icon: 'H', color: '#ffb000', at: 'JAC TIR', f: .5, side: -1 },
   { id: 'ropa', name: 'Modas Serrano', icon: 'R', color: '#c77dff', at: 'VEL ALC', f: .45, side: 1 }, { id: 'casino', name: 'Casino La Perla', icon: 'J', color: '#ffd166', at: 'CED SOL', f: .55, side: 1 },
   { id: 'disco', name: 'Sala Castiza', icon: 'D', color: '#ff4fa3', at: 'CHU ALO', f: .5, side: 1 }, { id: 'hospital', name: 'Hospital', icon: '+', color: '#ffffff', at: 'EMB ARG', f: .5, side: 1 },

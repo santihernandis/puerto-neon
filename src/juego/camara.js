@@ -26,7 +26,7 @@ let camSala = 0;       // a qué distancia ha quedado del jugador
 // dentro de un local: la misma cámara libre que en la calle, sin atravesar paredes, techo ni muebles altos
 function camaraSala(r, dt) {
   const ty = P.y + 1.62 - .42 * (P.agK || 0), cp = Math.cos(camPitch), D = camera.aspect < 1 ? 5.8 : 5, altos = r.boxes.filter(b => b.h === undefined || b.h > 1.5), M = .3;
-  const largo = (dx, dy, dz, m) => { let d = .2; for (; d < m; d += .1) { const x = P.x + dx * d, y = ty + dy * d, z = P.z + dz * d; if (Math.abs(x - r.ox) > r.W / 2 - M || Math.abs(z - r.oz) > r.D / 2 - M || y > (r.alto || 4.5) - .3 || y < .3 || altos.some(b => (b.h || 0) > y && x > b.x0 - .12 && x < b.x1 + .12 && z > b.z0 - .12 && z < b.z1 + .12)) break; } return Math.max(.2, d - .1); };
+  const largo = (dx, dy, dz, m) => { let d = .2; for (; d < m; d += .1) { const x = P.x + dx * d, y = ty + dy * d, z = P.z + dz * d; if (Math.abs(x - r.ox) > r.W / 2 - M || Math.abs(z - r.oz) > r.D / 2 - M || y > (r.techoEn ? r.techoEn(x, z) : r.alto || 4.5) - .3 || y < .3 || altos.some(b => (b.h || 0) > y && x > b.x0 - .12 && x < b.x1 + .12 && z > b.z0 - .12 && z < b.z1 + .12)) break; } return Math.max(.2, d - .1); };
   const dx = -Math.sin(camYaw) * cp, dz = -Math.cos(camYaw) * cp, dy = Math.sin(camPitch) * .8, q = largo(dx, dy, dz, D), d = camSala = q < camSala ? q : Math.min(q, camSala + dt * 5);
   let cx = P.x + dx * d, cy = ty + dy * d, cz = P.z + dz * d, tx = P.x - dx * 2, y2 = ty - dy * 1.2, tz = P.z - dz * 2;
   // al llegar con una ocurrencia, plano cercano de frente hasta que te muevas
@@ -42,7 +42,7 @@ function updateCamera(dt) {
   input.camDrag = input.pitchDrag = 0;
   const c = P.car, fov = P.zoom ? 18 : camera.aspect < 1 ? 74 : 62; if (Math.abs(camera.fov - fov) > .5) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 10); camera.updateProjectionMatrix(); }
   if (P.zoom) { camera.position.set(P.x + Math.sin(camYaw) * .6 - Math.cos(camYaw) * .5, P.y + 1.95 + groundH(P.x, P.z), P.z + Math.cos(camYaw) * .6 + Math.sin(camYaw) * .5); camera.lookAt(P.x + Math.sin(camYaw) * 40, P.y + 1.5 - (camPitch - .3) * 26, P.z + Math.cos(camYaw) * 40); alzaCamara(camera, P.x, P.z); return; }
-  if (P.inside && P.inside.camara) return P.inside.camara();
+  if (P.inside && P.inside.camara) return P.inside.camara(dt);
   if (camera.near !== .5) { camera.near = .5; camera.updateProjectionMatrix(); }
   if (P.inside) return camaraSala(P.inside, dt);
   if (c && camIdle > 1.2 && Math.abs(c.v) > 1) cambia.camYaw(camYaw + (angDiff(c.a + (c.v < -3 ? Math.PI : 0), camYaw) * Math.min(1, dt * (c.t.plane ? 5 : c.t.big ? .8 : 3))));
@@ -61,4 +61,4 @@ function updateCamera(dt) {
   camera.lookAt(P.x, ty, P.z); alzaCamara(camera, P.x, P.z);
 }
 
-export { updateCamera, updateSky };
+export { camaraSala, updateCamera, updateSky };

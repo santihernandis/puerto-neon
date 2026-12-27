@@ -4,7 +4,8 @@
 import { camera, scene } from './escena.js';
 import { sun } from './gfx.js';
 import { inSolid, near, solids } from './colisiones.js';
-const OCL = { on: true, g: null, x0: -350, z0: -352, nx: 412, nz: 326, piezas: [], x: 1e9, y: 0, z: 0, activa: false, ocultas: 0 };
+// otra: segunda cámara (la calle vista desde una casa) y ojo: desde qué punto se calcula, en el plano de la fachada
+const OCL = { on: true, otra: null, ojo: null, g: null, x0: -350, z0: -352, nx: 412, nz: 326, piezas: [], x: 1e9, y: 0, z: 0, activa: false, ocultas: 0 };
 const CASILLA = 2, DIRS = 480, TRAMOS = 24, FRANJA = 12, horizonte = new Float32Array(DIRS * TRAMOS), OCULTA = 2;      // TRAMOS franjas de FRANJA metros
 // cada casilla se mira en puntos a medio metro: vale si todos caen dentro de alguna casa, así dos casas pegadas no dejan una rendija falsa
 const PUNTO = .5, dentroPlanta = (A, x, z) => { let d = false; for (const P of A) for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
@@ -44,8 +45,8 @@ function descubre() { if (!OCL.activa) return; OCL.activa = false; OCL.x = 1e9; 
 function preparaOclusion(raices) { descubre(); OCL.piezas.length = 0; mapaCasas(); if (!OCL.puesto) { OCL.puesto = true; enganchaOclusion(); } for (const r of raices) anotaPiezas(r); }
 const dentroDeCasa = (x, y, z) => near(x, z).some(s => s.opaco && s.casa + s.opaco > y - .5 && (s.planta ? dentroPlanta(s.planta, x, z) : inSolid(s, x, z, 0)));
 function descarta(cam) {
-  if (!OCL.g || !cam) return; const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14];
-  if (!OCL.on || cam !== camera || x > 1400 || dentroDeCasa(x, y, z)) { descubre(); return; }
+  if (!OCL.g || !cam) return; const e = cam.matrixWorld.elements, dos = cam === OCL.otra && OCL.ojo, x = dos ? dos.x : e[12], y = dos ? dos.y : e[13], z = dos ? dos.z : e[14];
+  if (!OCL.on || cam !== camera && !dos || x > 1400 || !dos && dentroDeCasa(x, y, z)) { descubre(); return; }
   if (Math.abs(x - OCL.x) + Math.abs(y - OCL.y) + Math.abs(z - OCL.z) < .3) return;
   OCL.activa = true; OCL.x = x; OCL.y = y; OCL.z = z; OCL.ocultas = 0; miraHorizonte(x, y, z);
   for (const p of OCL.piezas) { const t = tapada(p, x, y, z); if (t) OCL.ocultas++; if (t !== p.t) { p.t = t; p.o.layers.mask = t ? OCULTA : 1; } }
@@ -63,4 +64,4 @@ function enganchaOclusion() {
 const cajon = {};
 function escondido(x, y, z, r, alto) { const c = camera.position; if (!OCL.activa || !OCL.on || Math.abs(c.x - OCL.x) + Math.abs(c.z - OCL.z) > 3) return false; cajon.x0 = x - r; cajon.x1 = x + r; cajon.z0 = z - r; cajon.z1 = z + r; cajon.cx = x; cajon.cz = z; cajon.r = r * 1.42; cajon.y1 = y + alto; return tapada(cajon, OCL.x, OCL.y, OCL.z); }
 
-export { escondido, preparaOclusion };
+export { OCL, escondido, preparaOclusion };
