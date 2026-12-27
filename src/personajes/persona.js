@@ -1,6 +1,7 @@
 /* Cuerpo de las personas y su animación. */
 import { datosTex, gfx, seeded, skinMat, std } from '../motor/gfx.js';
 import { viste } from './vestuario.js';
+import { ponCuerpo } from './gente.js';
 import { LOOKS, NPC_N, STYLES, headGeo } from './rostro.js';
 /* ---------- personas ---------- */
 const personGeos = {};
@@ -28,10 +29,12 @@ function prendas(f, v, woman, cop, soldier, named) {
 const peloDe = (f, v, woman, gorra) => { const s = STYLES[f.style]; return s.cola ? { melena: 0, cola: s.cola, rizo: 0 } : { melena: s.long && !gorra ? f.largoPelo || (woman ? .42 + v % 3 * .06 : .33) : 0, cola: 0, rizo: f.rizo || 0 }; };
 // cada cual anda a su manera: cadencia, zancada, cadera, brazos y espalda
 function estiloDe(v, woman, age) { const r = k => { const x = Math.sin((v + 1) * k) * 43758.5; return (x - Math.floor(x)) * 2 - 1; }; return { cad: 1 + r(12.9) * .07 - age * .06, zan: 1 + r(78.2) * .08 - age * .14, cadera: (woman ? 1.35 : .8) + r(3.7) * .25, bra: 1 + r(41.3) * .3, codo: r(9.1) * .1, chepa: age * .14 + Math.max(0, r(5.3)) * .05, punta: .13 + r(27.1) * .07, peso: r(66.7) * 3 }; }
+// los uniformes de policía grabados son de hombre
+const VARON = Array.from({ length: NPC_N }, (_, i) => i).filter(i => !LOOKS['v' + i].woman);
 function makePerson(shirt, pants, hair, look) {
   const g = new THREE.Group(), cop = shirt === '#1c2f66', soldier = shirt === '#56633f', player = hair === '#2b1b12', film = look && look.film;
   // cada persona usa una ficha de rasgos (rostro.js): la misma cara y ropa dentro y fuera de las escenas
-  let id = look && look.id || (player ? 'nico' : 'v' + ((look && !film ? look.v % NPC_N : Math.random() * NPC_N) | 0)); const base = LOOKS[id], named = look && look.id || film;
+  let id = look && look.id || (player ? 'nico' : cop ? 'v' + VARON[Math.random() * VARON.length | 0] : 'v' + ((look && !film && look.v !== undefined ? look.v % NPC_N : Math.random() * NPC_N) | 0)); const base = LOOKS[id], named = look && look.id || film;
   if (named && base.cloth) { shirt = base.cloth; pants = base.pants; }
   const top = cop ? 'policia' : soldier ? 'militar' : base.top, f = named && base.cloth ? base : { ...base, cloth: shirt, under: base.under || '#e9e5dc', top }, v = base.v;
   const skin = base.skin, woman = !!base.woman;
@@ -43,12 +46,14 @@ function makePerson(shirt, pants, hair, look) {
   const huesos = [pelvis, torso, armL, elbL, armR, elbR, legL, kneeL, pieL, legR, kneeR, pieR, neck, melena], ropa = { ...prendas(f, v, woman, cop, soldier, named), cloth: shirt, pants: pants, skin, woman, v, ...peloDe(base, v, woman, soldier || cop), hair: base.hair, roots: base.roots };
   // las prendas iguales comparten geometría: menos memoria y sin tirones al aparecer
   const key = JSON.stringify(ropa) + (film ? 'F' : ''), geo = personGeos[key] || (personGeos[key] = [viste(ropa, film ? 1 : 0)]), doble = !film && !gfx.low;
+  // gente sin nombre: cuerpo y animaciones grabadas (gente.js); el de siempre queda para los personajes con nombre y mientras se descarga
+  const anon = !film && !named && !player && !soldier && !(look && look.viejo) && hair !== '#d9c08a'; u.neck = neck; if (anon) { u.anon = cop ? 'agente' : shirt === '#2b3340' ? 'vigilante' : look && look.oficio || 'calle'; if (ponCuerpo(g)) { u.face = id; u.hat = ''; g.scale.setScalar(woman ? .89 : .945); return g; } }
   const m = u.piel = new THREE.SkinnedMesh(geo[0], doble ? telaLejos() : telaMat()); m.castShadow = m.receiveShadow = true; g.add(m);
   // todo el detalle solo de cerca (contando el zoom); más lejos, la misma ropa con muchos menos vértices
   if (doble) m.onBeforeRender = (r, s, cam) => { if (!cam.isPerspectiveCamera) return; const e = m.matrixWorld.elements, c = cam.matrixWorld.elements, d = Math.hypot(e[12] - c[12], e[13] + 1 - c[13], e[14] - c[14]) * Math.tan(cam.fov * .00873) / .5, q = d < (m.geometry === geo[1] ? 9.5 : 8.5) ? geo[1] || (geo[1] = viste(ropa, 2)) : geo[0]; if (m.geometry !== q) { m.geometry = q; m.material = q === geo[1] ? telaMat() : telaLejos(); } };
   g.updateMatrixWorld(true); m.bind(new THREE.Skeleton(huesos, INVERSAS[woman ? 1 : 0] || (INVERSAS[woman ? 1 : 0] = huesos.map(h => h.matrixWorld.clone().invert()))), IDENT); if (ropa.melena || ropa.cola) u.melena = melena;
   armL.rotation.z = -.07; armR.rotation.z = .07;
-  if (!film) { u.neck = neck; u.face = id; u.hat = cop ? 'policia' : soldier ? 'casco' : ''; u.head = new THREE.Mesh(headGeo(id, true, 'neutro', u.hat), pielMat()); u.head.castShadow = true; u.neck.add(u.head); }
+  if (film) u.neck = undefined; else { u.face = id; u.hat = cop ? 'policia' : soldier ? 'casco' : ''; u.head = new THREE.Mesh(headGeo(id, true, 'neutro', u.hat), pielMat()); u.head.castShadow = true; u.neck.add(u.head); }
   g.scale.setScalar(woman ? .89 : .945); return g;
 }
 // el tronco gira desde la cadera, no desde los pies: se llama después de inclinarlo a mano
@@ -64,7 +69,7 @@ function mueveP(cad, rod, pie, p, A, r) {
 /* anda, corre o espera. La fase avanza con el tiempo que pasa, así que cambiar de velocidad no da saltos en las piernas */
 function animatePerson(g, t, speed, aiming) {
   aiming = aiming && !g.userData.hand.children.some(h => h.userData.muz);      // con un arma en la mano, los brazos los coloca cuerpo.js
-  const u = g.userData, E = u.estilo, an = u.an || (u.an = { t, f: t * 6, A: -1, r: 0 }), dt = Math.max(0, Math.min(.1, t - an.t)); an.t = t; if (!t) an.A = -1;
+  g.userData.vel = speed; g.userData.apunta = aiming; g.userData.rag = false; const u = g.userData, E = u.estilo, an = u.an || (u.an = { t, f: t * 6, A: -1, r: 0 }), dt = Math.max(0, Math.min(.1, t - an.t)); an.t = t; if (!t) an.A = -1;
   const Ao = speed > .3 ? (speed > 6 ? .85 : Math.min(.6, .3 + speed * .062)) * E.zan : 0, ro = Math.max(0, Math.min(1, (speed - 4.6) / 2.2)); if (an.A < 0) { an.A = Ao; an.r = ro; } an.A += (Ao - an.A) * Math.min(1, dt * 8); an.r += (ro - an.r) * Math.min(1, dt * 9);
   an.f += dt * (speed > .3 ? 4.2 + speed + (11 - 4.2 - speed) * ro : 4) * E.cad; const A = an.A < .015 ? 0 : an.A, r = an.r, f = an.f, s = Math.sin(f), c = Math.cos(f), q0 = 1 - Math.min(1, A / .3), mez = (a, b) => a + (b - a) * r, H = E.cadera * (1 - q0);
   const yL = mueveP(u.legL, u.kneeL, u.pieL, f, A, r), yR = mueveP(u.legR, u.kneeR, u.pieR, f + Math.PI, A, r);
@@ -83,6 +88,7 @@ function animatePerson(g, t, speed, aiming) {
   // tronco: los hombros giran al revés que la cadera y compensan su balanceo
   u.torso.position.set(lat * .6, baja + res * .003 * q0, 0); u.torso.rotation.x = .11 * r + E.chepa + .025 * (1 - q0) + res * .006 * q0; u.torso.rotation.y = -s * A * .24 + q0 * Math.sin(t * .45 + E.peso) * .05; u.torso.rotation.z = H * c * .022 + pe * .03 * arma;
   if (u.neck) { u.neck.rotation.x = -u.torso.rotation.x * .75 + q0 * Math.sin(t * .53 + E.peso * 2) * .03; u.neck.rotation.z = -u.torso.rotation.z * .8; if (u.din && u.din.ny) { u.neck.rotation.y += u.din.ny; u.din.ny = 0; } }
+  if (u.cuerpo) u.cuerpo.foto();
 }
 
 export { animatePerson, desdeCadera, makePerson, personGeos, telaMat };

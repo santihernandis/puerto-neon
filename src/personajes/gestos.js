@@ -44,17 +44,18 @@ const POSES = {
   registra: (t, n, k) => ({ aR: [-1.05 + .22 * s_(k * 7), -.05 + .2 * s_(k * 4)], eR: [-.25 - .15 * s_(k * 9)], aL: [-.75, .1 * s_(k * 5)], eL: [-.55], lean: .5, lL: -1.75, kL: 1.7, lR: -.25, kR: 1.75, down: .47, nod: .25, tw: -.12 }),
   pelea: (t, n, k) => ({ aR: k > 0 ? [-1.5, -.1] : [-.95 + .06 * s_(t * 6), .05], eR: k > 0 ? [-.05] : [-1.95], aL: [-1.15 + .06 * s_(t * 6 + 1), .05], eL: [-1.7], lean: .1 + (k > 0 ? .12 : 0), lL: -.25, lR: .22, kL: .3, kR: .25, tw: k > 0 ? .35 : -.18 + .06 * s_(t * 6), nod: .12, down: .03 + .02 * s_(t * 9) }),
 };
+// el teléfono aparece en la mano mientras llama o graba
+function cosaMovil(u, o) { if (o.phone === undefined) return; const want = o.pose === 'llama' || o.pose === 'graba'; if (want && !o.phone) o.phone = bx(u.hand, 0, .0, .03, .035, .14, .075, '#15171b'); else if (!want && o.phone) { u.hand.remove(o.phone); o.phone = null; } }
 const JO = { aR: 'armR', aL: 'armL', eR: 'elbR', eL: 'elbL', lR: 'legR', lL: 'legL', kR: 'kneeR', kL: 'kneeL' }, EXTRA = ['lean', 'hip', 'nod', 'tilt', 'tw', 'down', 'back'];
 // o: quien actúa (pose, poseK, phase); se llama justo después de la animación de andar
 function applyPose(mesh, o, dt) {
-  const u = mesh.userData, on = o.pose && POSES[o.pose]; o.pw = clamp((o.pw || 0) + (on ? dt * 5 : -dt * 4), 0, 1); if (!o.pw) { o.pc = null; return; }
+  const u = mesh.userData, on = o.pose && !(u.cuerpo && u.cuerpo.gesto(o.pose, o.speed > .3)) && POSES[o.pose]; o.pw = clamp((o.pw || 0) + (on ? dt * 5 : -dt * 4), 0, 1); cosaMovil(u, o); if (!o.pw) { o.pc = null; return; }
   const c = o.pc || (o.pc = {}), w = o.pw * o.pw * (3 - 2 * o.pw), r = Math.min(1, dt * 11), P2 = on ? on(T, o.phase || 0, o.poseK || 0) : null, moving = o.speed > .3;
   for (const k in JO) { const g = u[JO[k]]; let t = P2 && P2[k]; if (typeof t === 'number') t = [t]; if (moving && 'lRlLkRkL'.includes(k)) t = null; const has = k + '1'; if (t) { if (c[k] === undefined) { c[k] = g.rotation.x; c[k + 'z'] = g.rotation.z; c[has] = 0; } c[k] += (t[0] - c[k]) * r; if (t[1] !== undefined) c[k + 'z'] += (t[1] - c[k + 'z']) * r; c[has] = Math.min(1, c[has] + dt * 6); } else if (c[has]) c[has] = Math.max(0, c[has] - dt * 5); if (c[has]) { const v = w * c[has]; g.rotation.x += (c[k] - g.rotation.x) * v; g.rotation.z += (c[k + 'z'] - g.rotation.z) * v; } }
   for (const k of EXTRA) c[k] = (c[k] || 0) + (((P2 && P2[k]) || 0) - (c[k] || 0)) * r;
   // inclinar el cuerpo entero y compensar con las piernas para que los pies no se despeguen
   mesh.rotation.x += c.lean * w; mesh.rotation.z += c.hip * w; if (!moving) { u.legL.rotation.x -= c.lean * w; u.legR.rotation.x -= c.lean * w; u.legL.rotation.z = u.legR.rotation.z = -c.hip * w; } mesh.position.y -= c.down * w * mesh.scale.y;
   u.torso.rotation.y = c.tw * w * .5; if (u.neck) { u.neck.rotation.x = c.nod * w; u.neck.rotation.z = c.tilt * w; if (c.back > .1) u.neck.rotation.y = 1.1 * c.back * w; }
-  if (o.phone !== undefined) { const want = o.pose === 'llama' || o.pose === 'graba'; if (want && !o.phone) { o.phone = bx(u.hand, 0, .0, .03, .035, .14, .075, '#15171b'); } else if (!want && o.phone) { u.hand.remove(o.phone); o.phone = null; } }
 }
 
 /* ---------- bocadillos sobre las cabezas ---------- */

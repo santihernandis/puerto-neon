@@ -255,7 +255,7 @@ function headGeo(id, near, mood, hat) {
 function seam2(g, G) { const a = g.attributes.normal.array; for (let j = 0; j < G.rows.length; j++) { const p = j * (G.C + 1) * 3, q = p + G.C * 3; for (let k = 0; k < 3; k++) a[p + k] = a[q + k] = (a[p + k] + a[q + k]) / 2; } }
 // detalle según la distancia, gesto y giro de cabeza hacia el jugador
 function updateHead(mesh, d, mood, at, dt) {
-  const u = mesh.userData; if (!u.head) return; const g = headGeo(u.face, d < (gfx.low ? 7 : 15), d < 15 ? mood || 'neutro' : 'neutro', u.hat); if (u.head.geometry !== g) u.head.geometry = g;
+  const u = mesh.userData; if (!u.cuerpo) { if (!u.head) return; const g = headGeo(u.face, d < (gfx.low ? 7 : 15), d < 15 ? mood || 'neutro' : 'neutro', u.hat); if (u.head.geometry !== g) u.head.geometry = g; }
   let y = 0; if (at && d < 9 && d > .4) { y = angDiff(Math.atan2(at.x - mesh.position.x, at.z - mesh.position.z), mesh.rotation.y); y = Math.abs(y) > 1.7 ? 0 : clamp(y, -1.05, 1.05); } u.neck.rotation.y += (y - u.neck.rotation.y) * Math.min(1, (dt || .016) * 5);
 }
 

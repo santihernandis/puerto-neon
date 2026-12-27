@@ -38,6 +38,7 @@ import './mundo/world.js';
 import './juego/interiores.js';
 import './personajes/figura.js';
 import './personajes/vestuario.js';
+import './personajes/gente.js';
 import './personajes/persona.js';
 import './vehiculos/carroceria.js';
 import './vehiculos/ruedas.js';
