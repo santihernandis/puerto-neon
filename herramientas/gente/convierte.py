@@ -55,6 +55,14 @@ def convierte(q):
     for m in usados:
         s = MI == m; c = caja[m]; u = UV[s]; b = np.floor(u.mean(1, keepdims=True) + 1e-6); u = u - b; fuera += int(((u < -.02) | (u > 1.02)).sum()); u = np.clip(u, .001, .999); U[s, :, 0] = (c[0] + u[..., 0] * c[2]) / LADO; U[s, :, 1] = 1 - (c[1] + (1 - u[..., 1]) * c[3]) / LADO
     limpia(AT, pid); b = io.BytesIO(); AT.save(b, 'WEBP', quality=80, method=6, alpha_quality=70); open(f'{OUT}/{pid}.webp', 'wb').write(b.getvalue())
+    # el pelo son láminas dobles: se deja una sola cara, mirando hacia fuera de la cabeza, y se ilumina como un volumen
+    centro = J['Head'] * S + [0, .08, .02]; pelo = [m for m in usados if re.search('opacity', mats[m].lower())]; cajas = [caja[m] for m in pelo]; sirve = np.ones(len(T), bool); vistos = set()
+    for i in np.nonzero(np.isin(MI, pelo))[0]:
+        q3 = P[T[i]]; k3 = tuple(sorted(map(tuple, np.round(q3, 4).tolist())))
+        if k3 in vistos: sirve[i] = False; continue
+        vistos.add(k3)
+        if np.cross(q3[1] - q3[0], q3[2] - q3[0]) @ (q3.mean(0) - centro) < 0: T[i] = T[i][::-1].copy(); U[i] = U[i][::-1].copy()
+    T, U = T[sirve], U[sirve]
     # --- niveles de detalle
     cuerpo = io.BytesIO(); info = {'id': pid, 'mujer': int(mujer), 'lod': [], **reposo}
     for meta in TRIS:
@@ -73,8 +81,10 @@ def convierte(q):
         for i in range(3): np.add.at(N, inv[tv[:, i]], fn)
         N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); no = N[inv]
         qu = np.round(uv * 65535).astype(np.int64)[tl.reshape(-1)]; key = np.column_stack([tv.reshape(-1), qu]); un, idx = np.unique(key, axis=0, return_inverse=True); vi = un[:, 0].astype(int); nv = len(un)
+        nv3 = no[vi].copy(); ux, uy = un[:, 1] / 65535 * LADO, (1 - un[:, 2] / 65535) * LADO
+        for c4 in cajas: h3 = (ux >= c4[0]) & (ux <= c4[0] + c4[2]) & (uy >= c4[1]) & (uy <= c4[1] + c4[3]); d3 = co[vi][h3] - centro; nv3[h3] = d3 / np.maximum(np.linalg.norm(d3, axis=1, keepdims=True), 1e-6)
         orden = np.argsort(-w[vi], axis=1)[:, :4]; pw = np.take_along_axis(w[vi], orden, 1); pw /= np.maximum(pw.sum(1, keepdims=True), 1e-6); pi = np.round(pw * 255).astype(int); pi[:, 0] += 255 - pi.sum(1)
-        for arr, t in ((np.round(co[vi] / 2.2 * 32767), '<i2'), (np.clip(un[:, 1:], 0, 65535), '<u2'), (idx.reshape(-1), '<u2'), (np.round(no[vi] * 127), 'i1'), (orden, 'u1'), (pi, 'u1')): cuerpo.write(np.ascontiguousarray(arr).astype(t).tobytes())
+        for arr, t in ((np.round(co[vi] / 2.2 * 32767), '<i2'), (np.clip(un[:, 1:], 0, 65535), '<u2'), (idx.reshape(-1), '<u2'), (np.round(nv3 * 127), 'i1'), (orden, 'u1'), (pi, 'u1')): cuerpo.write(np.ascontiguousarray(arr).astype(t).tobytes())
         if cuerpo.tell() % 2: cuerpo.write(b'\0')
         info['lod'].append([nv, idx.size]); bpy.data.objects.remove(o)
     open(f'{OUT}/{pid}.bin', 'wb').write(cuerpo.getvalue()); json.dump(info, open(f'{OUT}/{pid}.json', 'w')); print('LISTO', pid, nom, info['lod'], cuerpo.tell() // 1024, 'KB +', len(b.getvalue()) // 1024, 'KB', 'fuera', fuera, 'mats', [mats[m] for m in usados], 'SIN TEXTURA' if avisos else '', avisos, 'z', round(float(P[:, 1].max()), 2), flush=True)

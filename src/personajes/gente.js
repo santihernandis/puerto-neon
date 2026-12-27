@@ -64,7 +64,7 @@ function turnoGente() {
     for (const g of [...GENTE.vivos]) if (g.userData.cuerpo.c === c) { const u = g.userData, o = eligeC(c.mujer, u.anon, g); if (!o) { GENTE.cargadas.push(c); return; } u.cuerpo.fin(); o.usos++; u.cuerpo = new Cuerpo(g, o); } c.geo.forEach(g => g.dispose()); c.tex.dispose(); c.mat.dispose(); const k = gfx.envMats.indexOf(c.mat); if (k >= 0) gfx.envMats.splice(k, 1); GENTE.cola.push(c.f); otraG(); } } else otraG();
 }
 function eligeC(woman, of, g) {
-  const cerca = new Set(); if (g) for (const o of GENTE.vivos) if (Math.hypot(o.position.x - g.position.x, o.position.z - g.position.z) < 45) cerca.add(o.userData.cuerpo.c);      // que no haya dos iguales juntos
+  const cerca = new Set(); const q = g && (g.position.x || g.position.z) ? g.position : camera.position; for (const o of GENTE.vivos) if (Math.hypot(o.position.x - q.x, o.position.z - q.z) < 60 || !o.position.x && !o.position.z) cerca.add(o.userData.cuerpo.c);      // que no haya dos iguales juntos
   const L = GENTE.cargadas.filter(c => c.lista && c.mujer === woman), pide = OFICIO_G[of], propios = pide && L.filter(c => pide.includes(c.id)); if (propios && propios.length) return propios.reduce((a, b) => a.usos <= b.usos ? a : b); if (of === 'agente' || of === 'vigilante') return null;
   let m = null, nota = 1e9; for (const c of L) if (!RESERVA.has(c.id)) { const k = c.usos * .3 + (cerca.has(c) ? 9 : 0) + (OBRA.has(c.id) ? .9 : 0) + Math.random() * .6; if (k < nota) { nota = k; m = c; } } return m;
 }

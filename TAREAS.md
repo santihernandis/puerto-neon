@@ -117,3 +117,6 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - [x] **Puerta del Sol peatonal** (`src/mundo/sol_plaza.js`): el tráfico pasa por Sevilla e Hileras.
 - [x] **Ático, más fluido.** Fondo al 70 % y una de cada tres imágenes, calles de los lados, paso corto en casa y llegada por el aire sin pantalla negra.
 - [ ] Recortes del ático por decidir: preparar materiales al entrar, juntar objetos pequeños, ciudad lejana simplificada.
+- [x] **Gente nueva.** 60 cuerpos y 107 animaciones grabadas (Rocketbox, MIT); conversor en `herramientas/gente/`, juego en `src/personajes/gente.js`.
+- [x] **Comprar casas desde el menú de pruebas.**
+- [ ] **Protagonistas con cuerpo grabado.** Nico, Vera, vecinos y escenas de cine; ropa de la tienda; militares; más caras de policía.
