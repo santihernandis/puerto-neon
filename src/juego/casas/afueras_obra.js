@@ -16,7 +16,7 @@ const AF_AT = {
   cerco: [0, 620, 440, 300], azulejo: [450, 620, 512, 384], ducha: [970, 430, 300, 512], peces: [1280, 430, 512, 512], felpudo: [740, 210, 300, 180],
   abelardo: [0, 940, 300, 360], nota: [310, 1020, 300, 300], cajaA: [620, 1020, 300, 160], cajaB: [620, 1190, 300, 160], cajaC: [930, 960, 300, 160],
   guia: [930, 1130, 260, 180], yogur: [1200, 960, 160, 120], lata: [1200, 1090, 200, 100], cuadro: [1420, 960, 260, 320], reloj: [1690, 960, 200, 200],
-  grieta: [1800, 430, 240, 300], tiza: [1800, 750, 240, 190], libro: [1690, 1170, 200, 260], espejo: [0, 1340, 360, 480], sello: [370, 1340, 340, 240],
+  grieta: [1800, 430, 240, 300], tiza: [1800, 750, 240, 190], libro: [1690, 1170, 200, 260], espejo: [0, 1340, 360, 480], sello: [370, 1340, 340, 240], redonda: [730, 1340, 400, 400],
 };
 function afPintaAtlas(g) {
   const r = seeded(91), en = (n, f) => { const [x, y, w, h] = AF_AT[n]; g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); f(w, h); g.restore(); };
@@ -26,6 +26,7 @@ function afPintaAtlas(g) {
     for (let i = 0; i < 2200; i++) afR(g, 30 + r() * (w - 60), 38 + r() * (h - 76), 2, 5, `rgba(${r() < .5 ? '40,20,8' : '235,200,150'},.3)`); afMancha(g, w * .5, h * .56, 200, 300, '178,160,130', .2, r, 34); afMancha(g, 110, 140, 90, 70, '40,25,15', .25, r, 10); });
   en('flores', (w, h) => { afR(g, 8, 8, w - 16, h - 16, '#8a9a4a'); afR(g, 22, 22, w - 44, h - 44, '#c9b96a'); for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) { const x = 50 + i * 66 + (j % 2) * 30, y = 56 + j * 68; for (let k = 0; k < 6; k++) afC(g, x + Math.cos(k * 1.047) * 16, y + Math.sin(k * 1.047) * 16, 12, (i + j) % 3 ? '#a9507a' : '#5f6fae'); afC(g, x, y, 10, '#e8d23a'); afC(g, x + 32, y + 30, 8, '#5d7a34'); } for (let i = 0; i < 700; i++) afR(g, r() * w, r() * h, 2, 4, 'rgba(60,50,20,.25)'); });
   en('bano', (w, h) => { afR(g, 6, 6, w - 12, h - 12, '#3fb8ae'); for (let i = 0; i < 2400; i++) afC(g, 10 + r() * (w - 20), 10 + r() * (h - 20), 2 + r() * 4, r() < .5 ? '#55cfc2' : '#2f9a93'); afC(g, 150, 100, 52, '#e98aa8'); afC(g, 132, 88, 8, '#402030'); afC(g, 168, 88, 8, '#402030'); g.strokeStyle = '#402030'; g.lineWidth = 6; g.beginPath(); g.arc(150, 104, 26, .3, 2.8); g.stroke(); });
+  en('redonda', (w, h) => { ['#7a3f6a', '#c9a02c', '#5f7a3a', '#c2642a', '#7a3f6a', '#8fa3a0', '#c9a02c', '#9a3a3a'].forEach((c, i) => afC(g, w / 2, h / 2, 196 - i * 24, c)); for (let i = 0; i < 1600; i++) { const a = r() * 6.29, q = Math.sqrt(r()) * 192; afR(g, w / 2 + Math.cos(a) * q, h / 2 + Math.sin(a) * q, 7, 3, r() < .5 ? 'rgba(30,20,10,.3)' : 'rgba(240,225,190,.3)'); } afMancha(g, 250, 250, 130, 110, '70,50,25', .25, r, 16); });
   en('humedad', (w, h) => { afMancha(g, w / 2, h * .42, w * .7, h * .5, '118,92,48', .16, r, 40); afMancha(g, w * .4, h * .34, w * .34, h * .26, '96,78,40', .2, r, 18); for (let i = 0; i < 140; i++) afC(g, w * .2 + r() * w * .45, h * .1 + r() * h * .4, 1 + r() * 2.5, 'rgba(52,62,38,.6)'); });
   en('gotera', (w, h) => { for (const [q, a] of [[180, .14], [130, .14], [80, .18], [40, .25]]) afMancha(g, w / 2, h / 2, q * 1.4, q * 1.2, '128,96,46', a, r, 16); });
   en('cerco', (w, h) => { afR(g, 0, 0, w, h, 'rgba(70,52,28,.3)'); afR(g, 14, 14, w - 28, h - 28, 'rgba(236,222,186,.55)'); afT(g, 'aquí había una tele', w / 2, h / 2 - 30, 44, 'rgba(70,52,30,.95)', 'center', AF_MANO); for (const [x, y] of [[40, 40], [w - 40, 40], [40, h - 40], [w - 40, h - 40]]) { afC(g, x, y, 7, '#4a4338'); afC(g, x, y, 3, '#a59a84'); } afT(g, 'se la llevó el sobrino', w / 2, h - 80, 34, '#8a7c5e', 'center', AF_MANO); });
@@ -53,7 +54,7 @@ function afMateriales(M) {
   const rep = (w, h, f) => { const r = seeded(w + h + 3); return canvasTex(w, h, g => f(g, w, h, r)); }, lam = t => new THREE.MeshLambertMaterial({ map: t, vertexColors: true });
   // pared: una repetición cubre los 2,5 m de alto
   M.af_gotele = lam(rep(512, 512, (g, w, h, r) => { afR(g, 0, 0, w, h, '#e6e1d2'); for (let i = 0; i < 4200; i++) { const x = r() * w, y = r() * h, q = .7 + r() * 1.5; afC(g, x + 1.4, y + 1.6, q, 'rgba(70,55,30,.17)'); afC(g, x, y, q, 'rgba(255,253,240,.55)'); } const d = g.createLinearGradient(0, h, 0, h * .72); d.addColorStop(0, 'rgba(70,50,24,.34)'); d.addColorStop(1, 'rgba(70,50,24,0)'); g.fillStyle = d; g.fillRect(0, h * .72, w, h * .28); afR(g, 0, h - 16, w, 16, '#6e5a44'); afR(g, 0, h - 19, w, 3, '#cbbfa6'); }));
-  M.af_terrazo = lam(rep(512, 512, (g, w, h, r) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const c = 150 + r() * 16 | 0; afR(g, i * 128, j * 128, 128, 128, `rgb(${c},${c - 3},${c - 10})`); } for (let i = 0; i < 2600; i++) afC(g, r() * w, r() * h, 1 + r() * r() * 7, ['#55524c', '#d9d5ca', '#8a6f56', '#3c3a36', '#b9b5aa'][r() * 5 | 0]); for (let i = 0; i <= 4; i++) { afR(g, i * 128 - 2, 0, 3, h, '#6a665c'); afR(g, 0, i * 128 - 2, w, 3, '#6a665c'); } for (let i = 0; i < 6; i++) afMancha(g, r() * w, r() * h, 90, 70, '50,40,20', .12, r, 8); }));
+  M.af_terrazo = lam(rep(512, 512, (g, w, h, r) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const c = 148 + r() * 10 | 0; afR(g, i * 128, j * 128, 128, 128, `rgb(${c},${c - 5},${c - 15})`); } for (let i = 0; i < 7500; i++) afC(g, r() * w, r() * h, .6 + r() * r() * 3.2, ['#66625a', '#c4bfb1', '#86705a', '#55514a', '#a5a095'][r() * 5 | 0]); for (let i = 0; i <= 4; i++) { afR(g, i * 128 - 2, 0, 3, h, '#6e685a'); afR(g, 0, i * 128 - 2, w, 3, '#6e685a'); } for (let i = 0; i < 40; i++) afMancha(g, 30 + r() * (w - 60), 30 + r() * (h - 60), 50, 40, '74,56,30', .05, r, 8); g.strokeStyle = 'rgba(50,42,30,.45)'; g.lineWidth = 1.5; for (let i = 0; i < 14; i++) { const x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 50 - 25, y + r() * 50 - 25); g.stroke(); } }));
   M.af_terrazo.map.repeat.set(2.08, 2.08);      // la pared usa 2,5 m por repetición; el suelo, 1,2
   const t = canvasTex(2048, 2048, afPintaAtlas); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   M.af_deco = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, transparent: true, alphaTest: .02, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -156,14 +157,47 @@ function afCostura(K, C) {
   K.c(x - .07, .766, z - .36, .2, .004, .2, '#efe9da', 0, 'tela'); K.bola(x - .08, .83, z - .36, .055, .065, .07, '#f4f0e6', 10, 'brillo'); K.bola(x - .04, .92, z - .36, .045, .045, .045, '#f4f0e6', 10, 'brillo'); for (const s of [-1, 1]) { K.bola(x - .05, .93, z - .36 + s * .045, .018, .035, .018, '#8a5a34', 7, 'brillo'); K.bola(x + .002, .932, z - .36 + s * .018, .007, .007, .007, '#111111', 6); } K.bola(x + .008, .908, z - .36, .01, .008, .01, '#111111', 6);
   K.solido(x, z, .5, .98, .9);
 }
+// una prenda colgada de frente: hombros, mangas y bajo con caída. (x, y) es el cuello
+function afPrenda(K, x, y, z, largo, col, pantalon, giro = 0) {
+  const sg = Math.sin(giro), cg = Math.cos(giro), P3 = (u, v, w) => [x + u * cg + w * sg, v, z - u * sg + w * cg];
+  const f = new THREE.Shape();
+  if (pantalon) { f.moveTo(-.15, 0); f.lineTo(.15, 0); f.quadraticCurveTo(.17, -.2, .14, -largo); f.lineTo(.035, -largo - .02); f.quadraticCurveTo(.02, -.45, 0, -.24); f.quadraticCurveTo(-.03, -.5, -.045, -largo + .05); f.lineTo(-.15, -largo + .03); f.quadraticCurveTo(-.18, -.2, -.15, 0); }
+  else { f.moveTo(-.055, .012); f.quadraticCurveTo(0, -.05, .055, .012); f.quadraticCurveTo(.17, -.025, .215, -.085); f.quadraticCurveTo(.27, -.22, .255, -.44); f.lineTo(.19, -.455); f.quadraticCurveTo(.175, -.28, .14, -.2); f.quadraticCurveTo(.12, -.4, .185, -largo); f.quadraticCurveTo(.09, -largo - .05, .02, -largo); f.quadraticCurveTo(-.08, -largo + .045, -.175, -largo - .015); f.quadraticCurveTo(-.115, -.4, -.14, -.2); f.quadraticCurveTo(-.175, -.28, -.195, -.44); f.lineTo(-.258, -.425); f.quadraticCurveTo(-.27, -.22, -.215, -.085); f.quadraticCurveTo(-.17, -.025, -.055, .012); }
+  K.geo(x, z, new THREE.ExtrudeGeometry(f, { depth: .034, bevelEnabled: true, bevelThickness: .022, bevelSize: .014, bevelSegments: 2, curveSegments: 8 }).translate(0, 0, -.017).rotateY(giro).translate(0, y, 0), col, 'tela');
+  const osc = '#' + new THREE.Color(col).multiplyScalar(.6).getHexString();
+  if (pantalon) afPalo(K, P3(-.13, y - .045, .042), P3(.13, y - .045, .042), .007, osc, 'tela'); else for (const k of [-1, 1]) { for (const [a, b] of [[-.07, -.02], [.06, .09]]) afPalo(K, P3(a, y - .2, k * .042), P3(b, y - largo + .06, k * .042), .006, osc, 'tela', 4); for (const q of [-1, 1]) afPalo(K, P3(q * .12, y - .08, k * .04), P3(q * .145, y - .24, k * .04), .005, osc, 'tela', 4); }
+}
+const afZapato = (K, x, z, a, c) => { K.g(x, 0, z, .095, .06, .24, a, c); K.g(x + Math.sin(a) * .06, .055, z + Math.cos(a) * .06, .085, .035, .09, a, '#2a1a10'); };
+const afRevistas = (K, x, z, n) => { for (let i = 0; i < n; i++) K.g(x + (i % 3 - 1) * .012, i * .022, z + (i % 2) * .015, .23, .02, .3, (i * 1.7 % 5 - 2) * .12, ['#c9483a', '#e8e2d0', '#3b6f9a', '#e0b44a', '#cfc8b4'][i % 5]); if (n > 4) K.solido(x, z, .25, .32, n * .022); };
+function afTrastos(K, C) {
+  // tendedero plegable con la colada puesta
+  const x = -.95, z = -.68; for (const s of [-.5, .5]) { afPalo(K, [x - .26, 0, z + s], [x + .26, .92, z + s], .012, '#c4cacc', 'metal'); afPalo(K, [x + .26, 0, z + s], [x - .26, .92, z + s], .012, '#c4cacc', 'metal'); }
+  for (let i = 0; i < 5; i++) { const u = -.26 + i * .13; afPalo(K, [x + u, .92, z - .52], [x + u, .92, z + .52], .007, '#e8e4da', 'metal'); }
+  [[-.26, -.2, .34, .5, '#c9483a'], [-.13, .28, .36, .3, '#e8e4da'], [0, -.24, .28, .42, '#3b5f8a'], [.13, .12, .4, .56, '#8fbcae'], [.26, -.28, .18, .34, '#e8b32c'], [.26, .2, .14, .26, '#6a6e72']].forEach(([u, v, w, h, c]) => { K.c(x + u, .925, z + v, .075, .012, w, c, 0, 'tela'); for (const k of [-1, 1]) K.g(x + u + k * .034, .925 - h * (k > 0 ? 1 : .7), z + v, .012, h * (k > 0 ? 1 : .7), w - .02, 0, c, 'tela'); });
+  K.solido(x, z, .56, 1.06, .95);
+  afSuelo(K, 'redonda', -2.55, .7, 1.95, 1.95, .2, .004);
+  afRevistas(K, -2.32, -1.45, 11); afRevistas(K, -2.02, -1.42, 5); afRevistas(K, -4.62, 2.45, 8);
+  // bolsas junto a la puerta
+  for (const [bx_, bz, r, c] of [[-1.5, 4.18, .19, '#4a5058'], [-1.14, 4.24, .15, '#5a6068']]) { K.torno(bx_, 0, bz, [[0, 0], [r * .85, .005], [r * 1.08, r * .6], [r * .9, r * 1.35], [r * .35, r * 1.8], [r * .14, r * 1.93], [r * .4, r * 2.25], [0, r * 2.05]], c, 9, 'brillo'); K.geo(bx_, bz, new THREE.TorusGeometry(r * .17, .012, 5, 10).rotateX(Math.PI / 2).translate(0, r * 1.92, 0), '#e8b32c'); K.solido(bx_, bz, r * 1.8, r * 1.8, r * 2); }
+  K.c(-.86, 0, 4.22, .24, .3, .18, '#e8e4d8'); K.c(-.86, .1, 4.128, .16, .09, .004, '#3f8a52'); for (const k of [-.08, .08]) afPalo(K, [-.86 + k, .29, 4.22], [-.86 + k * .4, .4, 4.22], .008, '#e8e4d8'); afPalo(K, [-.9, .2, 4.24], [-.96, .52, 4.28], .03, '#d9b06a'); K.cil(-.8, .28, 4.2, .03, .03, .14, '#3f6a2c', 8);
+  for (const [a, b, g, c] of [[-1.15, -3.35, .5, '#e8e2d0'], [-1.0, -3.5, .9, '#e8e2d0'], [-2.75, 3.95, 2.2, '#3b5f8a'], [-2.55, 4.15, 1.6, '#3b5f8a']]) afZapato(K, a, b, g, c);
+  // cuarto: maleta abierta a medio deshacer sobre otra alfombra, silla-ropero y más revistas
+  afSuelo(K, 'rombos', 2.7, .85, 1.25, 1.8, .5, .0045);
+  const mx = 2.65, mz = .75; K.c(mx, 0, mz, .72, .15, .48, '#6a4a2c'); K.c(mx, .151, mz, .66, .004, .42, '#c9b98a', 0, 'tela'); K.geo(mx, mz - .25, new THREE.BoxGeometry(.72, .46, .06).translate(0, .23, 0).rotateX(-.5).translate(0, .14, 0), '#6a4a2c'); for (const k of [-.24, .24]) K.c(mx + k, 0, mz, .05, .155, .485, '#3a2616');
+  [[-.18, .0, .17, .06, .15, '#3b5f8a'], [.1, -.05, .2, .07, .14, '#8a3a3a'], [.14, .12, .13, .05, .09, '#e8e4da'], [-.08, .13, .12, .05, .08, '#4f7a5a']].forEach(([u, v, a, b, c, col]) => K.bola(mx + u, .17, mz + v, a, b, c, col, 9, 'tela')); K.g(mx + .34, .09, mz + .22, .2, .025, .34, .3, '#4f7a5a', 'tela'); K.solido(mx, mz, .72, .55, .4);
+  const sx = 3.75, sz = .85; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.c(sx + a * .18, 0, sz + b * .18, .04, .44, .04, '#9a7048'); K.c(sx, .43, sz, .43, .04, .43, '#b0855a'); for (const a of [-1, 1]) K.c(sx + .19, .47, sz + a * .18, .035, .45, .04, '#9a7048'); K.c(sx + .19, .82, sz, .035, .09, .4, '#b0855a');
+  [[0, .47, 0, .34, .06, .34, .1, '#2a2e34'], [.02, .53, -.02, .3, .05, .3, -.25, '#c9483a'], [-.02, .58, .02, .27, .045, .26, .35, '#cfc8b4'], [-.06, .625, .0, .2, .04, .18, -.5, '#3b5f8a']].forEach(([a, y, b, w, h, d, g, col]) => K.g(sx + a, y, sz + b, w, h, d, g, col, 'tela')); K.g(sx + .225, .5, sz + .04, .04, .4, .3, .05, '#3b5f8a', 'tela'); K.g(sx - .22, .2, sz - .06, .03, .3, .16, .1, '#c9483a', 'tela'); K.solido(sx, sz, .45, .45, .9);
+  afRevistas(K, 4.62, -1.15, 9); K.bola(3.35, .06, -1.55, .2, .07, .16, '#8a9ab8', 9, 'tela'); K.bola(3.5, .05, -1.42, .13, .05, .12, '#e8e4da', 8, 'tela');
+  for (const [a, b, g, c] of [[3.45, -3.75, .3, '#6a3a22'], [3.62, -3.72, -.1, '#6a3a22']]) afZapato(K, a, b, g, c);
+}
 function afSalon(K, C) {
   const A = C.af, M = C.OB.mats;
-  afCocina(K, C); afMesaSofa(K, C);
+  afCocina(K, C); afMesaSofa(K, C); afTrastos(K, C);
   // escoba en el rincón
   A.escoba = afGrupo(K, -4.72, -4.24); A.escoba.rotation.set(.1, 0, .12); bx(A.escoba, 0, .7, 0, .03, 1.2, .03, '#b0855a'); bx(A.escoba, 0, .12, 0, .3, .09, .09, '#a33a2c'); bx(A.escoba, 0, .035, 0, .33, .09, .06, '#d9b45c');
   // cubo de la gotera
-  K.cil(.35, 0, -3.9, .13, .17, .3, '#c23a2e', 14); K.cil(.35, .24, -3.9, .155, .155, .008, '#6a8a9a', 14, 'brillo'); K.geo(.35, -3.9, new THREE.TorusGeometry(.175, .006, 5, 18, Math.PI).translate(0, .29, 0), '#b9c0c4', 'metal'); K.solido(.35, -3.9, .34, .34, .32);
-  afTecho(K, 'gotera', .35, -3.9, .95, .95, 2.495); A.gotera = afGrupo(K, .35, -3.9, 2.4); bx(A.gotera, 0, 0, 0, .018, .04, .018, '#bfe0ee');
+  K.cil(-.28, 0, -1.3, .13, .17, .3, '#c23a2e', 14); K.cil(-.28, .24, -1.3, .155, .155, .008, '#6a8a9a', 14, 'brillo'); K.geo(-.28, -1.3, new THREE.TorusGeometry(.175, .006, 5, 18, Math.PI).translate(0, .29, 0), '#b9c0c4', 'metal'); K.solido(-.28, -1.3, .34, .34, .32);
+  afTecho(K, 'gotera', -.28, -1.3, .95, .95, 2.495); A.gotera = afGrupo(K, -.28, -1.3, 2.4); bx(A.gotera, 0, 0, 0, .018, .04, .018, '#bfe0ee');
   // humedades, grieta, cuadro, reloj que atrasa y palotes
   afPared(K, 'humedad', -4.915, 2.05, -3.6, 1.5, .9, Math.PI / 2); afPared(K, 'humedad', -.2, 2.1, 4.415, 1.7, .8, Math.PI); afPared(K, 'grieta', .715, 1.85, -.3, .7, 1.2, -Math.PI / 2); afPared(K, 'humedad', .25, 2.1, -4.415, 1, .8);
   afPared(K, 'cuadro', -1.0, 1.55, 4.405, .42, .52, Math.PI); afPared(K, 'abelardo', -.35, 1.6, 4.405, .34, .41, Math.PI); afPared(K, 'reloj', -4.915, 2.08, 1.4, .34, .34, Math.PI / 2); afPared(K, 'tiza', -4.915, 1.45, 2.35, .5, .4, Math.PI / 2); afCostura(K, C);
@@ -177,7 +211,7 @@ function afSalon(K, C) {
   K.c(.69, 1.05, 2.05, .02, .12, .09, '#e8e2d0'); K.c(.675, 1.09, 2.05, .012, .045, .03, '#b9b2a0');
   // las herencias del tapicero: rollos de tela, butaca a medio tapizar, costurero
   [['#7a2a2a', .5, 4.2, 1.25], ['#2f5a6a', .3, 4.27, 1.05], ['#c9a24a', .55, 3.95, .9]].forEach(([c, x, z, h]) => { K.cil(x, 0, z, .09, .09, h, c, 10, 'tela'); K.cil(x, h, z, .025, .025, .07, '#d9cdb4', 8); }); K.solido(.45, 4.15, .5, .5, 1.2);
-  const bxx = .2, bz = 3.15; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.c(bxx + a * .24, 0, bz + b * .24, .055, .34, .055, '#6d4b2e'); K.c(bxx, .32, bz, .56, .06, .56, '#b0855a'); for (const s of [-.14, 0, .14]) K.c(bxx + s, .381, bz, .07, .012, .52, '#8a8a62', 0, 'tela'); for (const s of [-.14, .1]) K.c(bxx, .385, bz + s, .52, .012, .07, '#8a8a62', 0, 'tela');
+  const bxx = -.45, bz = 3.42; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.c(bxx + a * .24, 0, bz + b * .24, .055, .34, .055, '#6d4b2e'); K.c(bxx, .32, bz, .56, .06, .56, '#b0855a'); for (const s of [-.14, 0, .14]) K.c(bxx + s, .381, bz, .07, .012, .52, '#8a8a62', 0, 'tela'); for (const s of [-.14, .1]) K.c(bxx, .385, bz + s, .52, .012, .07, '#8a8a62', 0, 'tela');
   for (const s of [-1, 1]) K.c(bxx + .25, .38, bz + s * .24, .06, .55, .06, '#6d4b2e'); K.c(bxx + .25, .86, bz, .07, .09, .56, '#6d4b2e'); K.c(bxx + .24, .5, bz + .1, .05, .36, .25, '#7a2a2a', 0, 'tela'); K.bola(bxx - .05, .42, bz - .06, .14, .06, .13, '#e8e0cc', 8, 'tela'); K.solido(bxx, bz, .6, .6, .9);
   K.c(.45, 0, 2.55, .24, .16, .3, '#8a5f3e', 0, 'madera'); for (let i = 0; i < 5; i++) K.cil(.4 + i % 2 * .09, .16, 2.45 + i * .045, .022, .022, .05, ['#c9483a', '#e8b32c', '#3b7fc4'][i % 3], 8);
   // tendedero por fuera de la ventana
@@ -212,7 +246,9 @@ function afCuarto(K, C) {
   caja(4.62, 0, -.45, .6, .42, .6, 'cajaA'); caja(4.64, 0, .25, .55, .5, .62, 'cajaB'); caja(4.64, .424, -.4, .48, .34, .5, 'cajaC'); caja(4.68, .5, .24, .42, .3, .44, 'cajaA'); K.solido(4.64, -.1, .62, 1.34, .9);
   // perchero de tubería
   const px = 1.12; for (const z of [-1.9, -.5]) { afPalo(K, [px, 0, z], [px, 1.72, z], .022, '#6a6e72', 'metal', 8); K.c(px, 0, z, .36, .03, .07, '#4a4e52', 0, 'metal'); K.bola(px, 1.72, z, .033, .033, .033, '#8a5a3a', 8, 'metal'); } afPalo(K, [px, 1.7, -1.9], [px, 1.7, -.5], .022, '#6a6e72', 'metal', 8); K.solido(px, -1.2, .42, 1.46, 1.75);
-  [['#3b5f8a', -1.74, .72], ['#8a3a3a', -1.5, .64], ['#2a2e34', -1.27, .86], ['#c9b98a', -1.04, .6], ['#4f7a5a', -.82, .7]].forEach(([c, z, h]) => { afPalo(K, [px, 1.7, z], [px, 1.62, z], .006, '#b9c0c4', 'metal'); afPalo(K, [px, 1.63, z], [px - .19, 1.54, z], .008, '#b0855a'); afPalo(K, [px, 1.63, z], [px + .19, 1.54, z], .008, '#b0855a'); K.c(px, 1.55 - h, z, .34, h, .07, c, 0, 'tela'); for (const s of [-1, 1]) K.g(px + s * .2, 1.14, z, .09, .4, .06, 0, c, 'tela'); });
+  [['#3b5f8a', -1.74, .72], ['#8a3a3a', -1.5, .64], ['#2a2e34', -1.27, .86], ['#c9b98a', -1.04, .6, 1], ['#4f7a5a', -.82, .7]].forEach(([c, z, h, pant]) => {
+    afPalo(K, [px, 1.7, z], [px, 1.6, z], .006, '#b9c0c4', 'metal'); const g = .72, ex = .19 * Math.cos(g), ez = .19 * Math.sin(g); afPalo(K, [px, 1.61, z], [px - ex, 1.52, z + ez], .009, '#b0855a'); afPalo(K, [px, 1.61, z], [px + ex, 1.52, z - ez], .009, '#b0855a'); afPrenda(K, px, 1.57, z, h, c, pant, g);
+  });
   K.cil(1.12, .012, -.66, .09, .09, .02, '#2a2a2a', 10); K.g(1.06, .02, -.66, .12, .09, .27, .2, '#7a4a2c'); K.g(1.24, .02, -.7, .12, .09, .27, -.3, '#7a4a2c');
   // interruptor, manchas y calzoncillos de la suerte en una alcayata
   K.c(.91, 1.05, .45, .02, .12, .09, '#e8e2d0'); K.c(.925, 1.09, .45, .012, .045, .03, '#b9b2a0'); afPared(K, 'humedad', 4.915, 2.0, -3.3, 1.5, .9, -Math.PI / 2); afPared(K, 'grieta', 1.7, 1.9, -4.415, .6, 1.1); afPared(K, 'humedad', 2.2, 2.15, 4.415, 1.4, .7, Math.PI); afTecho(K, 'gotera', 4.3, 3.9, 1.2, 1.2, 2.495);
@@ -220,6 +256,17 @@ function afCuarto(K, C) {
 }
 function afBano(K, C) {
   const A = C.af;
+  // azulejo a media altura tras el váter y el lavabo, con su remate
+  for (const z of [2.24, 2.97]) afPared(K, 'ducha', 4.917, .54, z, .73, 1.06, -Math.PI / 2); afPared(K, 'ducha', 4.917, .54, 3.47, .27, 1.06, -Math.PI / 2); K.c(4.905, 1.07, 2.74, .025, .035, 1.73, '#6f8a80', 0, 'brillo');
+  // tuberías vistas: la bajante, la toma de la cisterna y el sifón
+  afPalo(K, [4.87, 0, 1.84], [4.87, 2.5, 1.84], .035, '#8a8f88', 'metal', 9); for (const y of [.35, 1.3, 2.2]) K.cil(4.87, y, 1.84, .045, .045, .05, '#5a5f5a', 9, 'metal'); afPalo(K, [4.87, .2, 1.84], [4.87, .2, 2.4], .022, '#8a8f88', 'metal'); afPalo(K, [4.87, .2, 2.36], [4.85, .44, 2.36], .01, '#b9c0c4', 'metal');
+  afPalo(K, [4.84, .72, 3.12], [4.84, .5, 3.12], .022, '#b9c0c4', 'metal'); afPalo(K, [4.84, .5, 3.12], [4.91, .42, 3.12], .022, '#b9c0c4', 'metal'); afPalo(K, [4.895, 1.95, 1.84], [4.895, 1.95, 3.55], .014, '#b8774a', 'metal');
+  // balda con botes sobre la cisterna y repisa en la ducha
+  K.c(4.84, 1.22, 2.4, .14, .025, .6, '#b0855a'); [['#d9435f', 2.18, .14, .03], ['#3b9a9a', 2.27, .19, .035], ['#e8b32c', 2.38, .11, .04], ['#e8e4d8', 2.5, .16, .03], ['#7a5aa0', 2.6, .1, .032]].forEach(([c, z, h, r]) => { K.cil(4.84, 1.245, z, r, r, h, c, 9, 'brillo'); K.cil(4.84, 1.245 + h, z, r * .45, r * .45, .025, '#2a2e32', 7); });
+  K.c(4.85, 1.02, 4.28, .11, .015, .22, '#c4cacc', 0, 'metal'); K.cil(4.85, 1.035, 4.23, .028, .028, .15, '#7a5aa0', 8); K.c(4.85, 1.035, 4.33, .06, .03, .08, '#f0d9d0');
+  // alfombrilla de rizo y cesto de la ropa sucia
+  K.c(3.55, 0, 4.0, .46, .014, .72, '#c9a0a8', 0, 'tela'); for (const z of [3.72, 3.8, 4.2, 4.28]) K.c(3.55, .0145, z, .46, .002, .035, '#8a5a6a', 0, 'tela');
+  K.cil(4.66, 0, 1.45, .17, .21, .46, '#b08a50', 14); for (let i = 0; i < 6; i++) K.geo(4.66, 1.45, new THREE.TorusGeometry(.174 + i * .0065, .007, 5, 18).rotateX(Math.PI / 2).translate(0, .05 + i * .075, 0), '#8a6a3a'); K.bola(4.63, .47, 1.42, .15, .07, .14, '#e8e4da', 9, 'tela'); K.bola(4.71, .5, 1.5, .1, .06, .11, '#3b5f8a', 8, 'tela'); K.g(4.5, .22, 1.45, .02, .26, .12, 0, '#e8e4da', 'tela'); K.solido(4.66, 1.45, .4, .4, .5);
   // azulejos solo en la esquina de la ducha
   afPared(K, 'ducha', 4.915, .96, 4.05, .92, 1.92, -Math.PI / 2); afPared(K, 'ducha', 4.42, .96, 4.415, .98, 1.92, Math.PI);
   K.c(4.43, 0, 4.02, .98, .07, .8, '#e2ded0', 0, 'brillo'); K.c(4.43, .071, 4.02, .84, .004, .66, '#b9b8aa', 0, 'brillo'); K.cil(4.55, .075, 4.05, .045, .045, .004, '#6a6e70', 10, 'metal');

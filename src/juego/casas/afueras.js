@@ -124,7 +124,7 @@ function afUsos(K, C) {
     A.escoba.visible = false; afGolpe(3, .3); posar(C, { x: -4.25, z: -3.7, a: 0, pose: 'afEscoba', quieto: true, dura: 4.6, deja: [-4.2, -3.6], mano: cosaMano([0, -.4, 0, .03, 1.15, .03, '#b0855a'], [0, -.98, 0, .28, .09, .09, '#a33a2c'], [0, -1.05, 0, .3, .09, .06, '#d9b45c']), dice: 'Toc. Toc. Toc.', fin: () => { A.escoba.visible = true; } });
     afGolpe(5, 2.3, .3); setTimeout(() => { if (P.inside === C) toast('…TOC TOC TOC TOC TOC.\nHas perdido.', 3.5); }, 2500); A.tVec = 25;
   } });
-  u({ x: 0, z: -3.65, r: .75, rotulo: 'Vaciar el cubo', run: () => { Snd.soplo(.9, .14, 900); A.ritmo = .5; A.tRitmo = 12; toast('Lo vacías en el fregadero imaginario de la moral.\nLa gotera celebra acelerando.', 3.5); } });
+  u({ x: -.25, z: -1.78, r: .6, rotulo: 'Vaciar el cubo', run: () => { Snd.soplo(.9, .14, 900); A.ritmo = .5; A.tRitmo = 12; toast('Lo vacías en el fregadero imaginario de la moral.\nLa gotera celebra acelerando.', 3.5); } });
   u({ x: -4.25, z: -2.75, r: .85, rotulo: () => S.money >= 800000 ? '¡A La Latina!' : 'Mirar las cuentas', run: () => toast(S.casas.includes('casa2') ? 'La barra está llena. Cuánto cundió la tiza.' : S.money >= 800000 ? 'Te llega. El piso de La Latina te espera:\nbusca su portal.' : `Faltan ${eur(800000 - S.money)}.\nLa tiza no se rinde.`, 4) });
   u({ x: .05, z: -2.4, r: .7, rotulo: 'Mirar «la tele»', run: () => afRota(C, 'iTele', AF_TELE) });
   u({ x: -1.0, z: -2.4, r: .7, rotulo: 'Sentarte en el sofá', run: () => {
@@ -134,7 +134,7 @@ function afUsos(K, C) {
   const mesa = (z, a, rot, frase) => u({ x: -2.55, z, r: .65, rotulo: rot, run: () => sentar(C, -2.55, z + (a ? -.25 : .24), a, .45, { dice: frase, deja: [-2.55, z], accion: () => A.cafe === 2 ? { label: 'Tomar el café', run: () => afCafe(C) } : null }) });
   mesa(1.65, Math.PI, 'Sentarte a la mesa', 'La mesa cojea. La guía telefónica hace\nlo que puede.'); mesa(-.2, 0, 'Sentarte en la de playa', 'En la silla de playa siempre es agosto.');
   u({ x: -1.75, z: .7, r: .55, rotulo: 'Leer la nota', run: () => openPanel('Una nota en la mesa', 'Para el que venga:\n\nEl agua caliente dura ocho segundos.\nEl sofá muerde.\nNo enchufes todo a la vez.\nHay un gato que hace la ronda: le gustan las sardinillas.\nLa casa es buena. Cuídala.\n\n— A.', [back('Dejarla donde estaba')]) });
-  u({ x: -.55, z: 3.75, r: .75, rotulo: 'Mirar el retrato', run: () => afRota(C, 'iRet', AF_RETRATO) });
+  u({ x: -1.15, z: 3.65, r: .75, rotulo: 'Mirar el retrato', run: () => afRota(C, 'iRet', AF_RETRATO) });
   u({ x: -2.15, z: 3.85, r: .7, rotulo: () => A.sinLuz ? 'Subir el diferencial' : 'Mirar el cuadro de luces', run: () => A.sinLuz ? afRearma(C) : toast('Un diferencial de cuando Abelardo tenía pelo.\nAguanta poco.') });
   const llave = (x, z, g, n) => u({ x, z, r: .7, rotulo: () => (C.apagadas[g] ? 'Encender ' : 'Apagar ') + n, run: () => { Snd.metro('pago'); afLuz(C, g, !!C.apagadas[g]); } });
   llave(.25, 2.05, 'af_salon', 'la luz'); llave(1.4, .45, 'af_cuarto', 'la bombilla');
