@@ -4,6 +4,10 @@ Juego web original para móvil. JavaScript sin compilación, en módulos: `src/m
 
 **Reestructuración en curso** en la rama `reestructura`: lee `docs/ARQUITECTURA.md` y `TAREAS.md` antes de tocar nada. Se publica en `/beta/` con `herramientas/publicar-beta.sh`; `main` no recibe nada más hasta que se apruebe. Antes de confirmar: `npm run probar` y `npm run dependencias`.
 
+## Norma: coordinación con Antigravity
+
+Otro agente, Antigravity, trabaja a la vez en ramas `agy/...` (reglas en `AGENTS.md`). El reparto está en `COORDINATION.md`, y la versión que vale es la de `main`: `git fetch origin main && git show FETCH_HEAD:COORDINATION.md`. Léelo antes de tocar cualquier archivo y no toques los que tenga `IN_PROGRESS` el otro. Apunta ahí tus archivos antes de empezar, y actualiza la fila al terminar. Claude Code revisa las ramas `agy/...` y hace los merges.
+
 ## Norma: cada cambio va con su web de revisión
 
 La persona dueña del proyecto comprueba el trabajo comparando el antes y el después. Todo cambio debe entregarse con un `revision.html` generado así:
