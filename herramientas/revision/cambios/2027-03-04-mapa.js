@@ -4,7 +4,7 @@ const saca = id => `const o=document.getElementById('${id}');let c=document.getE
 const e = (titulo, mira, id, codigo) => ({ titulo, mira, calidad: 'media', compresion: .6, codigo: `${prep}${codigo || ''}${saca(id)}` });
 module.exports = {
   titulo: 'El mapa se entiende',
-  resumen: ['«Toda la isla» enseña ya toda la isla: del aeropuerto a la base militar.', 'Cada sitio tiene su símbolo y su nombre, en vez de una letra. Al lado, una lista con distancias hace de leyenda.', 'Se arrastra, se acerca con dos dedos y, al tocar un sitio, «Llévame» lo pone en el GPS.'],
+  resumen: ['«Toda la isla» enseña ya toda la isla: del aeropuerto a la base militar.', 'Cada sitio tiene su símbolo y su nombre, en vez de una letra. Al lado, una lista con distancias hace de leyenda.', 'Se arrastra, se acerca con dos dedos y, al tocar un sitio, «Llévame» lo pone en el GPS.', '«Ir ya» te teletransporta al sitio que hayas tocado.', 'En el navegador de pruebas y en su menú hay un botón que añade 100.000 €.'],
   escenas: [e('El minimapa', 'Más grande, abarca más y usa los mismos símbolos.', 'mini'), e('Tu zona', 'Nombres de sitios, calles y barrios.', 'mapCv', 'openMap();'), e('Toda la isla', 'Antes se cortaba el aeropuerto.', 'mapCv', `openMap();document.getElementById('mapZoom').click();`)],
   datos: [], manual: [['Acercar con dos dedos en tu móvil', 'Aquí lo he probado con toques simulados'], ['Los símbolos', 'Dime si alguno no se entiende'], ['El tamaño del minimapa', 'Pasa de 112 a 138 puntos: mira si estorba']],
 };

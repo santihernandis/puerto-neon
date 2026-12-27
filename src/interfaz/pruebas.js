@@ -70,9 +70,14 @@ function superaMision() {
   if (S.mission === 1 && !m.d.side) S.vera = true; if (m.d.bank && !m.report) { m.net = 0; if (S.heist) S.heist.done = true; m.report = [['chata', 'Esto ha sido un ensayo. El dinero, otro día.']]; } finishMission();
 }
 function salirPruebas() { cambia.started(false); location.replace(location.pathname + location.search); }
+// se suma también a la copia de la prueba, para que siga ahí al pasar a otra; tu partida guardada no lo ve
+function masDinero() {
+  if (!TEST.on && !preparaPrueba('Paseo libre', 'l', paseoLibre)) return; TEST.back.money += 100000; S.money += 100000; closeNav(); closePanel(); toast('+100.000 €\nSolo en esta prueba');
+}
+function paseoLibre() { preparaPrueba('Paseo libre', 'l', paseoLibre); dressPlayer(); }
 function openTest() {
   openPanel('🧪 ' + TEST.que, (mission ? 'Ahora: ' + mission.d.text(mission) + '\n' : '') + 'Es una prueba: tu partida guardada no cambia.', [back('Seguir probando'),
-    { t: '📍 Ir al objetivo', off: !mission && !taxi, f: irAlObjetivo }, { t: '⏭️ Dar la misión por superada', off: !mission, f: superaMision }, { t: '🔁 Repetir desde el principio', f: () => TEST.otra() }, { t: '❤️ Salud, chaleco y munición', f: () => { S.hp = S.armor = 100; for (const k in WEAPONS) if (k !== 'punos') S.ammo[k] = (S.ammo[k] || 0) + WEAPONS[k].ammo; closePanel(); } }, { t: '👮 Quitar a la policía', off: !wanted, f: () => { clearWanted(); closePanel(); } }, { t: '🧭 Elegir otra prueba', f: openNav }, { t: '🚪 Salir de las pruebas', f: salirPruebas }]);
+    { t: '📍 Ir al objetivo', off: !mission && !taxi, f: irAlObjetivo }, { t: '⏭️ Dar la misión por superada', off: !mission, f: superaMision }, { t: '🔁 Repetir desde el principio', f: () => TEST.otra() }, { t: '💶 Añadir 100.000 €', f: masDinero }, { t: '❤️ Salud, chaleco y munición', f: () => { S.hp = S.armor = 100; for (const k in WEAPONS) if (k !== 'punos') S.ammo[k] = (S.ammo[k] || 0) + WEAPONS[k].ammo; closePanel(); } }, { t: '👮 Quitar a la policía', off: !wanted, f: () => { clearWanted(); closePanel(); } }, { t: '🧭 Elegir otra prueba', f: openNav }, { t: '🚪 Salir de las pruebas', f: salirPruebas }]);
 }
 /* ---------- la pantalla ---------- */
 const LUGARES = [['Puerta del Sol', -163, -14.5], ['Aeropuerto', -1230, -137], ['Campo de acrobacias', -824.25, 135.5], ['Puente de la base militar', 488, 56], ['Isla del Tesorillo', -82, 541], ['Cuatro Torres', 75.5, -473.5], ['Las Ventas', 287, -434.5], ['El Retiro', 344, 30], ['Templo de Debod', -565, -278.5]];
@@ -81,6 +86,7 @@ function openNav() {
   for (const b of $('navTabs').children) b.setAttribute('aria-selected', b.dataset.t === TEST.tab);
   const el = (tag, txt, cls, en) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; (en || box).appendChild(e); return e; };
   const ficha = (id, tit, txt, botones) => { const c = el('article', '', 'ficha'); el('h3', tit, '', c); if (hechas[id]) el('span', '✓ Probada', 'hecha', c); if (txt) el('p', txt, '', c); const f = el('div', '', 'fila', c); botones.forEach(([t, fn], i) => { const b = el('button', t, 'btn' + (i || !id ? '' : ' main'), f); b.type = 'button'; b.onclick = fn; }); };
+  { const b = el('button', '💶 Añadir 100.000 €', 'btn'); b.type = 'button'; b.id = 'navDinero'; b.onclick = masDinero; }
   if (TEST.tab === 'historia') MISSIONS.forEach((d, n) => {
     if (d.act) el('h2', d.act); const o = { sinEscena: $('navSin').checked }, ir = x => () => pruebaMision(n, Object.assign({}, o, { sinEscena: $('navSin').checked }, x));
     ficha('m' + n, d.name, d.brief, d.bank ? [['Sigilo', ir({ plan: 'sigilo' })], ['Disfraz', ir({ plan: 'disfraz' })], ['A lo bruto', ir({ plan: 'bruto' })]] : n > 1 && n !== 7 ? [['Con Nico', ir()], ['Con Vera', ir({ hero: 1 })]] : [['Empezar', ir()]]);

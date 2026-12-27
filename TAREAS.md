@@ -112,3 +112,4 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 - Herramientas: `herramientas/banco/foto.js` (fotos) y `rutas.js` (se llega a todas las salas).
 - [x] **Tres casas** (`docs/CASAS.md`): cuarto de la Ronda, segundo en La Latina (800.000 €) y ático de Sol (6 millones). Se amuebla con `pieza()` en `src/juego/casas/`; fotos con `herramientas/casas/foto.js`; prueba `casas`.
 - [x] **Mapa.** Isla entera, símbolos con nombre, lista que hace de leyenda, zoom y GPS (`src/interfaz/mapa.js`; símbolos en `src/contenido/plano.js`; prueba `mapa`).
+- [x] **Pruebas más cómodas.** «Añadir 100.000 €» en el navegador y el menú de pruebas; «Ir ya» en el mapa.
