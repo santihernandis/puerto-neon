@@ -30,6 +30,8 @@ function escena(c, lado, yo, otro) {
     pedalF: () => punto(d.S[0] + .1, d.suelo, d.pie || d.z0 - .24), pedalA: () => punto(d.S[0] - .1, d.suelo, d.pie ? d.pie + .04 : d.z0 - .2),
     solapa: () => enTorso(otro, (F === 'R' ? .08 : -.08), 1.46, .16), nuca: () => hueso(otro, 5, 5, 0, .07, -.1) || marca(otro.userData.neck.localToWorld(V3(0, .1, -.13))), axila: () => enTorso(otro, (F === 'R' ? .2 : -.2), 1.42, -.06),
     libreF: () => libre(enTorso(yo, F === 'R' ? .3 : -.3, 1.02, .13)), libreA: () => libre(enTorso(yo, F === 'R' ? -.3 : .3, 1.02, .13)),      // brazo suelto, con el cuerpo
+    // tras el tirón el brazo sigue a la puerta casi estirado, y luego cuelga
+    estelaF: () => { const v = enTorso(yo, F === 'R' ? .4 : -.4, 1, 0); v.agarra = .3; return v; }, cuelgaF: () => { const v = enTorso(yo, F === 'R' ? .28 : -.28, .92, .05); v.agarra = .25; return v; },
     costado: () => { const v = enTorso(yo, F === 'R' ? .26 : -.26, 1.14, .24); v.agarra = .5; return v; },
     costadoA: () => { const v = enTorso(yo, F === 'R' ? -.2 : .2, 1.18, .32); v.agarra = .5; return v; },
     hombroF: () => hueso(otro, F === 'R' ? 13 : 7, 3, F === 'R' ? -.03 : .03, .02, .06) || enTorso(otro, F === 'R' ? -.17 : .17, 1.5, .1), espaldaF: () => hueso(otro, 3, 3, F === 'R' ? -.17 : .17, .02, -.25) || enTorso(otro, F === 'R' ? -.17 : .17, 1.4, -.25), costillaF: () => hueso(otro, 1, 1, F === 'R' ? .1 : -.1, .16, -.17) || enTorso(otro, F === 'R' ? .12 : -.12, 1.24, -.17), paletillaA: () => hueso(otro, F === 'R' ? 13 : 7, 3, F === 'R' ? -.02 : .02, -.06, -.13) || enTorso(otro, F === 'R' ? -.15 : .15, 1.42, -.14),
@@ -43,6 +45,7 @@ function escena(c, lado, yo, otro) {
   const frente = m => marca(m.userData.neck.localToWorld(V3(0, .15, .13)));
   return { d, F, A, punto, donde, aCoche, frente, suelto };
 }
+const alFrente = m => m.localToWorld(V3(0, 1.45, 2));      // sin nadie a quien mirar, la vista va al frente y algo baja: la cabeza no vuelve de golpe a la de la grabación
 const cabeza = m => m.userData.neck.localToWorld(V3(0, .12, 0));
 /* aplica un guion a un cuerpo en el instante t. G: { cad, rum, inc, lad, gir, cue, mira, F, A (manos), pF, pA (pies) } */
 /* Lo aprendido midiendo a los actores: nada arranca y frena en seco en cada postura, la cabeza va por delante del cuerpo, el tronco llega un poco después
@@ -57,7 +60,7 @@ function actua(E, c, lado, m, G, t, aQuien, tira) {
   if (G.cara) { const n = grabaGesto(G.cara, t); if (n) m.userData.gesto = { n: n[1], k: n[2], T }; }
   const v = (k, z) => G[k] ? blanda(G[k], t + (ANTES[k] || 0) * Math.min(1, t * 5))[0] : z || 0, [l, y, f] = blanda(G.cad, t), cadera = tira ? E.punto(l, y, f).add(tira) : E.punto(l, y, f), dn = k => k === 'frente' ? E.frente(m) : E.donde(k);
   const manos = {}, pies = {}; manos[E.F] = pista(G.F, t, dn); manos[E.A] = pista(G.A, t, dn); pies[E.F] = pista(G.pF, t, dn); pies[E.A] = pista(G.pA, t, dn);
-  const cu = G.cue ? blanda(G.cue, t + ANTES.cue) : [0, 0]; posa(m, { cadera, a: c.a + lado * v('rum'), inc: v('inc'), lad: lado * v('lad'), gir: lado * v('gir'), cuello: [cu[0], 0, lado * cu[1]], mira: aQuien && cabeza(aQuien), cuanto: v('mira'), manos, pies, clips: G.clip && grabado(G.clip, t), tronco: G.tron ? curva(G.tron, t)[0] : 1 }); return [l, y, f];
+  const cu = G.cue ? blanda(G.cue, t + ANTES.cue) : [0, 0]; posa(m, { cadera, a: c.a + lado * v('rum'), inc: v('inc'), lad: lado * v('lad'), gir: lado * v('gir'), cuello: [cu[0], 0, lado * cu[1]], mira: aQuien ? cabeza(aQuien) : G.mira.length > 1 ? alFrente(m) : null, cuanto: v('mira'), latigo: Math.abs(t - SECO) < .4, manos, pies, clips: G.clip && grabado(G.clip, t), tronco: G.tron ? curva(G.tron, t)[0] : 1 }); return [l, y, f];
 }
 // primera clave: la postura en la que ya estaba el cuerpo
 function arranque(E, c, lado, m) { const q = posturaActual(m), r = (m.rotation.y - c.a) * lado; return { cad: E.aCoche(q.cadera), rum: Math.atan2(Math.sin(r), Math.cos(r)), mF: q.manos[E.F], mA: q.manos[E.A], pF: q.pies[E.F], pA: q.pies[E.A], inc: m.userData.torso.rotation.x }; }
@@ -105,15 +108,15 @@ function guionVacio(E, i) {
     lad: [[0, 0], [1.6, 0], [1.84, -.24], [2.06, -.52], [2.28, -.5], [2.6, -.06], [2.8, -.16], [2.98, -.3], [3.3, 0], [3.6, 0]], gir: [[0, 0], [.7, .16], [.92, -.24], [1.16, -.1], [1.4, 0], [2.7, 0], [2.98, .4], [3.34, .05], [3.6, 0]],
     clip: [[0, 'walk_neutral', .2, 1], [.44, 'idle_neutral_02', 1, 1], [1.3, 'sit_down_chair_left', 1.35, 1.35], [2.6, 'sit_chair_idle_neutral_01', 2, 1]], tron: [[0, .3], [.5, .5], [1.3, .5], [1.7, .85], [2.6, .9]],
     mira: [[0, 0]], cue: [[0, 0, 0], [.4, .3, 0], [.9, .25, 0], [1.3, .1, 0], [1.75, .25, 0], [2.1, .3, 0], [2.6, .42, 0], [3.6, .44, 0]],
-    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [.88, 1.08, 'costado'], [1.2, 1.5, 'libreF'], [1.62, 1.92, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
+    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [.9, 1.12, 'estelaF'], [1.12, 1.42, 'cuelgaF'], [1.62, 1.92, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
     pF: [[0, 0, i.pF], [.04, .26, [w + .38, zb - .08], .08], [1.1, 1.32, [w + .2, zb + .42], .07], [2.06, 2.36, [w - .1, E.d.suelo + .12, S[2] + .47], .1], [2.36, 2.7, 'pedalF', .04]], pA: [[0, 0, i.pA], [.24, .46, [w + .5, zb - .38], .08], [1.24, 1.46, [w + .3, zb + .16], .06], [1.5, 1.9, 'pedalA', .2]],
   };
 }
 /* robar = abrir como arriba, el forcejeo, y entrar como arriba cuando ha terminado de lanzarlo */
 const DOBLES = ['F', 'A', 'pF', 'pA'], SALTO_F = MARCAS_F.suelta;
 function unidoRobo(E, i) {
-  const V = guionVacio(E, i), L = guionYo(E), b = MARCAS_F.suelta, G = {}; for (const k in V) G[k] = [...V[k].filter(q => q[0] < (k === 'F' ? 1 : 1.15)), ...(L[k] || []), ...V[k].filter(q => q[0] > 1.3).map(q => DOBLES.includes(k) ? [q[0] + b, q[1] + b, ...q.slice(2)] : [q[0] + b, ...q.slice(1)])];
-  G.seco = L.seco; G.cara = [...L.cara, [b + 1.5, 'enfado', 0]];
+  const V = guionVacio(E, i), L = guionYo(E), b = MARCAS_F.suelta, G = {}; for (const k in V) G[k] = [...V[k].filter(q => q[0] < 1.15), ...(L[k] || []), ...V[k].filter(q => q[0] > 1.3).map(q => DOBLES.includes(k) ? [q[0] + b, q[1] + b, ...q.slice(2)] : [q[0] + b, ...q.slice(1)])];
+  G.mira.push([b + .6, .9], [b + 1.2, 0]); G.seco = L.seco; G.cara = [...L.cara, [b + 1.5, 'enfado', 0]];
   /* lo ha lanzado: los brazos salen detrás del cuerpo, el tronco se va con ellos, un paso frena la inercia y solo entonces se endereza y vuelve */
   const { w, zb } = E.d, mas = (k, ...q) => { G[k].push(...q.map(x => DOBLES.includes(k) ? [b + x[0], b + x[1], ...x.slice(2)] : [b + x[0], ...x.slice(1)])); G[k].sort((p, q) => p[0] - q[0]); };
   mas('F', [-.02, .2, [w + .64, 1.24, zb - .84]], [.3, .56, [w + .68, .96, zb - .76]], [.6, .98, 'libreF']); mas('A', [-.02, .23, [w + 1.06, 1.2, zb - .86]], [.36, .62, [w + 1.1, .92, zb - .7]], [.68, 1.04, 'libreA']);

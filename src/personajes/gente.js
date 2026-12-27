@@ -164,7 +164,7 @@ class Cuerpo extends THREE.Skeleton {
       this.frenaMano(h, VM, z); this.alcanzaG(h, h + 1, h + 2, h + 5, VM, 1, 0);
       const cie = z * (p.agarra === undefined ? .5 : p.agarra), e = this.c.eje[h === 7 ? 0 : 1]; for (let j = 0; j < 2; j++) { const an = cie * (j ? 1.7 : .85) * .62, s = Math.sin(an); Q0[0] = e.x * s; Q0[1] = e.y * s; Q0[2] = e.z * s; Q0[3] = Math.cos(an); const f = (h + 3 + j) * 4; mulQ(D, f, D, (h + 2) * 4, Q0, 0); }
     }
-    if (con.mira) this.miraA(con.mira, Math.min(1, con.cuanto)); this.cuello(); if (this.hielo) this.funde(con.funde === undefined ? 1 : con.funde);
+    if (con.mira) this.miraA(con.mira, Math.min(1, con.cuanto)); this.cuello(con.mira ? .38 : .87); this.frenaCuello(con.latigo ? 16 : 4, dt); if (this.hielo) this.funde(con.funde === undefined ? 1 : con.funde);
   }
   // guarda la postura tal como se ve ahora, en el mundo, para salir de ella sin saltos (de una caída, por ejemplo)
   congela() { const g = this.g, D = this.D, h = this.hielo = { q: new Float32Array(NC * 4), p: g.localToWorld(new THREE.Vector3(...this.R)) }; pasaQ(Q1, 0, g.quaternion); for (let b = 0; b < NC; b++) mulQ(h.q, b * 4, Q1, 0, D, b * 4); }
@@ -194,18 +194,25 @@ class Cuerpo extends THREE.Skeleton {
   miraA(p, w) {
     const D = this.D, PO = this.PO, i = H_CAB * 3; this.sitios(); VS.copy(p); this.g.worldToLocal(VS); const x = VS.x - PO[i], y = VS.y - PO[i + 1] - .06, z = VS.z - PO[i + 2], h = Math.hypot(x, z), dt = T - (this.mirT || -9); giraV(D, 12, 0, 0, 1, VG3); const pe = Math.atan2(VG3[0], VG3[2]), cerca = Math.max(0, Math.min(1, (h - .22) / .3)), corto = a => Math.atan2(Math.sin(a), Math.cos(a));
     // con las dos cabezas casi pegadas la dirección no dice nada: manda el pecho. Y el cuello gira a la velocidad de un cuello
-    let gi = Math.max(-.87, Math.min(.87, corto(Math.atan2(x, z) - pe))) * cerca, ca = Math.max(-.6, Math.min(.7, Math.atan2(-y, Math.max(h, .3)))); if (dt < .2) { const m = dt * 3.2, k = 1 - Math.exp(-dt * 9), s = (a, b) => a + Math.max(-m, Math.min(m, (b - a) * k)); gi = s(this.mirG, gi); ca = s(this.mirC, ca); } if (dt) { this.mirG = gi; this.mirC = ca; this.mirT = T; }
+    giraV(D, 12, 0, 1, 0, VG3); const tope = .12 + .6 * suaveG(VG3[1], .6, .97);      // con el tronco volcado se mira con los ojos, no torciendo el cuello
+    let gi = Math.max(-tope, Math.min(tope, corto(Math.atan2(x, z) - pe))) * cerca, ca = Math.max(-.6, Math.min(.7, Math.atan2(-y, Math.max(h, .3)))); if (dt < .2) { const m = dt * 2, k = 1 - Math.exp(-dt * 9), s = (a, b) => a + Math.max(-m, Math.min(m, (b - a) * k)); gi = s(this.mirG, gi); ca = s(this.mirC, ca); } if (dt) { this.mirG = gi; this.mirC = ca; this.mirT = T; }
     pasaQ(Q0, 0, QM.setFromEuler(EC.set(ca, pe + gi, 0, 'YXZ'))); mezQ(D, H_CAB * 4, D, H_CAB * 4, Q0, 0, w); mezQ(D, 16, D, 12, D, H_CAB * 4, .5);
   }
   // la cabeza respecto al pecho: gira hasta 50 grados, asiente y se ladea lo que da un cuello
-  cuello() {
-    const D = this.D; invQ(Q0, 0, D, 12); mulQ(Q1, 0, Q0, 0, D, H_CAB * 4); EC.setFromQuaternion(QM.set(Q1[0], Q1[1], Q1[2], Q1[3]), 'YXZ'); const y = Math.max(-.87, Math.min(.87, EC.y)), x = Math.max(-.6, Math.min(.65, EC.x)), z = Math.max(-.2, Math.min(.2, EC.z));
+  cuello(gm = .87) {
+    const D = this.D; invQ(Q0, 0, D, 12); mulQ(Q1, 0, Q0, 0, D, H_CAB * 4); EC.setFromQuaternion(QM.set(Q1[0], Q1[1], Q1[2], Q1[3]), 'YXZ'); const y = Math.max(-gm, Math.min(gm, EC.y)), x = Math.max(-.6, Math.min(.65, EC.x)), z = Math.max(-.2, Math.min(.2, EC.z));
     if (y === EC.y && x === EC.x && z === EC.z) return; EC.set(x, y, z); pasaQ(Q0, 0, QM.setFromEuler(EC)); mulQ(D, H_CAB * 4, D, 12, Q0, 0); mezQ(D, 16, D, 12, D, H_CAB * 4, .5);
   }
   // ninguna mano va más deprisa que una mano: si el destino salta, llega un poco después
   // u.gesto = { n: 'enfado' | 'miedo', k: cuánto, T: última vez que se pidió }: entra y sale poco a poco, y nunca del todo quieto
   gestoCara(dt) {
     const p = this.malla.morphTargetInfluences, o = this.u.gesto, vale = o && T - o.T < .3; let hay = false; for (let i = 0; i < p.length; i++) { const q = vale && o.n === GESTOS_G[i] ? o.k * (.93 + .07 * Math.sin(T * 7 + this.pr)) : 0; p[i] += (q - p[i]) * Math.min(1, dt * (q > p[i] ? 11 : 4)); if (p[i] < .004) p[i] = 0; else hay = true; } return hay && this.c.cara;
+  }
+  // la cabeza no salta de un fotograma a otro: respecto al pecho gira como mucho a v radianes por segundo
+  frenaCuello(v, dt) {
+    const D = this.D, A = this.cabR || (this.cabR = new Float32Array(4)); invQ(Q0, 0, D, 12); mulQ(Q1, 0, Q0, 0, D, H_CAB * 4);
+    if (T - (this.cabT || -9) < .2 && dt) { const c = Math.min(1, Math.abs(A[0] * Q1[0] + A[1] * Q1[1] + A[2] * Q1[2] + A[3] * Q1[3])), an = 2 * Math.acos(c), k = an > v * dt ? v * dt / an : 1; if (k < 1) { mezQ(Q1, 0, A, 0, Q1, 0, k); mulQ(D, H_CAB * 4, D, 12, Q1, 0); mezQ(D, 16, D, 12, D, H_CAB * 4, .5); } }
+    for (let i = 0; i < 4; i++) A[i] = Q1[i]; this.cabT = T;
   }
   frenaMano(h, X, w) {
     const R = this.rastro || (this.rastro = {}), q = R[h] || (R[h] = { p: new THREE.Vector3(), T: -9 }), i = (h + 2) * 3; VS.set(this.PO[i], this.PO[i + 1], this.PO[i + 2]).lerp(X, w); const dt = T - q.T, d = VS.distanceTo(q.p); if (dt > 0 && dt < .2 && d > dt * 7) VS.sub(q.p).multiplyScalar(dt * 7 / d).add(q.p); if (dt) { q.p.copy(VS); q.T = T; } X.copy(q.p);
