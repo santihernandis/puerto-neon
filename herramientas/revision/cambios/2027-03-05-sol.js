@@ -15,5 +15,5 @@ module.exports = {
     e('La terraza', 'Olivos con hojas y barandilla completa.', casa(13, 1.5, -11, 7, 2.3, -8.4, -3, 1, -15, 66)),
     e('El salón', 'Debe verse igual que antes, salvo las plantas.', casa(13, 1.5, 0, 6, 2.2, 2.2, -1, 1.2, -6, 66)),
   ],
-  datos: [], manual: [['La fluidez en tu móvil', 'He medido en un ordenador sin tarjeta gráfica'], ['La calle de enfrente desde el ático', 'No conseguí repetir tu fallo; he ampliado la distancia en calidades bajas'], ['Aterrizar en la terraza', 'Si el ático es tuyo, entras']],
+  datos: [], manual: [['Dos pruebas de 56', 'En la batería completa se quedaron sin tiempo (reacciones al atracar y persecución en tanque); repetidas solas pasan'], ['La fluidez en tu móvil', 'He medido en un ordenador sin tarjeta gráfica'], ['La calle de enfrente desde el ático', 'No conseguí repetir tu fallo; he ampliado la distancia en calidades bajas'], ['Aterrizar en la terraza', 'Si el ático es tuyo, entras']],
 };
