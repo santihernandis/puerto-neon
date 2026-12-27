@@ -26,7 +26,7 @@ function poseRider(m, c) {
 }
 function addRider(c) {
   const m = c.rider = makePerson(pick(PED_COLORS), pick(['#333', '#1d3557', '#4a4038'])), h = new THREE.Mesh(helmetGeo, paint(pick(PAINT)));
-  h.position.set(0, 1.92, 0); m.userData.torso.add(h); const v = new THREE.Mesh(visorGeo, M(glassMat)); v.position.set(0, 1.92, .03); m.userData.torso.add(v); scene.add(m);
+  h.position.set(0, .235, .02); m.userData.neck.add(h); const v = new THREE.Mesh(visorGeo, M(glassMat)); v.position.set(0, .235, .05); m.userData.neck.add(v); scene.add(m);
 }
 const helmetGeo = new THREE.SphereGeometry(.185, 16, 12), visorGeo = new THREE.SphereGeometry(.17, 14, 8, 0, 6.29, 1.15, .75);
 // el motorista sale despedido
