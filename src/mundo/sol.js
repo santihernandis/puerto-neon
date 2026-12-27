@@ -1,11 +1,11 @@
 /* Sol y Gran Vía: casa del reloj, el farolero a caballo, el gato del madroño y tres edificios con cúpula, proa y antena. Diseños propios: no reproducen edificios ni esculturas reales. */
 import { escucha } from '../nucleo/eventos.js';
 import { Batch, M, gfx, groundTex, lampMats, lin, lowSeg, std } from '../motor/gfx.js';
-import { city } from './world.js';
+import { addSolid, city } from './world.js';
 import { en } from './jardin.js';
 import { CELDAS, laminaVanos } from './cibeles.js';
 const RELOJ = { x: -20, z: 21, y: 18.2, agujas: [] };
-const JINETE = { x: -18, z: -14 }, GATO_M = { x: 20, z: -16 }, RADIO_T = { x: 4, z: -129 }, PROA = { x: -74, z: -80 }, ROTONDA = { x: 83, z: -65.5 };
+const JINETE = { x: -6, z: -8 }, GATO_M = { x: 28, z: -1 }, RADIO_T = { x: 4, z: -129 }, PROA = { x: -74, z: -80 }, ROTONDA = { x: 83, z: -65.5 };
 const PS = '#d6cab2', PS2 = '#bfb196', PS3 = '#a2947a', TEJA_S = '#9a5b42', PIZ = '#55616e', BRO = '#5f5a42', BRO2 = '#746c4c', DOR = '#cfa040';
 
 /* paños con ventanas; una de cada tres se queda a oscuras de noche */
@@ -118,11 +118,14 @@ function matsObra() {
 }
 /* copia de un material de dos caras que solo pinta la de fuera; la luz nocturna sigue a la del original */
 const unaCara = m => { if (!m.userData.una) { const u = m.clone(); u.userData = {}; u.side = u.shadowSide = THREE.FrontSide; Object.defineProperty(u, 'emissiveIntensity', { get: () => m.emissiveIntensity, set() {} }); m.userData.una = u; } return m.userData.una; };
-const ponObra = B => {
+const ponObra = (B, entero) => {      // entero: una sola malla por material, para conjuntos pequeños
+  const malla = (b, mat, som) => entero ? b.mesh(mat, som) : b.chunks(mat, som, 0);
   const m = matsObra(), r = {}; for (const k in m) { if (!B[k].p.length) continue; const som = !['es', 'or', 'me'].includes(k), doble = m[k].isMeshLambertMaterial && m[k].side === THREE.DoubleSide && !m[k].userData.hi, [maciza, abierta] = doble ? B[k].separa() : [new Batch(), B[k]];
-    if (maciza.p.length) city.add(maciza.chunks(unaCara(m[k]), som, 0)); if (abierta.p.length) city.add(r[k] = abierta.chunks(m[k], som, 0)); } return r;
+    if (maciza.p.length) city.add(malla(maciza, unaCara(m[k]), som)); if (abierta.p.length) city.add(r[k] = malla(abierta, m[k], som)); } return r;
 };
-function construyeSol() { const S1 = lotes(), G = lotes(); casaReloj(S1); farolero(S1); gatoMadrono(S1); torreRadio(G); proa(G); rotonda(G); ponObra(S1); ponObra(G); }
+function construyeSol() { const S1 = lotes(), G = lotes(); casaReloj(S1); farolero(S1); gatoMadrono(S1);
+  addSolid(JINETE.x - 2.3, JINETE.x + 2.3, JINETE.z - 1.2, JINETE.z + 1.2, 5.4); addSolid(GATO_M.x - 1.8, GATO_M.x + 1.8, GATO_M.z - 1.2, GATO_M.z + 1.2, 4);
+  torreRadio(G); proa(G); rotonda(G); ponObra(S1); ponObra(G); }
 escucha('luces', (cam, t, dentro, h) => { for (const a of RELOJ.agujas) { const e = a.g.matrix.elements, cerca = Math.hypot(cam.position.x - e[12], cam.position.z - e[14]) < 110; a.g.visible = cerca; if (cerca) a.h.rotation.z = -(a.larga ? h % 1 : h / 12) * 6.28318; } });
 
 export { construyeSol, esferaReloj, lotes, obra, pina, ponObra };
