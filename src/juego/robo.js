@@ -22,7 +22,7 @@ function escena(c, lado, yo, otro) {
   const SITIOS = {
     asa: () => { const h = hoja(), a = h ? h.ang : 0, L = d.z0 - d.zb - .2; return marca(punto(d.w + .03 + Math.sin(a) * L, d.cint - .17, d.z0 - Math.cos(a) * L)); },
     canto: () => { const h = hoja(), a = h ? h.ang : 0, L = d.z0 - d.zb; return marca(punto(d.w - .05 + Math.sin(a) * L, (d.cint || 1) - .1, d.z0 - Math.cos(a) * L)); },
-    tirador: () => { const h = hoja(), a = h ? h.ang : 0, L = (d.z0 - d.zb) * .62; return marca(punto(d.w - (d.forro || .12) + Math.sin(a) * L, d.cint - .16, d.z0 - Math.cos(a) * L)); },
+    tirador: () => { const h = hoja(), a = h ? h.ang : 0, L = (d.z0 - d.zb) * .62; const fo = d.forro || .12; return marca(punto(d.w - Math.cos(a) * fo + Math.sin(a) * L, d.cint - .16, d.z0 - Math.cos(a) * L - Math.sin(a) * fo)); },
     volanteF: () => marca(punto(d.V[0] + .16, d.V[1] + .03, d.V[2] - .02)), volanteA: () => marca(punto(d.V[0] - .16, d.V[1] + .03, d.V[2] - .02)),
     pilar: () => marca(punto(d.w - .1, d.pilar, d.zb + .02)), marco: () => marca(punto(d.w - .2, d.techo || 1, d.zb + .42)),
     pedalF: () => punto(d.S[0] + .1, d.suelo, d.pie || d.z0 - .24), pedalA: () => punto(d.S[0] - .1, d.suelo, d.pie ? d.pie + .04 : d.z0 - .2),
@@ -59,7 +59,7 @@ function guionYo(E, i) {
     cad: [[0, ...i.cad], [.24, w + .5, .9, zb - .06], [.34, w + .56, .89, zb - .1], [.55, w + .46, .87, zb + .02], [.74, w + .36, .8 + hy, zb + .12 + q], [.86, w + .3, .76 + hy, zb + .18 + q], [1.0, w + .38, .82 + hy, zb + .1 + q], [1.14, w + .26, .76 + hy, zb + .28 + q], [1.36, w + .28, .75 + hy, zb + .25 + q], [1.62, w + .34, .74 + hy, zb + .18 + q], [1.8, w + .5, .72, zb + .1 + q], [2.05, w + .74, .74, zb + .04 + q], [2.35, w + 1.08, .8, zb + .1], [2.62, w + 1.2, .84, zb - .12], [2.8, w + 1.18, .85, zb - .34], [3, w + .94, .9, zb - .06], [3.24, w + .46, .87, zb + .1], [3.46, w + .08, Math.max(S[1] + .14, .66), S[2] + .04], [3.66, S[0] + .1, S[1] + .03, S[2] + .05], [3.86, ...S]],
     rum: [[0, i.rum], [.24, -1.5], [.86, -1.55], [1, -1.62], [1.14, -1.2], [1.4, -1.25], [1.7, -1.5], [2.1, -1.6], [2.35, -1.8], [2.62, -2.4], [2.8, -2.8], [3, -1.9], [3.24, -.62], [3.46, -.12], [3.7, 0]],
     inc: [[0, 0], [.24, .14], [.55, .1], [.72, .62], [.86, .92], [1, .74], [1.14, .98], [1.36, .92], [1.62, .7], [1.8, .38], [2.05, 0], [2.35, .02], [2.62, .34], [2.8, .62], [3, .14], [3.24, .16], [3.46, .36], [3.66, .2], [3.86, -.22]],
-    gir: [[0, 0], [.55, .3], [.86, 0], [1, -.22], [1.14, .36], [1.6, 0], [2.4, 0], [2.8, -.28], [3, 0]], lad: [[0, 0], [1.8, 0], [2.05, .1], [2.4, 0], [3.2, 0], [3.46, -.2], [3.66, -.06], [3.86, 0]],
+    gir: [[0, 0], [.55, .3], [.86, 0], [1, -.22], [1.14, .36], [1.6, 0], [2.4, -.3], [2.8, .04], [3, 0]], lad: [[0, 0], [1.8, 0], [2.05, .1], [2.4, 0], [3.2, 0], [3.46, -.2], [3.66, -.06], [3.86, 0]],
     clip: [[0, 'try_door_outwards', .9, 3.4], [.62, 'idle_angry_01', 1, 1], [2.86, 'walk_neutral', .2, 1.3], [3.1, 'sit_down_chair_left', 1.7, 1.75], [3.95, 'sit_chair_idle_neutral_01', 2, 1]],
     tron: [[0, .3], [.5, .5], [.8, 1], [2.9, 1], [3.2, .8], [3.9, .75]],
     mira: [[0, .4], [.4, .9], [1.7, .7], [2.1, .4], [2.8, .4], [3, .2], [3.15, 0]], cue: [[0, 0, 0], [3.2, 0, 0], [3.46, .16, 0], [3.8, 0, 0]],
@@ -85,26 +85,33 @@ function guionOtro(E, i) {
 /* ---------- coche vacío ---------- */
 /* en segundos de verdad. Primero llega el cuerpo; solo entonces va la mano al tirador. Abre, se gira, mete la pierna de dentro, se sienta, recoge la otra y cierra */
 const VACIO = { puerta: .78, abierta: 1.1, dentro: 2.6, cierra: 3.0, fin: 3.6 };
-const HOJA_YO = [[.72, 0], [.8, .08], [1.08, 1], [1.5, .8], [1.9, .74], [3.0, .74], [3.34, 0]];      // la puerta: un tirón, sigue sola, rebota un poco en su tope y espera; al final se cierra de otro tirón
+const HOJA_YO = [[.72, 0], [.8, .1], [1.04, 1.28], [1.24, 1.2], [1.46, 1.23], [2, 1.22], [2.56, .76], [3.0, .74], [3.34, 0]];      // la puerta: portazo hasta su tope y un rebote corto; se la trae con la mano al sentarse y la cierra de un tirón
 function guionVacio(E, i) {
   const { w, zb, S } = E.d; return {
-    cad: [[0, ...i.cad], [.42, w + .36, .87, zb - .01], [.58, w + .31, .74, zb + .04], [.8, w + .32, .74, zb + .03], [.92, w + .48, .85, zb - .16], [1.12, w + .5, .88, zb - .1], [1.36, w + .34, .89, zb + .28], [1.6, w + .22, .86, zb + .34], [1.84, w + .02, .7, zb + .28], [2.06, S[0] + .2, S[1] + .08, S[2] + .06], [2.3, S[0] + .03, S[1] + .01, S[2] + .02], [2.6, ...S], [3.6, ...S]],
+    cad: [[0, ...i.cad], [.42, w + .42, .87, zb - .14], [.58, w + .4, .78, zb - .12], [.8, w + .42, .78, zb - .13], [.92, w + .54, .85, zb - .26], [1.12, w + .56, .88, zb - .2], [1.36, w + .36, .89, zb + .2], [1.6, w + .22, .86, zb + .34], [1.84, w + .02, .7, zb + .28], [2.06, S[0] + .2, S[1] + .08, S[2] + .06], [2.3, S[0] + .03, S[1] + .01, S[2] + .02], [2.6, ...S], [3.6, ...S]],
     rum: [[0, i.rum], [.46, -1.3], [1.1, -1.1], [1.36, -.6], [1.6, -.28], [1.84, -.12], [2.1, 0], [2.6, 0]],
     inc: [[0, 0], [.4, .2], [.56, .4], [.78, .36], [.92, -.02], [1.1, .06], [1.4, .1], [1.66, .26], [1.86, .4], [2.06, .3], [2.3, .02], [2.6, -.56], [2.8, -.5], [2.98, -.36], [3.3, -.56], [3.6, -.58]],
     lad: [[0, 0], [1.6, 0], [1.84, -.24], [2.06, -.52], [2.28, -.5], [2.6, -.06], [2.8, -.16], [2.98, -.3], [3.3, 0], [3.6, 0]], gir: [[0, 0], [.7, .16], [.92, -.24], [1.16, -.1], [1.4, 0], [2.7, 0], [2.98, .4], [3.34, .05], [3.6, 0]],
     clip: [[0, 'walk_neutral', .2, 1], [.44, 'idle_neutral_02', 1, 1], [1.3, 'sit_down_chair_left', 1.35, 1.35], [2.6, 'sit_chair_idle_neutral_01', 2, 1]], tron: [[0, .3], [.5, .5], [1.3, .5], [1.7, .85], [2.6, .9]],
     mira: [[0, 0]], cue: [[0, 0, 0], [.4, .3, 0], [.9, .25, 0], [1.3, .1, 0], [1.75, .25, 0], [2.1, .3, 0], [2.6, .42, 0], [3.6, .44, 0]],
-    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [.94, 1.22, 'libreF'], [2.6, 2.94, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
-    pF: [[0, 0, i.pF], [.04, .26, [w + .36, zb + .1], .08], [1.1, 1.32, [w + .26, zb + .38], .07], [2.2, 2.62, 'pedalF', .2]], pA: [[0, 0, i.pA], [.24, .46, [w + .46, zb - .2], .08], [1.24, 1.46, [w + .3, zb + .16], .06], [1.5, 1.9, 'pedalA', .2]],
+    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [.88, 1, [w + 1, .98, zb - .06]], [1.08, 1.34, 'libreF'], [1.62, 1.92, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
+    pF: [[0, 0, i.pF], [.04, .26, [w + .38, zb - .08], .08], [1.1, 1.32, [w + .26, zb + .34], .07], [2.2, 2.62, 'pedalF', .2]], pA: [[0, 0, i.pA], [.24, .46, [w + .5, zb - .38], .08], [1.24, 1.46, [w + .3, zb + .16], .06], [1.5, 1.9, 'pedalA', .2]],
   };
 }
 /* robar = abrir como arriba, el forcejeo y entrar como arriba. Tramos: el guion del forcejeo cuenta en su propio tiempo y aquí se pasa a segundos */
-const DESDE_F = .55, HASTA_F = 2.8, aSeg = t => t < DESDE_F ? t * 1.36 / DESDE_F : 1.36 + (t - DESDE_F) / .78, SALTO_F = aSeg(HASTA_F) - .85;
+const DESDE_F = .55, HASTA_F = 2.8, PESA = 1.76, aSeg = t => t < DESDE_F ? t * 1.36 / DESDE_F : 1.36 + (Math.min(t, PESA) - DESDE_F) / .78 + Math.max(0, t - PESA) / .6, SALTO_F = aSeg(HASTA_F);      // sacar un cuerpo cuesta más que agarrarlo
 const DOBLES = ['F', 'A', 'pF', 'pA'], enTiempo = (G, f) => Object.fromEntries(Object.entries(G).map(([k, L]) => [k, L.map(q => DOBLES.includes(k) ? [f(q[0]), f(q[1]), ...q.slice(2)] : k === 'clip' ? [f(q[0]), q[1], q[2], q[3] * .78] : [f(q[0]), ...q.slice(1)])]));
 function unidoRobo(E, i) {
   const V = guionVacio(E, i), L = enTiempo(guionYo(E, i), aSeg), a = aSeg(DESDE_F), b = aSeg(HASTA_F), G = {};
   for (const k of new Set([...Object.keys(V), ...Object.keys(L)])) G[k] = [...(V[k] || []).filter(q => q[0] < a - .2), ...(L[k] || []).filter(q => q[0] >= a - .13 && q[0] <= b + .01), ...(V[k] || []).filter(q => q[0] > 1.3).map(q => DOBLES.includes(k) ? [q[0] + SALTO_F, q[1] + SALTO_F, ...q.slice(2)] : [q[0] + SALTO_F, ...q.slice(1)])];
-  const { w, zb } = E.d; G.pF.push([b + .02, b + .24, [w + .78, zb - .02], .08], [b + .42, b + .62, [w + .28, zb + .36], .08]); G.pA.push([b + .22, b + .44, [w + .5, zb + .1], .08]); for (const k of ['pF', 'pA']) G[k].sort((p, q) => p[0] - q[0]); for (const q of G.cad) if (q[0] > b - .01 && q[0] < b + .8) q[2] = Math.min(q[2], .85); return G;
+  /* lo ha lanzado: los brazos salen detrás del cuerpo, el tronco se va con ellos, un paso frena la inercia y solo entonces se endereza y vuelve */
+  const { w, zb } = E.d, mas = (k, ...q) => { G[k].push(...q.map(x => DOBLES.includes(k) ? [b + x[0], b + x[1], ...x.slice(2)] : [b + x[0], ...x.slice(1)])); G[k].sort((p, q) => p[0] - q[0]); };
+  for (const k of ['F', 'A']) G[k] = G[k].filter(q => !(q[0] > b - .08 && q[0] < b + .02));
+  mas('F', [-.02, .2, [w + .86, 1.08, zb - 1.24]], [.3, .56, [w + .84, .84, zb - 1.16]], [.6, .98, 'libreF']); mas('A', [-.02, .23, [w + 1.2, 1.02, zb - 1.26]], [.36, .62, [w + 1.24, .8, zb - 1.1]], [.68, 1.04, 'libreA']);
+  mas('cad', [.16, w + 1.14, .8, zb - .54], [.4, w + 1.08, .8, zb - .66], [.66, w + 1.02, .87, zb - .56], [.94, w + .8, .89, zb - .24], [1.16, w + .56, .88, zb + .02]);
+  mas('inc', [.18, .74], [.4, .56], [.7, .16], [1, .06]); mas('rum', [.2, -2.9], [.5, -2.8], [.8, -2.1], [1.1, -1.2]); mas('gir', [.2, .12], [.45, .16], [.8, 0]);
+  mas('pF', [.04, .28, [w + .98, zb - .94], .06], [.68, .9, [w + .72, zb - .2], .08], [1.08, 1.32, [w + .28, zb + .34], .08]); mas('pA', [.46, .7, [w + 1.06, zb - .5], .07], [.88, 1.1, [w + .4, zb + .04], .08]);
+  mas('clip', [.62, 'walk_neutral', .2, 1.1], [1.3, 'sit_down_chair_left', 1.35, 1.35]); return G;
 }
 const MARCAS_R = { ...Object.fromEntries(['grito', 'golpe', 'arrastre', 'tope', 'suelta'].map(k => [k, aSeg(MARCAS[k])])), puerta: VACIO.puerta, abierta: VACIO.abierta, dentro: VACIO.dentro + SALTO_F, cierra: VACIO.cierra + SALTO_F, fin: VACIO.fin + SALTO_F };
 /* ---------- bajar ---------- */
@@ -164,7 +171,7 @@ function empiezaActo(tipo, c, lado, otro, o) {
 }
 // una vez al pasar por la marca
 const alPasar = (m, f) => { const a = ACTO; if (a.M[m] !== undefined && a.t >= a.M[m] && !a.hechos[m]) { a.hechos[m] = 1; f(); } };
-function puertaA(ang) { if (ang < .004 && !ACTO.c.puertas) return; const h = abre(ACTO.c, ACTO.lado); if (!h || h.rota) return; if (h.quiere < h.pide - .02) ACTO.tope = Math.min(ACTO.tope, h.quiere); ang = Math.min(ang, ACTO.tope); h.ang = ang; h.vel = 0; h.quiere = h.pide = ang; }      // la mueve la mano; si da con algo, no pasa de ahí
+function puertaA(ang) { if (ang < .004 && !ACTO.c.puertas) return; const v = ACTO.c.puertas && ACTO.c.puertas.hojas[ACTO.lado]; if (v && v.quiere < v.pide - .02) ACTO.tope = Math.min(ACTO.tope, v.quiere); const h = abre(ACTO.c, ACTO.lado, 1.3); if (!h || h.rota) return; ang = Math.min(ang, ACTO.tope); h.ang = ang; h.vel = 0; h.quiere = h.pide = ang; }      // la mueve la mano; si da con algo, no pasa de ahí
 // devuelve true mientras dure
 function aRastras(a, dt) {
   const e = a.tira || (a.tira = new THREE.Vector3()), C = P.mesh.userData.cuerpo, con = P.mesh.userData.contacto, viva = C && con && a.t > a.M.arrastre && Math.abs(T - C.t0) < .1; let falta = 0;
