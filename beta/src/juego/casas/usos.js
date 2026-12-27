@@ -58,7 +58,7 @@ const cosaMano = (...cajas) => { const g = new THREE.Group(); for (const [x, y, 
 function movil(C, aplica, vel) { const m = { k: 0, quiere: false, aplica, vel: vel || 2.4, alterna() { m.quiere = !m.quiere; return m.quiere; } }; aplica(0); C.anima.push(m); return m; }
 function mueveMoviles(C, dt) { for (const m of C.anima) { const q = m.quiere ? 1 : 0; if (m.k === q) continue; m.k = clamp(m.k + Math.sign(q - m.k) * dt * m.vel, 0, 1); m.aplica(m.k * m.k * (3 - 2 * m.k)); } }
 /* ---------- asomarse ---------- */
-// ojo en (x, y, z) mirando hacia «a»; el dedo o el ratón mueven la vista. No se puede saltar
+// ojo en (x, y, z) mirando hacia «a»; el dedo o el ratón mueven la vista. El botón de saltar solo hace algo si la casa tiene C.saltaBorde
 function asomar(C, x, y, z, a, o) {
   posar(C, { x, z: z + (o && o.atras || .55), a, pose: 'csApoya', ...o, cada: () => { P.mesh.visible = false; }, cuerpo: q => { q.visible = false; }, fin: () => { C.cam = null; P.mesh.visible = true; cambia.camYaw(a + Math.PI); cambia.camPitch(.25); if (o && o.fin) o.fin(); } }); cambia.camYaw(a); cambia.camPitch(.3);
   C.cam = () => { const g = clamp(((camYaw - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI, -1.35, 1.35); cambia.camYaw(a + g); const p = .28 - camPitch * 1.05; camera.near = .1; camera.position.set(C.ox + x, y, z); camera.lookAt(C.ox + x + Math.sin(a + g) * Math.cos(p), y + Math.sin(p), z + Math.cos(a + g) * Math.cos(p)); camera.updateProjectionMatrix(); };

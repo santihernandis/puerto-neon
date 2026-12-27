@@ -2,6 +2,7 @@
 import { clamp } from '../nucleo/utiles.js';
 import { ESC, MUDA, alMundo, enX, enZ } from '../nucleo/plano.js';
 import { SHOPS } from '../contenido/locales.js';
+import { CASAS, LISTA_CASAS } from '../contenido/casas.js';
 import { CONSERVA } from '../contenido/conservatorio.js';
 import { Batch, clamp01, cuboDe, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
 import { lampSpots, portales } from '../motor/luces.js';
@@ -60,14 +61,16 @@ const TIPOS = {
 const street = (name, tipo, ids, o) => { ids.split(' ').reduce((a, b) => {
   const A = NODES[a], B = NODES[b], len = Math.hypot(B.x - A.x, B.z - A.z), t = TIPOS[tipo], e = Object.assign({ name, tipo, a: A, b: B, len, dx: (B.x - A.x) / len, dz: (B.z - A.z) / len }, t, o);
   e.paso = e.ancho || ANCHO_CARRIL; if (!t.hw) e.hw = e.uni ? e.car * e.paso / 2 + e.ap : e.med + e.car * e.paso + e.ap; EDGES.push(e); A.adj.push(e); B.adj.push(e); return b; }); };
-street('Gran Vía', 'granvia', 'ESP SBG CAL LUI GAL'); street('Calle de Alcalá', 'alcala', 'SOL CAN GAL CIB ALC RNE'); street('Paseo del Prado', 'paseo', 'CIB NEP ATO'); street('Paseo de Recoletos', 'paseo', 'CIB COL'); street('Paseo de la Castellana', 'castellana', 'COL CAST');
-street('Calle Mayor', 'calle', 'SOL MAY VIL ALM'); street('Calle del Arenal', 'peatonal', 'SOL OPE'); street('Calle de Preciados', 'peatonal', 'SOL CAL'); street('Calle de la Montera', 'peatonal', 'SOL LUI');
-street('Carrera de San Jerónimo', 'calle', 'SOL CED NEP'); street('Calle de las Carretas', 'calle', 'SOL JAC'); street('Calle de Atocha', 'calle', 'JAC ANT ATO'); street('Calle de la Magdalena', 'unica', 'JAC TIR'); street('Calle de la Colegiata', 'unica', 'TIR TOL'); street('Calle de Toledo', 'calle', 'TOL LAT PTO');
+street('Gran Vía', 'granvia', 'ESP SBG CAL LUI GAL'); street('Calle de Alcalá', 'peatonal', 'SOL CAN'); street('Calle de Alcalá', 'alcala', 'CAN GAL CIB ALC RNE'); street('Paseo del Prado', 'paseo', 'CIB NEP ATO'); street('Paseo de Recoletos', 'paseo', 'CIB COL'); street('Paseo de la Castellana', 'castellana', 'COL CAST');
+street('Calle Mayor', 'peatonal', 'SOL MAY'); street('Calle Mayor', 'calle', 'MAY VIL ALM'); street('Calle del Arenal', 'peatonal', 'SOL OPE'); street('Calle de Preciados', 'peatonal', 'SOL CAL'); street('Calle de la Montera', 'peatonal', 'SOL LUI');
+street('Carrera de San Jerónimo', 'peatonal', 'SOL CED'); street('Carrera de San Jerónimo', 'calle', 'CED NEP'); street('Calle de las Carretas', 'peatonal', 'SOL JAC'); street('Calle de Atocha', 'calle', 'JAC ANT ATO'); street('Calle de la Magdalena', 'unica', 'JAC TIR'); street('Calle de la Colegiata', 'unica', 'TIR TOL'); street('Calle de Toledo', 'calle', 'TOL LAT PTO');
 street('Calle de los Estudios', 'peatonal', 'TOL CAS'); street('Ribera de Curtidores', 'peatonal', 'CAS RTO'); street('Calle de Mesón de Paredes', 'unica', 'TIR EMB'); street('Calle de Lavapiés', 'unica', 'LAV TIR'); street('Calle de Argumosa', 'unica2', 'ARG LAV'); street('Calle del Ave María', 'unica', 'ANT LAV'); street('Calle de las Huertas', 'peatonal', 'ANT NEP');
 street('Ronda de Toledo', 'avenida', 'PTO RTO EMB'); street('Ronda de Atocha', 'avenida', 'EMB ARG ATO'); street('Paseo de la Reina Cristina', 'bateria', 'ATO RSE'); street('Calle de Alfonso XII', 'avenida', 'ALC JER ATO'); street('Avenida de Menéndez Pelayo', 'avenida', 'RNE RTE RSE');
 street('Calle de Bailén', 'avenida', 'ESP ORI ALM SFR'); street('Gran Vía de San Francisco', 'bateria', 'SFR PTO'); street('Carrera de San Francisco', 'unica', 'SFR LAT'); street('Plaza de Oriente', 'peatonal', 'ORI OPE'); street('Calle de Vergara', 'calle', 'OPE VIL');
 street('Calle de la Princesa', 'bateria', 'ESP PRI'); street('Los Bulevares', 'avenida', 'PRI BIL QUE LON CAST NOR'); street('Calle de San Bernardo', 'calle', 'SBG SBE BIL'); street('Calle del Pez', 'unica', 'SBE TRI'); street('Calle de Fuencarral', 'calle', 'LUI TRI QUE'); street('Calle de Fernando VI', 'unica', 'TRI ALO'); street('Calle de Hortaleza', 'unica2', 'LON ALO CHU LUI'); street('Calle del Barquillo', 'unica', 'GAL CHU'); street('Calle de Génova', 'avenida', 'ALO COL');
 street('Calle de Goya', 'bateria', 'COL VEL GOY'); street('Calle de Serrano', 'unica2', 'VEL ALC'); street('Calle de Narváez', 'calle', 'NOR GOY RNE');
+// la Puerta del Sol es peatonal: estas dos cierran el circuito de coches por detrás de ella
+street('Calle de Sevilla', 'calle', 'CAN CED'); street('Calle de las Hileras', 'unica', 'MAY OPE');
 street('Puente de Segovia', 'puente', 'SFR WBR'); street('Puente de la Base', 'puente', 'RTE EBR');
 for (const n of Object.values(NODES)) n.cl = n.rb || Math.max(8, ...n.adj.filter(e => !e.ped).map(e => e.hw + 3));
 // carriles que lleva una calle en un sentido, y a qué distancia del eje va cada uno (positivo, a la derecha de quien va de a hacia b)
@@ -216,8 +219,10 @@ function buildCity() {
 
   /* edificios de vivienda */
   const fq = rng(808); let lastTone = '';
+  const conAtico = o => LISTA_CASAS.some(c => CASAS[c].azotea && Math.hypot(CASAS[c].azotea[0] - o.cx, CASAS[c].azotea[1] - o.cz) < 3);
   const building = (o, h, opt) => {
-    opt = opt || {}; const F = frame(o.cx, o.cz, Math.atan2(o.s, o.c)), W = o.hw, D = o.hd, mix = MEZCLA[zonaDe(o.cx, o.cz, opt.calle || '', h)], style = opt.style === undefined ? mix[(fq() * mix.length) | 0] : opt.style;
+    opt = opt || {}; if (conAtico(o)) opt.flat = opt.limpia = true;      // el ático va encima: azotea lisa y sin caseta
+    const F = frame(o.cx, o.cz, Math.atan2(o.s, o.c)), W = o.hw, D = o.hd, mix = MEZCLA[zonaDe(o.cx, o.cz, opt.calle || '', h)], style = opt.style === undefined ? mix[(fq() * mix.length) | 0] : opt.style;
     let col = opt.tint; if (!col) for (let k = 0; k < 4 && (!col || col === lastTone); k++) col = TONES[style][(fq() * TONES[style].length) | 0]; lastTone = col;      // nunca dos vecinos del mismo color
     const b = facades[style], y0 = opt.noShop ? 0 : 4.3, c0 = (fq() * 4) | 0, u0 = c0 / 4, off = (fq() * 5) | 0, nf = Math.max(1, Math.round((h - y0) / 3.6)), fh = (h - y0) / nf, s0 = (fq() * LOCALES.length) | 0;
     const rowOf = j => j === 0 ? 0 : j === nf - 1 && nf > 2 ? 6 : 1 + (j - 1 + off) % 5, cells = len => Math.max(1, Math.round(len / 3.6));
@@ -236,8 +241,8 @@ function buildCity() {
       const cu = Math.hypot(D, rh) / 2.2, cv = Math.hypot(W - R, rh) / 2.2, uF = [[-W / 2.2, 0], [W / 2.2, 0], [R / 2.2, cu], [-R / 2.2, cu]], uL = [[-D / 2.2, 0], [D / 2.2, 0], [0, cv], [0, cv]], K = TEJAS[T];
       B.teja.quad(P(-W, Y, D), P(W, Y, D), P(R, Y + rh, 0), P(-R, Y + rh, 0), uF, K); B.teja.quad(P(W, Y, -D), P(-W, Y, -D), P(-R, Y + rh, 0), P(R, Y + rh, 0), uF, K, [.92, .92, .96, .96]); B.teja.quad(P(W, Y, D), P(W, Y, -D), P(R, Y + rh, 0), P(R, Y + rh, 0), uL, K, [.95, .95, 1, 1]); B.teja.quad(P(-W, Y, -D), P(-W, Y, D), P(-R, Y + rh, 0), P(-R, Y + rh, 0), uL, K, [.95, .95, 1, 1]);
       if (q() < .6) F.box(W * .4, h + rh * .7, -D * .4, .9, 1.8, .9, '#c9a184');
-    } else { const lo = own && style === 5 ? .4 : 0, s2 = ['#a5583f', '#8f8a80', '#9c6048', '#7f7c76'][c0]; F.box(0, h + lo + .205, 0, W * 2 - .3, .03, D * 2 - .3, s2); if (near3) { const n = Math.floor(W * 2 / 3); for (let k = 1; k < n; k++) F.box(-W + W * 2 * k / n, h + lo + .222, 0, .05, .02, D * 2 - .3, '#6b5a50'); for (let k = 1; k < 5; k++) F.box(0, h + lo + .222, -D + D * 2 * k / 5, W * 2 - .3, .02, .05, '#6b5a50'); } const pz = -D * .2 + 1.53; F.box(W * .3, h + 1.25, pz, 1.1, 2.1, .06, '#4b5a52'); F.box(W * .3 + .38, h + 1.2, pz + .05, .06, .16, .06, '#c9ccce'); F.box(W * .3, h + 2.4, pz + .3, 1.6, .08, .7, '#8d8a82');
-      F.box(0, h + lo + .6, D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(0, h + lo + .6, -D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(W, h + lo + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(-W, h + lo + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(W * .3, h + 1.5, -D * .2, 3.2, 2.8, 3, '#b9b3a8');
+    } else { const lo = own && style === 5 ? .4 : 0, s2 = ['#a5583f', '#8f8a80', '#9c6048', '#7f7c76'][c0]; F.box(0, h + lo + .205, 0, W * 2 - .3, .03, D * 2 - .3, s2); if (near3) { const n = Math.floor(W * 2 / 3); for (let k = 1; k < n; k++) F.box(-W + W * 2 * k / n, h + lo + .222, 0, .05, .02, D * 2 - .3, '#6b5a50'); for (let k = 1; k < 5; k++) F.box(0, h + lo + .222, -D + D * 2 * k / 5, W * 2 - .3, .02, .05, '#6b5a50'); } const pz = -D * .2 + 1.53; if (!opt.limpia) { F.box(W * .3, h + 1.25, pz, 1.1, 2.1, .06, '#4b5a52'); F.box(W * .3 + .38, h + 1.2, pz + .05, .06, .16, .06, '#c9ccce'); F.box(W * .3, h + 2.4, pz + .3, 1.6, .08, .7, '#8d8a82'); }
+      F.box(0, h + lo + .6, D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(0, h + lo + .6, -D, W * 2 + .4, .9, .3, '#d6d0c4'); F.box(W, h + lo + .6, 0, .3, .9, D * 2, '#d6d0c4'); F.box(-W, h + lo + .6, 0, .3, .9, D * 2, '#d6d0c4'); if (!opt.limpia) F.box(W * .3, h + 1.5, -D * .2, 3.2, 2.8, 3, '#b9b3a8');
       if (own && !gfx.low) { if (style === 7) { F.cyl(-W * .4, h + 1.3, -D * .3, .8, .8, 1.7, '#9aa0a4', 10); F.box(W * .1, h + 2.6, D * .2, .05, 4, .05, '#6d7276'); for (let k = 0; k < 3; k++) F.box(W * .1, h + 3.4 + k * .45, D * .2, 1.4 - k * .3, .04, .04, '#6d7276'); } else if (style === 2 || style === 3) for (let k = 0; k < 3; k++) F.box(-W * .5 + k * 2.4, h + 1, -D * .35, 1.7, 1.4, 1.7, '#a7abad'); } }
     if (own && style === 5) {                       // templete con cúpula en la esquina
       F.box(0, h + .35, 0, W * 2 + 1.3, .5, D * 2 + 1.3, '#eadfc9'); if (near3) for (let k = 0; k < W; k++) F.ball(-W + 1 + k * 2, h + 1.4, D + .1, .28, .42, .28, '#eadfc9', 6);
@@ -252,7 +257,7 @@ function buildCity() {
     const S2 = (u0_, v0_, u1, v1, du, dv) => { const P = (u, v) => { const p = F.pt(u, v); return [p[0], .055, p[1]]; }; shade.quad(P(u1, v1), P(u0_, v0_), P(u0_ + du - dv * .0, v0_ + dv), P(u1 + du, v1 + dv), [[.5, .5], [.5, .5], [1, .5], [1, .5]], '#ffffff'); };
     S2(-W, D, W, D, 0, 2.2); S2(W, D, W, -D, 2.2, 0); S2(-W, -D, -W, D, -2.2, 0);
     F.solid(0, 0, W * 2, D * 2, h); const hecho = solids[solids.length - 1]; hecho.opaco = h;
-    hecho.techo = own && style === 6 ? { t: 'mansarda' } : h < 30 && style !== 2 && style !== 7 && !opt.flat && !(own && (style === 5 || style === 3)) ? { t: 'aguas' } : { t: 'plano', cup, lo: own && style === 5 ? .4 : 0 }; return F;
+    hecho.techo = own && style === 6 ? { t: 'mansarda' } : h < 30 && style !== 2 && style !== 7 && !opt.flat && !(own && (style === 5 || style === 3)) ? { t: 'aguas' } : { t: 'plano', cup, limpia: opt.limpia, lo: own && style === 5 ? .4 : 0 }; return F;
   };
   const door = (F, v, sp, noCanopy) => {   // portal de un local
     F.box(0, 1.75, v + .1, 4.2, 3.5, .3, '#3a3734'); if (!noCanopy) { F.box(0, 4.05, v + 1, 9, .3, 2.2, '#2f2d2c'); F.box(0, 4.05, v + 2.12, 9, .32, .06, sp.color); }
@@ -304,7 +309,8 @@ function buildCity() {
   for (const m of METRO) { const F = frame(m.x, m.z, -(m.a || 0)); F.box(0, .03, 0, 2.6, .06, 3.6, '#0b0c0e'); for (const s of [-1, 1]) { F.box(s * 1.35, .22, 0, .2, .44, 3.8, '#b9b4a8'); F.box(s * 1.35, 1.08, 0, .07, .07, 3.8, '#c9ccce'); F.box(s * 1.35, .78, 0, .04, .04, 3.8, '#8d9196'); for (let k = -3; k < 4; k++) F.box(s * 1.35, .76, k * .6, .05, .66, .05, '#7d8287'); } F.box(0, .5, -1.8, 2.9, 1, .2, '#b9b4a8'); F.box(0, 1.03, -1.8, 3, .08, .3, '#8a867c');
     // peldaños que se oscurecen hacia abajo, con la banda amarilla en el primero
     ['#b5b1a6', '#9b978d', '#827f77', '#6a6761', '#53514d', '#3d3c39', '#292826', '#191918'].forEach((c, k) => { const z = 1.7 - k * .43; F.box(0, .075, z, 2.46 - k * .07, .03, .3, c); F.box(0, .08, z + .17, 2.46 - k * .07, .03, .05, k ? '#0b0c0e' : '#e0b83a'); });
-    F.cyl(1.35, 1.9, 1.95, .06, .08, 3.8, '#2c2f33', 8); F.cyl(-1.35, 1.9, -1.85, .06, .06, 3.8, '#2c2f33', 8); F.cyl(1.35, 1.9, -1.85, .06, .06, 3.8, '#2c2f33', 8); const p = F.pt(0, -1.7), p2 = F.pt(0, -2), a = m.a || 0; addSign('METRO · ' + m.name, '#ff4fa3', p[0], 3.5, p[1], 3.6, a); addSign('METRO · ' + m.name, '#ff4fa3', p2[0], 3.5, p2[1], 3.6, a + Math.PI); }
+    const sol = m.name === 'Sol'; if (!sol) { F.cyl(1.35, 1.9, 1.95, .06, .08, 3.8, '#2c2f33', 8); F.cyl(-1.35, 1.9, -1.85, .06, .06, 3.8, '#2c2f33', 8); F.cyl(1.35, 1.9, -1.85, .06, .06, 3.8, '#2c2f33', 8); } const p = F.pt(0, sol ? 3.02 : -1.7), p2 = F.pt(0, sol ? 2.9 : -2),      // en Sol cuelga del marco de la cubierta
+      a = m.a || 0; addSign('METRO · ' + m.name, '#ff4fa3', p[0], sol ? 3.03 : 3.5, p[1], sol ? 2.6 : 3.6, a); if (!sol) addSign('METRO · ' + m.name, '#ff4fa3', p2[0], 3.5, p2[1], 3.6, a + Math.PI); }
   // sierra al fondo
   for (let i = 0; i < 26; i++) { const g = new THREE.IcosahedronGeometry(1, 1), h = 26 + q() * 44; g.scale(80 + q() * 50, h, 50); g.translate(-1200 + i * 88, -6, -960 - q() * 60); leaves.add(smooth(g, 60), ['#6b7f86', '#7b8c90', '#5f7078'][i % 3]); }
   buildOutskirts({ asphalt, grass, sand, marks, props, leaves, wood, walk }, { tree, addSign, addSolid });

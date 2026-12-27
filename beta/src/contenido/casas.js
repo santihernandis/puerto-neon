@@ -16,7 +16,7 @@ const CASAS = {
     huecos: [['z', 4.5, -.15, 1, 'entrada'], ['z', .7, -.15, 1.5, 'hueco'], ['z', .7, -3.6, 1.6, 'hueco'], ['x', 1.9, -1.2, .95, 'puerta'], ['z', .7, 4.6, .9, 'puerta'], ['x', 1.3, 2.6, .85, 'puerta'], ['z', -4.5, -1.9, 1.6, 'balcon', 0, 2.7], ['z', -4.5, .7, 1.2, 'ventana', .5, 2.7], ['z', -4.5, 3.7, 1.2, 'ventana', .5, 2.7]],
   },
   casa3: {
-    n: 'Ático de la Puerta del Sol', precio: 6000000, icono: 'S', color: '#ffd166', via: 'SOL CAL', ox: 4800, W: 31, D: 31, alto: 4.2, piso: 21.8, fachada: [-177.5, -71, 0, 1], plano: -15, entrada: [-14, 4.2, Math.PI / 2], libre: [1.5, -.6], solPor: [-5.7, 8.5, 0, 3.35, -7, 3, 1.7], anuncio: 'Ático con ascensor propio y terraza sobre la plaza. Desde aquí se retransmiten las campanadas. Si pregunta el precio, no es para usted.',
+    n: 'Ático de la Puerta del Sol', precio: 6000000, icono: 'S', color: '#ffd166', via: 'SOL CAL', ox: 4800, W: 31, D: 31, alto: 4.2, piso: 21.8, fachada: [-177.5, -71, 0, 1], portal: [-174.05, -77.81, .4299, .9029], azotea: [-176.89, -83.78], plano: -15, entrada: [-14, 4.2, Math.PI / 2], libre: [1.5, -.6], solPor: [-5.7, 8.5, 0, 3.35, -7, 3, 1.7], anuncio: 'Ático con ascensor propio y terraza sobre la plaza. Desde aquí se retransmiten las campanadas. Si pregunta el precio, no es para usted.',
     salas: {
       terraza: [-15, 15, -15, -7, 'Terraza', 'aire'], salon: [-6, 9, -7, 3, 'Salón'], cocina: [-15, -6, -7, 3, 'Cocina'], dormitorio: [9, 15, -7, 3, 'Dormitorio'], galeria: [-15, 15, 3, 5.4, 'Galería'],
       gimnasio: [-15, -7, 5.4, 13, 'Gimnasio'], cine: [-7, 1, 5.4, 13, 'Cine'], despacho: [1, 7, 5.4, 11, 'Despacho'], secreta: [1, 7, 11, 13, 'Cámara'], spa: [7, 15, 5.4, 13, 'Baño y vestidor'],

@@ -10,6 +10,7 @@ import { CONTORNO, amueblaRetiro, ocupado } from './jardin.js';
 import { construyeCibeles } from './cibeles.js';
 import { construyePuerta } from './puerta.js';
 import { construyeSol } from './sol.js';
+import { construyePlaza } from './sol_plaza.js';
 import { construyePalacioReal } from './palacio_real.js';
 import { construyeMayor } from './mayor.js';
 import { construyeMuseoEstacion } from './museo_estacion.js';
@@ -29,8 +30,8 @@ function buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B,
   let F;
   /* Sol */
   sinDibujo(() => { F = fr('correos'); building(box('correos'), 12, { style: 1, tint: '#e9b9a0', place: true }); F.box(0, 14, 5, 5, 5, 4.4, '#e9d6bf').cyl(0, 14.6, 7.25, 1.5, 1.5, .1, '#fbfaf3', 20, 'z').box(0, 15.1, 7.33, .12, 1.1, .05, '#222').box(.4, 14.6, 7.33, .8, .12, .05, '#222').cyl(0, 18.2, 5, 1.6, 1.4, 3.4, '#6d6f76', 10).ball(0, 20.2, 5, 1.1, 1.1, 1.1, '#c79a3a', 12).cyl(0, 22, 5, .06, .03, 2.6, '#333', 5); });
-  disc(marks, 0, -1, .05, .9, .06, 1, '#c79a3a', 16); F = fr('solPlaza'); pave('solPlaza', '#d9cdb9'); sinDibujo(() => { horse(F, -14, 0, 3.4, '#6b5a3a'); F.box(24, .8, -2, 3.4, 1.6, 2.2, GRAN).solid(24, -2, 3.6, 2.4, 4); { const G = '#5d5037'; F.cyl(24.6, 3, -2, .2, .16, 3, '#5a4630', 7).ball(24.6, 5, -2, 1.1, .9, 1.1, '#54683a', 9).ball(23.4, 2.6, -2, .55, .8, .5, G, 9).ball(23.6, 3.7, -2, .38, .4, .36, G, 8).box(24, 3.3, -1.8, .9, .22, .22, G); } }); construyeSol();
-  addSign('VERMUT LA GATA', '#ffd166', 12, 26, -26, 16, 0); { const f = frame(5, -23, 0); f.cyl(0, .5, 0, 2.6, 2.6, 1, STONE, 18).cyl(0, 1.02, 0, 2.2, 2.2, .05, '#4a93a8', 18).cyl(0, 1.4, 0, .3, .2, 1.4, STONE, 8).solid(0, 0, 4.6, 4.6, 1.4); }
+  disc(marks, -20, 11, .05, .9, .06, 1, '#c79a3a', 16); construyeSol(); construyePlaza();      // la placa del kilómetro cero, ante la puerta
+  addSign('VERMUT LA GATA', '#ffd166', 12, 26, -26, 16, 0);
   /* Plaza Mayor */
   F = fr('plazaMayor'); pave('plazaMayor', '#c9bba6'); sinDibujo(() => { horse(F, 0, 0, 3, '#5a5f55');
   for (const [u, v, w, d, front] of [[-20.5, 22.5, 27, 9, 's'], [20.5, 22.5, 27, 9, 's'], [-20.5, -22.5, 27, 9, 'n'], [20.5, -22.5, 27, 9, 'n'], [-29.5, 0, 9, 35.9, 0], [29.5, 0, 9, 35.9, 0]]) {

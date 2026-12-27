@@ -41,13 +41,17 @@ function asSilla(K, x, z, a, col = AS_C.cuero) {
 }
 // taburete alto de latón; asiento a .75
 function asTaburete(K, x, z) { const F = asMarco(K, x, z); F.cil(0, 0, 0, .2, .18, .03, AS_C.laton, 'metal', 16); F.cil(0, .03, 0, .028, .028, .66, AS_C.laton, 'metal'); F.toro(0, .3, 0, .14, .012, AS_C.laton, 'metal'); F.p(0, .68, 0, .38, .09, .38, AS_C.cuero, .04); }
-// maceta grande con olivo: ramas y racimos de hojas menudas
+// lámina con un ramillete de hojas de olivo sobre fondo vacío, para dibujar cada rama con unos pocos planos
+const asLamina = () => canvasTex(256, 256, g => { const r = seeded(31), G = v => { const n = v * 255 | 0; return `rgb(${n},${n},${n})`; }; g.clearRect(0, 0, 256, 256); g.lineCap = 'round';
+  for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28 + r(), n = 9; let x = 128, y = 128, d = a; for (let i = 0; i < n; i++) { const x1 = x + Math.cos(d) * 12, y1 = y + Math.sin(d) * 12; g.strokeStyle = G(.45); g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); x = x1; y = y1; d += (r() - .5) * .5;
+    for (const s of [-1, 1]) { const b = d + s * (.7 + r() * .5), l = 21 + r() * 11; g.save(); g.translate(x, y); g.rotate(b); g.fillStyle = G(.62 + r() * .38); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * .5, -5.5, l, 0); g.quadraticCurveTo(l * .5, 5.5, 0, 0); g.fill(); g.restore(); } } } });
+// maceta grande con olivo: tronco, ramas y en la punta de cada una tres planos con hojas
 function asOlivo(K, x, z, h = 2) {
-  const F = asMarco(K, x, z), r = seeded((x * 91 + z * 57 + 999) | 0); F.torno(0, 0, 0, [[0, 0], [.24, 0], [.34, .55], [.36, .6], [.3, .6], [0, .56]], '#8d877c'); F.cil(0, .55, 0, .055, .032, h * .5, '#6d5a44', 'liso', 7);
-  const hoja = new THREE.OctahedronGeometry(1, 0).scale(.085, .012, .032), N = gfx.low ? 7 : 13, palo = (ax, ay, az, bx_, by, bz) => { const d = new THREE.Vector3(bx_ - ax, by - ay, bz - az), q = new THREE.CylinderGeometry(.008, .016, d.length(), 5); q.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()))); F.geo(0, 0, 0, q.translate((ax + bx_) / 2, (ay + by) / 2, (az + bz) / 2), '#6d5a44'); };
-  for (let i = 0; i < N; i++) {
-    const a = i * 2.4, k = i === 0 ? 0 : .12 + r() * .17, cx = Math.sin(a) * k * h, cz = Math.cos(a) * k * h, cy = .6 + h * (.55 + r() * .33); palo(0, .55 + h * (.3 + r() * .2), 0, cx, cy, cz);
-    for (let j = 0; j < (gfx.low ? 14 : 26); j++) { const q = hoja.clone(); q.rotateZ((r() - .5) * 1.9); q.rotateX((r() - .5) * 1.4); q.rotateY(r() * 6.3); q.translate(cx + (r() - .5) * .36, cy + (r() - .5) * .28, cz + (r() - .5) * .36); F.geo(0, 0, 0, q, ['#4e6a49', '#627d57', '#7b9270', '#93a583'][(j + i) % 4]); }
+  const F = asMarco(K, x, z), r = seeded((x * 91 + z * 57 + 999) | 0), H = K.OB.lote(F.sala, 'as_hoja'), v3 = (a, b, c) => new THREE.Vector3(a, b, c); F.torno(0, 0, 0, [[0, 0], [.24, 0], [.34, .55], [.36, .6], [.3, .6], [0, .56]], '#8d877c'); F.cil(0, .55, 0, .055, .032, h * .52, '#6d5a44', 'liso', 7);
+  const palo = (a, b) => { const d = b.clone().sub(a), q = new THREE.CylinderGeometry(.008, .017, d.length(), 5), m = a.clone().add(b).multiplyScalar(.5); q.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), d.normalize()))); F.geo(0, 0, 0, q.translate(m.x, m.y, m.z), '#6d5a44'); };
+  const N = gfx.low ? 7 : 12, UV = [[0, 0], [1, 0], [1, 1], [0, 1]]; for (let i = 0; i < N; i++) {
+    const a = i * 2.4, k = i === 0 ? 0 : .1 + r() * .16, c = v3(Math.sin(a) * k * h, .6 + h * (.58 + r() * .3), Math.cos(a) * k * h); palo(v3(0, .55 + h * (.3 + r() * .18), 0), c);
+    const l = (.34 + r() * .1) * (h / 2) ** .5, col = ['#7f9a6e', '#8fa67b', '#a3b48e'][i % 3]; for (let j = 0; j < 3; j++) { const n = v3(r() - .5, r() * .9 + .1, r() - .5).normalize(), u = v3(r() - .5, r() - .5, r() - .5).cross(n).normalize(), w = n.clone().cross(u), o = c.clone().add(v3(x, 0, z)), P_ = (s, t) => { const p = o.clone().addScaledVector(u, s * l).addScaledVector(w, t * l); return [p.x, p.y, p.z]; }; H.quad(P_(-1, -1), P_(1, -1), P_(1, 1), P_(-1, 1), UV, col); const e = v3(c.x * 1.4, .75, c.z * 1.4).normalize(); for (let q = H.n.length - 18; q < H.n.length; q += 3) { H.n[q] = e.x; H.n[q + 1] = e.y; H.n[q + 2] = e.z; } }      // la luz las trata como una copa redonda
   }
   F.solido(0, 0, .6, .6, h * .9);
 }
@@ -66,4 +70,4 @@ function asAmbiente(C, modo) {
   for (const g in e) if (!C.apagadas[g] !== !!e[g]) enciendeGrupo(C, g, !!e[g]);
 }
 
-export { AS_C, asAmbiente, asAnima, asBotella, asColgante, asCopa, asEst, asMarco, asOlivo, asRedondo, asSilla, asTaburete };
+export { AS_C, asAmbiente, asAnima, asBotella, asColgante, asCopa, asEst, asLamina, asMarco, asOlivo, asRedondo, asSilla, asTaburete };

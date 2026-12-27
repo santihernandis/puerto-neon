@@ -140,6 +140,7 @@ function updatePlayer(dt) {
     Snd.engine(Math.abs(c.v), c.type, c.marcha && c.rpm);
     return;
   }
+  if (cEdge && P.inside && P.inside.saltaBorde && P.inside.saltaBorde()) return;      // junto a la barandilla, saltar es trepar y tirarse
   if (P.ocio) { const o = P.ocio; agazapa(P.mesh, 0, 0); if (o(dt)) { if (P.agK > .01 && P.ocio) hundeC(P.mesh, .3 * P.agK); return; } if (P.ocio !== o && P.ocio) return; P.ocio = null; }   // sentado en un banco o remando (ocio.js); al acabar una postura puede empezar otra
   if (P.stun > 0) {   // en el suelo; se levanta al final
     P.stun -= dt; P.speed = 0; P.vx = P.vz = 0; const k = clamp(P.stun / .5, 0, 1);

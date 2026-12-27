@@ -3,7 +3,6 @@ import { toast } from '../../nucleo/eventos.js';
 import { P, S } from '../../nucleo/estado.js';
 import { Batch, gfx, seeded } from '../../motor/gfx.js';
 import { Snd } from '../../motor/audio.js';
-import { back, closePanel, openPanel } from '../../motor/paneles.js';
 import { POSES } from '../../personajes/gestos.js';
 import { enciendeGrupo, pieza } from './plano.js';
 import { asomar, cosaMano, posar, sentar, toma, tumbar } from './usos.js';
@@ -14,15 +13,22 @@ function asPeto(K, x0, z0, x1, z1) {
   for (let i = 0; i < n; i++) { const d = (i + .5) * L / n, x = x0 + ux * d, z = z0 + uz * d; K.g(x, .12, z, L / n - .09, .88, .018, a, '#cfe4ea', 'vidrio'); K.g(x, 0, z, L / n, .12, .09, a, '#2b2a2c'); K.g(x, 1.02, z, L / n, .05, .08, a, AS_C.laton, 'metal'); K.g(x, .135, z, L / n - .3, .012, .11, a, '#ffd59a', 'as_lT'); }
   for (let i = 0; i <= n; i++) { const d = i * L / n; K.g(x0 + ux * d, 0, z0 + uz * d, .06, 1.04, .06, a, AS_C.laton, 'metal'); }
 }
-/* ---------- borde: asomarse y saltar ---------- */
+/* ---------- borde: asomarse por cualquier punto y saltar trepando la barandilla ---------- */
+// lado de la barandilla que tienes a mano: hacia dónde da y a qué distancia
+const asLado = (C, r) => { const x = P.x - C.ox, z = P.z; if (z > -7.1) return null; const L = [[Math.PI, z + 14.93], [-Math.PI / 2, x + 14.93], [Math.PI / 2, 14.93 - x]].sort((a, b) => a[1] - b[1])[0]; return L[1] < r ? { a: L[0], x, z } : null; };
 function asBorde(K, C) {
-  asPeto(K, -15, -14.93, .6, -14.93); asPeto(K, 2.4, -14.93, 15, -14.93); asPeto(K, -14.93, -15, -14.93, -7.1); asPeto(K, 14.93, -7.1, 14.93, -15);
-  K.c(1.5, .001, -14.5, 1.8, .025, .9, '#1c1d20', false, 'brillo'); for (let i = 0; i < 9; i++) K.g(.7 + i * .2, .027, -14.86, .1, .004, .2, .7, i % 2 ? '#e8c53a' : '#141416');
-  for (const x of [.6, 2.4]) { K.cil(x, 0, -14.93, .05, .045, 1.12, AS_C.laton, 12, 'metal'); K.bola(x, 1.17, -14.93, .065, .065, .065, AS_C.laton, 10, 'metal'); }
-  const cartel = K.tex('as_salto', 256, 128, g => { g.fillStyle = '#1c1d20'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#b9924c'; g.lineWidth = 6; g.strokeRect(6, 6, 244, 116); g.fillStyle = '#e4dccd'; g.textAlign = 'center'; g.font = '700 30px system-ui'; g.fillText('CAÍDA LIBRE', 128, 48); g.font = '17px system-ui'; g.fillText('Paracaídas recomendado.', 128, 80); g.fillText('Abogado, no incluido.', 128, 104); });
-  K.cil(2.72, 0, -14.6, .02, .02, .95, AS_C.laton, 8, 'metal'); K.lamina(2.72, 1.14, -14.59, .52, .26, 0, cartel);
-  C.usa({ x: 1.5, z: -14.3, r: .95, rotulo: 'Saltar al vacío', run: () => openPanel('El borde', 'No hay barandilla en este tramo.\nDebajo, la plaza entera.\n\nEn el aire, pulsa «Abrir paracaídas». O no.', [{ t: '¡Saltar!', f: () => { closePanel(); P.x = C.ox + 1.5; P.z = -14.3; saltaCasa(C, 6); } }, back('Mejor otro día')]) });
-  for (const x of [-2.6, 4.4]) C.usa({ x, z: -14.3, r: 1.1, rotulo: 'Asomarse a la plaza', run: () => asomar(C, x, 1.9, -15.35, Math.PI, { atras: .95, dice: 'La plaza entera, y la gente del tamaño de garbanzos.' }) });
+  asPeto(K, -15, -14.93, 15, -14.93); asPeto(K, -14.93, -15, -14.93, -7.1); asPeto(K, 14.93, -7.1, 14.93, -15);
+  const u = C.usa({ x: 0, z: 0, r: 1, rotulo: 'Asomarse a la plaza', si: () => !!asLado(C, 1.15), run: () => { const l = asLado(C, 1.3); if (!l) return; const fx = Math.sin(l.a), fz = Math.cos(l.a), x = fx ? fx * 14.35 : Math.max(-14.2, Math.min(14.2, l.x)), z = fz ? -14.35 : Math.max(-14.2, Math.min(-7.8, l.z)); C.camYa = null;
+    asomar(C, x + fx * 1.05, 1.9, z + fz * 1.05, l.a, { x, z, dice: 'La plaza entera, y la gente del tamaño de garbanzos.\n«Saltar» si tienes prisa por bajar.' }); } });
+  // el punto de uso va contigo, pegado a la barandilla
+  asAnima(C, () => { const l = asLado(C, 1.15); if (l) { u.x = l.x + Math.sin(l.a) * .55; u.z = l.z + Math.cos(l.a) * .55; } else { u.x = 0; u.z = 0; } });
+  C.saltaBorde = () => { const l = asLado(C, 1.3); if (!l || C.modo && !C.cam) return false; asTrepa(C, l); return true; };
+}
+// apoya las manos, sube una pierna, se pone de pie en el pasamanos y se tira
+function asTrepa(C, l) {
+  const fx = Math.sin(l.a), fz = Math.cos(l.a), x = fx ? fx * 14.45 : l.x, z = fz ? -14.45 : l.z; Snd.crash(.04);
+  posar(C, { x, z, a: l.a, pose: 'asTrepa', quieto: true, cuerpo: (q, t) => { const k = Math.min(1, t / .75), e = k * k * (3 - 2 * k), f = Math.max(0, Math.min(1, (t - .45) / .5)); q.position.y = 1.02 * e; q.position.x += fx * .47 * f; q.position.z += fz * .47 * f; },
+    cada: (dt, t) => { if (t < 1.25) return; P.x = C.ox + x + fx * .4; P.z = z + fz * .4; saltaCasa(C, 6); return false; } });
 }
 /* ---------- jacuzzi ---------- */
 function asJacuzzi(K, C) {
@@ -113,6 +119,7 @@ pieza('casa3', {
   },
 });
 Object.assign(POSES, {
+  asTrepa: t => t < .75 ? { aR: [-1.25, .1], eR: [-.35], aL: [-1.25, -.1], eL: [-.35], lean: .5, lR: -1.7 * Math.min(1, t * 2), kR: 1.9 * Math.min(1, t * 2), lL: .25, kL: .3, nod: -.1 } : { aR: [-.5, 1.1 + .1 * Math.sin(t * 9)], aL: [-.5, -1.1 - .1 * Math.sin(t * 9)], eR: [-.2], eL: [-.2], lR: -.5, kR: .9, lL: -.35, kL: .8, down: .14, lean: .3, nod: .25 },
   asJacuzzi: t => ({ aR: [.25, 1.25 + .03 * Math.sin(t)], eR: [-.25], aL: [.25, -1.25], eL: [-.25], lL: -1.4, lR: -1.3, kL: .7, kR: .9, down: .36, lean: -.2, nod: -.08 + .05 * Math.sin(t * .7) }),
   asGolf: () => ({ aR: [-.55, -.28], eR: [-.15], aL: [-.55, .28], eL: [-.15], lean: .2, nod: .3, kL: .15, kR: .15 }),
 });
