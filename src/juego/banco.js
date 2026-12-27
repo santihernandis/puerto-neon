@@ -30,7 +30,7 @@ BK.piso = (x, z) => alturaB(x - OX_B, z); BK.paso = o => pasoBanco(BK, o); BK.ru
 function preparaBanco(sc, dependiente) { BK.g = new THREE.Group(); BK.g.position.set(OX_B, 0, 0); BK.g.visible = false; sc.add(BK.g); BK.clerk = dependiente; BK.clerkShirt = '#2f6b4f'; dependiente.position.set(OX_B - 3, 0, 14.3); sc.add(dependiente); return BK; }
 BK.alEntrar = () => {
   if (!OB.raiz) { levantaBanco(BK.g, () => todasB('amuebla', BK.kit = creaKit(OB))); BK.boxes = BK.fijas = KIT.cajas; BK.focos = OB.focos; BK.luzZ = [-112.5, 45.5]; BK.claraboya = [-10, 21, 10, 33, 9.4]; BK.tapaLuz = (a, b) => { const p = salaDe(a.x - OX_B, a.z), q = salaDe(b.x - OX_B, b.z); if (!q) return true; if (p === q) return false; return !p || !p.px.some(d => (d.a === q || d.b === q) && seVe(d)) || tapado_(a, b); }; }
-  vaciaBanco(); BK.g.visible = BK.vivo = true; Object.assign(BK, { sus: 0, alarma: false, tarjeta: false, clave: null, uniforme: false, autoriza: false, camOff: 0, laserOff: 0, fuerza: null, golpe: null, visto: 0, arcoT: 0, pt: 0, cd: undefined, codigo: String(1000 + Math.random() * 9000 | 0) }); P.mx = undefined; cambia.camPitch(.24);
+  otrasSalas(false); vaciaBanco(); BK.g.visible = BK.vivo = true; Object.assign(BK, { sus: 0, alarma: false, tarjeta: false, clave: null, uniforme: false, autoriza: false, camOff: 0, laserOff: 0, fuerza: null, golpe: null, visto: 0, arcoT: 0, pt: 0, cd: undefined, codigo: String(1000 + Math.random() * 9000 | 0) }); P.mx = undefined; cambia.camPitch(.24);
   for (const p of PUE) { p.abierta = false; p.probada = false; if (p.hoja || p.eje3) p.k = 0; } if (BK.vaciada && T - BK.vaciada > 600) BK.vaciada = 0;
   for (const z of ZONAS_B) for (const f of z.gente || []) empleaB(f); todasB('alEntrar', BK);
 };
@@ -40,9 +40,11 @@ function empleaB(f) {
 }
 function gorra(m) { const q = new THREE.Group(), u = m.userData; if (!u.neck) return null; const a = new THREE.Mesh(new THREE.CylinderGeometry(.135, .125, .09, 10), new THREE.MeshLambertMaterial({ color: lin('#1b1f27') })), v = new THREE.Mesh(new THREE.BoxGeometry(.2, .02, .12), a.material), e = new THREE.Mesh(new THREE.BoxGeometry(.06, .05, .02), new THREE.MeshLambertMaterial({ color: lin('#e0b44a') })); a.position.y = .24; v.position.set(0, .2, .16); e.position.set(0, .24, .135); q.add(a, v, e); u.neck.add(q); return q; }
 function vaciaBanco() { for (const l of [peds, cops]) for (let i = l.length - 1; i >= 0; i--) if (l[i].room === BK) { scene.remove(l[i].mesh); l.splice(i, 1); } for (let i = rags.length - 1; i >= 0; i--) if (rags[i].room === BK && !rags[i].player) dropRag(i); }
+// los demás locales están en fila detrás de este: dentro del banco no se dibujan
+function otrasSalas(si) { for (const o of scene.children) if (o.userData.local) o.visible = si; }
 function apagaBanco() {
   let n = 0; for (const k of [...cops]) if (k.vigilante && !k.room && ++n > 2) { scene.remove(k.mesh); cops.splice(cops.indexOf(k), 1); }
-  todasB('apaga', BK); vaciaBanco(); BK.vivo = BK.g.visible = BK.alarma = false; BK.golpe = BK.fuerza = null; if (BK.gorra) { BK.gorra.parent.remove(BK.gorra); BK.gorra = null; } P.mx = undefined; panelVig(false); tiñe(0); $('rob').style.display = 'none';
+  otrasSalas(true); todasB('apaga', BK); vaciaBanco(); BK.vivo = BK.g.visible = BK.alarma = false; BK.golpe = BK.fuerza = null; if (BK.gorra) { BK.gorra.parent.remove(BK.gorra); BK.gorra = null; } P.mx = undefined; panelVig(false); tiñe(0); $('rob').style.display = 'none';
 }
 /* ---------- alarma y sospecha ---------- */
 function suenaAlarma(porque, grave) {

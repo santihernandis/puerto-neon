@@ -125,7 +125,7 @@ function viaB(B, x0, x1, k) {
   for (const c of [-1.62, -5.28]) { for (let x = x0; x < x1; x += .8) B.box(x, -1.05, c, .24, .1, 2.3, O('#5b4a3a')); for (const s of [-.72, .72]) { B.box((x0 + x1) / 2, -.94, c + s, x1 - x0, .12, .07, O('#7d7a74')); B.box((x0 + x1) / 2, -.875, c + s, x1 - x0, .02, .06, O('#d8d6cf')); } }
 }
 function construyeMetro() {
-  texturasMetro(); const g = METROI.g = new THREE.Group(); g.position.set(MX, 0, 0); scene.add(g); const est = METROI.est = new THREE.Group(); g.add(est);
+  texturasMetro(); const g = METROI.g = new THREE.Group(); g.position.set(MX, 0, 0); g.userData.local = true; scene.add(g); const est = METROI.est = new THREE.Group(); g.add(est);
   MT.mPared = metroMat({ map: MT.azulejo }); MT.mSuelo = M(std({ map: MT.suelo, vertexColors: true, roughness: .32, metalness: .05, side: THREE.DoubleSide }, .8)); const mTunel = metroMat({ map: MT.tunel }), mPlano = new THREE.MeshLambertMaterial({ vertexColors: true }), mLuz = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), mBal = metroMat({ map: MT.balasto });
   MT.vidrio = new THREE.MeshLambertMaterial({ color: lin('#bfe0e6'), transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false }); MT.banda = new THREE.MeshLambertMaterial({ color: 0xffffff });
   const W = new Batch(), F = new Batch(), T_ = new Batch(), D = new Batch(), L = new Batch(), K = new Batch(), V = new Batch(), C = new Batch(), G = LARGO, box = (x0, x1, z0, z1, h) => METROI.fijas.push({ x0: MX + x0, x1: MX + x1, z0, z1, h }); METROI.fijas = []; METROI.tubos = [];
