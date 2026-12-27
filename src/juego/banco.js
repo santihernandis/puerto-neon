@@ -156,4 +156,4 @@ BK.mini = (g, proj) => {
   const punto = (p, c, r) => { const q = proj(p.x, p.z); g.fillStyle = c; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); }; for (const p of peds) if (p.room === BK) punto(p, p.agente ? '#4db8ff' : '#ffd166', p.agente ? 6 : 4); for (const p of cops) if (p.room === BK) punto(p, '#4d8dff', 7);
 };
 
-export { preparaBanco, updateBanco };
+export { BK, preparaBanco, updateBanco };
