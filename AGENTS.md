@@ -19,3 +19,4 @@ Este repositorio se desarrolla en paralelo entre **Claude Code** y **Antigravity
 
 ## Normas del proyecto
 - Respeta siempre las normas técnicas y de revisión descritas en `CLAUDE.md` (web de revisión `revision.html`, sin marcas reales, jugable en calidad mínima, etc.).
+- Los interiores los hace Antigravity y tienen el nivel del Banco de España y de las tres casas: `docs/INTERIORES.md` (rama `reestructura`). Se entrega un local terminado y se espera el visto bueno de la persona dueña antes de empezar otro.
