@@ -10,7 +10,7 @@ module.exports = {
   escenas: [
     e('Mirando a un lado', 'La calle que faltaba.', terraza(-12, 2.2, -9, -1.7)),
     e('Mirando al otro', 'La calle que faltaba.', terraza(12, 2.2, -12, 2.0)),
-    e('Llegando por el aire', 'La terraza de verdad sobre la azotea.', `${base(13)}const s=FUERA.s,[x,z]=deAzotea(20,0);P.x=x;P.z=z;P.y=60;P.air=true;paso(1);const [cx,cz]=deAzotea(16,6);CAP.pinta(cx,s.casa+s.h+11,cz,s.r.cx,s.casa+s.h+1,s.r.cz,55);`),
+    e('Llegando por el aire', 'La terraza de verdad sobre la azotea.', `${base(13)}const s=FUERA.s,[x,z]=deAzotea(20,0);P.x=x;P.z=z;P.y=60;P.air=true;paso(1);const [cx,cz]=deAzotea(16,6);CAP.pinta(cx,s.casa+s.h+11-alturaDe(cx,cz),cz,s.r.cx,s.casa+s.h+1-alturaDe(s.r.cx,s.r.cz),s.r.cz,55);`),
   ],
   datos: [], manual: [['Dos pruebas de 56', 'Una se quedó sin tiempo y repetida sola pasa; la otra compara la ciudad con la referencia y ha cambiado porque la barandilla del ático va ahora en piezas aparte'], ['La fluidez en tu móvil', 'He medido en un ordenador sin tarjeta gráfica'], ['El cambio al posarte', 'La terraza de fuera está encogida a la azotea: al entrar se nota un pequeño salto de tamaño'], ['Saltar desde el helicóptero', 'Lo he probado colocando al personaje en el aire, no pilotando']],
 };
