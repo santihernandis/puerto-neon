@@ -5,6 +5,7 @@ import { Batch, M, canvasTex, lin, std } from '../../motor/gfx.js';
 import { Snd } from '../../motor/audio.js';
 import { enciendeGrupo, pieza } from './plano.js';
 import { movil, sentar } from './usos.js';
+import { asOlivo } from './atico_social_muebles.js';
 import { APR, apBarbara, apBrillo, apCuadro, apDisco, apDown, apFoco, apFoseado, apMateriales, apPanel, apPanelTexto, apRect, apTexto } from './atico_privado_base.js';
 const APR_FRASES = ['Este lo compró Leandro por catálogo. Se nota en que le gustaba.', 'El perito dijo «valor incalculable». Luego lo calculó: cuarenta euros.', 'Si ladea la cabeza se ve un señor discutiendo con un paraguas.', 'El artista pidió que no lo colgaran cerca de la cocina. Cumplimos.'];
 const APR_ESCENAS = [['dia', 'Luz de día', 'Buenos días. He subido las persianas y bajado las expectativas.'], ['noche', 'Luz de noche', 'Noche. Todo queda precioso, sobre todo lo que no se ve.'], ['cine', 'Modo cine', 'Modo cine. Las palomitas no se limpian solas. Las limpio yo.'], ['fiesta', 'Modo fiesta', 'Ambiente de fiesta. Aviso: los vecinos también tienen ambiente.']];
@@ -75,8 +76,8 @@ const apGaleria = pieza('casa3', {
       K.bola(6.85, .66, z, .09, .09, .09, '#d8dde2', 12, 'metal'); K.c(6.5, 1.465, z, .3, .02, .2, APR.cuero); K.cil(6.5, 1.485, z, .09, .09, .05, '#f0c24a', 12, 'metal');
       const t = canvasTex(512, 160, apVitrinaTex); C.apVitrina = t; K.lamina(x, 1.98, z - .15, 1.5, .47, 0, t);
       C.usa({ x, z: 4.0, r: 1.2, rotulo: 'Mirar los trofeos', run: () => apPanelTexto('Vitrina de la casa', `Misiones superadas: ${S.mission || 0}\nCarreras de taxi: ${S.jobs || 0}\nRécord: ${S.raceBest ? (+S.raceBest).toFixed(1) + ' s' : 'todavía sin marca'}\nBultos encontrados: ${(S.packages || []).length}\nCasas en propiedad: ${(S.casas || []).length} de 3\nNoches dormidas aquí: ${C.datos().noches || 0}\nEntrenamientos: ${C.datos().entrenos || 0}`) }); }
-    // macetones con ficus junto a las puertas
-    for (const x of [-9.0, 9.4]) { const z = 5.05; K.cil(x, 0, z, .2, .16, .5, APR.marmol, 14, 'brillo'); K.cil(x, .5, z, .19, .19, .02, '#2b1d10', 14); K.cil(x, .5, z, .022, .04, 1.45, '#5a4030', 6); for (let i = 0; i < 9; i++) { const a = i * 2.4; K.g(x + Math.cos(a) * .09, 1.1 + i * .11, z + Math.sin(a) * .07, .2, .018, .018, -a, '#5a4030'); } for (let i = 0; i < 110; i++) { const a = i * 2.4, r = .02 + (i % 7) * .033; K.g(x + Math.cos(a) * r, 1.15 + (i % 23) * .038, z + Math.sin(a) * r * .8, .13, .03, .07, -a, i % 3 ? '#35592f' : '#4f7c42'); } K.solido(x, z, .42, .42, 1); }
+    // macetones junto a las puertas
+    asOlivo(K, -9, 5.05, 1.5); asOlivo(K, 9.4, 5.05, 1.5);
   },
   alEntrar(C) {
     if (C.apVitrina) { apVitrinaTex(C.apVitrina.image.getContext('2d')); C.apVitrina.needsUpdate = true; }

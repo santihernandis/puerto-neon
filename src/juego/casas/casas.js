@@ -20,7 +20,7 @@ const tengoCasa = id => (S.casas || (S.casas = ['casa'])).includes(id), miHogar 
 function montaCasas() {
   const mt = new THREE.MeshLambertMaterial({ vertexColors: true });
   for (const id of LISTA_CASAS) {
-    const C = interiors[id] = creaCasa(id), D = C.def, [x, z, nx, nz] = D.fachada; scene.add(C.g);
+    const C = interiors[id] = creaCasa(id), D = C.def, [x, z, nx, nz] = D.portal || D.fachada; scene.add(C.g);
     places.push({ id, name: D.n, icon: D.icono, color: D.color, precio: D.precio, x: x + nx * 1.5, z: z + nz * 1.5, nx, nz, vivienda: true });
     // portal: marco de piedra, doble hoja, farol y telefonillo
     const b = new Batch(); b.box(0, 1.5, .12, 2.5, 3, .3, '#cfc6b2').box(0, 3.1, .2, 2.9, .22, .5, '#bdb39c').box(0, 1.35, .24, 1.8, 2.7, .12, '#3c2618'); for (const s of [-1, 1]) { b.box(s * .45, 1.95, .31, .66, 1.1, .05, '#26343b').box(s * .45, .7, .31, .66, .9, .05, '#52351f').box(s * .08, 1.2, .35, .05, .3, .05, '#c9a24a'); } b.box(1.5, 1.45, .16, .2, .4, .08, '#9aa1a3').box(0, 3.45, .5, .26, .36, .26, '#23272a');

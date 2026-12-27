@@ -19,6 +19,14 @@ process.env.DIBUJA_CADA = '9999';
       ok(!mal.length && n >= (id === 'casa3' ? 24 : 12), id + ': ' + n + ' cosas que hacer, ninguna deja atascado', mal.join(' | ')); ok(!largos.length, id + ': rótulos que caben en el botón', largos.join(' | '));
       if (P.inside !== C) enter(pl(id)); leave(); paso(3); ok(!P.inside && !C.g.visible && !peds.some(q => q.room === C), id + ': al salir no queda nada encendido');
     }
+    { // barandilla: se asoma por todo el borde, no hay hueco y saltar es treparla; desde el aire se aterriza en la terraza
+      enter(pl('casa3')); const C = P.inside; paso(3); const donde = [[-13, -14.3, Math.PI], [0, -14.3, Math.PI], [1.5, -14.3, Math.PI], [12.5, -14.5, Math.PI], [-14.4, -9, -Math.PI / 2], [14.4, -9.8, Math.PI / 2]], mal = [];
+      for (const [x, z] of donde) { pon(C, x, z); paso(3); const c = context(); if (!c || !/Asomarse/.test(c.label)) { mal.push(x + ',' + z + ' ' + (c && c.label)); continue; } c.run(); paso(6); if (!C.cam) mal.push('sin vista ' + x); sueltaCasa(C); paso(2); } ok(!mal.length, 'asomarse por toda la barandilla', mal.join(' | '));
+      pon(C, 1.5, -14.5); for (let i = 0; i < 40; i++) { input.y = -1; cambia.camYaw(Math.PI); paso(1); } input.y = 0; ok(P.inside === C && P.z > -15, 'andando no se cae nadie', P.z.toFixed(2));
+      pon(C, 9, -14.4); paso(2); ok(C.saltaBorde() && C.modo, 'saltar trepa la barandilla'); let k = 0; while (P.inside && k++ < 90) paso(1); ok(!P.inside && P.air && P.y > 12, 'y te tiras a la plaza', 'a ' + P.y.toFixed(0) + ' m'); if (P.inside) leave();
+      const cae = async casas => { S.casas = casas; clearWanted(); const [x, z] = deAzotea(7.4, 2); P.dead = P.stun = 0; S.hp = 100; P.x = x; P.z = z; P.vx = P.vz = 0; P.vy = -3; P.suelo = 0; P.y = FUERA.s.casa + FUERA.s.h - alturaDe(x, z) + 6; P.air = true; P.chute = true; for (let i = 0; i < 120 && P.air; i++) paso(1); const y = P.y; paso(3); await new Promise(r => setTimeout(r, 1300)); paso(3); return y; };
+      const y1 = await cae(['casa']); ok(!P.inside && y1 > 15 && !P.dead, 'sin comprarlo se aterriza en su terraza y no se entra', y1.toFixed(1) + ' m'); const y2 = await cae(['casa', 'casa2', 'casa3']); ok(P.inside === C && C.aqui() && C.aqui().id === 'terraza', 'siendo tuyo, aterrizar te deja en la terraza de verdad', C.aqui() && C.aqui().id); if (P.inside) leave(); P.y = P.suelo = 0; paso(3);
+    }
     enter(pl('casa3')); const C = P.inside; paso(3); pon(C, 0, -14); paso(2); saltaCasa(C); paso(12); const alto = P.y; let c = context(); const abre = c && /paraca/.test(c.label); if (abre) c.run(); let k = 0; while (P.air && k++ < 1200) paso(1); ok(alto > 12 && abre && !P.dead && P.y < 1 && !P.inside, 'del ático a la plaza en paracaídas', 'salta a ' + alto.toFixed(0) + ' m, vida ' + (S.hp | 0));
     const d = JSON.parse(JSON.stringify(S)); ok(d.casas.length === 3 && d.enseres, 'las casas se guardan con la partida'); return L;
   });

@@ -2,6 +2,7 @@
 import { clamp } from '../nucleo/utiles.js';
 import { ESC, MUDA, alMundo, enX, enZ } from '../nucleo/plano.js';
 import { SHOPS } from '../contenido/locales.js';
+import { CASAS, LISTA_CASAS } from '../contenido/casas.js';
 import { CONSERVA } from '../contenido/conservatorio.js';
 import { Batch, clamp01, cuboDe, gfx, groundTex, lin, lowSeg, radialTex, smooth, std, waterNormal } from '../motor/gfx.js';
 import { lampSpots, portales } from '../motor/luces.js';
@@ -216,6 +217,7 @@ function buildCity() {
 
   /* edificios de vivienda */
   const fq = rng(808); let lastTone = '';
+  const conAtico = o => LISTA_CASAS.some(c => CASAS[c].azotea && Math.hypot(CASAS[c].azotea[0] - o.cx, CASAS[c].azotea[1] - o.cz) < 3) && [fq(), fq()].length > 0;      // gasta el mismo azar: el resto de la ciudad no cambia
   const building = (o, h, opt) => {
     opt = opt || {}; const F = frame(o.cx, o.cz, Math.atan2(o.s, o.c)), W = o.hw, D = o.hd, mix = MEZCLA[zonaDe(o.cx, o.cz, opt.calle || '', h)], style = opt.style === undefined ? mix[(fq() * mix.length) | 0] : opt.style;
     let col = opt.tint; if (!col) for (let k = 0; k < 4 && (!col || col === lastTone); k++) col = TONES[style][(fq() * TONES[style].length) | 0]; lastTone = col;      // nunca dos vecinos del mismo color
@@ -241,7 +243,7 @@ function buildCity() {
       if (own && !gfx.low) { if (style === 7) { F.cyl(-W * .4, h + 1.3, -D * .3, .8, .8, 1.7, '#9aa0a4', 10); F.box(W * .1, h + 2.6, D * .2, .05, 4, .05, '#6d7276'); for (let k = 0; k < 3; k++) F.box(W * .1, h + 3.4 + k * .45, D * .2, 1.4 - k * .3, .04, .04, '#6d7276'); } else if (style === 2 || style === 3) for (let k = 0; k < 3; k++) F.box(-W * .5 + k * 2.4, h + 1, -D * .35, 1.7, 1.4, 1.7, '#a7abad'); } }
     if (own && style === 5) {                       // templete con cúpula en la esquina
       F.box(0, h + .35, 0, W * 2 + 1.3, .5, D * 2 + 1.3, '#eadfc9'); if (near3) for (let k = 0; k < W; k++) F.ball(-W + 1 + k * 2, h + 1.4, D + .1, .28, .42, .28, '#eadfc9', 6);
-      if (fq() < .55) { const s = fq() < .5 ? -1 : 1, R = Math.min(2.7, W * .5), u = s * (W - R), v = D - R; cup = [u, v, R]; const c = ['#8c4a3c', '#5d6b70', '#7f8a62', '#a88a4a'][(fq() * 4) | 0]; F.cyl(u, h + 2.6, v, R, R, 4.4, '#efe5d1', 12); for (let k = 0; k < 6; k++) F.box(u + Math.sin(k * 1.047) * R, h + 2.7, v + Math.cos(k * 1.047) * R, .8, 2.6, .8, '#33404a'); F.cyl(u, h + 4.9, v, R + .35, R + .35, .4, '#e0d4bc', 12); F.dome(u, h + 5, v, R, R * 1.25, c); F.cyl(u, h + 5.6 + R * 1.25, v, .12, .2, 1.6, '#cdb980', 6); }
+      if (fq() < .55 && !conAtico(o)) { const s = fq() < .5 ? -1 : 1, R = Math.min(2.7, W * .5), u = s * (W - R), v = D - R; cup = [u, v, R]; const c = ['#8c4a3c', '#5d6b70', '#7f8a62', '#a88a4a'][(fq() * 4) | 0]; F.cyl(u, h + 2.6, v, R, R, 4.4, '#efe5d1', 12); for (let k = 0; k < 6; k++) F.box(u + Math.sin(k * 1.047) * R, h + 2.7, v + Math.cos(k * 1.047) * R, .8, 2.6, .8, '#33404a'); F.cyl(u, h + 4.9, v, R + .35, R + .35, .4, '#e0d4bc', 12); F.dome(u, h + 5, v, R, R * 1.25, c); F.cyl(u, h + 5.6 + R * 1.25, v, .12, .2, 1.6, '#cdb980', 6); }
     }
     // miradores blancos en columna
     if (near3 && !opt.place && (style === 6 || (style === 5 && fq() < .4)) && nf > 3) for (let k = 0; k < cells(W * 2); k++) if ((k + c0) % 2) { const H2 = (nf - 2) * fh, Y = y0 + fh, w = Math.min(cw * .82, 3), t = style === 6 ? '#f4f1ea' : '#e6dac2'; F.box(uAt(k), Y + H2 / 2, D + .42, w, H2, .84, t); for (let j = 0; j < nf - 2; j++) { F.box(uAt(k), Y + j * fh + fh * .6, D + .86, w * .84, fh * .55, .04, '#2c3842'); for (const s of [-1, 1]) F.box(uAt(k) + s * w * .16, Y + j * fh + fh * .6, D + .88, .07, fh * .55, .05, t); F.box(uAt(k), Y + j * fh + .1, D + .5, w + .22, .16, 1, t); } F.box(uAt(k), Y + H2 + .1, D + .46, w + .3, .25, 1.05, t); }
