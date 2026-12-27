@@ -41,7 +41,11 @@ function empleaB(f) {
 function gorra(m) { const q = new THREE.Group(), u = m.userData; if (!u.neck) return null; const a = new THREE.Mesh(new THREE.CylinderGeometry(.135, .125, .09, 10), new THREE.MeshLambertMaterial({ color: lin('#1b1f27') })), v = new THREE.Mesh(new THREE.BoxGeometry(.2, .02, .12), a.material), e = new THREE.Mesh(new THREE.BoxGeometry(.06, .05, .02), new THREE.MeshLambertMaterial({ color: lin('#e0b44a') })); a.position.y = .24; v.position.set(0, .2, .16); e.position.set(0, .24, .135); q.add(a, v, e); u.neck.add(q); return q; }
 function vaciaBanco() { for (const l of [peds, cops]) for (let i = l.length - 1; i >= 0; i--) if (l[i].room === BK) { scene.remove(l[i].mesh); l.splice(i, 1); } for (let i = rags.length - 1; i >= 0; i--) if (rags[i].room === BK && !rags[i].player) dropRag(i); }
 // los demás locales están en fila detrás de este: dentro del banco no se dibujan
-function otrasSalas(si) { for (const o of scene.children) if (o.userData.local) o.visible = si; }
+const CALLE_B = [];      // coches aparcados y figurantes de la calle, que van en bloques y se dibujarían aunque no se vean
+function otrasSalas(si) {
+  for (const o of scene.children) if (o.userData.local) o.visible = si;
+  if (si) { for (const o of CALLE_B) o.visible = true; CALLE_B.length = 0; } else for (const o of scene.children) if (o.isInstancedMesh && o.visible && o.material.type !== 'MeshBasicMaterial') { o.visible = false; CALLE_B.push(o); }
+}
 function apagaBanco() {
   let n = 0; for (const k of [...cops]) if (k.vigilante && !k.room && ++n > 2) { scene.remove(k.mesh); cops.splice(cops.indexOf(k), 1); }
   otrasSalas(true); todasB('apaga', BK); vaciaBanco(); BK.vivo = BK.g.visible = BK.alarma = false; BK.golpe = BK.fuerza = null; if (BK.gorra) { BK.gorra.parent.remove(BK.gorra); BK.gorra = null; } P.mx = undefined; panelVig(false); tiñe(0); $('rob').style.display = 'none';
