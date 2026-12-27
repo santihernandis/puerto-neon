@@ -149,6 +149,8 @@ class Cuerpo extends THREE.Skeleton {
     for (const [l, h] of [['R', 7], ['L', 13]]) {
       const p = con.manos[l]; if (!p) continue; const z = p.w === undefined ? 1 : p.w; if (z < .001) continue; VM.copy(p.loc);
       if (p.palma) { const i = h * 3, dx = PO[i] - VM.x, dy = PO[i + 1] - VM.y, dz = PO[i + 2] - VM.z, n = .075 / (Math.hypot(dx, dy, dz) || 1); VM.x += dx * n; VM.y += dy * n; VM.z += dz * n; }
+      // la mano nunca pasa por detrás del pecho: el brazo no se dobla hacia la espalda
+      const ax = VM.x - PO[h * 3], ay = VM.y - PO[h * 3 + 1], az = VM.z - PO[h * 3 + 2]; invQ(Q0, 0, D, 12); giraV(Q0, 0, ax, ay, az, VG3); if (VG3[2] < -.06) { const [x, y] = VG3; giraV(D, 12, x, y, -.06, VG3); VM.set(PO[h * 3] + VG3[0], PO[h * 3 + 1] + VG3[1], PO[h * 3 + 2] + VG3[2]); }
       this.frenaMano(h, VM, z); this.alcanzaG(h, h + 1, h + 2, h + 5, VM, 1, 0);
       const cie = z * (p.agarra === undefined ? .5 : p.agarra), e = this.c.eje[h === 7 ? 0 : 1]; for (let j = 0; j < 2; j++) { const an = cie * (j ? 1.7 : .85) * .62, s = Math.sin(an); Q0[0] = e.x * s; Q0[1] = e.y * s; Q0[2] = e.z * s; Q0[3] = Math.cos(an); const f = (h + 3 + j) * 4; mulQ(D, f, D, (h + 2) * 4, Q0, 0); }
     }
