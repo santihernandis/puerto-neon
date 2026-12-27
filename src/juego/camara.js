@@ -25,8 +25,8 @@ let camCerca = 0;      // cuánto se acerca la cámara a una situación
 let camSala = 0;       // a qué distancia ha quedado del jugador
 // dentro de un local: la misma cámara libre que en la calle, sin atravesar paredes, techo ni muebles altos
 function camaraSala(r, dt) {
-  const ty = P.y + 1.62 - .42 * (P.agK || 0), cp = Math.cos(camPitch), D = camera.aspect < 1 ? 5.8 : 5, altos = r.boxes.filter(b => b.h === undefined || b.h > 1.5), M = .3;
-  const largo = (dx, dy, dz, m) => { let d = .2; for (; d < m; d += .1) { const x = P.x + dx * d, y = ty + dy * d, z = P.z + dz * d; if (Math.abs(x - r.ox) > r.W / 2 - M || Math.abs(z - r.oz) > r.D / 2 - M || y > (r.techoEn ? r.techoEn(x, z) : r.alto || 4.5) - .3 || y < .3 || altos.some(b => (b.h || 0) > y && x > b.x0 - .12 && x < b.x1 + .12 && z > b.z0 - .12 && z < b.z1 + .12)) break; } return Math.max(.2, d - .1); };
+  const ty = P.y + 1.62 - .42 * (P.agK || 0), cp = Math.cos(camPitch), D = camera.aspect < 1 ? 5.8 : 5, altos = r.boxes.filter(b => b.h === undefined || b.h > 1.5), M = .3, pega = r.salas ? .4 : .12;   // en las casas hay estantes y cuadros en las paredes: la cámara guarda más distancia
+  const largo = (dx, dy, dz, m) => { let d = .2; for (; d < m; d += .1) { const x = P.x + dx * d, y = ty + dy * d, z = P.z + dz * d; if (Math.abs(x - r.ox) > r.W / 2 - M || Math.abs(z - r.oz) > r.D / 2 - M || y > (r.techoEn ? r.techoEn(x, z) : r.alto || 4.5) - .3 || y < .3 || altos.some(b => (b.h || 0) > y && x > b.x0 - pega && x < b.x1 + pega && z > b.z0 - pega && z < b.z1 + pega) || r.cierraCam && r.cierraCam(x, z)) break; } return Math.max(.2, d - .1); };
   const dx = -Math.sin(camYaw) * cp, dz = -Math.cos(camYaw) * cp, dy = Math.sin(camPitch) * .8, q = largo(dx, dy, dz, D), d = camSala = q < camSala ? q : Math.min(q, camSala + dt * 5);
   let cx = P.x + dx * d, cy = ty + dy * d, cz = P.z + dz * d, tx = P.x - dx * 2, y2 = ty - dy * 1.2, tz = P.z - dz * 2;
   // al llegar con una ocurrencia, plano cercano de frente hasta que te muevas

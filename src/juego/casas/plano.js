@@ -43,6 +43,13 @@ function levantaCasa(C) {
       let u = u0; for (const q of h) { const a = q.u - d * q.w / 2, b = q.u + d * q.w / 2, y1 = altoHueco(q, C); tramo(u, a, 0, alto); tramo(a, b, y1, alto); tramo(a, b, 0, q.y0); u = b; } tramo(u, u1, 0, alto);
     }
   }
+  // la fachada por fuera, a los lados del balcón (se ve al salir a él)
+  for (const s of C.salas) if (!s.aire && C.salas.some(q => q.aire)) for (const [eje, c, u0, u1] of LADOS_C({ x0: s.x0, x1: s.x1, z0: s.z0 - 1, z1: s.z0 })) {
+    if (eje !== 'z' || c !== s.z0 || C.salas.some(q => q.z1 === c && !q.aire && q.x0 < s.x1 && q.x1 > s.x0)) continue; const B = OB_.lote(s.id, 'pintura'), z = c - GROSOR_C, sg = Math.sign(u1 - u0), col = D.fachadaColor || '#cfc3ae';
+    const pared = (a, b, ya, yb) => { if (b - a < .02 || yb - ya < .02) return; if (sg < 0) [a, b] = [b, a]; B.quad([a, ya, z], [b, ya, z], [b, yb, z], [a, yb, z], [[0, 0], [1, 0], [1, 1], [0, 1]], col); };
+    const cortes = s.hs.filter(q => q.eje === 'z' && q.c === c).map(q => [q.u - q.w / 2, q.u + q.w / 2, q.y0, altoHueco(q, C)]).concat(C.salas.filter(q => q.aire && q.z1 === c).map(q => [q.x0, q.x1, 0, 0, 1])); const X = [...new Set([s.x0 - .2, s.x1 + .2, ...cortes.flatMap(q => [q[0], q[1]])])].sort((a, b) => a - b);
+    for (let i = 0; i < X.length - 1; i++) { const m = (X[i] + X[i + 1]) / 2, q = cortes.filter(k => m > k[0] && m < k[1]); if (q.some(k => k[4])) continue; if (!q.length) pared(X[i], X[i + 1], -.3, C.alto + .5); else { pared(X[i], X[i + 1], -.3, q[0][2]); pared(X[i], X[i + 1], q[0][3], C.alto + .5); } }
+  }
   for (const h of C.huecos) ponHueco(C, h, de);
   const K = C.K = creaKit(OB_, { OX: C.ox, alto_: () => 0, sala_: C.salaDe, cajas: C.boxes, tope: 9 }); K.C = C; for (const p of piezas) if (p.amuebla) p.amuebla(K, C);
   for (const h of C.huecos) if (h.y0 < h.y1 && !h.lados.some(s => h.lados.length > 1 && !s.aire && !h.lados.some(q => q.aire)) && /ventana|cristalera|balcon/.test(h.tipo)) { const s = h.lados.find(q => !q.aire); if (s) C.focos.push({ x: h.u, y: 1.7, z: h.c + .35, i: Math.min(8, 1.25 * h.w * (h.y1 - h.y0)), dia: true, al: 8, sala: s.id }); }
@@ -52,6 +59,8 @@ function levantaCasa(C) {
   // la luz no atraviesa muros; por los huecos, sí
   const corta = (w, a, b) => { let t0 = 0, t1 = 1; for (const [o, d, m, n] of [[a.x, b.x - a.x, w.x0, w.x1], [a.z, b.z - a.z, w.z0, w.z1]]) { if (Math.abs(d) < 1e-6) { if (o < m || o > n) return false; continue; } let p = (m - o) / d, q = (n - o) / d; if (p > q) [p, q] = [q, p]; if (p > t0) t0 = p; if (q < t1) t1 = q; if (t0 > t1) return false; } return true; };
   C.tapaLuz = (a, b) => C.muros.some(w => corta(w, a, b) && !(b.x > w.x0 - .13 && b.x < w.x1 + .13 && b.z > w.z0 - .13 && b.z < w.z1 + .13));
+  // una puerta sin abrir también frena la cámara
+  C.cierraCam = (x, z) => { x -= C.ox; return !C.salaDe(x, z) || C.huecos.some(h => h.hoja && h.k < .6 && (h.eje === 'z' ? Math.abs(z - h.c) < .4 && Math.abs(x - h.u) < h.w / 2 + .1 : Math.abs(x - h.c) < .4 && Math.abs(z - h.u) < h.w / 2 + .1)); };
   const z = C.salas.reduce((m, s) => [Math.min(m[0], s.z0), Math.max(m[1], s.z1)], [9, -9]); C.luzZ = [z[0] - .5, z[1] + .5];
 }
 function ponHueco(C, h, de) {
@@ -88,4 +97,4 @@ function pasoCasa(C, o) {
 // luces por grupo: los focos con «g» se apagan y encienden juntos
 function enciendeGrupo(C, g, si) { C.apagadas[g] = !si; const a = C.todosFocos.filter(f => !f.g || !C.apagadas[f.g]); C.focos = a; if (C.luz) { for (const k of ['a', 'b', 'c']) C.luz[k].dispose(); C.luz = null; } if (C.alLuz) C.alLuz(g, si); }
 
-export { PIEZAS_C, creaCasa, levantaCasa, mueveHuecos, pasoCasa, veCasa };
+export { PIEZAS_C, creaCasa, enciendeGrupo, levantaCasa, mueveHuecos, pasoCasa, pieza, veCasa };
