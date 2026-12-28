@@ -31,7 +31,7 @@ function escena(c, lado, yo, otro) {
     solapa: () => enTorso(otro, (F === 'R' ? .08 : -.08), 1.46, .16), nuca: () => hueso(otro, 5, 5, 0, .07, -.1) || marca(otro.userData.neck.localToWorld(V3(0, .1, -.13))), axila: () => enTorso(otro, (F === 'R' ? .2 : -.2), 1.42, -.06),
     libreF: () => libre(enTorso(yo, F === 'R' ? .3 : -.3, 1.02, .13)), libreA: () => libre(enTorso(yo, F === 'R' ? -.3 : .3, 1.02, .13)),      // brazo suelto, con el cuerpo
     // tras el tirón el brazo sigue a la puerta casi estirado, y luego cuelga
-    estelaF: () => { const v = enTorso(yo, F === 'R' ? .4 : -.4, 1, 0); v.agarra = .3; return v; }, cuelgaF: () => { const v = enTorso(yo, F === 'R' ? .28 : -.28, .92, .05); v.agarra = .25; return v; },
+    estelaF: () => { const v = enTorso(yo, F === 'R' ? .33 : -.33, 1.02, -.03); v.agarra = .3; return v; }, cuelgaF: () => { const v = enTorso(yo, F === 'R' ? .28 : -.28, .92, .05); v.agarra = .25; return v; },
     costado: () => { const v = enTorso(yo, F === 'R' ? .26 : -.26, 1.14, .24); v.agarra = .5; return v; },
     costadoA: () => { const v = enTorso(yo, F === 'R' ? -.2 : .2, 1.18, .32); v.agarra = .5; return v; },
     hombroF: () => hueso(otro, F === 'R' ? 13 : 7, 3, F === 'R' ? -.03 : .03, .02, .06) || enTorso(otro, F === 'R' ? -.17 : .17, 1.5, .1), espaldaF: () => hueso(otro, 3, 3, F === 'R' ? -.17 : .17, .02, -.25) || enTorso(otro, F === 'R' ? -.17 : .17, 1.4, -.25), costillaF: () => hueso(otro, 1, 1, F === 'R' ? .1 : -.1, .16, -.17) || enTorso(otro, F === 'R' ? .12 : -.12, 1.24, -.17), paletillaA: () => hueso(otro, F === 'R' ? 13 : 7, 3, F === 'R' ? -.02 : .02, -.06, -.13) || enTorso(otro, F === 'R' ? -.15 : .15, 1.42, -.14),
@@ -60,6 +60,7 @@ function actua(E, c, lado, m, G, t, aQuien, tira) {
   if (G.cara) { const n = grabaGesto(G.cara, t); if (n) m.userData.gesto = { n: n[1], k: n[2], T }; }
   const v = (k, z) => G[k] ? blanda(G[k], t + (ANTES[k] || 0) * Math.min(1, t * 5))[0] : z || 0, [l, y, f] = blanda(G.cad, t), cadera = tira ? E.punto(l, y, f).add(tira) : E.punto(l, y, f), dn = k => k === 'frente' ? E.frente(m) : E.donde(k);
   const manos = {}, pies = {}; manos[E.F] = pista(G.F, t, dn); manos[E.A] = pista(G.A, t, dn); pies[E.F] = pista(G.pF, t, dn); pies[E.A] = pista(G.pA, t, dn);
+  if (G.codo) manos[E.F].codo = curva(G.codo, t)[0];
   const cu = G.cue ? blanda(G.cue, t + ANTES.cue) : [0, 0]; posa(m, { cadera, a: c.a + lado * v('rum'), inc: v('inc'), lad: lado * v('lad'), gir: lado * v('gir'), cuello: [cu[0], 0, lado * cu[1]], mira: aQuien ? cabeza(aQuien) : G.mira && G.mira.length > 1 ? alFrente(m) : null, cuanto: v('mira'), latigo: Math.abs(t - SECO) < .4, manos, pies, clips: G.clip && grabado(G.clip, t), tronco: G.tron ? curva(G.tron, t)[0] : 1 }); return [l, y, f];
 }
 // primera clave: la postura en la que ya estaba el cuerpo
@@ -102,13 +103,15 @@ const VACIO = { puerta: .78, abierta: 1.1, dentro: 2.6, cierra: 3.0, fin: 3.6 };
 const HOJA_YO = [[.72, 0], [.8, .1], [1.04, 1.28], [1.24, 1.2], [1.46, 1.23], [2.14, 1.22], [2.6, .78], [3.0, .74], [3.34, 0]];      // la puerta: portazo hasta su tope y un rebote corto; se la trae con la mano al sentarse y la cierra de un tirón
 function guionVacio(E, i) {
   const { w, zb, S } = E.d; return {
-    cad: [[0, ...i.cad], [.42, w + .42, .87, zb - .14], [.58, w + .4, .78, zb - .12], [.8, w + .42, .78, zb - .13], [.92, w + .56, .84, zb - .34], [1.12, w + .56, .88, zb - .3], [1.36, w + .36, .89, zb + .2], [1.6, w + .22, .86, zb + .34], [1.84, w + .02, .7, zb + .28], [2.06, S[0] + .2, S[1] + .08, S[2] + .06], [2.3, S[0] + .03, S[1] + .01, S[2] + .02], [2.6, ...S], [3.6, ...S]],
+    cad: [[0, ...i.cad], [.42, w + .42, .87, zb - .14], [.58, w + .33, .78, zb - .1], [.76, w + .35, .78, zb - .13], [.92, w + .52, .84, zb - .34], [1.12, w + .56, .88, zb - .3], [1.36, w + .36, .89, zb + .2], [1.6, w + .22, .86, zb + .34], [1.84, w + .02, .7, zb + .28], [2.06, S[0] + .2, S[1] + .08, S[2] + .06], [2.3, S[0] + .03, S[1] + .01, S[2] + .02], [2.6, ...S], [3.6, ...S]],
     rum: [[0, i.rum], [.46, -1.3], [1.1, -1.1], [1.36, -.6], [1.6, -.2], [1.84, .14], [2.08, .42], [2.26, .4], [2.6, .06], [2.8, 0]],
     inc: [[0, 0], [.4, .2], [.56, .4], [.78, .36], [.92, -.02], [1.1, .06], [1.4, .06], [1.66, .12], [1.86, .16], [2.06, .06], [2.3, -.16], [2.6, -.56], [2.8, -.5], [2.98, -.36], [3.3, -.56], [3.6, -.58]],
     lad: [[0, 0], [1.6, 0], [1.84, -.24], [2.06, -.52], [2.28, -.5], [2.6, -.06], [2.8, -.16], [2.98, -.3], [3.3, 0], [3.6, 0]], gir: [[0, 0], [.7, .16], [.92, -.24], [1.16, -.1], [1.4, 0], [2.7, 0], [2.98, .4], [3.34, .05], [3.6, 0]],
     clip: [[0, 'walk_neutral', .2, 1], [.44, 'idle_neutral_02', 1, 1], [1.3, 'sit_down_chair_left', 1.35, 1.35], [2.6, 'sit_chair_idle_neutral_01', 2, 1]], tron: [[0, .3], [.5, .5], [1.3, .5], [1.7, .85], [2.6, .9]],
+    // el tirón sale del hombro: el codo se queda quieto desde que agarra hasta que el brazo cuelga
+    codo: [[0, 0], [.48, 0], [.64, 1], [1.2, 1], [1.5, 0], [3.6, 0]],
     mira: [[0, 0]], cue: [[0, 0, 0], [.4, .3, 0], [.9, .25, 0], [1.3, .1, 0], [1.75, .25, 0], [2.1, .3, 0], [2.6, .42, 0], [3.6, .44, 0]],
-    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [.9, 1.12, 'estelaF'], [1.12, 1.42, 'cuelgaF'], [1.62, 1.92, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
+    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [.86, 1.1, 'estelaF'], [1.12, 1.44, 'cuelgaF'], [1.62, 1.92, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
     pF: [[0, 0, i.pF], [.04, .26, [w + .38, zb - .08], .08], [1.1, 1.32, [w + .2, zb + .42], .07], [2.06, 2.36, [w - .1, E.d.suelo + .12, S[2] + .47], .1], [2.36, 2.7, 'pedalF', .04]], pA: [[0, 0, i.pA], [.24, .46, [w + .5, zb - .38], .08], [1.24, 1.46, [w + .3, zb + .16], .06], [1.5, 1.9, 'pedalA', .2]],
   };
 }
