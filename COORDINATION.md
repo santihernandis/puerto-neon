@@ -12,6 +12,7 @@
 | **Prueba de articulaciones:** `herramientas/pruebas/casos/articulaciones.js`, `herramientas/pruebas/probar.js` | Antigravity | `IN_PROGRESS` | `agy/prueba-articulaciones` | Revisada por Claude Code: cambios pedidos en el chat |
 | **Museo del Prado:** `src/juego/museo/`, `src/contenido/museo.js`, `museo/`, `herramientas/museo/`, `herramientas/pruebas/casos/museo.js` y las líneas del Prado en `interiores.js`, `acciones.js`, `robos.js`, `vecinos.js` y `cartas.js` | Antigravity | `READY_FOR_MERGE` | `agy/museo` | Entrega 1 lista (por indicación directa de la persona dueña): Galería Central y Sala de Las Meninas terminadas con 10 obras reales PD-Art (2,85 MB WebP), fotos alta (día/noche) y mínima, `importes`, `dependencias`, `museo` y `banco` en verde. A la espera de visto bueno para las 8 salas restantes. |
 | **Pruebas de lo anterior:** `herramientas/pruebas/casos/conducir.js`, `TAREAS.md`, `CLAUDE.md`, `herramientas/publicar-beta.sh` | Claude Code | `IN_PROGRESS` | `reestructura` | |
+| **Armería (Entrega 1 — fuentes y fotos):** `docs/ARMAS_FUENTES.md`, `docs/armas/` | Antigravity | `READY_FOR_MERGE` | `agy/armeria` | 18 candidatas CC0 verificadas en fuente (1,35 MB GLB total; hojas móviles 343,2 KB). Sin tocar `src/`. A la espera de elección de la persona dueña antes de Entrega 2. |
 
 ## Dónde está cada cosa
 - La versión de este archivo que vale es la de `main`. Léela con `git fetch origin main && git show origin/main:COORDINATION.md`.
