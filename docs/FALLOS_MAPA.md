@@ -10,48 +10,37 @@ Solo lista de fallos confirmados **con números y con ojos**. No se ha modificad
 | 003b | Sol y calle Mayor | `(-174.8, 0.5, 90.0)` | Choque | **Arreglado** | Coche aparcado atravesable (diagnóstico `cambia_ap` línea 71 `< 3,4 m` + círculo de choque de 2 m). Arreglado en `reestructura`. | `src/vehiculos/aparcados.js` | [`003.jpg`](fallos/003.jpg) |
 | 004 | Sol y calle Mayor (entorno sur de Sol / Carretas) | `(-174, 4.0, 96)` | Solapamiento / resto visual | **Baja** | El rótulo luminoso «Bar El Calamar» se monta justo sobre el toldo y sobre la banda de los rótulos inferiores («BAR EL CODO» / «TABERNA») y recorta parte de las ventanas del primer piso. No se repite en los locales estándar. | `src/mundo/fachadas.js` / `src/contenido/locales.js` | [`004.jpg`](fallos/004.jpg) |
 | 006 | La Latina (El Rastro) | `(-259.0, 2.2, 183.5)` | Solapamiento / choque visual | **Media** | El toldo rojo del puesto de mercadillo de la calle atraviesa/se solapa con el toldo rojo de la fachada del local (`VADO PERMANENTE`). | `src/mundo/latina.js` | [`006.jpg`](fallos/006.jpg) |
-| 007 | Gran Vía (Callao / Capitol) | `(-283.0, 4.5, -149.5)` | Solapamiento / edificio tapado | **Media** | Desde Callao mirando al edificio Capitol, dos bloques genéricos lo flanquean demasiado cerca y la marquesina roja curva sobresale en el estrecho hueco entre ambos. *(El generador de la proa en `src/mundo/sol.js:89` es la pieza curva roja).* | `src/mundo/madrid.js` / `src/mundo/sol.js:89` | [`007.jpg`](fallos/007.jpg) |
-| 008 | Global (Malasaña, Gran Vía, Alcalá) | `(-132.0, 3.5, -260.0)` y ~50 % de edificios | Solapamiento | **Baja** | **Un solo arreglo en el generador (`src/mundo/madrid.js:256`):** `if (y0 && !opt.place && q() < .5)` coloca un toldo inclinado (`4 m`, `y=3.4`) en `x` aleatoria sin respetar la banda de rótulos de los locales, cortando visualmente decenas de rótulos («FRUTERÍA», «LIBRERÍA», etc.) por toda la ciudad. | `src/mundo/madrid.js:256` | [`008.jpg`](fallos/008.jpg) |
+| 007 | Gran Vía (Callao / Capitol) | `(-283.0, 4.5, -149.5)` | Solapamiento / edificio tapado | **Media** | Dos bloques genéricos flanquean el edificio Capitol demasiado cerca y la marquesina roja curva de la proa (`src/mundo/sol.js:89`) sobresale en el hueco estrecho entre ambos. | `src/mundo/madrid.js` / `src/mundo/sol.js:89` | [`007.jpg`](fallos/007.jpg) |
+| 008 | Global (Malasaña, Gran Vía, Alcalá) | `(-132.0, 3.5, -260.0)` y ~50 % de edificios | Solapamiento | **Baja** | **Un solo arreglo en el generador (`src/mundo/madrid.js:256`):** `if (y0 && !opt.place && q() < .5)` coloca un toldo inclinado (`4 m`, `y=3.4`) en `x` aleatoria sin respetar la banda de rótulos de los locales, cortando visualmente decenas de rótulos por toda la ciudad. | `src/mundo/madrid.js:256` | [`008.jpg`](fallos/008.jpg) |
 | 010 | Retiro (Puerta de Alcalá) | `(263.0, 0.1, -172.0)` | Geometría / solapamiento | **Baja** | La base rectangular de piedra bajo los pilares de la Puerta de Alcalá sobresale en las esquinas sobre el borde circular de césped e invade ligeramente la calzada de la glorieta. | `src/mundo/glorietas.js` / `src/mundo/monumentos.js` | [`010.jpg`](fallos/010.jpg) |
-| 011 | Cibeles (Palacio de Cibeles) | `(192.5, 2.0, -125.0)` | Solapamiento / edificio invadiendo monumento | **Media** | Un edificio genérico vecino se mete demasiado cerca de la fachada/escalinata del Palacio de Cibeles: su local (`...RERÍA`) y el forjado superior tapan parte del pórtico desde la acera de enfrente. | `src/mundo/madrid.js` / `src/mundo/glorietas.js` | [`011.jpg`](fallos/011.jpg) |
+| 011 | Cibeles (Palacio de Cibeles) | `(188.8, 2.0, -126.1)` | Solapamiento / monumento tapado | **Alta** | Un edificio genérico vecino (**centro `(188.8, -126.1)`, `17,9 × 20,9 × 31,0 m`**, `x: 179.8..197.7, z: -136.5..-115.6`) queda a solo `0,6 m` de la fachada norte del Palacio de Cibeles (`192.5, -92.5`, `54 × 45 × 21 m`, `z0=-115`) y tapa su pórtico y escalinata desde su propia plaza. *(Bloque contiguo: `(206.8, -130.7)`, `28,1 × 25,1 × 31,8 m`).* | `src/mundo/madrid.js` / `src/mundo/glorietas.js` | [`011.jpg`](fallos/011.jpg) |
+| 012 | Global — Escalinatas de monumentos (San Francisco, Banco de España, Prado, Retiro estanque, Almudena) | Ver tabla abajo | Pies hundidos / falta soporte | **Alta** | En las escalinatas exteriores medidas con rayo hacia abajo vs `P.y` andando, el jugador **atraviesa los peldaños y camina a `P.y = 0,00 m`** mientras la malla dibujada sube entre **`+0,36 m` y `+1,20 m`**. Misma causa probable: faltan losas/rampas en `solids` o `CIMAS` para las gradas. | `src/mundo/monumentos.js`, `src/mundo/retiro.js`, `src/motor/colisiones.js` | [`012a.jpg`](fallos/012a.jpg), [`012b.jpg`](fallos/012b.jpg) |
 
-*(Nota: **`009`** ha sido retirado tras confirmar Claude Code que `(344, 150)` caía dentro del sólido de la fuente de la bailarina `DANZA` en `src/mundo/jardin.js:9`.)*
-
----
-
-## Tabla de escaleras, gradas y bocas de `METRO` (caminata automática `input` + `update(1/30)`)
-Todas las pruebas arrancan a `P.y = 0` relativo al suelo y comprueban `collide(P, 0.55, 0)` en la salida.
-
-### Bocas de `METRO` (13/13)
-| Boca | Coords (x, z) | Sale libre | Entra (m) | Sale (m) | Altura (`minY..maxY`) | Resultado |
-| --- | --- | --- | --- | --- | --- | --- |
-| Sol | `(-139.0, -49.0)` | Sí | 9,6 | 9,8 | `0..0` | OK |
-| Gran Vía | `(-81.8, -185.2)` | Sí | 10,7 | 9,4 | `0..0` | OK |
-| Plaza de España | `(-457.2, -281.7)` | Sí | 10,7 | 9,4 | `0..0` | OK |
-| Ópera | `(-401.0, -86.0)` | Sí | 2,5 *(fondo)* | 10,2 | `0..0` | OK (choca al fondo del hueco y sale bien) |
-| La Latina | `(-355.7, 185.2)` | Sí | 11,1 | 9,3 | `0..0` | OK |
-| Lavapiés | `(-93.7, 180.9)` | Sí | 7,3 | 10,1 | `0..0` | OK |
-| Atocha | `(114.0, 303.6)` | Sí | 5,1 | 9,8 | `0..0` | OK |
-| Retiro | `(312.9, -165.5)` | Sí | 10,9 | 9,2 | `0..0` | OK |
-| Colón | `(185.8, -340.5)` | Sí | 5,1 | 9,8 | `0..0` | OK |
-| Tribunal | `(-152.3, -349.9)` | Sí | 11,9 | 9,3 | `0..0` | OK |
-| Ventas | `(366.5, -340.5)` | Sí | 5,1 | 9,7 | `0..0` | OK |
-| Banco | `(28.4, -128.0)` | Sí | 11,1 | 9,1 | `0..0` | OK |
-| Aeropuerto | `(-1222.0, -151.0)` | No (`collide` true) | 11,6 | 9,3 | `0..0` | OK (revisar en afueras) |
-
-### Escalinatas y gradas exteriores
-| Sitio | Coords salida (x, z) | Sale libre | Sube (m) | Baja (m) | `yArriba` | Resultado |
-| --- | --- | --- | --- | --- | --- | --- |
-| Retiro — escalinata estanque (O) | `(364, -22)` | Sí | 6,9 | 6,4 | `0` | OK |
-| Retiro — escalinata estanque (E) | `(376, -22)` | No (`collide` true) | 3,8 | 1,6 | `0` | Revisar salida |
-| San Francisco el Grande | `(-512, 237.5)` | Sí | 7,5 | 9,8 | `0` | OK |
-| Banco de España (escalones frente) | `(120.5, -112)` | Sí | 10,8 | 9,3 | `0` | OK |
-| Palacio de Cibeles (escalones frente) | `(248, -110)` | No (`collide` true) | 11,0 | 9,2 | `0` | Revisar salida |
-| Sol — Casa de Correos | `(-202, -14)` | Sí | 4,2 | 9,2 | `0` | OK |
+*(Nota: **`009`** fue retirado al confirmar que `(344, 150)` caía dentro del sólido de la fuente `DANZA` en `src/mundo/jardin.js:9`.)*
 
 ---
 
-## Notas de cobertura — Cibeles y Banco de España
-- **Vistas limpias a `1,6 m`:** fuente de Cibeles (norte y oeste), Palacio de Cibeles, Banco de España (frente y esquina), Alcalá desde Metrópolis (`GAL`) y desde Puerta de Alcalá (`ALC`).
-- **Caminata recta:** 4 salidas libres OK (`CIB_alcala_O_E` `16,4 m`, `CIB_paseo_prado` `12,0 m`, `CIB_recoletos_N` `16,2 m`, `CIB_CAN_a_GAL` `16,4 m`). `CIB_banco_acera` salía tocando un sólido (`chocaSalida: true`).
-- **Siguiente zona:** Prado y Atocha, luego Palacio y catedral, azoteas y afueras.
+## Tabla de escalinatas (altura dibujada por raycast vs `P.y` andando)
+| Sitio | Coords salida `(x, z)` | Sale libre | `yDibMax` (m) | `P.y` pies (m) | Diferencia | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| San Francisco el Grande | `(-512, 237.5)` | Sí | `1,20` | `0,00` | **`+1,20 m`** | **FALLO (`012`)** — pies hundidos |
+| Banco de España | `(65, -118)` | Sí | `0,96` | `0,00` | **`+0,96 m`** | **FALLO (`012`)** — pies hundidos |
+| Museo del Prado (O) | `(162, 128)` | Sí | `0,78` | `0,00` | **`+0,78 m`** | **FALLO (`012`)** — pies hundidos |
+| Retiro — estanque (O) | `(364, -22)` | Sí | `0,54` | `0,00` | **`+0,54 m`** | **FALLO (`012`)** — pies hundidos |
+| Retiro — estanque (E) | `(382, -22)` | No (`collide` true) | `0,54` *(fin)* | `0,00` | **`+0,54 m`** | **FALLO (`012`)** — salida tocando sólido |
+| Catedral de la Almudena (E) | `(-525, 57.5)` | Sí | `0,36` | `0,00` | **`+0,36 m`** | **FALLO (`012`)** — pies hundidos |
+| Costa — bajada 1 | `(-230, -547)` | No (`collide` true) | `0,26` | `0,00` *(max `1,11`)* | **`+0,26 m`** | Revisar en afueras |
+| Costa — bajada 2 | `(517.3, -252.5)` | No (`collide` true) | `1,08` | `0,00` *(fin `-0,03`)* | `-0,03 m` *(fin)* | OK en llegada |
+| Sol — Casa de Correos | `(-202, -16)` | Sí | `0,09` | `0,00` | `+0,09 m` | OK (`≤ 0,15 m`) |
+| Palacio de Cibeles (gradas) | `(192.5, -122)` | No (`collide` true) | `4,51` *(bloque)* | `0,00` | — | Tapado por **`011`** |
+
+### Bocas de `METRO` (13/13) — `0..0` esperado
+Los peldaños están dibujados a ras de suelo a propósito y se entra con el botón, así que `minY..maxY = 0..0` es **lo esperado**:
+- Sol, Gran Vía, Plaza de España, Ópera (`2,5 m` hasta fondo y sale `10,2 m`), La Latina, Lavapiés, Atocha, Retiro, Colón, Tribunal, Ventas, Banco y Aeropuerto: todas OK.
+
+---
+
+## Notas de cobertura — Prado y Atocha
+- **Vistas limpias a `1,6 m`:** fachada oeste del Prado, paseo norte, fuente de Neptuno (`NEP`), subida de Jerónimos (`JER`), fachada norte de Atocha, glorieta de Atocha y paseo sur.
+- **Resultado:** arquitectura, fuentes, aceras y calzada limpias en Prado y Atocha; único fallo confirmado es la escalinata oeste del Prado incluida en **`012`**.
+- **Siguientes zonas:** Palacio y catedral, azoteas y afueras (aeropuerto e islas).
