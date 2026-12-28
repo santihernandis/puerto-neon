@@ -32,6 +32,8 @@ process.env.DIBUJA_CADA = '9999';
       while (cuadrosCargados() < CUADROS_M.length && performance.now() - tIni < 10000) {
         await new Promise(res => setTimeout(res, 100));
       }
+      // las esculturas bajan aparte: hay que esperarlas para que salgan en la foto
+      while (Object.keys(EST_M.mallas).length < ESTATUAS_M.length && performance.now() - tIni < 12000) await new Promise(res => setTimeout(res, 100));
       paso(6);
     }
     const V = ${vistas}, R = [], I = [];

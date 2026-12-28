@@ -14,6 +14,8 @@ import { bubble, hablar, nearPed } from '../../personajes/gestos.js';
 import { creaKit } from '../banco/kit.js';
 import { OX_M, PUE_M, SAL_M, hastaDondeM, pasoMuseo, rumboMuseo, salaDeM, seguroM, tapadoM } from './plano.js';
 import { LIENZOS, cargaCuadrosSala, liberaCuadros } from './cuadros.js';
+import { cargaEstatuas, liberaEstatuas } from './noble_estatuas.js';
+import { nobleActualiza, nobleContexto } from './noble_sorpresas.js';
 import { CAB_M, actualizaCaballete } from './muebles.js';
 import { PEINE_M } from './muebles_alas.js';
 import { OBM, levantaMuseo, veSalasM } from './salas.js';
@@ -80,6 +82,7 @@ PRADO.alEntrar = () => {
   PRADO.mira = null; PRADO.sentado = false; P.mx = undefined;
   cambia.camPitch(.16);
   cargaCuadrosSala('galeria');
+  cargaEstatuas(OBM);
   actualizaCaballete(S.time);
   pueblaMuseo(PRADO, esNocheM());
 };
@@ -89,6 +92,7 @@ function apagaMuseo() {
   vaciaGenteM(PRADO);
   apagaSotano();
   liberaCuadros();
+  liberaEstatuas();
   PRADO.vivo = PRADO.g.visible = false;
   PRADO.mira = null; PRADO.sentado = false;
   LS.corte = 1; P.mx = undefined;
@@ -154,6 +158,8 @@ PRADO.contexto = () => {
   if (c(...SITIOS_M.plano_museo, 2.2)) return o('Mirar el plano del museo', () => toast('Abiertas las 11 salas de Planta Noble y la planta inferior de Arte Antiguo.', 4.5));
   if (c(...SITIOS_M.caballete, 2.1)) return o('Mirar el caballete de Amparo', () => toast(['Encaje a carboncillo de «Las hilanderas».', 'Primeras manchas de ocre y azul.', 'Veladuras casi terminadas.', 'Cubierto con tela blanca hasta mañana.'][CAB_M.fase] || 'Estudio al óleo.', 4.5));
   if (c(...SITIOS_M.banco_meninas, 2.4)) return o('Sentarse frente a Las Meninas', () => { PRADO.sentado = true; P.x = OX_M + 12.55; P.z = 0; P.a = Math.PI / 2; P.mx = undefined; cambia.camYaw(Math.PI / 2); toast('Silencio en la sala. Velázquez te devuelve la mirada.', 4); });
+  const noble = nobleContexto(x, z, o);
+  if (noble) return noble;
   const cua = cuadroCercano(x, z);
   if (cua) return o('Mirar: ' + cua.def.titulo, () => inspeccionaCuadro(cua));
   const v = nearPed();
@@ -171,6 +177,7 @@ function updateMuseo(dt) {
     for (const p of s.px) cargaCuadrosSala((p.a === s ? p.b : p.a).id);
   }
   actualizaCaballete(S.time);
+  nobleActualiza(dt);
   const n = esNocheM(); LS.corte = n ? .22 : 1;
   if (n !== PRADO.noche) pueblaMuseo(PRADO, n);
   for (const item of LIENZOS) {
