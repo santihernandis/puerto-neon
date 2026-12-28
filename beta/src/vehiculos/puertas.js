@@ -4,11 +4,12 @@ import { dist, rand } from '../nucleo/utiles.js';
 import { escucha } from '../nucleo/eventos.js';
 import { P, cars, input } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
-import { Batch, M, partsMat } from '../motor/gfx.js';
+import { Batch, M, gfx, partsMat } from '../motor/gfx.js';
 import { groundH } from '../mundo/world.js';
 import { POR_DEFECTO } from './carroceria.js';
 import { Snd } from '../motor/audio.js';
 import { dentroCoche } from './cajas.js';
+import { LISTOS, geoH, lunaClara, matH, pideInterior } from './hechos.js';
 import { collide } from '../motor/colisiones.js';
 import { burst } from '../motor/efectos.js';
 const TROZOS = [], ABIERTA = 1.15, CABINAS = {};
@@ -33,7 +34,7 @@ function recortaHoja(geo, h, lado) {      // [cuerpo, puerta]
     if (Math.max(...xs) < .3 || Math.max(...ys) < h.y0 || Math.min(...ys) > h.y1 || Math.max(...zs) < h.z1 || Math.min(...zs) > h.z0) { fuera.push(t); continue; }
     const u = [1, 2].map(k => [0, 1, 2].map(q => t[k][q] - t[0][q])), nx = u[0][1] * u[1][2] - u[0][2] * u[1][1], ny = u[0][2] * u[1][0] - u[0][0] * u[1][2], nz = u[0][0] * u[1][1] - u[0][1] * u[1][0], L = Math.hypot(nx, ny, nz) || 1, x = (xs[0] + xs[1] + xs[2]) / 3, y = (ys[0] + ys[1] + ys[2]) / 3;
     // el parabrisas, el techo y lo de dentro se quedan en el coche; el retrovisor va con la puerta
-    if (x < h.W - .24 && y < h.e.belt - .04 || x < h.W * .97 && y > h.e.belt - .1 && (Math.abs(ny) / L > .8 || Math.abs(nx) / L < .42)) { fuera.push(t); continue; }
+    if (x < h.W - .24 && y < h.e.belt - .04 || !(x > h.W - .22 && y < h.e.belt + .07) && x < h.W * .97 && y > h.e.belt - .1 && (Math.abs(ny) / L > .8 || Math.abs(nx) / L < .42)) { fuera.push(t); continue; }
     for (const [eje, cota, signo] of [[2, h.z0, -1], [2, h.z1, 1], [1, h.y0, 1], [1, h.y1, -1]]) { const [mas, menos] = cortaPlano(t, eje, cota), [si, no] = signo > 0 ? [mas, menos] : [menos, mas]; if (no) fuera.push(no); t = si; if (!t) break; }
     if (t) hoja.push(t);
   }
@@ -46,7 +47,20 @@ function cabina(c, lado) {
   b.box(0, e.belt - .07, zd - .16, w, .15, .3, plas); for (const s of [-1, 1]) { const x = s * W * .42; b.box(x, y + .16, zm - .12, W * .56, .2, .5, tela); const g = new THREE.BoxGeometry(W * .54, .56, .13); g.rotateX(-.2); g.translate(x, y + .5, zm - .42); b.add(g, tela); b.box(x, y + .86, zm - .5, W * .28, .14, .08, tela); }
   const v = new THREE.TorusGeometry(.17, .018, 6, 18); v.rotateX(-.4); v.translate(W * .42, e.belt - .02, zd - .38); b.add(v, '#0e0f10'); b.box(0, y + .1, zm, .16, .18, l * .8, plas); return CABINAS[k] = b.geo();
 }
+/* coche hecho: la puerta ya es una pieza aparte, con su forro, su cristal y su tirador; el cuerpo se dibuja sin ella */
+function hojaHecha(c, lado) {
+  const u = c.mesh.userData, D = LISTOS[u.hecho], h = vano(c), n = lado > 0 ? 1 : 2, d = c.puertas = c.puertas || { base: [], hojas: {}, hecho: true }, g = new THREE.Group(), B = [h.W - .05, h.z0]; g.position.set(lado * B[0], 0, B[1]); g.rotation.order = 'YXZ';
+  const quedan = '012'.replace(n, '').replace(d.hojas[-lado] ? 3 - n : 'x', ''), par = [[u.paint, 'pintura'], [u.glass, 'cristal'], [u.detail[0], 'piezas'], [u.detail[2], 'insignias']], cuelga = (q, m, s) => { const o = new THREE.Mesh(geoH(q, '' + n), m); o.position.set(-lado * B[0], 0, -B[1]); o.castShadow = s; o.userData.comun = true; g.add(o); };
+  for (const [o, k] of par) { let b = d.base.find(q => q[0] === o); if (!b) d.base.push(b = [o, o.geometry, false]); cuelga(D.m[k], o.material, k === 'pintura'); o.geometry = b[3] = geoH(D.m[k], quedan); }
+  if (!d.cab) { d.cab = new THREE.Group(); c.mesh.add(d.cab); } c.mesh.add(g);
+  pideInterior(u.hecho, () => {
+    if (c.puertas !== d) return; const m = matH(D, 'interior'); cuelga(D.int.interior, m); d.cab.clear(); for (const [k, p] of [['interior', '012'.split('').filter(x => x === '0' || x !== '' + n && !d.hojas[x === '1' ? 1 : -1]).join('')], ['volante', '012']]) { const o = new THREE.Mesh(geoH(D.int[k], p), m); o.userData.comun = true; d.cab.add(o); }
+    if (!gfx.flat) { const v = u.glass.material; if (v !== lunaClara()) d.luna = v; c.mesh.traverse(o => { if (o.material === v) o.material = lunaClara(); }); }
+  });
+  return d.hojas[lado] = { g, lado, ang: 0, vel: 0, quiere: 0, largo: h.z0 - h.z1, z0: h.z0, x: B[0], y: h.y0, quieto: 0, rota: false };
+}
 function hoja(c, lado) {
+  if (c.mesh.userData.hecho && !c.mesh.userData.paint.userData.rota && (!c.puertas || c.puertas.hecho)) return hojaHecha(c, lado);
   const u = c.mesh.userData, h = vano(c), d = c.puertas = c.puertas || { base: [], hojas: {} }, g = new THREE.Group(), B = [h.W - .05, h.z0]; g.position.set(lado * B[0], 0, B[1]); g.rotation.order = 'YXZ'; const dentro = [];
   for (const o of [u.paint, u.glass, u.detail[0]]) {
     if (!d.base.some(q => q[0] === o)) d.base.push([o, o.geometry, !!o.userData.rota]); const [cuerpo, l] = recortaHoja(o.geometry, h, lado); o.geometry = cuerpo; d.base.find(q => q[0] === o)[3] = cuerpo; if (!l.length) continue;
@@ -54,7 +68,7 @@ function hoja(c, lado) {
     if (o !== u.detail[0]) for (const t of p) if (t[0][0] * lado < .09) dentro.push(t.slice().reverse().map(v => { const q = v.slice(); q[0] -= lado * .055; q[3] *= -1; q[4] *= -1; q[5] *= -1; const c_ = o === u.glass ? .03 : v[1] > h.e.belt - .12 ? .012 : .045; q[6] = c_; q[7] = c_ * .94; q[8] = c_ * .86; return q; }));
   }
   const b = new Batch(), al = h.e.belt - h.y0 - .06; for (const z of [-.02, h.z1 - h.z0 + .02]) b.box(-lado * .02, h.y0 + al / 2 + .02, z, .055, al, .03, '#17181a'); b.box(-lado * .02, h.y0 + .02, (h.z1 - h.z0) / 2, .055, .03, h.z0 - h.z1, '#17181a'); b.box(-lado * .1, h.e.belt - .2, (h.z1 - h.z0) * .5, .07, .06, (h.z0 - h.z1) * .55, '#121314');
-  g.add(new THREE.Mesh(mallaDe(dentro), M(partsMat)), new THREE.Mesh(b.geo(), M(partsMat))); if (!d.cab) { d.cab = new THREE.Mesh(cabina(c, lado), M(partsMat)); c.mesh.add(d.cab); } c.mesh.add(g);
+  const forro = new THREE.Mesh(mallaDe(dentro), M(partsMat)), marco = new THREE.Mesh(b.geo(), M(partsMat)); g.add(forro, marco); if (!d.cab) { d.cab = new THREE.Mesh(cabina(c, lado), M(partsMat)); c.mesh.add(d.cab); } c.mesh.add(g);
   return d.hojas[lado] = { g, lado, ang: 0, vel: 0, quiere: 0, largo: h.z0 - h.z1, z0: h.z0, x: B[0], y: h.y0, quieto: 0, rota: false };
 }
 
@@ -62,10 +76,11 @@ function hoja(c, lado) {
 function abre(c, lado, cuanto) { if (!conPuertas(c)) return null; const h = c.puertas && c.puertas.hojas[lado] || hoja(c, lado); if (h.rota) return h; if (!h.quiere && dist(c, P) < 30) Snd.crash(.02); h.quiere = cuanto || ABIERTA; h.mano = true; return h; }
 function cierra(c, lado) { const h = c.puertas && c.puertas.hojas[lado]; if (h && !h.rota) { h.quiere = 0; h.mano = true; } }
 const hojaDe = (c, lado) => c.puertas && c.puertas.hojas[lado];
-function tiraHoja(h) { h.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); }
+function tiraHoja(h) { h.g.traverse(o => { if (o.isMesh && !o.userData.comun) o.geometry.dispose(); }); }
 // devuelve al coche su chapa de una pieza
 function quitaPuertas(c) {
-  const d = c.puertas; if (!d) return; for (const [o, geo, rota] of d.base) { if (o.geometry !== geo && !(rota && !o.userData.rota)) { o.geometry.dispose(); o.geometry = geo; } }
+  const d = c.puertas; if (!d) return; for (const [o, geo, rota] of d.base) { if (o.geometry !== geo && !(rota && !o.userData.rota)) { if (!o.geometry.userData.comun) o.geometry.dispose(); o.geometry = geo; } }
+  if (d.luna) c.mesh.traverse(o => { if (o.material === lunaClara()) o.material = d.luna; });
   for (const h of Object.values(d.hojas)) if (!h.rota) { c.mesh.remove(h.g); tiraHoja(h); } if (d.cab) c.mesh.remove(d.cab); c.puertas = null;
 }
 function delCoche(c, x, y, z) { return new THREE.Vector3(x, y, z).applyEuler(c.mesh.rotation).add(c.mesh.position); }

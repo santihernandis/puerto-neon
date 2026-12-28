@@ -49,7 +49,8 @@ const COCHES = {
 /* carrocerías de los de siempre */
 const PATRULLA = { L: 2.28, W: 1.84, yn: .76, cowl: .97, belt: .95, yd: .99, z: [1.0, .22, -1.0, -1.66], roof: 1.46, wz: 1.38, r: .345, faro: 'lagrima', piloto: 'ancho', parrilla: 'lamas', llanta: 'cinco', ventanas: [[.68, -.04], [-.13, -1.3]], escapes: [[.6]], antinieblas: 1 };
 const DE_SIEMPRE = {
-  sedan: PATRULLA,
+  // coche hecho (src/vehiculos/hechos.js): las medidas son las suyas; el dibujo del taller solo se ve hasta que se baja
+  sedan: { L: 2.16, W: 1.68, gy: .27, yn: .78, cowl: .9, belt: .88, yd: .88, z: [.83, .14, -1.02, -1.66], roof: 1.32, caida: .02, bomba: .015, wz: 1.23, r: .285, rw: .18, tum: .2, faro: 'lama', piloto: 'ancho', parrilla: 'lamas', llanta: 'cinco', puertas: [.75, -.29, -1.05], sitio: { S: [.36, .425, -.05], V: [.33, .8, .27], suelo: .37, pie: .6, forro: .22 } },
   taxi: { ...PATRULLA, llanta: 'multi', faro: 'lama', parrilla: 'ancha', letrero: 1 },
   poli: { ...PATRULLA, llanta: 'acero', franjas: [[-.98, .86, .5, .84, '#e8e8e6'], [-.98, .86, .62, .7, '#2d4f9a']], puente: 1 },
   deportivo: { L: 2.28, W: 1.92, gy: .15, yn: .66, cowl: .87, belt: .87, yd: .95, z: [.86, .06, -.62, -1.7], roof: 1.27, bomba: .03, caida: .03, wz: 1.38, r: .355, rw: .28, faro: 'lama', bajaFaro: .06, piloto: 'redondos', parrilla: 'no', toma: .15, branquias: 1, aleta: .045, lomoRueda: .035, barrido: .42, difusor: 1, escapes: [[.5], [.36]], aleron: [-2.02, 1.18, 1.62], llanta: 'negra', puertas: [.72, -.62], ventanas: [[.54, -.54], [-.62, -1.1]], nerv: .02, espejo: 'negro' },

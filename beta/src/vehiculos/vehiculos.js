@@ -1,6 +1,6 @@
 /* Crear y quitar vehículos, motoristas y caídas. */
 import { pick, rand } from '../nucleo/utiles.js';
-import { avisa, crime, dropMoney, exitCar, hurt, toast } from '../nucleo/eventos.js';
+import { avisa, crime, dropMoney, escucha, exitCar, hurt, toast } from '../nucleo/eventos.js';
 import { CAR_TYPES, PAINT } from '../contenido/vehiculos.js';
 import { P, cars } from '../nucleo/estado.js';
 import { scene } from '../motor/escena.js';
@@ -19,6 +19,8 @@ function spawnCar(type, x, z, a, color) {
   const c = { type, t: CAR_TYPES[type], x, z, y: 0, a, v: 0, hp: CAR_TYPES[type].hp, mesh, driver: null, ai: null, burn: 0, dead: 0, vy: 0, airT: 0, color: '#' + mesh.userData.paint.material.color.clone().convertLinearToSRGB().getHexString() };
   mesh.position.set(x, 0, z); mesh.rotation.y = a; cars.push(c); return c;
 }
+// llega un modelo hecho: los que ya circulan cambian de carrocería sin dejar de ser el mismo coche
+escucha('modelo', tipo => { for (const c of cars) if (c.type === tipo && !c.puertas && !c.mesh.userData.golpes) { const g = c.mesh; g.clear(); for (const k in g.userData) delete g.userData[k]; makeCar(tipo, c.color, g); c.det = undefined; } });
 function removeCar(c) { dropDents(c); scene.remove(c.mesh); if (c.rider) scene.remove(c.rider); cars.splice(cars.indexOf(c), 1); }
 function poseRider(m, c) {
   m.position.set(c.x - Math.sin(c.a) * .38, c.y + .1, c.z - Math.cos(c.a) * .38); m.rotation.set(.22, c.a, c.mesh.rotation.z, 'YXZ'); animatePerson(m, 0, 0, true);

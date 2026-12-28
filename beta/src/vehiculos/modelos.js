@@ -6,6 +6,7 @@ import { ruedaCoche } from './ruedas.js';
 import { jeepParts, jetParts, propParts, tankParts } from './modelos_militares.js';
 import { heliParts, montaRotores } from './modelos_helicopteros.js';
 import { reactorParts } from './modelos_aviones.js';
+import { LISTOS, montaHecho } from './hechos.js';
 /* ---------- vehículos ---------- */
 
 // rueda con neumático, llanta de radios y disco; el eje va en X
@@ -98,8 +99,10 @@ function boatParts() {
   l.box(-.2, .85, 3.2, .1, .06, .06, '#e01020'); l.box(.2, .85, 3.2, .1, .06, .06, '#18c060');
   return partCache.lancha = { paint: p.geo(), glass: gl.geo(), parts: d.geo(), lights: l.geo(), wheels: [] };
 }
-function makeCar(type, color) {
-  const g = new THREE.Group(), u = g.userData, P = type === 'moto' ? bikeParts() : type === 'lancha' ? boatParts() : CAR_TYPES[type].heli ? heliParts(type) : type === 'tanque' ? tankParts() : type === 'caza' ? jetParts() : type === 'avioneta' ? propParts() : type === 'reactor' ? reactorParts() : type === 'jeep' ? jeepParts() : carParts(type);
+function sombraCoche(g, w, l) { const b = new THREE.Mesh(blobGeo, blobMat); b.scale.set(w * 1.68, 1, l * 2.76); b.position.y = .035; b.renderOrder = 1; g.add(b); }
+function makeCar(type, color, g = new THREE.Group()) {
+  if (LISTOS[type]) { montaHecho(g, type, color, lightMat, MAT_PILOTO[0]); sombraCoche(g, CAR_TYPES[type].m.W, CAR_TYPES[type].m.L); return g; }
+  const u = g.userData, P = type === 'moto' ? bikeParts() : type === 'lancha' ? boatParts() : CAR_TYPES[type].heli ? heliParts(type) : type === 'tanque' ? tankParts() : type === 'caza' ? jetParts() : type === 'avioneta' ? propParts() : type === 'reactor' ? reactorParts() : type === 'jeep' ? jeepParts() : carParts(type);
   separaLuces(P); const add = (geo, m, cast) => { const o = new THREE.Mesh(geo, m); o.castShadow = !!cast; o.receiveShadow = !!cast; g.add(o); return o; };
   u.paint = add(P.paint, paint(color), true); u.glass = add(P.glass, M(glassMat), true); u.detail = [add(P.parts, M(partsMat), true)]; u.fx = [add(P.lights, lightMat)]; u.focos = P.focos; if (P.atras) { u.atras = add(P.atras, MAT_PILOTO[0]); u.nivel = 0; u.fx.push(u.atras); }
   const rr = P.rueda ? P.rueda[1] : P.bike ? .4 : .42, gr = x => P.bike ? bikeWheel : P.rueda ? ruedaCoche(...P.rueda, Math.sign(x)) : carWheel;

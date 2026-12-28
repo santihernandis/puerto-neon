@@ -307,7 +307,7 @@ function updateGfx(scene, camera, h, t, fx, fz, inside) {
   if (gfx.flat) hemi.intensity *= 1.35;      // compensa la falta de reflejos
   const step = 124 / 512; fx = Math.round(fx / step) * step; fz = Math.round(fz / step) * step;
   const fy = inside ? 0 : REL.foco; sun.target.position.set(fx, fy, fz); sun.position.set(fx + sv.x * 200, fy + sv.y * 200, fz + sv.z * 200); sun.target.updateMatrixWorld();
-  for (const [m, o, k] of lampMats) { if (k) { m.emissiveIntensity = n * o; if (m.userData.low) m.userData.low.emissiveIntensity = n * o; } else { m.opacity = n * o; m.visible = n > .02; } }
+  for (const [m, o, k] of lampMats) { if (k) { m.emissiveIntensity = n * o + (1 - n) * (m.userData.dia || 0); if (m.userData.low) m.userData.low.emissiveIntensity = n * o; } else { m.opacity = n * o; m.visible = n > .02; } }
   waterNormal.offset.set(t * .012, t * .02);
   if (!inside) { hemi.intensity *= 1 - n * .3; sun.intensity *= 1 - n * .35; } avisa('luces', camera, t, inside, h);
 }
