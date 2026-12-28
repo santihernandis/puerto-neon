@@ -1,8 +1,8 @@
 /* Huella del juego con azar fijo: mundo, simulación e imágenes. Sirve para demostrar que un cambio interno no altera nada.
-   node huella.js            compara esta versión con la de referencia (por defecto 6ef8e85, la primera con los coches nuevos y el Prado; REF=<commit o rama> la cambia) */
+   node huella.js            compara esta versión con la de referencia (por defecto da91392, con doce coches nuevos y el Prado; REF=<commit o rama> la cambia) */
 'use strict';
 const { chromium } = require('playwright'), { servir, ARGS, RAIZ, SALIDA } = require('../navegador'), fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
-const REPO = path.resolve(__dirname, '../../..'), REF = process.env.REF || '6ef8e85';
+const REPO = path.resolve(__dirname, '../../..'), REF = process.env.REF || 'da91392';
 const FUERA = `(() => { let s = 12345; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; window.semilla = n => { s = n; }; let t = 1000; performance.now = () => t; Date.now = () => 1.7e12 + t; window.requestAnimationFrame = () => 0; window.setInterval = () => 0; window.LLANO = true; })()`;
 // con ZONA=1 se deja fuera lo que cae en el Retiro y en los monumentos; sin ella se compara todo
 const ZONA = process.env.ZONA === '1' ? [299.5, 388.5, -84.5, 202.5] : null;
@@ -28,6 +28,7 @@ async function mira(raiz, calidad) {
   const b = await chromium.launch({ args: ARGS }), p = await b.newPage({ viewport: { width: 480, height: 270 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(FUERA); await p.addInitScript(q => localStorage.setItem('puertoNeonGfx', q), calidad); // three.js gasta azar con cada objeto que crea: sin esto, añadir un banco cambiaría el tráfico de toda la ciudad
   await p.route('**/three.min.js*', async r => { const q = await r.fetch(); r.fulfill({ response: q, body: (await q.text()).replace(/4294967295\*Math\.random\(\)/g, '4294967295*.5') }); });
+  await p.route('**/coches/*', r => r.abort());      // los modelos de coche llegan cuando llegan y cambiarían la suma; los vigila coches.js
   await p.goto(await servir(raiz)); await p.waitForFunction('window.THREE&&typeof started!=="undefined"', null, { timeout: 60000 });
   const r = { mundo: await p.evaluate(MUNDO), fotos: {} }; await p.evaluate(`autoQ=false;begin(false);1`); for (const k in VISTAS) r.fotos[k] = await p.evaluate(VISTAS[k]); if (calidad === 'minima') r.sim = await p.evaluate(SIMULA); await b.close(); r.errs = errs; return r;
 }
