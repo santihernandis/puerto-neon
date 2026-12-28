@@ -23,4 +23,4 @@ function amueblaAntiguoYOficinas(K, focos) {
   bjDireccion(K, focos, pap);
 }
 
-export { amueblaAntiguoYOficinas, estanteriaArchivo };
+export { amueblaAntiguoYOficinas };
