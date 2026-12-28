@@ -60,7 +60,7 @@ Antes de convertir, un solo comentario en el chat con los candidatos de la tanda
 - **`<tipo>_int.bin/.json`:** `interior`, con el forro de cada puerta en su parte, y `volante`.
 - **Texturas:** `<tipo>_<malla>.jpg`, 1024 como mucho y calidad 82. Si dos coches comparten la misma, se guarda una vez y se apunta en `tex` del `.json`.
 
-**El formato va a cambiar**: estoy comprimiendo los modelos. Por eso tu guion tiene que poder repetirse con una orden, y yo regenero los archivos al integrar. Deja la orden y el identificador al principio del guion.
+**Al terminar, comprime:** `python3 herramientas/coches/comprime.py <tipo>` deja los modelos en menos de la mitad. El juego solo lee los comprimidos. **Matrículas:** usa las nuestras, `"placas": "placas"` en `tex` del `.json`. Tu guion tiene que poder repetirse con una orden: déjala, con el identificador, al principio.
 
 **No se toca la forma.** Son decisiones de diseño de una persona: ni alargar, ni ensanchar, ni mover piezas, ni cambiar proporciones. Si algo no encaja, cambia la ficha del juego. Lo permitido: escala uniforme a metros, quitar escenario y motor que no se ven, el color de la pintura y tapar marcas.
 

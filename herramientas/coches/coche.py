@@ -3,7 +3,9 @@
 # Ejes de salida, en metros: x a la izquierda, y arriba, z hacia el morro; origen en el suelo, entre los ejes.
 import bpy,sys,json,re,numpy as np
 from PIL import Image
-f,O,NOM=sys.argv[-3:]
+# PINTURA=textura.png cambia los colores de la carrocería (no su forma); el puente de luces, si lo hay, sale aparte.
+import os
+f,O,NOM=sys.argv[-3:]; PINTURA=os.environ.get('PINTURA')
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f); bpy.context.view_layer.update()
 ms=[o for o in bpy.data.objects if o.type=='MESH']
 def pts(o):
@@ -41,6 +43,7 @@ mat=lambda o:o.data.materials[0].name
 PINT=next(mat(o) for o in ms if re.match(r'Door_FL_(?!inner|glass)',o.name,re.I)); PIEZ,INS,PLA,INT,CRI='UCB_BOTTOM','BADGES','Numberplates','INTERIOR','GLASS'
 LUZ=next(mat(o) for o in ms if re.search('headlights?_glass',o.name,re.I)); RUE=[]
 for o in W['FL']: RUE.append(mat(o))
+if PINTURA: i=tex(next(o.data.materials[0] for o in ms if mat(o)==PINT)); i.scale(*Image.open(PINTURA).size); a=np.ones((i.size[1],i.size[0],4),'f4'); a[:,:,:3]=np.array(Image.open(PINTURA).convert('RGB'))[::-1]/255; PX[i.name]=a
 class Archivo:
     def __init__(s): s.b=b''; s.j={}
     def pon(s,n,partes):   # partes: [fijo, puerta izquierda, puerta derecha]
@@ -62,7 +65,11 @@ def reune(sel):
     return r
 E=Archivo(); tr=lambda o:re.search('Brakelights|Stoplight',o.name)
 E.pon('pintura',reune(lambda o:PINT==mat(o))); E.pon('piezas',reune(lambda o:PIEZ in mat(o) and not o.name.startswith('Engine'))); E.pon('cristal',reune(lambda o:CRI in mat(o)))
-E.pon('luces',reune(lambda o:LUZ in mat(o) and not tr(o))); E.pon('atras',reune(tr)); E.pon('insignias',reune(lambda o:INS in mat(o))); E.pon('placas',reune(lambda o:PLA in mat(o)))
+PTE=lambda o:o.name.startswith('Lightbar_glass')
+E.pon('luces',reune(lambda o:LUZ in mat(o) and not tr(o) and not PTE(o))); E.pon('atras',reune(tr)); E.pon('insignias',reune(lambda o:INS in mat(o))); E.pon('placas',reune(lambda o:PLA in mat(o)))
+for o in filter(PTE,ms):      # rojo, azul y el centro claro
+    A,T_=malla(o); c=A[T_][:,:,8:11].mean(1); q=np.where((c[:,0]>c[:,2]*2),0,np.where(c[:,2]>c[:,0]*2,1,2))
+    for k,n in enumerate(('sirenaR','sirenaA','sirenaC')): E.pon(n,[[(A,T_[q==k])]] if (q==k).any() else [])
 rue=[]
 for k,l in W.items():
     c=(sw(cen[k][None])[0]-O0)*K
@@ -73,7 +80,7 @@ def foc(pre):
 E.guarda(NOM,{'ruedas':rue,'focos':{'del':foc(r'headlights?_glass(?!_TS)'),'tras':foc('Brakelights|Stoplight')}})
 I=Archivo(); I.pon('interior',reune(lambda o:INT in mat(o) and not o.name.startswith('Steering'))); I.pon('volante',reune(lambda o:o.name.startswith('Steering'))); I.guarda(NOM+'_int')
 for m in {mat(o):o.data.materials[0] for o in ms}.values():
-    im=tex(m); n=next((v for k,v in {PIEZ:'piezas',LUZ:'luces',INS:'insignias',PLA:'placas',INT:'interior',**dict(zip(RUE,('rueda','goma')))}.items() if k in m.name),None)
+    im=tex(m); n=next((v for k,v in {**({PINT:'pintura'} if PINTURA else {}),PIEZ:'piezas',LUZ:'luces',INS:'insignias',PLA:'placas',INT:'interior',**dict(zip(RUE,('rueda','goma')))}.items() if k in m.name),None)
     if im and n: a=(px(im)[::-1,:,:3]*255).clip(0,255).astype('u1'); Image.fromarray(a).save(f'{O}/{NOM}_{n}.jpg',quality=82); print('TEX',n,im.size[0])
 
 # medidas para la ficha del juego (src/contenido/coches.js), en metros
