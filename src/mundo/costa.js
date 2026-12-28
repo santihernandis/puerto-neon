@@ -33,7 +33,7 @@ function construyeCosta() {
       const e = (q, d) => [q.p.x + q.p.nx * d, -.4, q.p.z + q.p.nz * d], u = [a.p.s / 30, b.p.s / 30]; espuma.quad(e(a, a.f - 1.6), e(b, b.f - 1.6), e(b, b.f + 4.4), e(a, a.f + 4.4), [[u[0], 1], [u[1], 1], [u[1], 0], [u[0], 0]], '#ffffff');
     }
     // rocas caídas al pie
-    if (!gfx.low) for (let i = 3; i < fila.length - 3; i += 4) { const q = fila[i]; if (q.h < 4 || enBajada(q.p.x, q.p.z, 6) || BRIDGES.some(b => q.p.x > b.x0 - 8 && q.p.x < b.x1 + 8 && q.p.z > b.z0 - 6 && q.p.z < b.z1 + 6)) continue; for (let k = 0; k < 2; k++) { const g = new THREE.IcosahedronGeometry(.5 + Math.abs(ruido(q.p.x, k, q.p.z)) * 1.1, 0), d = q.w + .5 + k * 1.9, t = ruido(q.p.z, k * 3, q.p.x) * 3, x = q.p.x + q.p.nx * d - q.p.nz * t, z = q.p.z + q.p.nz * d + q.p.nx * t; g.scale(1.2, .8, 1); g.rotateY(i); g.translate(x, alturaDe(x, z) + .1, z); roca.add(g, ROCA[(i + k) % 6]); } }
+    if (!gfx.low) for (let i = 3; i < fila.length - 3; i += 4) { const q = fila[i]; if (q.h < 4 || enBajada(q.p.x, q.p.z, 6)) continue; for (let k = 0; k < 2; k++) { const g = new THREE.IcosahedronGeometry(.5 + Math.abs(ruido(q.p.x, k, q.p.z)) * 1.1, 0), d = q.w + .5 + k * 1.9, t = ruido(q.p.z, k * 3, q.p.x) * 3, x = q.p.x + q.p.nx * d - q.p.nz * t, z = q.p.z + q.p.nz * d + q.p.nx * t; if (BRIDGES.some(b => x > b.x0 - 4 && x < b.x1 + 4 && z > b.z0 - 4 && z < b.z1 + 4)) continue; g.scale(1.2, .8, 1); g.rotateY(i); g.translate(x, alturaDe(x, z) + .1, z); roca.add(g, ROCA[(i + k) % 6]); } }
     if (l === LANDS[0]) pretil(piedra, fila);
   }
   for (const b of BAJADAS) if (b.L > 0) escalones(piedra, b);
