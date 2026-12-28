@@ -7,6 +7,7 @@ import { CUADROS_M, DICE_MUSEO, SITIOS_M } from '../../contenido/museo.js';
 import { P, S, camPitch, camYaw, cambia } from '../../nucleo/estado.js';
 import { camera, scene } from '../../motor/escena.js';
 import { LS } from '../../motor/luz_sala.js';
+import { places } from '../../mundo/world.js';
 import { Snd } from '../../motor/audio.js';
 import { back, closePanel, openPanel } from '../../motor/paneles.js';
 import { talk } from '../robos.js';
@@ -14,8 +15,11 @@ import { bubble, hablar, nearPed } from '../../personajes/gestos.js';
 import { creaKit } from '../banco/kit.js';
 import { OX_M, PUE_M, SAL_M, hastaDondeM, pasoMuseo, rumboMuseo, salaDeM, seguroM, tapadoM } from './plano.js';
 import { LIENZOS, cargaCuadrosSala, liberaCuadros } from './cuadros.js';
+import { cargaEstatuas, liberaEstatuas } from './noble_estatuas.js';
+import { nobleActualiza, nobleContexto } from './noble_sorpresas.js';
 import { CAB_M, actualizaCaballete } from './muebles.js';
-import { PEINE_M } from './muebles_alas.js';
+import { contextoAlas } from './alas_usos.js';
+import { PEINE_M } from './alas_peines.js';
 import { OBM, levantaMuseo, veSalasM } from './salas.js';
 import { pueblaMuseo, vaciaGenteM, viajeroMuseo } from './personal.js';
 import { PRADO_S, apagaSotano, entraSotano, preparaSotano, updateSotano } from './sotano.js';
@@ -60,26 +64,44 @@ function preparaMuseo(sc, dependiente) {
   return PRADO;
 }
 
-PRADO.alEntrar = () => {
-  if (!OBM.raiz) {
+// da un paso de la obra; true cuando ya está entera
+const OBRA_M = { pasos: null, hecha: false, t: 0 };
+function obraMuseo() {
+  if (OBRA_M.hecha) return true;
+  if (!OBRA_M.pasos) {
     PRADO.boxes.length = 0;
-    levantaMuseo(PRADO.g, ob => creaKit(ob, { OX: OX_M, alto_: () => 0, sala_: salaDeM, cajas: PRADO.boxes, tope: 7.4 }));
-    PRADO.focos = OBM.focos;
-    PRADO.luzZ = [-35, 17];
-    PRADO.claraboya = [-2.6, -10.5, 2.6, 10.5, 7.6];
-    PRADO.tapaLuz = (a, b) => {
-      const p = salaDeM(a.x - OX_M, a.z), q = salaDeM(b.x - OX_M, b.z);
-      if (!q) return true;
-      if (p === q) return false;
-      return !p || !p.px.some(d => d.a === q || d.b === q) || tapadoM(a, b);
-    };
-    PRADO.luz = null;
+    OBRA_M.pasos = levantaMuseo(PRADO.g, ob => creaKit(ob, { OX: OX_M, alto_: () => 0, sala_: salaDeM, cajas: PRADO.boxes, tope: 7.4 }));
   }
+  if (!OBRA_M.pasos.next().done) return false;
+  OBRA_M.hecha = true; OBRA_M.pasos = null;
+  PRADO.focos = OBM.focos;
+  PRADO.luzZ = [-35, 17];
+  PRADO.claraboya = [-2.6, -10.5, 2.6, 10.5, 7.6];
+  PRADO.tapaLuz = (a, b) => {
+    const p = salaDeM(a.x - OX_M, a.z), q = salaDeM(b.x - OX_M, b.z);
+    if (!q) return true;
+    if (p === q) return false;
+    return !p || !p.px.some(d => d.a === q || d.b === q) || tapadoM(a, b);
+  };
+  PRADO.luz = null;
+  return true;
+}
+// a pie y cerca de la puerta se va levantando, un paso cada seis fotogramas
+function adelantaObra(dt) {
+  if (OBRA_M.hecha || P.inside || P.car || !PRADO.g || (OBRA_M.t -= dt) > 0) return;
+  OBRA_M.t = .1;
+  const q = OBRA_M.sitio || (OBRA_M.sitio = places.find(l => l.id === 'prado'));
+  if (q && Math.hypot(P.x - q.x, P.z - q.z) < 34) obraMuseo();
+}
+
+PRADO.alEntrar = () => {
+  while (!obraMuseo());
   otrasSalasM(false);
   PRADO.g.visible = PRADO.vivo = true;
   PRADO.mira = null; PRADO.sentado = false; P.mx = undefined;
   cambia.camPitch(.16);
   cargaCuadrosSala('galeria');
+  cargaEstatuas(OBM);
   actualizaCaballete(S.time);
   pueblaMuseo(PRADO, esNocheM());
 };
@@ -89,6 +111,7 @@ function apagaMuseo() {
   vaciaGenteM(PRADO);
   apagaSotano();
   liberaCuadros();
+  liberaEstatuas();
   PRADO.vivo = PRADO.g.visible = false;
   PRADO.mira = null; PRADO.sentado = false;
   LS.corte = 1; P.mx = undefined;
@@ -154,6 +177,10 @@ PRADO.contexto = () => {
   if (c(...SITIOS_M.plano_museo, 2.2)) return o('Mirar el plano del museo', () => toast('Abiertas las 11 salas de Planta Noble y la planta inferior de Arte Antiguo.', 4.5));
   if (c(...SITIOS_M.caballete, 2.1)) return o('Mirar el caballete de Amparo', () => toast(['Encaje a carboncillo de «Las hilanderas».', 'Primeras manchas de ocre y azul.', 'Veladuras casi terminadas.', 'Cubierto con tela blanca hasta mañana.'][CAB_M.fase] || 'Estudio al óleo.', 4.5));
   if (c(...SITIOS_M.banco_meninas, 2.4)) return o('Sentarse frente a Las Meninas', () => { PRADO.sentado = true; P.x = OX_M + 12.55; P.z = 0; P.a = Math.PI / 2; P.mx = undefined; cambia.camYaw(Math.PI / 2); toast('Silencio en la sala. Velázquez te devuelve la mirada.', 4); });
+  const noble = nobleContexto(x, z, o);
+  if (noble) return noble;
+  const al = contextoAlas(x, z);
+  if (al) return al;
   const cua = cuadroCercano(x, z);
   if (cua) return o('Mirar: ' + cua.def.titulo, () => inspeccionaCuadro(cua));
   const v = nearPed();
@@ -163,7 +190,7 @@ PRADO.contexto = () => {
 
 function updateMuseo(dt) {
   if (P.inside === PRADO_S) { updateSotano(dt); return; }
-  if (P.inside !== PRADO) { if (PRADO.vivo || PRADO_S.vivo) apagaMuseo(); return; }
+  if (P.inside !== PRADO) { if (PRADO.vivo || PRADO_S.vivo) apagaMuseo(); adelantaObra(dt); return; }
   const x = P.x - OX_M, z = P.z, s = salaDeM(x, z);
   veSalasM(x, z);
   if (s) {
@@ -171,6 +198,7 @@ function updateMuseo(dt) {
     for (const p of s.px) cargaCuadrosSala((p.a === s ? p.b : p.a).id);
   }
   actualizaCaballete(S.time);
+  nobleActualiza(dt);
   const n = esNocheM(); LS.corte = n ? .22 : 1;
   if (n !== PRADO.noche) pueblaMuseo(PRADO, n);
   for (const item of LIENZOS) {

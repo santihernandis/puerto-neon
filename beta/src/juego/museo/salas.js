@@ -4,8 +4,15 @@ import { Batch } from '../../motor/gfx.js';
 import { SAL_M, altoPuertaM, salaDeM } from './plano.js';
 import { creaMaterialesMuseo } from './mat.js';
 import { montaCuadros } from './cuadros.js';
-import { amueblaGaleria, amueblaMeninas } from './muebles.js';
-import { amueblaAlas } from './muebles_alas.js';
+import { materialesNobles } from './mat_a.js';
+import { ponRecorteM } from './noble_vista.js';
+import { rotulosNobles } from './noble_muebles.js';
+import { amueblaGaleria } from './noble_galeria.js';
+import { techoNoble } from './noble_techos.js';
+import { amueblaRotonda, sueloRotonda } from './noble_rotonda.js';
+import { amueblaEscultura } from './noble_escultura.js';
+import { amueblaMeninas } from './muebles.js';
+import { amueblaZonaB } from './alas.js';
 
 const OBM = { mats: {}, focos: [], lotes: {}, grupos: {}, raiz: null };
 OBM.grupo = id => { if (!OBM.grupos[id]) { OBM.grupos[id] = new THREE.Group(); OBM.raiz.add(OBM.grupos[id]); } return OBM.grupos[id]; };
@@ -37,47 +44,11 @@ function paredesSala(s) {
   }
 }
 
-function techoGaleria(s) {
-  const n = s.id, T = OBM.lote(n, 'mu_techo'), C = OBM.lote(n, 'mu_claraboya'), M = OBM.lote(n, 'mu_marmol'), O = OBM.lote(n, 'mu_oro');
-  const y1 = s.alto, yImp = 6.2, uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
-  T.quad([-5, yImp, 14], [-5, yImp, -14], [-2.6, y1 - .2, -14], [-2.6, y1 - .2, 14], [[0, 0], [8, 0], [8, 1], [0, 1]], '#e4dccb');
-  T.quad([2.6, y1 - .2, 14], [2.6, y1 - .2, -14], [5, yImp, -14], [5, yImp, 14], [[0, 0], [8, 0], [8, 1], [0, 1]], '#e4dccb');
-  T.quad([-2.6, y1 - .2, -10.5], [-2.6, y1 - .2, -14], [2.6, y1 - .2, -14], [2.6, y1 - .2, -10.5], uv, '#dfd6c3');
-  T.quad([-2.6, y1 - .2, 14], [-2.6, y1 - .2, 10.5], [2.6, y1 - .2, 10.5], [2.6, y1 - .2, 14], uv, '#dfd6c3');
-  C.quad([-2.6, y1 - .16, 10.5], [-2.6, y1 - .16, -10.5], [2.6, y1 - .16, -10.5], [2.6, y1 - .16, 10.5], [[0, 0], [0, 4], [1, 4], [1, 0]], '#ffffff');
-  for (const sx of [-1, 1]) { M.box(sx * 4.78, yImp, 0, .36, .34, 27.7, '#e6dfd0'); O.box(sx * 4.62, yImp - .14, 0, .06, .07, 27.7, '#c7a048'); M.box(sx * 2.6, y1 - .24, 0, .24, .22, 21.4, '#d8d0bf'); }
-  for (const z of [-10.5, -5.25, 0, 5.25, 10.5]) {
-    M.box(0, y1 - .26, z, 5.4, .26, .32, '#ddd5c4');
-    for (const sx of [-1, 1]) { const q = new THREE.BoxGeometry(2.75, .24, .3); q.rotateZ(sx * -.52); q.translate(sx * 3.8, (yImp + y1 - .2) / 2 - .06, z); M.add(q, '#dfd7c6'); }
-  }
-  for (const z of [-10, -4, 2, 8, 12]) { OBM.focos.push({ x: 0, y: 6.8, z, c: '#fff3dc', i: 14, al: 11 }); if (z < 11) OBM.focos.push({ x: 0, y: 7.1, z, i: 7, dia: true, al: 12 }); }
-}
-
-function techoMeninas(s) {
-  const n = s.id, T = OBM.lote(n, 'mu_techo'), C = OBM.lote(n, 'mu_claraboya'), M = OBM.lote(n, 'mu_marmol'), O = OBM.lote(n, 'mu_oro');
-  const y1 = s.alto, cx = 11;
-  T.quad([5, y1, 8], [5, y1, -8], [8.5, y1, -8], [8.5, y1, 8], [[0, 0], [0, 4], [1, 4], [1, 0]], '#ded6c4');
-  T.quad([13.5, y1, 8], [13.5, y1, -8], [17, y1, -8], [17, y1, 8], [[0, 0], [0, 4], [1, 4], [1, 0]], '#ded6c4');
-  T.quad([8.5, y1, -3.5], [8.5, y1, -8], [13.5, y1, -8], [13.5, y1, -3.5], [[0, 0], [0, 1], [2, 1], [2, 0]], '#ded6c4');
-  T.quad([8.5, y1, 8], [8.5, y1, 3.5], [13.5, y1, 3.5], [13.5, y1, 8], [[0, 0], [0, 1], [2, 1], [2, 0]], '#ded6c4');
-  C.quad([8.5, y1 + .15, 3.5], [8.5, y1 + .15, -3.5], [13.5, y1 + .15, -3.5], [13.5, y1 + .15, 3.5], [[0, 0], [0, 1.5], [1, 1.5], [1, 0]], '#ffffff');
-  for (const x of [8.5, 13.5]) M.box(x, y1 - .1, 0, .28, .3, 7.3, '#ddd4c2');
-  for (const z of [-3.5, 3.5]) M.box(cx, y1 - .1, z, 5.3, .3, .28, '#ddd4c2');
-  for (const z of [-7.78, 7.78]) { M.box(cx, y1 - .25, z, 11.7, .34, .34, '#e5ddcc'); O.box(cx, y1 - .4, z, 11.7, .06, .38, '#c7a048'); }
-  for (const x of [5.22, 16.78]) { M.box(x, y1 - .25, 0, .34, .34, 15.7, '#e5ddcc'); O.box(x, y1 - .4, 0, .38, .06, 15.7, '#c7a048'); }
-  OBM.focos.push({ x: 11, y: 6.4, z: 0, c: '#fff2d8', i: 16, al: 12 }, { x: 11, y: 6.8, z: 0, i: 7, dia: true, al: 12 }, { x: 14.5, y: 5.8, z: 0, c: '#ffefd0', i: 14, al: 10 });
-}
-
 function techoSalaGenerica(s) {
   const n = s.id, T = OBM.lote(n, 'mu_techo'), L = OBM.lote(n, 'luz'), P = OBM.lote(n, 'liso'), y1 = s.alto;
   const cx = (s.x0 + s.x1) / 2, cz = (s.z0 + s.z1) / 2, w = s.x1 - s.x0, d = s.z1 - s.z0;
   const colT = n === 'negras' ? '#2c2c2e' : n === 'almacen' ? '#686e72' : '#ddd5c4';
   T.quad([s.x0, y1, s.z1], [s.x0, y1, s.z0], [s.x1, y1, s.z0], [s.x1, y1, s.z1], [[0, 0], [0, 3], [3, 3], [3, 0]], colT);
-  if (n === 'rotonda') {
-    OBM.lote(n, 'mu_claraboya').quad([cx - 3, y1 - .06, cz + 3], [cx - 3, y1 - .06, cz - 3], [cx + 3, y1 - .06, cz - 3], [cx + 3, y1 - .06, cz + 3], [[0, 0], [0, 1], [1, 1], [1, 0]], '#ffffff');
-    OBM.focos.push({ x: cx, y: y1 - .7, z: cz, c: '#fff3dc', i: 18, al: 12 }, { x: cx, y: y1 - .4, z: cz, i: 9, dia: true, al: 13 });
-    return;
-  }
   const esTec = n === 'restauracion' || n === 'almacen', tono = esTec ? '#e2f2ff' : n === 'negras' ? '#ffd9a8' : '#fff1d4';
   const inten = n === 'negras' ? 7 : esTec ? 13 : 14;
   for (const [fx, fz] of w > 11 ? [[cx - 3.2, cz], [cx + 3.2, cz]] : [[cx, cz]]) {
@@ -87,13 +58,39 @@ function techoSalaGenerica(s) {
   }
 }
 
-function cierraObraM(g) {
+/* Detalle menudo: los triángulos con todos los lados cortos (hojas, tachuelas, rosetas, perlas) van a una malla aparte
+   que solo se pinta en la sala en la que estás o junto a su puerta. De lejos no miden ni un píxel. */
+const MENUDO_M = .17;
+function separaMenudo(l) {
+  for (const k of Object.keys(l)) {
+    if (k === 'luz' || k.endsWith('_fino') || k.startsWith('h_') || !l[k].p.length) continue;
+    const a = l[k], P3 = a.p, n = P3.length / 9, corto = new Uint8Array(n), M2 = MENUDO_M * MENUDO_M;
+    let c = 0;
+    for (let t = 0, i = 0; t < n; t++, i += 9) {
+      const ax = P3[i], ay = P3[i + 1], az = P3[i + 2], bx = P3[i + 3] - ax, by = P3[i + 4] - ay, bz = P3[i + 5] - az, cx = P3[i + 6] - ax, cy = P3[i + 7] - ay, cz = P3[i + 8] - az;
+      if (bx * bx + by * by + bz * bz < M2 && cx * cx + cy * cy + cz * cz < M2 && (bx - cx) ** 2 + (by - cy) ** 2 + (bz - cz) ** 2 < M2) { corto[t] = 1; c++; }
+    }
+    if (c < 400) continue;      // no compensa un dibujo más
+    const f = l[k + '_fino'] || (l[k + '_fino'] = new Batch()), q = new Batch();
+    for (const [de, paso] of [['p', 9], ['n', 9], ['c', 9], ['u', 6]]) {
+      const A = a[de], F = f[de], Q = q[de];
+      for (let t = 0, i = 0; t < n; t++) { const D = corto[t] ? F : Q; for (const e = i + paso; i < e; i++) D.push(A[i]); }
+    }
+    l[k] = q;
+  }
+}
+
+function* cierraObraM(g) {
+  for (const id in OBM.lotes) { yield; separaMenudo(OBM.lotes[id]); }
   for (const id in OBM.lotes) {
+    yield;
     for (const k in OBM.lotes[id]) {
-      if (!OBM.mats[k]) throw new Error('falta el material ' + k + ' (' + id + ')');
+      const mat = OBM.mats[k] || OBM.mats[k.replace(/_fino$/, '')];
+      if (!mat) throw new Error('falta el material ' + k + ' (' + id + ')');
       if (!OBM.lotes[id][k].p.length) continue;
-      const m = new THREE.Mesh(OBM.lotes[id][k].geo(), OBM.mats[k]);
+      const m = new THREE.Mesh(OBM.lotes[id][k].geo(), mat);
       m.matrixAutoUpdate = false;
+      m.userData.fino = k.endsWith('_fino');
       OBM.grupo(id).add(m);
     }
   }
@@ -114,22 +111,28 @@ function veSalasM(x, z) {
   for (const q of SAL_M) if (OBM.grupos[q.id]) OBM.grupos[q.id].visible = ve.has(q);
 }
 
-function levantaMuseo(g, creaKitFn) {
+/* Se levanta a pasos (generador): mientras te acercas a pie va un paso cada pocos fotogramas, y al entrar se acaba lo que falte. */
+function* levantaMuseo(g, creaKitFn) {
   OBM.raiz = g; OBM.focos.length = 0; OBM.lotes = {}; OBM.grupos = {};
-  creaMaterialesMuseo(OBM.mats);
+  ponRecorteM(OBM);
+  yield; creaMaterialesMuseo(OBM.mats);
+  yield; materialesNobles(OBM.mats);
   for (const s of SAL_M) {
+    yield;
     paredesSala(s);
-    OBM.lote(s.id, s.suelo).floor(s.x0, s.x1, s.z0, s.z1, s.y, 2.2);
-    if (s.id === 'galeria') techoGaleria(s);
-    else if (s.id === 'meninas') techoMeninas(s);
-    else techoSalaGenerica(s);
+    if (s.id === 'rotonda') sueloRotonda(s, OBM);
+    else OBM.lote(s.id, s.suelo).floor(s.x0, s.x1, s.z0, s.z1, s.y, 2.2);
+    if (!techoNoble(s, OBM)) techoSalaGenerica(s);
   }
   const K = creaKitFn(OBM);
-  amueblaGaleria(K, OBM.focos);
-  amueblaMeninas(K);
-  amueblaAlas(K, OBM.focos);
-  montaCuadros(K);
-  cierraObraM(g);
+  rotulosNobles(K);
+  yield; amueblaGaleria(K, OBM.focos);
+  yield; amueblaMeninas(K);
+  yield; amueblaRotonda(K, OBM.focos);
+  yield; amueblaEscultura(K);
+  yield* amueblaZonaB(K, OBM.focos);
+  yield; montaCuadros(K);
+  yield* cierraObraM(g);
   return OBM;
 }
 

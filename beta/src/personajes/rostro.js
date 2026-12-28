@@ -75,6 +75,7 @@ const LOOKS = {
   marques: { skin: '#dcb096', hair: '#a9a7a3', eyes: '#7c93a6', style: 'atras', age: .55, nose: 1.2, noseW: .85, jaw: -.02, lips: .75, brow: 1.1, moustache: 1, top: 'traje', cloth: '#23232e', under: '#f2efe8', tie: '#6d1626', pants: '#1d1b26', v: 0 },
   regina: { skin: '#d9a88a', hair: '#6d6a6c', eyes: '#5f7f8c', style: 'moño', woman: 1, age: .6, lips: .85, lipC: '#8c1f2f', cheek: 1.3, nose: 1.05, noseW: .85, jaw: -.02, brow: .9, liner: .8, rings: 1, top: 'americana', cloth: '#5a1230', under: '#f2efe8', pants: '#1d1b26', v: 1 },
   robles: { skin: '#b98360', hair: '#1f1714', eyes: '#3a2516', style: 'moño', woman: 1, age: .35, lips: 1, lipC: '#94524a', cheek: 1.15, nose: 1, top: 'americana', cloth: '#2b3a55', under: '#dfe6ee', liner: .5, pants: '#22262e', v: 1 },
+  ines: { skin: '#c99a78', hair: '#2a2523', roots: '#8b8683', eyes: '#4f5a44', style: 'largo', largoPelo: .3, woman: 1, age: .5, lips: .8, lipC: '#8f4f4b', cheek: 1.3, nose: 1.1, noseW: .9, jaw: .03, brow: .95, glasses: '#3a3f46', top: 'americana', cloth: '#4b5a52', under: '#ece7da', pants: '#23282a', v: 1 },
   wifi: { skin: '#e2b797', hair: '#4a2f1e', eyes: '#4c6b3a', style: 'rizos', stubble: .25, nose: .95, jaw: -.1, brow: .8, glasses: '#1c1c20', top: 'sudadera', cloth: '#2e6f78', pants: '#333', v: 0 },
   maruja: { skin: '#e0b79e', hair: '#d9d4cc', eyes: '#5b7a93', style: 'permanente', woman: 1, age: 1, lips: .8, lipC: '#b8636a', cheek: 1.1, nose: 1, wide: .05, glasses: '#8c5a86', rings: 1, top: 'rebeca', cloth: '#8a6fa8', under: '#f1ece2', pants: '#444', v: 4 },
   bruno: { skin: '#94613f', hair: '#17110e', eyes: '#2c1a10', style: 'cero', stubble: .6, jaw: .12, nose: 1.05, noseW: 1.25, lips: 1.3, top: 'cazadora', cloth: '#4a3a2c', under: '#24262b', pants: '#222', v: 2 },
@@ -270,4 +271,4 @@ function makeActor(id) {
   return { id, body, neck, head, u };
 }
 
-export { LOOKS, MOODS, NPC_N, STYLES, VISEME, clothTex, filmMats, headGeo, makeActor, plain, updateHead };
+export { LOOKS, MOODS, NPC_N, STYLES, VISEME, clothTex, filmMats, filmStd, headGeo, makeActor, plain, updateHead };

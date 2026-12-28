@@ -115,4 +115,4 @@ function hastaDondeM(x, y, z, dx, dy, dz, max, bultos) {
   return Math.max(.2, d - .12);
 }
 
-export { OX_M, PUE_M, SAL_M, altoPuertaM, hastaDondeM, pasoMuseo, rumboMuseo, salaDeM, seguroM, tapadoM };
+export { OX_M, PUE_M, SAL_M, altoPuertaM, hastaDondeM, pasoMuseo, rumboMuseo, salaDeM, salaM, seguroM, tapadoM };

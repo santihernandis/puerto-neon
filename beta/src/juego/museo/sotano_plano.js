@@ -18,6 +18,9 @@ const PUE_S = Object.entries(PUERTAS_S).map(([id, p]) => {
   return { id, a, b, x: p[2], z: p[3], w: p[4], tipo: p[5], eje, k: ab ? 1 : 0, abierta: ab };
 });
 for (const p of PUE_S) { p.a.px.push(p); p.b.px.push(p); }
+// la puerta redonda une dos salas separadas 2 m por un tubo: tiene fondo propio y solo se cruza abierta del todo
+for (const p of PUE_S) if (p.tipo === 'boveda') p.hondo = 1.85;
+const TUBO_S = 1.29, pasaS = p => p.hondo ? p.k >= .98 : p.k > .4;
 
 const puertaS = id => PUE_S.find(p => p.id === id);
 const altoPuertaS = p => p.tipo === 'hueco' ? 3.2 : p.tipo === 'boveda' ? 3.1 : p.tipo === 'rejilla' ? 1.1 : 2.35;
@@ -25,11 +28,17 @@ const largaS = (p, x, z) => p.eje === 'z' ? x - p.x : z - p.z;
 const hondaS = (p, x, z) => p.eje === 'z' ? z - p.z : x - p.x;
 const salaDeS = (x, z) => {
   for (const s of SAL_S) if (x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1) return s;
+  // dentro del hueco de la puerta redonda se está en la sala del lado más cercano
+  for (const p of PUE_S) if (p.hondo && Math.abs(hondaS(p, x, z)) < p.hondo && Math.abs(largaS(p, x, z)) < p.w / 2) return hondaS(p, x, z) < 0 ? p.a : p.b;
   return null;
 };
 
 function seguroS(x, z, o) {
   for (const p of PUE_S) {
+    if (p.hondo) {      // cerrada, la hoja corta todo su frente; abierta, el tubo se anda por el centro
+      if (Math.abs(hondaS(p, x, z)) < p.hondo && Math.abs(largaS(p, x, z)) < 1.55) { if (!pasaS(p)) return false; if (Math.abs(largaS(p, x, z)) < p.w / 2 - .3) return true; }
+      continue;
+    }
     if (Math.abs(hondaS(p, x, z)) < DENTRO_S + .08 && Math.abs(largaS(p, x, z)) < p.w / 2 - (p.tipo === 'rejilla' ? .18 : .3)) {
       return p.k > .5 && (p.tipo !== 'rejilla' || !o || (o === P && !!P.agachado));
     }
@@ -63,7 +72,7 @@ function pasoSotano(sala, o) {
 
 function cruzanS(a, b, x, z, holgura) {
   for (const p of a.px) {
-    if ((p.a === b || p.b === b) && p.k > .4 && Math.abs(largaS(p, x, z)) < p.w / 2 - holgura) return p;
+    if ((p.a === b || p.b === b) && pasaS(p) && Math.abs(largaS(p, x, z)) < p.w / 2 - holgura) return p;
   }
   return null;
 }
@@ -102,15 +111,25 @@ function rumboSotano(o, tx, tz) {
 
 function hastaDondeS(x, y, z, dx, dy, dz, max, bultos) {
   let s = salaDeS(x, z), d = .2; if (!s) return d;
+  const tuboS = (X, Z) => PUE_S.find(p => p.hondo && Math.abs(hondaS(p, X, Z)) < TUBO_S && Math.abs(largaS(p, X, Z)) < 1.37);
+  const desdeDentro = !!tuboS(x, z); let boca = 0;
   for (; d < max; d += .12) {
     const X = x + dx * d, Y = y + dy * d, Z = z + dz * d, t = salaDeS(X, Z); if (!t) break;
+    const tubo = tuboS(X, Z);
+    if (tubo) {      // se puede mirar a través, sin rozar el forro
+      if (!pasaS(tubo) || Math.hypot(largaS(tubo, X, Z), Y - 1.36) > 1.15) break;
+      if (!boca) boca = d; s = t; continue;
+    }
+    boca = 0;
     if (t !== s) { const p = cruzanS(s, t, X, Z, .22); if (!p || Y > altoPuertaS(p) - .18) break; s = t; }
     if (Y < .22 || Y > Math.min(4.2, s.alto - .25)) break;
     if (X - s.x0 < .28 || s.x1 - X < .28 || Z - s.z0 < .28 || s.z1 - Z < .28) {
-      if (!s.px.some(p => p.k > .4 && Math.abs(hondaS(p, X, Z)) < .32 && Math.abs(largaS(p, X, Z)) < p.w / 2 - .22)) break;
+      if (!s.px.some(p => pasaS(p) && Math.abs(hondaS(p, X, Z)) < (p.hondo ? TUBO_S + .3 : .32) && Math.abs(largaS(p, X, Z)) < p.w / 2 - .22)) break;
     }
     if (bultos.some(b => Y < b.h && X + OX_S > b.x0 - .15 && X + OX_S < b.x1 + .15 && Z > b.z0 - .15 && Z < b.z1 + .15)) break;
   }
+  // la cámara no se queda metida en el tubo si el personaje está fuera de él
+  if (boca && !desdeDentro) d = boca;
   return Math.max(.2, d - .12);
 }
 

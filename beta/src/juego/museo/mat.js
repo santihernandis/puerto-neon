@@ -152,9 +152,9 @@ function texEgipto() {
 
 function texNogal() {
   return canvasTex(256, 256, (g, w) => {
-    const r = seeded(314); g.fillStyle = '#5c3822'; g.fillRect(0, 0, w, w);
+    const r = seeded(314); g.fillStyle = '#d9cabb'; g.fillRect(0, 0, w, w);
     for (let i = 0; i < 120; i++) {
-      const y = r() * w; g.strokeStyle = `rgba(${r() < .6 ? '28,12,5' : '185,130,85'},${.08 + r() * .16})`;
+      const y = r() * w; g.strokeStyle = `rgba(${r() < .6 ? '70,38,20' : '255,236,214'},${.08 + r() * .16})`;
       g.lineWidth = .7 + r() * 2.2; g.beginPath();
       for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * .025 + y * .05) * 4); g.stroke();
     }
@@ -163,7 +163,7 @@ function texNogal() {
 
 function texTerciopelo() {
   return canvasTex(128, 128, (g, w) => {
-    const r = seeded(321); g.fillStyle = '#6c1f2b'; g.fillRect(0, 0, w, w);
+    const r = seeded(321); g.fillStyle = '#dcd4d4'; g.fillRect(0, 0, w, w);
     for (let i = 0; i < 320; i++) { g.fillStyle = r() < .5 ? 'rgba(255,200,210,.06)' : 'rgba(20,5,8,.1)'; g.fillRect(r() * w, r() * w, 2, 2); }
     g.strokeStyle = 'rgba(25,5,10,.28)'; g.lineWidth = 1.5;
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
@@ -192,6 +192,7 @@ function texTecho() {
   });
 }
 
+// ojo: las piezas con textura se multiplican por su color; una textura ya oscura las deja negras
 function creaMaterialesMuseo(mats) {
   const l = p => new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, p));
   const pul = (p, r, e = .65, m = 0) => M(std(Object.assign({ vertexColors: true, roughness: r, metalness: m }, p), e));
@@ -218,10 +219,10 @@ function creaMaterialesMuseo(mats) {
     mu_boveda: pul({ map: texAceroM(true) }, .34, .85, .45),
     mu_tunel: l({ map: texTunelLadrillo() }),
     mu_marmol: pul({ map: texMarmolM() }, .24, .8),
-    mu_nogal: pul({ map: texNogal() }, .38, .7),
-    mu_terciopelo: l({ map: texTerciopelo() }),
+    mu_nogal: pul({ map: texNogal(), color: new THREE.Color(1.9, 1.75, 1.6) }, .38, .7),
+    mu_terciopelo: l({ map: texTerciopelo(), color: new THREE.Color(1.7, 1.6, 1.6) }),
     mu_oro: pul({}, .3, 1.05, .58),
-    mu_ebano: pul({}, .35, .65, .1),
+    mu_ebano: pul({ color: new THREE.Color(1.8, 1.7, 1.6) }, .35, .65, .1),
     mu_techo: l({ map: texTecho() }),
     mu_claraboya: clar,
     liso: M(std({ vertexColors: true, roughness: .52 }, .7)),

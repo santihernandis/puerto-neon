@@ -69,7 +69,7 @@ function parkedCars() {
 function initGame(canvas) {
   initGfx(canvas); ponRenderer(gfx.renderer);
   preparaRelieve(); buildCity(); construyeCosta(); scene.add(city); indexSolids();
-  ['armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao', 'conservatorio'].forEach((id, i) => buildInterior(id, i + 1, scene));
+  ['armas', 'burger', 'ropa', 'banco', 'casino', 'disco', 'hospital', 'poli', 'coches', 'taberna', 'churros', 'mercado', 'prado', 'palacio', 'catedral', 'atocha', 'tablao', 'conservatorio', 'carboneria'].forEach((id, i) => buildInterior(id, i + 1, scene));
   buildClerks(); buildPackages(); buildGunSpots(); buildDeals(); avisa('montar vecinos'); avisa('montar'); montaLuces(); aplicaRelieve(); preparaOclusion([city, ...scene.children.filter(o => o !== city && o.userData.fijo)]);
 }
 function startGame() {

@@ -1,7 +1,7 @@
 /* Cuerpo de las personas y su animación. */
 import { datosTex, gfx, seeded, skinMat, std } from '../motor/gfx.js';
 import { viste } from './vestuario.js';
-import { ponCuerpo } from './gente.js';
+import { ELENCO, ponCuerpo } from './gente.js';
 import { LOOKS, NPC_N, STYLES, headGeo } from './rostro.js';
 /* ---------- personas ---------- */
 const personGeos = {};
@@ -47,7 +47,7 @@ function makePerson(shirt, pants, hair, look) {
   // las prendas iguales comparten geometría: menos memoria y sin tirones al aparecer
   const key = JSON.stringify(ropa) + (film ? 'F' : ''), geo = personGeos[key] || (personGeos[key] = [viste(ropa, film ? 1 : 0)]), doble = !film && !gfx.low;
   // gente sin nombre: cuerpo y animaciones grabadas (gente.js); el de siempre queda para los personajes con nombre y mientras se descarga
-  const prota = !film && (player || id === 'vera'), anon = prota || !film && !named && !soldier && !(look && look.viejo) && hair !== '#d9c08a'; u.neck = neck; if (anon) { u.anon = prota ? id : cop ? 'agente' : shirt === '#2b3340' ? 'vigilante' : look && look.oficio || 'calle'; if (ponCuerpo(g)) { u.face = id; u.hat = ''; g.scale.setScalar(woman ? .89 : .945); return g; } }
+  const prota = !film && (player || id === 'vera'), conNombre = !film && id in ELENCO, anon = prota || conNombre || !film && !named && !soldier && !(look && look.viejo) && hair !== '#d9c08a'; u.neck = neck; if (anon) { u.anon = prota || conNombre ? id : cop ? 'agente' : shirt === '#2b3340' ? 'vigilante' : look && look.oficio || 'calle'; if (ponCuerpo(g)) { u.face = id; u.hat = ''; g.scale.setScalar(woman ? .89 : .945); return g; } }
   const m = u.piel = new THREE.SkinnedMesh(geo[0], doble ? telaLejos() : telaMat()); m.castShadow = m.receiveShadow = true; g.add(m);
   // todo el detalle solo de cerca (contando el zoom); más lejos, la misma ropa con muchos menos vértices
   if (doble) m.onBeforeRender = (r, s, cam) => { if (!cam.isPerspectiveCamera) return; const e = m.matrixWorld.elements, c = cam.matrixWorld.elements, d = Math.hypot(e[12] - c[12], e[13] + 1 - c[13], e[14] - c[14]) * Math.tan(cam.fov * .00873) / .5, q = d < (m.geometry === geo[1] ? 9.5 : 8.5) ? geo[1] || (geo[1] = viste(ropa, 2)) : geo[0]; if (m.geometry !== q) { m.geometry = q; m.material = q === geo[1] ? telaMat() : telaLejos(); } };

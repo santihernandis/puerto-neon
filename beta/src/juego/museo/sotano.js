@@ -73,6 +73,13 @@ function entraSotano(x, z, a = Math.PI) {
   toast('Sótano del Prado (-6 m)\nArte Antiguo · Oficinas · Bóveda Cero', 3);
 }
 
+// el sótano como el primer día: puertas cerradas, sin alarma ni nada en los bolsillos
+function reiniciaSotano() {
+  Object.assign(PRADO_S, { alarma: false, tarjeta: false, clave: null, mascara: false, gasPurgado: false, gasActivo: 0, gasNivel: 0, camOff: 0, laserOff: 0, geofonoOff: 0, sismo: 0, remota: false, oscuro: false });
+  for (const p of PUE_S) if (['tarjeta', 'clave', 'boveda'].includes(p.tipo)) { p.abierta = false; if (p.led) p.led.color.copy(lin('#ff2a3a')); }
+  abreTunelS(false); PRADO_S.mision = false;
+}
+
 function apagaSotano() {
   for (const l of [peds, cops]) for (let i = l.length - 1; i >= 0; i--) if (l[i].room === PRADO_S) { scene.remove(l[i].mesh); l.splice(i, 1); }
   PRADO_S.vivo = PRADO_S.g.visible = false;
@@ -102,6 +109,15 @@ function abrePuertaS(p) {
   if (p.id === 's_paso_bov' && !PRADO_S.gasPurgado) disparaGas('Apertura de Bóveda Cero sin purgar S5');
 }
 
+// el túnel tal como queda al 100 % (o, con false, como el primer día)
+function abreTunelS(abierto = true) {
+  PRADO_S.tunelPct = abierto ? 100 : 0;
+  for (const b of TUNEL_M.bloques) b.visible = !abierto;
+  for (const e of TUNEL_M.entibado) e.visible = abierto;
+  const pt = puertaS('s_tunel'); pt.abierta = abierto; pt.k = abierto ? 1 : 0;
+  if (TUNEL_M.archivador) TUNEL_M.archivador.position.z = abierto ? -18.5 : -21;
+}
+
 function perforaTunel() {
   if (PRADO_S.tunelPct >= 100) return;
   PRADO_S.tunelPct = Math.min(100, PRADO_S.tunelPct + 25);
@@ -117,8 +133,7 @@ function perforaTunel() {
     else if (PRADO_S.sismo >= 75) toast('⚠ Sismógrafo al ' + Math.round(PRADO_S.sismo) + '% · ¡Espera a que baje la vibración!', 3);
   }
   if (PRADO_S.tunelPct >= 100) {
-    const pt = puertaS('s_tunel'); pt.abierta = true; pt.k = 1;
-    if (TUNEL_M.archivador) TUNEL_M.archivador.position.z = -18.5;
+    abreTunelS();
     toast('¡TÚNEL COMPLETADO (100%)!\nHas abierto paso detrás del archivador de Bóveda Cero', 4.5);
     if (!PRADO_S.gasPurgado) disparaGas('Caída de presión por boquete del túnel');
   } else {
@@ -155,7 +170,7 @@ PRADO_S.contexto = () => {
   for (const p of PUE_S) if (!p.abierta && p.tipo !== 'rejilla' && p.tipo !== 'tunel' && Math.hypot(p.x - x, p.z - z) < 2.2) {
     if (p.tipo === 'tarjeta') return o(PRADO_S.tarjeta ? 'Pasar tarjeta de seguridad' : 'Probar puerta (requiere tarjeta)', () => PRADO_S.tarjeta ? abrePuertaS(p) : toast('Puerta de Seguridad ×2.\nBusca la tarjeta en S3 Oficinas.'));
     if (p.tipo === 'clave') return o(PRADO_S.clave ? 'Introducir código de 6 dígitos' : 'Probar esclusa (requiere clave)', () => PRADO_S.clave ? abrePuertaS(p) : toast('Esclusa Biométrica.\nEl código rotatorio está en la caja fuerte de S4.'));
-    if (p.tipo === 'boveda') return o('Abrir Puerta Acorazada de Titanio (8 t)', () => abrePuertaS(p));
+    if (p.tipo === 'boveda' && !PRADO_S.remota) return o('Abrir Puerta Acorazada de Titanio (8 t)', () => abrePuertaS(p));
   }
   if (!PRADO_S.tarjeta && c(...SITIOS_S.tarjeta_ofi, 2.0)) return o('Coger tarjeta de seguridad', () => { PRADO_S.tarjeta = true; Snd.metro('pago'); toast('Tarjeta de seguridad del sótano conseguida'); });
   if (!PRADO_S.clave && c(...SITIOS_S.caja_dir, 2.1)) return o('Abrir caja fuerte de Dirección', () => { PRADO_S.clave = PRADO_S.codigo; Snd.metro('pago'); toast(`Código rotatorio: ${PRADO_S.codigo}\n+ Planos del muro débil en el Metro Fantasma (S12)`, 4.5); });
@@ -163,9 +178,9 @@ PRADO_S.contexto = () => {
   if (!PRADO_S.mascara && c(...SITIOS_S.armero_gas, 2.2)) return o('Equipar Máscara Antigás Táctica', () => { PRADO_S.mascara = true; Snd.metro('pago'); toast('Máscara Antigás puesta · Inmune al Gas Halón'); });
   if (c(...SITIOS_S.consola_s7, 2.4)) return o('Consola Centro Neurálgico (16 monitores)', consolaS7);
   if (c(...SITIOS_S.falso_fondo, 2.1)) return o('Abrir falso fondo hacia Conducto S11 (agachado)', () => { const r = puertaS('s_rej_delf'); r.abierta = true; r.k = 1; Snd.metro('puertas'); toast('Rejilla oculta abierta. Agáchate para entrar al Conducto S11.'); });
-  if (PRADO_S.tunelPct < 100 && c(...SITIOS_S.tunel_frente, 2.4)) return o(`Perforar túnel hacia Bóveda Cero (${PRADO_S.tunelPct}% · sismo ${Math.round(PRADO_S.sismo)}%)`, perforaTunel);
+  if (!PRADO_S.mision && PRADO_S.tunelPct < 100 && c(...SITIOS_S.tunel_frente, 2.4)) return o(`Perforar túnel hacia Bóveda Cero (${PRADO_S.tunelPct}% · sismo ${Math.round(PRADO_S.sismo)}%)`, perforaTunel);
   // 4 Secretos de Estado en Bóveda Cero
-  for (const sec of SECRETOS_S) if (!PRADO_S.botin[sec.id] && c(sec.x, sec.z, 1.9)) {
+  for (const sec of SECRETOS_S) if (!PRADO_S.mision && !PRADO_S.botin[sec.id] && c(sec.x, sec.z, 1.9)) {
     return o(`Robar: ${sec.nombre}`, () => {
       PRADO_S.botin[sec.id] = sec.valor;
       if (TUNEL_M.secretos[sec.id]) TUNEL_M.secretos[sec.id].visible = false;
@@ -236,6 +251,7 @@ function updateSotano(dt) {
   } else if (TUNEL_M.gasMalla) {
     TUNEL_M.gasMalla.visible = false;
   }
+  LS.corte = PRADO_S.oscuro ? .3 : 1;
   LS.sirena = PRADO_S.alarma ? .4 + .6 * Math.abs(Math.sin(T * 5)) : 0;
 }
 
@@ -255,4 +271,4 @@ PRADO_S.mini = (g, proj) => {
   for (const p of peds) if (p.room === PRADO_S) { const q = proj(p.x, p.z); g.fillStyle = '#3a86ff'; g.beginPath(); g.arc(q[0], q[1], 4.5, 0, 7); g.fill(); }
 };
 
-export { PRADO_S, apagaSotano, entraSotano, preparaSotano, updateSotano };
+export { PRADO_S, abreTunelS, apagaSotano, entraSotano, preparaSotano, reiniciaSotano, suenaAlarmaS, updateSotano };

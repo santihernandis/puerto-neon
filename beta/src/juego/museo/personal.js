@@ -78,7 +78,7 @@ function pueblaMuseo(PRADO, noche) {
   });
   empleaM(PRADO, {
     rol: 'visitante', ropa: [pick(PED_COLORS), '#3a342e'], look: { v: 5, woman: true },
-    r: [[13.8, 0, Math.PI / 2, 'relajado', 14], [11.0, -5.2, Math.PI, 'relajado', 12], [11.0, 5.2, 0, 'relajado', 12]],
+    r: [[13.8, -2.1, Math.PI * .42, 'relajado', 14], [11.0, -5.2, Math.PI, 'relajado', 12], [11.0, 5.2, 0, 'relajado', 12]],
   });
 }
 
