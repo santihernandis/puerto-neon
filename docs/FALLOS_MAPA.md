@@ -12,10 +12,17 @@ Solo lista de fallos confirmados **con números y con ojos**. No se ha modificad
 | 006 | La Latina (El Rastro) | `(-259.0, 2.2, 183.5)` | Solapamiento / choque visual | **Media** | El toldo rojo del puesto de mercadillo de la calle atraviesa/se solapa con el toldo rojo de la fachada del local (`VADO PERMANENTE`). | `src/mundo/latina.js` | [`006.jpg`](fallos/006.jpg) |
 | 007 | Gran Vía (Callao / Capitol) | `(-283.0, 4.5, -149.5)` | Solapamiento / edificio tapado | **Media** | Desde Callao mirando al edificio Capitol, dos bloques genéricos lo flanquean demasiado cerca y la marquesina roja curva del edificio queda sobresaliendo en el estrecho hueco entre ambos. | `src/mundo/madrid.js` / `src/mundo/sol.js` | [`007.jpg`](fallos/007.jpg) |
 | 008 | Malasaña (Fuencarral) | `(-132.0, 3.5, -260.0)` | Solapamiento | **Baja** | El toldo rojo de fachada atraviesa/corta visualmente el rótulo de «FRUTERÍA» (mismo patrón en algunos locales con toldo en Gran Vía `LUI`). | `src/mundo/fachadas.js` | [`008.jpg`](fallos/008.jpg) |
+| 009 | Retiro (paseo sur hacia Palacio de Cristal) | `(344.0, 0.0, 149.3)` | Pared invisible / bloqueo | **Alta** | En la caminata recta (`344, 150 -> 344, 149.3`), el jugador se **detiene a los `0,8 m`** en mitad del paseo de arena completamente despejado, sin ningún objeto visible a menos de `1 m`. | `src/mundo/retiro.js` / `src/mundo/monumentos.js` | [`009.jpg`](fallos/009.jpg) |
+| 010 | Retiro (Puerta de Alcalá) | `(263.0, 0.1, -172.0)` | Geometría / solapamiento | **Baja** | La base rectangular de piedra bajo los pilares de la Puerta de Alcalá sobresale en las esquinas sobre el borde circular de césped e invade ligeramente la calzada de la glorieta. | `src/mundo/glorietas.js` / `src/mundo/monumentos.js` | [`010.jpg`](fallos/010.jpg) |
 
 ## Notas de cobertura y pruebas
-### Gran Vía y Malasaña
-- **Vistas limpias (sin HUD, a `1,6 m`):** Plaza de España (`ESP`), Edificio España, San Bernardo (`SBG`), Callao (`CAL`) y Capitol, Telefónica, Red de San Luis (`LUI`), Metrópolis (`GAL`), Calle del Pez (`SBE`), Tribunal (`TRI`), Bilbao (`BIL`), Quevedo (`QUE`), Fuencarral.
-- **Caminata automática (`input` + `update(1/30)`, `P.y = 0` relativo al suelo):** probada en 8 puntos (`GV_ESP_a_SBG`, `GV_CAL_a_LUI`, `GV_LUI_a_GAL`, `GV_capitol_frente`, `GV_telefonica_frente`, `MAL_SBE_a_TRI`, `MAL_TRI_a_QUE`, `MAL_BIL_a_SBE`). Todos avanzan sin atascarse (`7,2 m – 16,8 m`, `minY = maxY = 0`).
-- **Escaleras:** en esta pasada de Gran Vía y Malasaña **no** se ha podido completar todavía el recorrido escalón a escalón de todas las bocas de metro y portales con desnivel; queda anotado para añadir en la siguiente corrida junto a **Retiro**.
-- **Siguiente zona:** Cibeles y Banco de España (o Retiro según indicó Claude Code en PR #1: sigo por **Retiro** y **Lavapiés**).
+### Retiro y Lavapiés
+- **Retiro (vistas limpias a `1,6 m`):** estanque (este y oeste), monumento/columnata, Palacio de Cristal (norte y sur), paseo central, Puerta de Alcalá y acceso este (`RTE`).
+- **Caminata recta en Retiro (5 puntos):**
+  - `RET_estanque_escalera_O`: `10,2 m` (avanza sin atascarse).
+  - `RET_estanque_muelle`: `1,8 m` — **esperado**, choca con la barandilla negra del estanque (no se apunta).
+  - `RET_cristal_frente`: `16,4 m` (avanza sin atascarse).
+  - `RET_paseo_sur`: **`0,8 m`** — **apuntado como `009`** (bloqueo en paseo abierto).
+  - `RET_ALC_acera`: `16,4 m` (avanza sin atascarse).
+- **Lavapiés (vistas limpias a `1,6 m` y caminata recta en 6 puntos):** plazas de Lavapiés, Antón Martín, Argumosa, Tirso de Molina, Embajadores y Jacinto Benavente. Los 6 puntos de caminata avanzan sin bloquearse (`12,2 m – 17,2 m`, `minY = maxY = 0`) y no aparecen fallos nuevos más allá del patrón ya apuntado en `008`.
+- **Siguiente zona:** Cibeles y Banco de España, luego Prado y Atocha, Palacio y catedral, azoteas y afueras.
