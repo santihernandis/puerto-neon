@@ -21,11 +21,13 @@ function escena(c, lado, yo, otro) {
   const enTorso = (m, x, y, z) => marca(m.userData.torso.localToWorld(V3(x, y, z)));
   // un punto pegado a un hueso del cuerpo que se ve
   const hueso = (m, i, j, x, y, z) => { const C = m.userData.cuerpo; if (!C || !(Math.abs(T - C.t0) < .1)) return null; const o = j * 4; return marca(m.localToWorld(V3(x, y, z).applyQuaternion(new THREE.Quaternion(C.D[o], C.D[o + 1], C.D[o + 2], C.D[o + 3])).add(V3(C.PO[i * 3], C.PO[i * 3 + 1], C.PO[i * 3 + 2])))); };
+  const aro = x => marca(punto(d.V[0] + x, Math.min(d.V[1] - .08, d.S[1] + .31), d.V[2] - .06));
   const SITIOS = {
     asa: () => { const h = hoja(), a = h ? h.ang : 0, L = d.z0 - d.zb - .2; return marca(punto(d.w + .03 + Math.sin(a) * L, d.cint - .17, d.z0 - Math.cos(a) * L)); },
     canto: () => { const h = hoja(), a = h ? h.ang : 0, L = d.z0 - d.zb; return marca(punto(d.w - .05 + Math.sin(a) * L, (d.cint || 1) - .1, d.z0 - Math.cos(a) * L)); },
-    tirador: () => { const h = hoja(), a = h ? h.ang : 0, L = (d.z0 - d.zb) * .62; const fo = d.forro || .12; return marca(punto(d.w - Math.cos(a) * fo + Math.sin(a) * L, d.cint - .16, d.z0 - Math.cos(a) * L - Math.sin(a) * fo)); },
-    volanteF: () => marca(punto(d.V[0] + .16, d.V[1] + .03, d.V[2] - .02)), volanteA: () => marca(punto(d.V[0] - .16, d.V[1] + .03, d.V[2] - .02)),
+    tirador: () => { const h = hoja(), a = h ? h.ang : 0, L = (d.z0 - d.zb) * .62; const fo = d.forro || .2; return marca(punto(d.w - Math.cos(a) * fo + Math.sin(a) * L, Math.min(d.cint - .16, d.S[1] + .34), d.z0 - Math.cos(a) * L - Math.sin(a) * fo)); },
+    // al volante por la mitad de abajo, y nunca cerca de los hombros: en los coches bajos el brazo quedaba en alto
+    volanteF: () => aro(.15), volanteA: () => aro(-.15),
     pilar: () => marca(punto(d.w - .1, d.pilar, d.zb + .02)), marco: () => marca(punto(d.w - .2, d.techo || 1, d.zb + .42)),
     pedalF: () => punto(d.S[0] + .1, d.suelo, d.pie || d.z0 - .24), pedalA: () => punto(d.S[0] - .1, d.suelo, d.pie ? d.pie + .04 : d.z0 - .2),
     solapa: () => enTorso(otro, (F === 'R' ? .08 : -.08), 1.46, .16), nuca: () => hueso(otro, 5, 5, 0, .07, -.1) || marca(otro.userData.neck.localToWorld(V3(0, .1, -.13))), axila: () => enTorso(otro, (F === 'R' ? .2 : -.2), 1.42, -.06),
@@ -113,7 +115,7 @@ function guionVacio(E, i) {
     // el tirón sale del hombro: el codo se queda quieto desde que agarra hasta que el brazo cuelga
     codo: [[0, 0], [.48, 0], [.64, 1], [1.2, 1], [1.5, 0], [3.6, 0]],
     mira: [[0, 0]], cue: [[0, 0, 0], [.4, .3, 0], [.9, .25, 0], [1.3, .1, 0], [1.75, .25, 0], [2.1, .3, 0], [2.6, .42, 0], [3.6, .44, 0]],
-    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [.86, 1.1, 'estelaF'], [1.12, 1.44, 'cuelgaF'], [1.62, 1.92, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [.76, .94, 'contraA'], [1.08, 1.4, 'libreA'], [1.8, 2.24, 'volanteA', .04]],
+    F: [[0, 0, 'libreF'], [.48, .72, 'asa'], [.86, 1.1, 'estelaF'], [1.12, 1.44, 'cuelgaF'], [1.62, 1.92, 'tirador'], [3.34, 3.58, 'volanteF']], A: [[0, 0, 'libreA'], [.76, .94, 'contraA'], [1.08, 1.4, 'libreA'], [2.56, 3, 'volanteA']],
     // para tirar: el pie izquierdo atrasado y lejos de la hoja, el derecho delante. Los dos quietos mientras el peso pasa de uno a otro
     pF: [[0, 0, i.pF], [.04, .26, [w + .62, zb - .2], .08], [1.3, 1.54, [w + .2, zb + .42], .07], [2.06, 2.36, [w - .1, E.d.suelo + .12, S[2] + .47], .1], [2.36, 2.7, 'pedalF', .04]], pA: [[0, 0, i.pA], [.24, .46, [w + .36, zb - .46], .08], [1.16, 1.36, [w + .3, zb + .06], .06], [1.54, 1.92, 'pedalA', .2]],
   };
