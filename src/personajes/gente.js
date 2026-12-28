@@ -37,14 +37,21 @@ function geometrias(f, b) {
   let o = 0; return f.lod.map(([nv, ni]) => {
     const g = new THREE.BufferGeometry(), at = (A, n, k, norm) => { const v = new THREE.BufferAttribute(new A(b.slice(o, o + n * k * A.BYTES_PER_ELEMENT)), k, norm); o += n * k * A.BYTES_PER_ELEMENT; return v; };
     g.setAttribute('position', at(Int16Array, nv, 3, true)); const uv = at(Uint16Array, nv, 2, true); for (let i = 1; i < uv.array.length; i += 2) uv.array[i] = 65535 - uv.array[i]; g.setAttribute('uv', uv); g.setIndex(at(Uint16Array, ni, 1, false));
-    g.setAttribute('normal', at(Int8Array, nv, 3, true)); g.setAttribute('skinIndex', at(Uint8Array, nv, 4, false)); g.setAttribute('skinWeight', at(Uint8Array, nv, 4, true)); if (o % 2) o++; g.boundingSphere = ESFERA_G; return g;
+    g.setAttribute('normal', at(Int8Array, nv, 3, true)); g.setAttribute('skinIndex', at(Uint8Array, nv, 4, false)); g.setAttribute('skinWeight', at(Uint8Array, nv, 4, true)); if (o % 2) o++; g.boundingSphere = ESFERA_G; g.morphTargetsRelative = true; return g;
   });
+}
+// gestos de la cara: lo que se mueve cada punto del modelo cercano, tal como lo hizo quien modeló a cada persona (herramientas/gente/caras.py)
+const GESTOS_G = ['enfado', 'miedo'];
+function ponCara(c, b) {
+  const n = new Uint16Array(b, 0, 1)[0], ix = new Uint16Array(b, 2, n), v = new Int16Array(b, 2 + n * 2), g = c.geo[0], nv = g.attributes.position.count;
+  g.morphAttributes.position = GESTOS_G.map((_, k) => { const a = new Float32Array(nv * 3); for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) a[ix[i] * 3 + e] = v[(k * n + i) * 3 + e] / 22000; return new THREE.BufferAttribute(a, 3); });      // décimas de milésima, en la escala del modelo (2,2 m)
+  c.cara = true;
 }
 function otraG() {
   const [n, lado] = cupo(); if (GENTE.cargadas.length >= n || !GENTE.cola.length || GENTE.sin) return; const f = GENTE.cola.shift(), c = { f, id: f.id, mujer: !!f.mujer, usos: 0 }; GENTE.cargadas.push(c);
   Promise.all([trae(f.id + '.bin', 'arrayBuffer'), imagen('gente/' + f.id + '.webp', lado)]).then(([b, im]) => {
     c.geo = geometrias(f, b); const t = c.tex = new THREE.CanvasTexture(im); t.flipY = false; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; t.onUpdate = () => { t.onUpdate = null; im.width = im.height = 1; };      // subida a la tarjeta, la copia sobra
-    const o = { map: t, alphaTest: .45, side: THREE.DoubleSide }; c.mat = Object.assign(gfx.flat ? new THREE.MeshLambertMaterial(o) : std({ ...o, roughness: .82 }, .5), { skinning: true }); preparaC(c); c.lista = true; reparteG(); setTimeout(otraG, 60);
+    const o = { map: t, alphaTest: .45, side: THREE.DoubleSide }; c.mat = Object.assign(gfx.flat ? new THREE.MeshLambertMaterial(o) : std({ ...o, roughness: .82 }, .5), { skinning: true, morphTargets: true }); preparaC(c); c.lista = true; trae(f.id + '.cara', 'arrayBuffer').then(x => c.geo[0].attributes.position && ponCara(c, x)).catch(() => 0); reparteG(); setTimeout(otraG, 60);
   }).catch(() => { GENTE.cargadas.splice(GENTE.cargadas.indexOf(c), 1); setTimeout(otraG, 4000); });
 }
 // giros que llevan el cuerpo de su postura a la del mando (brazos y piernas a plomo)
@@ -83,7 +90,7 @@ const HABLAN = /talk/, PANICO = new Set(['huye']);
 class Cuerpo extends THREE.Skeleton {
   constructor(g, c) {
     super(HUESOS_G, INV_G); this.g = g; this.u = g.userData; this.c = c; this.s = c.mujer ? 'f_' : 'm_'; const r = Math.random; this.anda = ANDA_G[c.mujer ? 1 : 0][r() * 7 | 0]; this.pose = ''; this.poseT = -9; this.t0 = T; this.clip = null; this.fase = 0; this.antes = null; this.antesT = 0; this.mez = 1; this.wL = 0; this.pr = r() * 9; this.D = new Float32Array(NH * 4); this.D2 = new Float32Array(NC * 4); this.R = [0, .96, 0]; this.PO = new Float32Array(NH * 3); this.base = new Float32Array(ART_G.length * 4); this.ritmo = .93 + r() * .14;
-    const m = this.malla = new THREE.SkinnedMesh(c.geo[1], c.mat); m.castShadow = m.receiveShadow = true; m.updateMatrixWorld = THREE.Mesh.prototype.updateMatrixWorld; m.skeleton = this; m.bindMatrix.makeScale(2.2, 2.2, 2.2); m.bindMatrixInverse.identity(); g.add(m); g.children.unshift(g.children.pop()); this.foto(); g.userData.ojo = T;
+    const m = this.malla = new THREE.SkinnedMesh(c.geo[1], c.mat); m.morphTargetInfluences = [0, 0]; m.castShadow = m.receiveShadow = true; m.updateMatrixWorld = THREE.Mesh.prototype.updateMatrixWorld; m.skeleton = this; m.bindMatrix.makeScale(2.2, 2.2, 2.2); m.bindMatrixInverse.identity(); g.add(m); g.children.unshift(g.children.pop()); this.foto(); g.userData.ojo = T;
   }
   fin() { if (this.boneTexture) { this.boneTexture.dispose(); this.boneTexture = null; } this.g.remove(this.malla); }
   // cómo ha dejado el mando la animación de siempre; lo que cambie después es intención de otro (un arma, una caída, un asiento)
@@ -127,7 +134,7 @@ class Cuerpo extends THREE.Skeleton {
       for (let c = 0; c < 3; c++) M[o + 12 + c] = PO[i + c] - (M[o + c] * pos[i] + M[o + 4 + c] * pos[i + 1] + M[o + 8 + c] * pos[i + 2]);
     }
     if (this.boneTexture) this.boneTexture.needsUpdate = true; if (u.hand.children.length) this.mano(); if (u.neck.children.length > 1) this.gorro();
-    const e = this.malla.matrixWorld.elements, c = camera.matrixWorld.elements, d = Math.hypot(e[12] - c[12], e[13] + 1 - c[13], e[14] - c[14]) * Math.tan(camera.fov * .00873) / .5, L = gfx.quality === 'alta' ? [6, 24] : gfx.quality === 'media' ? [3.6, 17] : [2.2, 11], q = d < L[0] ? 0 : d < L[1] ? 1 : 2; this.malla.geometry = this.c.geo[q];
+    const e = this.malla.matrixWorld.elements, c = camera.matrixWorld.elements, d = Math.hypot(e[12] - c[12], e[13] + 1 - c[13], e[14] - c[14]) * Math.tan(camera.fov * .00873) / .5, L = gfx.quality === 'alta' ? [6, 24] : gfx.quality === 'media' ? [3.6, 17] : [2.2, 11], gc = this.gestoCara(dt), q = d < (gc ? Math.max(9, L[0]) : L[0]) ? 0 : d < L[1] ? 1 : 2; this.malla.geometry = this.c.geo[q];
   }
   /* contacto (coreografia.js): el cuerpo lo pone una grabación, el tronco se inclina lo que pida el guion, y manos y pies van a su sitio
      con las medidas de este esqueleto. con: { clips: [[nombre, segundo, peso], …], tronco: 0..1, manos, pies } en el mundo */
@@ -141,20 +148,23 @@ class Cuerpo extends THREE.Skeleton {
     giraV(D, 0, (pos[54] + pos[66]) / 2 - pos[0], (pos[55] + pos[67]) / 2 - pos[1], (pos[56] + pos[68]) / 2 - pos[2], VG3); this.R[0] = -VG3[0]; this.R[1] = .96 - VG3[1]; this.R[2] = -VG3[2];
     this.sitios(); this.inclina(con, dt); const S = this.pisadas || (this.pisadas = { L: {}, R: {} }), alto = pos[61] - .045;
     for (const [l, h] of [['R', 18], ['L', 22]]) {
-      const p = con.pies[l]; if (!p) continue; VM.copy(p.loc); VM.y += alto; const z = (p.w === undefined ? 1 : p.w), f = [D[h * 4 + 8], D[h * 4 + 9], D[h * 4 + 10], D[h * 4 + 11]]; this.alcanzaG(h, h + 1, h + 2, h + 4, VM, z, .12);
+      const p = con.pies[l]; if (!p) continue; const q = S[l]; VM.copy(p.loc); VM.y += alto + (T - q.T < .3 ? q.talon || 0 : 0); const z = (p.w === undefined ? 1 : p.w), f = [D[h * 4 + 8], D[h * 4 + 9], D[h * 4 + 10], D[h * 4 + 11]]; this.alcanzaG(h, h + 1, h + 2, h + 4, VM, z, .12); this.rodilla(h);
       // la planta no gira mientras pisa; en el aire vuelve a mirar hacia donde mira el cuerpo
-      const q = S[l], rum = g.rotation.y, mueve = q.x === undefined || T - q.T > .3 ? 9 : Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) / Math.max(dt, .001); if (mueve > 8.9) q.a = rum; let da = Math.atan2(Math.sin(rum - q.a), Math.cos(rum - q.a)); if (mueve > .15) da *= Math.max(0, 1 - dt * 12); da = Math.max(-.75, Math.min(.75, da)); q.a = rum - da; q.x = p.x; q.y = p.y; q.z = p.z; q.T = T;
-      const punta = p.punta || 0; Q0[0] = Math.sin(punta / 2); Q0[1] = Q0[2] = 0; Q0[3] = Math.cos(punta / 2); mulQ(Q0, 0, Q0, 0, f, 0); Q1[0] = Q1[2] = 0; Q1[1] = Math.sin(-da / 2); Q1[3] = Math.cos(da / 2); mulQ(Q0, 0, Q1, 0, Q0, 0); for (const b of [h + 2, h + 3]) mezQ(D, b * 4, D, b * 4, Q0, 0, z); this.tobillo(h);
+      const rum = g.rotation.y, mueve = q.x === undefined || T - q.T > .3 ? 9 : Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) / Math.max(dt, .001); if (mueve > 8.9) q.a = rum; let da = Math.atan2(Math.sin(rum - q.a), Math.cos(rum - q.a)); if (mueve > .15) da *= Math.max(0, 1 - dt * 12); da = Math.max(-.75, Math.min(.75, da)); q.a = rum - da; q.x = p.x; q.y = p.y; q.z = p.z; q.T = T;
+      // sentado: el talón apoya y la punta sube hacia los pedales, para que el tobillo quede casi en ángulo recto
+      this.sitios(); const mx = PO[h * 3 + 3] - PO[h * 3], my = PO[h * 3 + 4] - PO[h * 3 + 1], mz = PO[h * 3 + 5] - PO[h * 3 + 2], ey = PO[h * 3 + 4] - PO[h * 3 + 7], ez = PO[h * 3 + 8] - PO[h * 3 + 5], sen = suaveG(Math.atan2(Math.hypot(mx, mz), -my), .8, 1.15), pide = Math.max(0, Math.min(1.25, Math.atan2(ez, ey) - .1)) * sen;
+      q.sube = T - q.ts < .3 ? q.sube + (pide - q.sube) * Math.min(1, dt * 14) : pide; q.ts = T; q.talon = .05 * Math.sin(q.sube) - .08 * (1 - Math.cos(q.sube));
+      const punta = (p.punta || 0) * (1 - sen) - q.sube; Q0[0] = Math.sin(punta / 2); Q0[1] = Q0[2] = 0; Q0[3] = Math.cos(punta / 2); mulQ(Q0, 0, Q0, 0, f, 0); Q1[0] = Q1[2] = 0; Q1[1] = Math.sin(-da / 2); Q1[3] = Math.cos(da / 2); mulQ(Q0, 0, Q1, 0, Q0, 0); for (const b of [h + 2, h + 3]) mezQ(D, b * 4, D, b * 4, Q0, 0, z); this.tobillo(h);
     }
     for (const [l, h] of [['R', 7], ['L', 13]]) {
       const p = con.manos[l]; if (!p) continue; const z = p.w === undefined ? 1 : p.w; if (z < .001) continue; VM.copy(p.loc);
       if (p.palma) { const i = h * 3, dx = PO[i] - VM.x, dy = PO[i + 1] - VM.y, dz = PO[i + 2] - VM.z, n = .075 / (Math.hypot(dx, dy, dz) || 1); VM.x += dx * n; VM.y += dy * n; VM.z += dz * n; }
       // la mano nunca pasa por detrás del pecho: el brazo no se dobla hacia la espalda
       const ax = VM.x - PO[h * 3], ay = VM.y - PO[h * 3 + 1], az = VM.z - PO[h * 3 + 2]; invQ(Q0, 0, D, 12); giraV(Q0, 0, ax, ay, az, VG3); if (VG3[2] < -.06) { const [x, y] = VG3; giraV(D, 12, x, y, -.06, VG3); VM.set(PO[h * 3] + VG3[0], PO[h * 3 + 1] + VG3[1], PO[h * 3 + 2] + VG3[2]); }
-      this.frenaMano(h, VM, z); this.alcanzaG(h, h + 1, h + 2, h + 5, VM, 1, 0);
+      this.frenaMano(h, VM, z); this.alcanzaG(h, h + 1, h + 2, h + 5, VM, 1, 0, p.codo);
       const cie = z * (p.agarra === undefined ? .5 : p.agarra), e = this.c.eje[h === 7 ? 0 : 1]; for (let j = 0; j < 2; j++) { const an = cie * (j ? 1.7 : .85) * .62, s = Math.sin(an); Q0[0] = e.x * s; Q0[1] = e.y * s; Q0[2] = e.z * s; Q0[3] = Math.cos(an); const f = (h + 3 + j) * 4; mulQ(D, f, D, (h + 2) * 4, Q0, 0); }
     }
-    if (con.mira) this.miraA(con.mira, Math.min(1, con.cuanto)); this.cuello(); if (this.hielo) this.funde(con.funde === undefined ? 1 : con.funde);
+    if (con.mira) this.miraA(con.mira, Math.min(1, con.cuanto)); this.cuello(con.mira ? .38 : .87); this.frenaCuello(con.latigo ? 16 : 4, dt); if (this.hielo) this.funde(con.funde === undefined ? 1 : con.funde);
   }
   // guarda la postura tal como se ve ahora, en el mundo, para salir de ella sin saltos (de una caída, por ejemplo)
   congela() { const g = this.g, D = this.D, h = this.hielo = { q: new Float32Array(NC * 4), p: g.localToWorld(new THREE.Vector3(...this.R)) }; pasaQ(Q1, 0, g.quaternion); for (let b = 0; b < NC; b++) mulQ(h.q, b * 4, Q1, 0, D, b * 4); }
@@ -172,8 +182,9 @@ class Cuerpo extends THREE.Skeleton {
   // dónde cae cada hueso con los giros de ahora 
   sitios() { const D = this.D, pos = this.c.pos, PO = this.PO; for (let b = 0; b < NC; b++) { const p = PADRE_H[b], i = b * 3; if (p < 0) { PO[0] = this.R[0]; PO[1] = this.R[1]; PO[2] = this.R[2]; continue; } const j = p * 3; giraV(D, p * 4, pos[i] - pos[j], pos[i + 1] - pos[j + 1], pos[i + 2] - pos[j + 2], VG3); PO[i] = PO[j] + VG3[0]; PO[i + 1] = PO[j + 1] + VG3[1]; PO[i + 2] = PO[j + 2] + VG3[2]; } }
   /* lleva la muñeca o el tobillo (m) a X con peso w, girando lo justo desde como estaba: así conserva la torsión y el lado del codo de la grabación. fin: hasta qué hueso arrastra */
-  alcanzaG(a, b, m, fin, X, w, ade) {
-    const D = this.D, PO = this.PO, v = i => new THREE.Vector3(PO[i * 3], PO[i * 3 + 1], PO[i * 3 + 2]), A = v(a), B = v(b), M = v(m), L1 = A.distanceTo(B), L2 = B.distanceTo(M), t = M.clone().lerp(X, w), n = t.clone().sub(A), d = Math.max(Math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * PLIEGUE), Math.min((L1 + L2) * .998, n.length())); n.normalize();
+  // fijo: cuánto manda un codo quieto (a CODO_FIJO); entonces la mano solo marca la dirección y todo el gesto sale del hombro
+  alcanzaG(a, b, m, fin, X, w, ade, fijo) {
+    const D = this.D, PO = this.PO, v = i => new THREE.Vector3(PO[i * 3], PO[i * 3 + 1], PO[i * 3 + 2]), A = v(a), B = v(b), M = v(m), L1 = A.distanceTo(B), L2 = B.distanceTo(M), dF = Math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * CODO_FIJO), t = M.clone().lerp(X, w), n = t.clone().sub(A), d0 = Math.max(Math.sqrt(L1 * L1 + L2 * L2 - 2 * L1 * L2 * PLIEGUE), Math.min((L1 + L2) * .998, n.length())), d = d0 + (dF - d0) * (fijo || 0); n.normalize();
     const po = B.clone().sub(A); po.z += ade; po.addScaledVector(n, -po.dot(n)); if (po.lengthSq() < 1e-6) po.set(0, 0, ade ? 1 : -1).addScaledVector(n, -n.z * (ade ? 1 : -1)); po.normalize(); this.sano(po, n, A, ade);
     const V = this.polos || (this.polos = {}), g = V[a] || (V[a] = { p: new THREE.Vector3(), T: -9 }), dt = T - g.T; if (dt < .2) { const k = Math.exp(-dt * 14); VS.copy(g.p).addScaledVector(n, -g.p.dot(n)); if (VS.lengthSq() > .04) { VS.normalize(); po.lerp(VS, k); po.addScaledVector(n, -po.dot(n)).normalize(); } } if (dt) { g.p.copy(po); g.T = T; }      // el codo no cambia de lado de golpe
     const x = (L1 * L1 - L2 * L2 + d * d) / (2 * d), y = Math.sqrt(Math.max(0, L1 * L1 - x * x)), E = A.clone().addScaledVector(n, x).addScaledVector(po, y), F = A.clone().addScaledVector(n, d);
@@ -182,15 +193,28 @@ class Cuerpo extends THREE.Skeleton {
   }
   // la cara apunta a un punto del mundo: la grabación trae la cabeza vuelta por su cuenta, y sumarle el giro la dejaba mirando a otro lado
   miraA(p, w) {
-    const D = this.D, PO = this.PO, i = H_CAB * 3; this.sitios(); VS.copy(p); this.g.worldToLocal(VS); const x = VS.x - PO[i], y = VS.y - PO[i + 1] - .06, z = VS.z - PO[i + 2], h = Math.hypot(x, z); if (h < .05) return;
-    pasaQ(Q0, 0, QM.setFromEuler(EC.set(Math.max(-.6, Math.min(.7, Math.atan2(-y, h))), Math.atan2(x, z), 0, 'YXZ'))); mezQ(D, H_CAB * 4, D, H_CAB * 4, Q0, 0, w); mezQ(D, 16, D, 12, D, H_CAB * 4, .5);
+    const D = this.D, PO = this.PO, i = H_CAB * 3; this.sitios(); VS.copy(p); this.g.worldToLocal(VS); const x = VS.x - PO[i], y = VS.y - PO[i + 1] - .06, z = VS.z - PO[i + 2], h = Math.hypot(x, z), dt = T - (this.mirT || -9); giraV(D, 12, 0, 0, 1, VG3); const pe = Math.atan2(VG3[0], VG3[2]), cerca = Math.max(0, Math.min(1, (h - .22) / .3)), corto = a => Math.atan2(Math.sin(a), Math.cos(a));
+    // con las dos cabezas casi pegadas la dirección no dice nada: manda el pecho. Y el cuello gira a la velocidad de un cuello
+    giraV(D, 12, 0, 1, 0, VG3); const tope = .12 + .6 * suaveG(VG3[1], .6, .97);      // con el tronco volcado se mira con los ojos, no torciendo el cuello
+    let gi = Math.max(-tope, Math.min(tope, corto(Math.atan2(x, z) - pe))) * cerca, ca = Math.max(-.6, Math.min(.7, Math.atan2(-y, Math.max(h, .3)))); if (dt < .2) { const m = dt * 2, k = 1 - Math.exp(-dt * 9), s = (a, b) => a + Math.max(-m, Math.min(m, (b - a) * k)); gi = s(this.mirG, gi); ca = s(this.mirC, ca); } if (dt) { this.mirG = gi; this.mirC = ca; this.mirT = T; }
+    pasaQ(Q0, 0, QM.setFromEuler(EC.set(ca, pe + gi, 0, 'YXZ'))); mezQ(D, H_CAB * 4, D, H_CAB * 4, Q0, 0, w); mezQ(D, 16, D, 12, D, H_CAB * 4, .5);
   }
   // la cabeza respecto al pecho: gira hasta 50 grados, asiente y se ladea lo que da un cuello
-  cuello() {
-    const D = this.D; invQ(Q0, 0, D, 12); mulQ(Q1, 0, Q0, 0, D, H_CAB * 4); EC.setFromQuaternion(QM.set(Q1[0], Q1[1], Q1[2], Q1[3]), 'YXZ'); const y = Math.max(-.87, Math.min(.87, EC.y)), x = Math.max(-.6, Math.min(.65, EC.x)), z = Math.max(-.2, Math.min(.2, EC.z));
+  cuello(gm = .87) {
+    const D = this.D; invQ(Q0, 0, D, 12); mulQ(Q1, 0, Q0, 0, D, H_CAB * 4); EC.setFromQuaternion(QM.set(Q1[0], Q1[1], Q1[2], Q1[3]), 'YXZ'); const y = Math.max(-gm, Math.min(gm, EC.y)), x = Math.max(-.6, Math.min(.65, EC.x)), z = Math.max(-.2, Math.min(.2, EC.z));
     if (y === EC.y && x === EC.x && z === EC.z) return; EC.set(x, y, z); pasaQ(Q0, 0, QM.setFromEuler(EC)); mulQ(D, H_CAB * 4, D, 12, Q0, 0); mezQ(D, 16, D, 12, D, H_CAB * 4, .5);
   }
   // ninguna mano va más deprisa que una mano: si el destino salta, llega un poco después
+  // u.gesto = { n: 'enfado' | 'miedo', k: cuánto, T: última vez que se pidió }: entra y sale poco a poco, y nunca del todo quieto
+  gestoCara(dt) {
+    const p = this.malla.morphTargetInfluences, o = this.u.gesto, vale = o && T - o.T < .3; let hay = false; for (let i = 0; i < p.length; i++) { const q = vale && o.n === GESTOS_G[i] ? o.k * (.93 + .07 * Math.sin(T * 7 + this.pr)) : 0; p[i] += (q - p[i]) * Math.min(1, dt * (q > p[i] ? 11 : 4)); if (p[i] < .004) p[i] = 0; else hay = true; } return hay && this.c.cara;
+  }
+  // la cabeza no salta de un fotograma a otro: respecto al pecho gira como mucho a v radianes por segundo
+  frenaCuello(v, dt) {
+    const D = this.D, A = this.cabR || (this.cabR = new Float32Array(4)); invQ(Q0, 0, D, 12); mulQ(Q1, 0, Q0, 0, D, H_CAB * 4);
+    if (T - (this.cabT || -9) < .2 && dt) { const c = Math.min(1, Math.abs(A[0] * Q1[0] + A[1] * Q1[1] + A[2] * Q1[2] + A[3] * Q1[3])), an = 2 * Math.acos(c), k = an > v * dt ? v * dt / an : 1; if (k < 1) { mezQ(Q1, 0, A, 0, Q1, 0, k); mulQ(D, H_CAB * 4, D, 12, Q1, 0); mezQ(D, 16, D, 12, D, H_CAB * 4, .5); } }
+    for (let i = 0; i < 4; i++) A[i] = Q1[i]; this.cabT = T;
+  }
   frenaMano(h, X, w) {
     const R = this.rastro || (this.rastro = {}), q = R[h] || (R[h] = { p: new THREE.Vector3(), T: -9 }), i = (h + 2) * 3; VS.set(this.PO[i], this.PO[i + 1], this.PO[i + 2]).lerp(X, w); const dt = T - q.T, d = VS.distanceTo(q.p); if (dt > 0 && dt < .2 && d > dt * 7) VS.sub(q.p).multiplyScalar(dt * 7 / d).add(q.p); if (dt) { q.p.copy(VS); q.T = T; } X.copy(q.p);
   }
@@ -198,6 +222,12 @@ class Cuerpo extends THREE.Skeleton {
   sano(po, n, A, ade) {
     const D = this.D, b = ade ? 0 : 3, s = Math.sign(A.x - this.PO[0]) || 1; giraV(D, b * 4, ade ? s * .22 : s * .45, ade ? .25 : -.8, ade ? 1 : -.5, VG3); VS.set(VG3[0], VG3[1], VG3[2]); VS.addScaledVector(n, -VS.dot(n)); if (VS.lengthSq() < .01) return; VS.normalize();
     const c = po.dot(VS), min = ade ? .8 : .45; if (c < min) po.lerp(VS, Math.min(1, (min - c) / (1 - c) + .1)).normalize();
+  }
+  /* la rodilla mira hacia delante si está de pie y hacia arriba si está sentado: nunca se queda por debajo del pie ni se va hacia un lado más de lo que da la cadera */
+  rodilla(h) {
+    const D = this.D; this.sitios(); const PO = this.PO, v = (a, b) => new THREE.Vector3(PO[b * 3] - PO[a * 3], PO[b * 3 + 1] - PO[a * 3 + 1], PO[b * 3 + 2] - PO[a * 3 + 2]), n = v(h, h + 2).normalize(), k = v(h, h + 1), d = new THREE.Vector3(h === 18 ? .12 : -.12, .9, 1);
+    k.addScaledVector(n, -k.dot(n)); d.addScaledVector(n, -d.dot(n)); if (k.lengthSq() < 1e-5 || d.lengthSq() < 1e-3) return; k.normalize(); d.normalize(); const a = Math.atan2(k.clone().cross(d).dot(n), k.dot(d)), sobra = Math.sign(a) * Math.max(0, Math.abs(a) - .3); if (!sobra) return;
+    const s = Math.sin(sobra / 2); Q0[0] = n.x * s; Q0[1] = n.y * s; Q0[2] = n.z * s; Q0[3] = Math.cos(sobra / 2); for (const b of [h, h + 1]) mulQ(D, b * 4, Q0, 0, D, b * 4); this.sitios();
   }
   // el pie respecto a la espinilla: ni se dobla hacia delante más de 30 grados ni se estira más de 50
   tobillo(h) {
@@ -212,6 +242,7 @@ class Cuerpo extends THREE.Skeleton {
   lado() { return W[0] < .5 && /phone|picture|drink/.test(this.clip.n0) ? 1 : 0; }
   mano() { const h = this.u.hand, D = this.D, PO = this.PO, b = this.lado() ? 15 : 9; invQ(Q0, 0, this.c.C, b * 4); mulQ(Q1, 0, D, b * 4, Q0, 0); giraV(Q1, 0, 0, -.06, .012, VG3); QM.set(Q1[0], Q1[1], Q1[2], Q1[3]).multiply(h.quaternion); VM.set(PO[b * 3] + VG3[0], PO[b * 3 + 1] + VG3[1], PO[b * 3 + 2] + VG3[2]); h.matrixWorld.compose(VM, QM, h.scale).premultiply(this.g.matrixWorld); for (const x of h.children) x.updateMatrixWorld(true); }
 }
+const CODO_FIJO = Math.cos(2.27);      // 130 grados
 const HUESOS_G = Array.from({ length: NH }, () => new THREE.Bone()), INV_G = HUESOS_G.map(() => new THREE.Matrix4()), Q0 = new Float64Array(4), Q1 = new Float64Array(4), QUNO = [0, 0, 0, 1], VG3 = [0, 0, 0], R2 = [0, 0, 0], W = [0, 0], QM = new THREE.Quaternion(), VM = new THREE.Vector3(), VS = new THREE.Vector3(), EC = new THREE.Euler(), PLIEGUE = Math.cos(.62);      // codos y rodillas doblan hasta unos 145 grados, como los de verdad
 // articulaciones del mando, en giro respecto a la persona: torso, cuello, brazos, codos, piernas, rodillas y pies
 const ART_G = [['torso'], ['neck', 0], ['armL'], ['elbL', 2], ['armR'], ['elbR', 4], ['legL'], ['kneeL', 6], ['pieL', 7], ['legR'], ['kneeR', 9], ['pieR', 10]], PIERNA_G = [9, 10, 11, 11, 6, 7, 8, 8], MG = new Float32Array(ART_G.length * 4), DG = new Float32Array(ART_G.length * 4), ANG = new Float32Array(ART_G.length), REPARTO = { 1: .35, 2: .65, 3: 1, 4: 1, 5: 1, 6: 1, 12: 1 };
