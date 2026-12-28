@@ -37,6 +37,7 @@ function context() {
   }
   const door = places.find(p => !p.drive && dist(p, P) < 3.2);
   if (door && door.precio && !(S.casas || []).includes(door.id)) return { label: 'En venta: ' + door.name + ' · ' + eur(door.precio), run: () => ofreceCasa(door) };
+  if (door && door.cerrada && door.cerrada()) return { label: door.aviso, run: () => toast(door.frase) };
   if (door) return { label: 'Entrar: ' + door.name, run: () => enter(door) };
   const deal = nearDeal(); if (deal) return { label: 'En venta: ' + deal.name, run: () => offerDeal(deal) };
   const algo = primera('acción en la calle'); if (algo) return algo;
@@ -46,6 +47,7 @@ function context() {
   return null;
 }
 function enter(pl) {
+  if (pl.cerrada && pl.cerrada()) { toast(pl.frase); return; }
   if (wanted > 2 && !interiors[pl.id].casa) { toast('¡La puerta está cerrada con tanta policía!'); return; }
   const r = interiors[pl.id]; r.place = pl; P.back = { x: pl.x + pl.nx, z: pl.z + pl.nz, a: Math.atan2(pl.nx, pl.nz) };
   save(); P.inside = r; if (r.alEntrar) r.alEntrar(); P.x = r.ox; P.z = r.oz + r.D / 2 - 1.6; P.a = Math.PI; P.y = 0; if (r.def) [P.x, P.z, P.a] = [r.ox + r.def.entrada[0], r.def.entrada[1], r.def.entrada[2]];

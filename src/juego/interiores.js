@@ -7,6 +7,7 @@ import { makeCar } from '../vehiculos/modelos.js';
 import { preparaBanco } from './banco.js';
 import { preparaConservatorio } from './conservatorio.js';
 import { preparaMuseo } from './museo/index.js';
+import { preparaCarbo } from './carboneria/index.js';
 /* ---------- interiores ---------- */
 // cuadros inventados: manchas, horizontes y figuras geométricas
 function abstractArt(n) {
@@ -24,6 +25,7 @@ function buildInterior(id, idx, scene) {
   if (id === 'banco') return interiors[id] = preparaBanco(scene, makePerson('#2f6b4f', '#333'));
   if (id === 'conservatorio') return interiors[id] = preparaConservatorio(scene);
   if (id === 'prado') return interiors[id] = preparaMuseo(scene, makePerson('#2b3648', '#1d222b'));
+  if (id === 'carboneria') return interiors[id] = preparaCarbo(scene);
   const ox = 2000 + idx * 100, oz = 0, [W, D] = { prado: [32, 16], palacio: [30, 18], catedral: [18, 26], atocha: [34, 18], mercado: [26, 16], tablao: [20, 16] }[id] || [18, 14];
   const g = new THREE.Group(); g.position.set(ox, 0, oz); scene.add(g); g.userData.local = true;
   const theme = {
