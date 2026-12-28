@@ -12,7 +12,8 @@
 2. Un bloque de pisos tapa el pórtico del Palacio de Cibeles: centro (188.8, -126.1).
 3. Toldos sobre los rótulos en toda la ciudad: `src/mundo/madrid.js:256`.
 4. Plaza Mayor (piezas sin soporte, balcones sin barrotes), San Miguel (marcos cortados), Bar El Calamar (rótulos montados), El Rastro (toldos cruzados), Callao (marquesina encajada), Puerta de Alcalá (la base pisa la calzada).
-Faltan por revisar: Palacio Real y catedral, azoteas y afueras.
+5. Puente de la Base: dos rocas en mitad de la calzada. Jardines de Sabatini: farolas sin poste. Sin comprobar por Claude.
+Lista completa; falta que Santi la vea para repartir los arreglos.
 
 ## Después
 - Pasar todas las pruebas, enseñar el capítulo en vídeo a Santi y hacer la página de revisión.
