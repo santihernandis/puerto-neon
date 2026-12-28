@@ -1,0 +1,870 @@
+[
+{
+"id": "nico_qt006c",
+"quien": "nico",
+"texto": "Escalera ancha, abajo reja y tarjeta. Es por donde bajan las visitas.",
+"animo": "",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "vera_1nv6lfg",
+"quien": "vera",
+"texto": "Una trampilla en el taller. Madera vieja y ni un candado. Aquí nadie mira al suelo.",
+"animo": "",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "nico_ggeigb",
+"quien": "nico",
+"texto": "Montacargas de obra. Cabe un cuadro grande. O una mala idea.",
+"animo": "",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "ines_vt9wos",
+"quien": "ines",
+"texto": "No se gire. Mire el cuadro, como todo el mundo.",
+"animo": "serio",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "nico_cozhbn",
+"quien": "nico",
+"texto": "Llevo un rato. El del fondo o entra o se va, no me aclaro.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "ines_brpzbr",
+"quien": "ines",
+"texto": "Casi cuatro siglos y nadie se aclara. Me llamo Inés Quiroga. Trabajo para el gobierno, en una oficina que no sale en el directorio.",
+"animo": "",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "vera_7r1e0d",
+"quien": "vera",
+"texto": "Pues nosotros en una taberna que sí sale.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "ines_e0jp6",
+"quien": "ines",
+"texto": "Debajo de este suelo hay una cámara. Dentro, cuarenta años de conversaciones grabadas sin permiso. Jueces, periodistas, vecinos. Medio Madrid.",
+"animo": "serio",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "nico_1xsx5t9",
+"quien": "nico",
+"texto": "¿Y quiere que lo robemos?",
+"animo": "duda",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "ines_l1hi19",
+"quien": "ines",
+"texto": "Quiero que arda. Si alguien lo saca, lo usa. Siempre lo usan.",
+"animo": "enfado",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "vera_1jt59mn",
+"quien": "vera",
+"texto": "¿Y usted sale en esas cintas?",
+"animo": "duda",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "ines_1gfn12n",
+"quien": "ines",
+"texto": "Mire las tres bajadas y hablamos. La escalera, el taller y el montacargas.",
+"animo": "serio",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "chata_17s7m1c",
+"quien": "chata",
+"texto": "Ha venido una señora. Zapato plano, agua del grifo y pagó con el importe justo.",
+"animo": "duda",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "vera_j67cju",
+"quien": "vera",
+"texto": "Hacienda.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "chata_ob2vzo",
+"quien": "chata",
+"texto": "Peor. Ha dicho «por favor». Os espera en el Prado, donde el cuadro ese de la niña.",
+"animo": "serio",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "wifi_137yxrm",
+"quien": "wifi",
+"texto": "Una cámara bajo un museo. Con puerta redonda, láseres y gas. ¿Y nos paga el gobierno?",
+"animo": "alegre",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "nico_1os012g",
+"quien": "nico",
+"texto": "Una señora que dice que es el gobierno.",
+"animo": "duda",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "vera_1qeznsr",
+"quien": "vera",
+"texto": "No ha contestado a lo mío. Cuando le he preguntado si sale en las cintas.",
+"animo": "serio",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "chata_43fyvm",
+"quien": "chata",
+"texto": "Pues ya ha contestado, hija.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/20-las-meninas.js"
+},
+{
+"id": "wifi_1kus8s5",
+"quien": "wifi",
+"texto": "Estoy dentro. Pernos fuera… uno, dos… siete. Qué gusto.",
+"animo": "",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "vera_1g9ph3g",
+"quien": "vera",
+"texto": "Se mueve. Nico, se mueve.",
+"animo": "",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "wifi_zna55p",
+"quien": "wifi",
+"texto": "Luz fuera a las tres en punto. Quedan sesenta minutos larguísimos.",
+"animo": "",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "nico_odqqo3",
+"quien": "nico",
+"texto": "Tito. En la pared pone que son las cuatro.",
+"animo": "",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "wifi_1pyy6pf",
+"quien": "wifi",
+"texto": "A las tres en punto el museo reinicia la luz. Durante un minuto, la puerta redonda no sabe quién es.",
+"animo": "orgullo",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "vera_i44b2p",
+"quien": "vera",
+"texto": "¿Y nosotros?",
+"animo": "duda",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "wifi_16mxxog",
+"quien": "wifi",
+"texto": "Vosotros delante. Yo la abro desde aquí, vosotros prendéis la mecha y a desayunar churros.",
+"animo": "alegre",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "nico_113bn2r",
+"quien": "nico",
+"texto": "¿Has comprobado la hora?",
+"animo": "duda",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "wifi_y1y6ca",
+"quien": "wifi",
+"texto": "Nico, por favor. Soy un profesional.",
+"animo": "orgullo",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "vera_3sb8g",
+"quien": "vera",
+"texto": "Un vigilante, una linterna. No le des la noche.",
+"animo": "",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "wifi_o41kg1",
+"quien": "wifi",
+"texto": "Os veo. Tarjeta, código, gas y puerta. En ese orden, que me conozco.",
+"animo": "",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "wifi_hfn006",
+"quien": "wifi",
+"texto": "A ver. No os enfadéis.",
+"animo": "miedo",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "vera_rks8t",
+"quien": "vera",
+"texto": "Tito.",
+"animo": "enfado",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "wifi_bdhiep",
+"quien": "wifi",
+"texto": "He puesto la hora de invierno.",
+"animo": "triste",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "nico_19m6yqx",
+"quien": "nico",
+"texto": "¡Corre!",
+"animo": "miedo",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "vera_1tkhjpr",
+"quien": "vera",
+"texto": "Fuera. Estamos fuera. Lo mato.",
+"animo": "",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "wifi_v9lwlx",
+"quien": "wifi",
+"texto": "Cambian la hora dos veces al año. Es una convención social.",
+"animo": "triste",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "vera_1fljtf4",
+"quien": "vera",
+"texto": "Una hora, Tito. Teníamos que llegar una hora más tarde.",
+"animo": "enfado",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "wifi_1xvihcg",
+"quien": "wifi",
+"texto": "Antes. Más tarde. Es que nadie se aclara.",
+"animo": "duda",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "nico_12atk1o",
+"quien": "nico",
+"texto": "Esa puerta ya no se abre. Le han doblado la guardia.",
+"animo": "serio",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "chata_1nd5bcb",
+"quien": "chata",
+"texto": "¿Y por abajo?",
+"animo": "duda",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "nico_1tw76r8",
+"quien": "nico",
+"texto": "Por abajo es piedra, Chata.",
+"animo": "triste",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "chata_f6cila",
+"quien": "chata",
+"texto": "Pared con pared con el museo estaba la carbonería de mi primo. Y el sótano era más hondo que sus deudas.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/21-horario-de-invierno.js"
+},
+{
+"id": "nico_1hmxskd",
+"quien": "nico",
+"texto": "Brazo cargado. Sobresale un metro. Si preguntan, es una escultura.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_18bjkke",
+"quien": "vera",
+"texto": "Despacito. Hoy nadie tiene prisa.",
+"animo": "",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "wifi_z8jni5",
+"quien": "wifi",
+"texto": "La grúa tiene localizador. Lo he dormido. Cien segundos, poco más.",
+"animo": "orgullo",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_gb7sv",
+"quien": "vera",
+"texto": "¿Poco más o poco menos?",
+"animo": "duda",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "wifi_7chlal",
+"quien": "wifi",
+"texto": "Tú pisa.",
+"animo": "miedo",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "wifi_vk35zr",
+"quien": "wifi",
+"texto": "El dueño de la nave no estaba en la lista de dormidos.",
+"animo": "miedo",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_1subrr1",
+"quien": "vera",
+"texto": "¿Qué lista, Tito?",
+"animo": "enfado",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "wifi_j89hay",
+"quien": "wifi",
+"texto": "La mía. La estaba haciendo.",
+"animo": "triste",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "nico_13pfvxy",
+"quien": "nico",
+"texto": "Sirenas. Antes de volver hay que perderlas.",
+"animo": "serio",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "chata_17hu8bq",
+"quien": "chata",
+"texto": "Un brazo. Faltan el tronco y los pies. Como en la feria.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_dskvcu",
+"quien": "vera",
+"texto": "Medio bicho abajo. Que no se entere el museo.",
+"animo": "",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "nico_1e3y7bw",
+"quien": "nico",
+"texto": "Las orugas. Ya está entera. A trozos, pero entera.",
+"animo": "alegre",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_17lewfq",
+"quien": "vera",
+"texto": "Perno de la orejeta. No, ese no. El gordo.",
+"animo": "",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "nico_13z1c33",
+"quien": "nico",
+"texto": "Sobran dos tornillos.",
+"animo": "",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_oav720",
+"quien": "vera",
+"texto": "En una ambulancia eso se llama repuesto.",
+"animo": "",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "ines_1tjxnv4",
+"quien": "ines",
+"texto": "La escritura es mía desde esta mañana. A nombre de una sociedad que vende paraguas. Es un adelanto.",
+"animo": "serio",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "chata_1wci41a",
+"quien": "chata",
+"texto": "La carbonería de mi primo. Candado, deudas y un olor que no se va ni con lejía.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_smx2lt",
+"quien": "vera",
+"texto": "¿Y la máquina?",
+"animo": "duda",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "wifi_117n6kh",
+"quien": "wifi",
+"texto": "En tres piezas y en tres sitios. Las he localizado yo. Con el grupo de vecinos.",
+"animo": "orgullo",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "nico_1lazzw7",
+"quien": "nico",
+"texto": "Tres viajes en camioneta. Mi deporte favorito.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_19yx1tu",
+"quien": "vera",
+"texto": "Huele a invierno de mil novecientos veinticuatro.",
+"animo": "",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "nico_io77wu",
+"quien": "nico",
+"texto": "Y ahí detrás, a seis metros, Velázquez.",
+"animo": "calido",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "wifi_1rdaqiv",
+"quien": "wifi",
+"texto": "Velázquez está arriba. Detrás hay tierra. Lo he mirado.",
+"animo": "orgullo",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_s7ohc",
+"quien": "vera",
+"texto": "¿Dónde lo has mirado?",
+"animo": "duda",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "wifi_1qndslb",
+"quien": "wifi",
+"texto": "En un dibujo.",
+"animo": "triste",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "chata_14n8gmq",
+"quien": "chata",
+"texto": "La camioneta la tenéis en la puerta. Devolvedla con las cuatro ruedas.",
+"animo": "",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "chata_1l3rg7h",
+"quien": "chata",
+"texto": "Pues entera impone. Mi primo se habría desmayado.",
+"animo": "sorpresa",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "wifi_wsubcm",
+"quien": "wifi",
+"texto": "Arranca a la primera. He visto el vídeo dos veces.",
+"animo": "orgullo",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_fpe8f2",
+"quien": "vera",
+"texto": "Mañana de noche. Hoy se cena y se duerme.",
+"animo": "",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "nico_mlz355",
+"quien": "nico",
+"texto": "Yo duermo. Tú, Tito, no toques el reloj.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/22-la-carboneria.js"
+},
+{
+"id": "vera_sc9313",
+"quien": "vera",
+"texto": "Cuarenta años. Arden en seis segundos.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_1mf8sxx",
+"quien": "nico",
+"texto": "Buenas noches, medio Madrid. Podéis hablar tranquilos.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_1hb0tcq",
+"quien": "vera",
+"texto": "La página, en el forro de la chaqueta.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_qgqbbs",
+"quien": "nico",
+"texto": "El resto, a la lumbre. Con perdón de la historia.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_1dnh3e1",
+"quien": "wifi",
+"texto": "Línea con Radio Puerto. Me han puesto en espera con musiquita.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_d6g397",
+"quien": "wifi",
+"texto": "En antena. Un juez pidiendo discreción. Qué ironía.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_1am1oq5",
+"quien": "vera",
+"texto": "Mi portero está oyendo a su portero.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_12e31me",
+"quien": "nico",
+"texto": "Azul, goma roja. «Quiroga, I.». Pesa poco para dar tanto miedo.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_1rfvh9w",
+"quien": "vera",
+"texto": "Ábrela.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_cjo27w",
+"quien": "nico",
+"texto": "Dijo que no.",
+"animo": "duda",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_19x2eh5",
+"quien": "vera",
+"texto": "Por eso.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_1xrxqz7",
+"quien": "nico",
+"texto": "Es ella, hace quince años, firmando las primeras cien escuchas.",
+"animo": "sorpresa",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "ines_1xjc9kw",
+"quien": "ines",
+"texto": "Se les oye callar. Sea lo que sea, quémenlo.",
+"animo": "serio",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_voxsma",
+"quien": "nico",
+"texto": "Al horno. Todo. Su página, la primera.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "ines_12ay0op",
+"quien": "ines",
+"texto": "Gracias. Esto no ha pasado y ustedes cobran entero.",
+"animo": "calido",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_fbwqp6",
+"quien": "vera",
+"texto": "La hoja de la jefa se viene con nosotros. El resto arde.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "ines_18xl15z",
+"quien": "ines",
+"texto": "¿Me están chantajeando?",
+"animo": "enfado",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_axrav5",
+"quien": "nico",
+"texto": "La estamos guardando. Que es más elegante.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "ines_1b2ztda",
+"quien": "ines",
+"texto": "Cobrarán menos. Y les deberé una.",
+"animo": "serio",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_3vwadf",
+"quien": "nico",
+"texto": "Las cintas, a Radio Puerto. Que las oiga quien sale en ellas.",
+"animo": "serio",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_1dzux2x",
+"quien": "wifi",
+"texto": "La mesa tiene salida de línea. Por fin algo pensado para mí.",
+"animo": "alegre",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "ines_1l67if4",
+"quien": "ines",
+"texto": "Entonces no cobran. Y yo me voy a dormir a otro país.",
+"animo": "enfado",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "ines_1h7lovs",
+"quien": "ines",
+"texto": "Mi carpeta es azul, con una goma roja. Si la ven, no la abran.",
+"animo": "serio",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_1suzrnj",
+"quien": "wifi",
+"texto": "He puesto el sismógrafo del cuartel en mi pantalla. Si salta, lo sabré antes que ellos.",
+"animo": "orgullo",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_1nve81o",
+"quien": "vera",
+"texto": "¿Cuánto antes?",
+"animo": "duda",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_2m4ig2",
+"quien": "wifi",
+"texto": "Un poquito.",
+"animo": "miedo",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "chata_zofyp",
+"quien": "chata",
+"texto": "Y si salís llenos de polvo, no entráis por la puerta principal.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_1bb6b86",
+"quien": "nico",
+"texto": "Yo llevo la máquina. Tengo carné de casi todo.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_1i4netc",
+"quien": "vera",
+"texto": "Media comisaría escucha la radio. La otra media viene a por nosotros.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_1o041xp",
+"quien": "vera",
+"texto": "Aire. Y sirenas. Muévete.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_1gatrfc",
+"quien": "wifi",
+"texto": "La máquina tiene las llaves puestas. Las he dejado yo. Sin querer.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_q9gjgw",
+"quien": "wifi",
+"texto": "Aprieta y avanza, pero tiembla. Si pasa de sesenta un rato largo, se enteran.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_wt4zbt",
+"quien": "vera",
+"texto": "Ladrillo del veinticuatro. Trátalo como a un abuelo.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_12dxl1x",
+"quien": "wifi",
+"texto": "Hormigón. Aquí el cuartel tiene el oído fino.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_1a8ec2z",
+"quien": "vera",
+"texto": "¡Ferralla! Afloja.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_19cyqvj",
+"quien": "vera",
+"texto": "¡Otra vez hierro! Suelta.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_1vjqemq",
+"quien": "wifi",
+"texto": "Me tiembla la pantalla. ¡Suelta, suelta!",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_sdm9vp",
+"quien": "vera",
+"texto": "Hay luz. Arriba.",
+"animo": "sorpresa",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_1kh9c6n",
+"quien": "wifi",
+"texto": "Justo donde dije. Dos metros más a la izquierda de donde dije.",
+"animo": "orgullo",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_dwd8dr",
+"quien": "nico",
+"texto": "Andando. Con las manos quietas.",
+"animo": "serio",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_197pns8",
+"quien": "vera",
+"texto": "Dos de uniforme. Por detrás y sin hacer ruido.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "ines_tzr1op",
+"quien": "ines",
+"texto": "El sobre está en la barra. No me han visto nunca.",
+"animo": "calido",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_1r85hv6",
+"quien": "vera",
+"texto": "Tampoco sabemos quién es.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "ines_zoxtz4",
+"quien": "ines",
+"texto": "Así se hace.",
+"animo": "",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "chata_ly6xfu",
+"quien": "chata",
+"texto": "Pues ha dejado propina. Eso sí que es sospechoso.",
+"animo": "sorpresa",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "ines_m2ep38",
+"quien": "ines",
+"texto": "Menos dinero. Y un favor. Elijan bien cuándo.",
+"animo": "serio",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_4fw0u2",
+"quien": "nico",
+"texto": "La hoja está a salvo. En un sitio donde nadie mira.",
+"animo": "calido",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "chata_4jqoyg",
+"quien": "chata",
+"texto": "Debajo de la caja registradora. Ahí no miro ni yo.",
+"animo": "ironia",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "wifi_wm6g7w",
+"quien": "wifi",
+"texto": "Somos tendencia. Bueno, las cintas. Yo pedí salir en los créditos.",
+"animo": "alegre",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "chata_103zthi",
+"quien": "chata",
+"texto": "La radio lleva tres horas sin poner una canción. Y ni falta.",
+"animo": "sorpresa",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "vera_kb108t",
+"quien": "vera",
+"texto": "No hemos cobrado un duro.",
+"animo": "triste",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+},
+{
+"id": "nico_ntauww",
+"quien": "nico",
+"texto": "Ya. Pero hoy nadie baja la voz al hablar.",
+"animo": "calido",
+"sitio": "src/historia/misiones/23-por-abajo.js"
+}
+]
