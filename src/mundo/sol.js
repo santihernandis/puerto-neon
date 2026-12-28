@@ -2,6 +2,7 @@
 import { escucha } from '../nucleo/eventos.js';
 import { Batch, M, gfx, groundTex, lampMats, lin, lowSeg, std } from '../motor/gfx.js';
 import { addSolid, city } from './world.js';
+import { solids } from '../motor/colisiones.js';
 import { en } from './jardin.js';
 import { CELDAS, laminaVanos } from './cibeles.js';
 const RELOJ = { x: -20, z: 21, y: 18.2, agujas: [] };
@@ -128,4 +129,9 @@ function construyeSol() { const S1 = lotes(), G = lotes(); casaReloj(S1); farole
   torreRadio(G); proa(G); rotonda(G); ponObra(S1); ponObra(G); }
 escucha('luces', (cam, t, dentro, h) => { for (const a of RELOJ.agujas) { const e = a.g.matrix.elements, cerca = Math.hypot(cam.position.x - e[12], cam.position.z - e[14]) < 110; a.g.visible = cerca; if (cerca) a.h.rotation.z = -(a.larga ? h % 1 : h / 12) * 6.28318; } });
 
-export { construyeSol, esferaReloj, lotes, obra, pina, ponObra };
+const losaEscalera = (m, u0, u1, v0, v1, h) => {
+  const p = new THREE.Vector3(u0, 0, v0).applyMatrix4(m), q = new THREE.Vector3(u1, 0, v1).applyMatrix4(m);
+  solids.push({ x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z), h, b: 0, r: null, big: false, losa: { h0: h, h1: h } });
+};
+
+export { construyeSol, esferaReloj, losaEscalera, lotes, obra, pina, ponObra };
