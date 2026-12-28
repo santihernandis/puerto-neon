@@ -180,4 +180,4 @@ function montaPuertaBoveda(OBS, p, q) {
   aura.visible = false; ponPC(0);
 }
 
-export { montaPuertaBoveda };
+export { montaPuertaBoveda, mueveBoveda, rearmaBoveda };

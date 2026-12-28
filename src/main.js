@@ -173,6 +173,8 @@ import './historia/misiones/16-el-viaje.js';
 import './historia/misiones/17-el-vuelo.js';
 import './historia/misiones/18-horario-de-oficina.js';
 import './historia/misiones/19-el-corazon.js';
+import './historia/misiones/20-las-meninas.js';
+import './historia/misiones/21-horario-de-invierno.js';
 import './online/online.js';
 import './historia/vecinos.js';
 import './historia/vecinos/paca.js';
