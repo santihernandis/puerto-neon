@@ -4,12 +4,12 @@ import { escucha } from '../nucleo/eventos.js';
 import { gfx } from '../motor/gfx.js';
 import { addSolid } from './world.js';
 import { en } from './jardin.js';
-import { lotes, obra, pina, ponObra } from './sol.js';
+import { losaEscalera, lotes, obra, pina, ponObra } from './sol.js';
 import { pisaLatina } from './latina.js';
 const PALACIO_R = { x: -258, z: -22 }, CATEDRAL = { x: -256, z: 58 }, HACIA_E = Math.PI / 2, REAL = { menudo: [] };
 /* casas que tapaban el palacio y la catedral: se reservan (para no cambiar el resto de la ciudad) pero no se levantan */
 // delante de estos sitios no se levantan casas: x0, x1, z0, z1 en coordenadas del plano (palacio, patio, estación, plaza de la cometa y basílica)
-const ACCESOS = [[-231, -214, -53, 82], [-253, -234, 14, 34], [236, 245, 226, 236], [-163, -157, -178, -156], [-228, -196, 173, 181]].map(([a, b, c, d]) => [enX(a), enX(b), enZ(c), enZ(d)]);
+const ACCESOS = [[-231, -214, -53, 82], [-253, -234, 14, 34], [236, 245, 226, 236], [-163, -157, -178, -156], [-228, -196, 173, 181], [236, 256, -70, -58]].map(([a, b, c, d]) => [enX(a), enX(b), enZ(c), enZ(d)]);
 const despejado = o => pisaLatina(o) || ACCESOS.some(([a, b, c, d]) => { const I = Math.ceil((b - a) / 4), K = Math.ceil((d - c) / 4); for (let i = 0; i <= I; i++) for (let k = 0; k <= K; k++) { const x = a + (b - a) * i / I - o.cx, z = c + (d - c) * k / K - o.cz; if (Math.abs(x * o.c + z * o.s) < o.hw && Math.abs(z * o.c - x * o.s) < o.hd) return true; } return false; });
 const LP = '#d9cfb9', LP2 = '#c3b79d', LP3 = '#a3977f', GN = '#8f8a80', PZ = '#526070', PZ2 = '#475363', DO = '#cfa040', BRC = '#565443';
 
@@ -65,7 +65,7 @@ function catedral(B) {
   const V = 18.1; f.box(0, 7.4, V - .3, 12.8, 14.8, .8, C); for (const X of [-4.3, 4.3]) pano([X - 1.4, V + .14], [X + 1.4, V + .14], .8, 6, 4, 2.8, C); { const n = baja ? 6 : 12; for (let i = 0; i < n; i++) { const a = i / n * Math.PI, e = (i + 1) / n * Math.PI; f.hueso([Math.cos(a) * 2.4, 3.6 + Math.sin(a) * 2.1, V + .3], [Math.cos(e) * 2.4, 3.6 + Math.sin(e) * 2.1, V + .3], .26, .26, LP, 5); } for (const s of [-1, 1]) f.box(s * 2.45, 1.8, V + .3, .55, 3.6, .55, LP); }
   for (const X of [-6, -2.95, 2.95, 6]) f.torno(X, .1, V + .75, [[.52, 0], [.52, .4], [.38, .55], [.34, 5.6], [.55, 6.2], [.55, 6.5]], LP, 12).torno(X, 7.5, V + .6, [[.42, 0], [.42, .3], [.3, .42], [.27, 5.4], [.45, 6], [.45, 6.3]], LP, 12); f.box(0, 6.9, V + .5, 13.4, .7, 1.8, LP).box(0, 7.3, V + .5, 13.8, .16, 2.1, LP2).box(0, 14.2, V + .4, 13.4, .8, 1.6, LP); f.quad([-6.9, 14.6, V + 1.1], [6.9, 14.6, V + 1.1], [0, 18, V + 1.1], [0, 18, V + 1.1], C2); for (const s of [-1, 1]) { f.hueso([s * 7, 14.7, V + 1.1], [0, 18.1, V + 1.1], .26, .26, LP, 5); const i = s > 0 ? [7, 14.6] : [0, 18.1], j = s > 0 ? [0, 18.1] : [-7, 14.6]; t.quad([i[0], i[1], V + 1.1], [i[0], i[1], 17], [j[0], j[1], 17], [j[0], j[1], V + 1.1], PZ); } o.bola(0, 15.9, V + 1.15, .5, .5, .12, DO, 10);
   { const Y = 10.6, z = V + .16, n = baja ? 8 : 12, R = 1.75, col = ['#c8574a', '#d9a441', '#3f7fa6', '#4f9468']; for (let i = 0; i < n; i++) { const a = i / n * T, e = (i + 1) / n * T, q = (x, r) => [Math.sin(x) * r, Y + Math.cos(x) * r, z]; es.quad(q(a, .5), q(e, .5), q(e, R), q(a, R), col[i % 4]); f.hueso([...q(a, .42).slice(0, 2), z + .06], [...q(a, R).slice(0, 2), z + .06], .05, .05, LP, 4).hueso([...q(a, R + .1).slice(0, 2), z + .05], [...q(e, R + .1).slice(0, 2), z + .05], .17, .17, LP, 5); } es.bola(0, Y, z, .46, .46, .06, '#e8c15a', 10); figuraOficio(f, -4.4, 7.4, V + .4, 1.5, 2, LP, 0); figuraOficio(f, 4.4, 7.4, V + .4, 1.5, 3, LP, 0); }
-  for (const y of [.12, .24]) f.box(0, y / 2, V + 1.3 - y * 1.6, 12 - y * 6, y, 1, LP2);
+  for (const y of [.12, .24]) { const zc = V + 1.3 - y * 1.6, w = 12 - y * 6; f.box(0, y / 2, zc, w, y, 1, LP2); losaEscalera(f.m, -w / 2, w / 2, zc - .5, zc + .5, y); }
   /* torres con cuerpo de campanas y aguja */
   for (const s of [-1, 1]) { const X = s * 9, Z = 17; faja(X, Z, 2.7, 2.7, .5, 1, .4, GN); caja(X, Z, 2.7, 2.7, 1, 8, 3, 5.4, C, C2); faja(X, Z, 2.7, 2.7, 8, .35, .6, LP); caja(X, Z, 2.7, 2.7, 8.2, 14.6, 3, 5.4, C, C2); faja(X, Z, 2.7, 2.7, 14.7, .35, .6, LP); caja(X, Z, 2.7, 2.7, 14.9, 19, 2, 5.4, C, C2); faja(X, Z, 2.7, 2.7, 19.1, .5, .9, LP);
     for (const a of [-1, 1]) for (const b of [-1, 1]) { f.box(X + a * 2.1, 21.8, Z + b * 2.1, 1.2, 5, 1.2, C).box(X + a * 2.5, 10, Z + b * 2.5, .8, 18, .8, LP2); pina(f, X + a * 2.5, 25, Z + b * 2.5, 1.2); } f.box(X, 24.4, Z, 5.4, .8, 5.4, C).box(X, 24.95, Z, 6.2, .35, 6.2, LP); o.torno(X, 21, Z, [[.95, 0], [.8, .25], [.62, 1], [.36, 1.5], [0, 1.6]], '#7d6234', 12).hueso([X, 22.6, Z], [X, 24.2, Z], .08, .08, '#3a3a38', 4);

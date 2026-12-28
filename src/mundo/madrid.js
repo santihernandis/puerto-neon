@@ -253,7 +253,7 @@ function buildCity() {
     // toldos de las terrazas
     if (near3 && !opt.place && style === 7) for (let j = 0; j < nf; j++) for (let k = 0; k < cells(W * 2); k++) if ((k + c0) % 2) { const Y = y0 + j * fh; F.box(uAt(k), Y + .1, D + .45, cw * .94, .16, .95, '#cfc9bd'); F.box(uAt(k), Y + .62, D + .9, cw * .94, .9, .06, (j + k) % 3 ? '#b8b2a5' : '#9c5a40'); if (fq() < .6) { const g = new THREE.BoxGeometry(cw * .9, .05, 1.25); g.rotateX(.55); g.translate(uAt(k), Y + fh * .82, D + .55); F.add(props, g, fq() < .8 ? '#2f6b45' : '#a5713a'); } }
     if (near3 && [0, 1, 4, 8].includes(style)) for (let j = 0; j < nf - 1; j++) for (let k = 0; k < cells(W * 2); k++) { if (style !== 0 || j) { if ((k + j * (style === 8 ? 1 : 0)) % 2) continue; } const y = y0 + j * fh + fh * .11, w = style === 0 && !j ? cw : Math.min(cw * .62, 2.3); F.box(uAt(k), y, D + .36, w, .12, .72, '#cfc6b4'); F.box(uAt(k), y + .9, D + .7, w, .06, .05, '#1f2022'); for (let n = 0; n <= 6; n++) F.box(uAt(k) - w / 2 + w * n / 6, y + .47, D + .7, .035, .85, .035, '#1f2022'); if (style === 8 && fq() < .35) F.ball(uAt(k) + (fq() - .5) * w * .6, y + .35, D + .5, .24, .28, .2, fq() < .7 ? '#4f7a3a' : '#b8434f', 5, leaves); }
-    if (y0 && !opt.place && q() < .5) { const g = new THREE.BoxGeometry(4, .08, 1.3); g.rotateX(.36); g.translate((q() - .5) * W, 3.4, D + .7); F.add(props, g, ['#8c2f2f', '#2f5d50', '#b98a3a', '#33507a'][(q() * 4) | 0]); }
+    if (y0 && !opt.place && q() < .5) { const g = new THREE.BoxGeometry(4, .08, 1.3); g.rotateX(.36); g.translate((q() - .5) * W, 2.95, D + .7); F.add(props, g, ['#8c2f2f', '#2f5d50', '#b98a3a', '#33507a'][(q() * 4) | 0]); }
     const S2 = (u0_, v0_, u1, v1, du, dv) => { const P = (u, v) => { const p = F.pt(u, v); return [p[0], .055, p[1]]; }; shade.quad(P(u1, v1), P(u0_, v0_), P(u0_ + du - dv * .0, v0_ + dv), P(u1 + du, v1 + dv), [[.5, .5], [.5, .5], [1, .5], [1, .5]], '#ffffff'); };
     S2(-W, D, W, D, 0, 2.2); S2(W, D, W, -D, 2.2, 0); S2(-W, -D, -W, D, -2.2, 0);
     F.solid(0, 0, W * 2, D * 2, h); const hecho = solids[solids.length - 1]; hecho.opaco = h;
@@ -262,7 +262,7 @@ function buildCity() {
   const door = (F, v, sp, noCanopy) => {   // portal de un local
     F.box(0, 1.75, v + .1, 4.2, 3.5, .3, '#3a3734'); if (!noCanopy) { F.box(0, 4.05, v + 1, 9, .3, 2.2, '#2f2d2c'); F.box(0, 4.05, v + 2.12, 9, .32, .06, sp.color); }
     for (const s of [-1, 1]) { F.box(s * .92, 1.65, v + .3, 1.75, 2.9, .08, '#33434c'); F.box(s * .15, 1.5, v + .38, .06, .9, .06, '#c9c4b8'); F.cyl(s * 3, .5, v + 1, .45, .55, .8, '#a65f3e', 10); F.ball(s * 3, 1.3, v + 1, .6, .6, .6, '#4d7436', 8, leaves); }
-    const p = F.pt(0, v + 1.8), n = [-F.s, F.c]; places.push(Object.assign({}, sp, { x: p[0], z: p[1], nx: n[0], nz: n[1] })); if (!noCanopy) F.sign(sp.name, sp.color, 0, 5.4, v + .45, 11);
+    const p = F.pt(0, v + 1.8), n = [-F.s, F.c]; places.push(Object.assign({}, sp, { x: p[0], z: p[1], nx: n[0], nz: n[1] })); if (!noCanopy) F.sign(sp.name, sp.color, 0, 4.95, v + .55, 10);
     const L = F.pt(0, v + 4); portales.push(L);
   };
 
@@ -274,7 +274,7 @@ function buildCity() {
     L.forEach((b, i) => { for (let k = n[i]; k < b.p.length; k += 3) { b.p[k] = enX(b.p[k]); b.p[k + 1] *= ESC; b.p[k + 2] = enZ(b.p[k + 2]); } });
     const A = new THREE.Matrix4().makeScale(ESC, ESC, ESC).setPosition(enX(0), 0, enZ(0)), hechas = new Set(), crece = o => { o.updateMatrix(); const quieta = o.matrix.equals(new THREE.Matrix4()); if (!quieta || o.isPoints) { if (o.matrixAutoUpdate) { o.position.applyMatrix4(A); o.scale.multiplyScalar(ESC); } else o.matrix.premultiply(A); return; } if (o.geometry && !hechas.has(o.geometry)) { hechas.add(o.geometry); o.geometry.applyMatrix4(A); o.geometry.computeBoundingSphere(); } for (const c of o.children) crece(c); };
     for (const o of city.children.slice(nc)) o.matrixAutoUpdate || !o.isGroup || o.children.every(c => !c.matrixAutoUpdate) ? crece(o) : o.matrix.premultiply(A);
-    for (const o of solids.slice(ns)) { o.x0 = enX(o.x0); o.x1 = enX(o.x1); o.z0 = enZ(o.z0); o.z1 = enZ(o.z1); if (o.h) o.h *= ESC; if (o.opaco) o.opaco *= ESC; if (o.techo) o.techo.k = ESC; if (o.r) o.r = { ...o.r, cx: enX(o.r.cx), cz: enZ(o.r.cz), hw: o.r.hw * ESC, hd: o.r.hd * ESC }; }
+    for (const o of solids.slice(ns)) { o.x0 = enX(o.x0); o.x1 = enX(o.x1); o.z0 = enZ(o.z0); o.z1 = enZ(o.z1); if (o.h) o.h *= ESC; if (o.b) o.b *= ESC; if (o.losa) { o.losa.h0 *= ESC; o.losa.h1 *= ESC; } if (o.opaco) o.opaco *= ESC; if (o.techo) o.techo.k = ESC; if (o.r) o.r = { ...o.r, cx: enX(o.r.cx), cz: enZ(o.r.cz), hw: o.r.hw * ESC, hd: o.r.hd * ESC }; }
     for (const p of places.slice(np)) { p.x = enX(p.x); p.z = enZ(p.z); } for (const l of [lampSpots.slice(nl), portales.slice(no)]) for (const p of l) { p[0] = enX(p[0]); p[1] = enZ(p[1]); }
   };
   enPlano(() => buildLandmarks({ frame, building, door, tree, bench, disc, flatQuad, B, q, r, facades, sinDibujo }));

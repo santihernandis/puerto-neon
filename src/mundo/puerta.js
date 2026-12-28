@@ -17,7 +17,7 @@ function ciguena(p, x, y, z, a, pico) {      // de pie sobre una pata
 }
 function granPuerta(B) {
   const { x, z, giro } = PUERTA, f = en(B.pi, x, z, giro), o = en(B.br, x, z, giro), baja = gfx.low, w = PUERTA.W / 7, pilares = [-3, -1, 1, 3].map(i => i * w); arcos(B, f.m);
-  f.box(0, .05, 0, 14, .1, 5.2, CZ2);
+  f.box(0, .05, 0, 13.2, .1, 4.2, CZ2);
   for (const v of [-1, 1]) {
     /* columnas adosadas sobre pedestal, dos medias cañas por pilar en los extremos */
     for (const u of pilares) { f.box(u, .62, v * 1.7, w + .02, 1.24, .5, GR2).box(u, 1.28, v * 1.72, w + .12, .12, .62, CZ2).torno(u, 1.34, v * 1.86, [[.46, 0], [.46, .1], [.4, .16], [.43, .24], [.34, .32], [.33, 1.8], [.285, 4.75], [.33, 4.8], [.3, 4.88], [.4, 5.2], [.46, 5.42], [.3, 5.44]], CZ, 14).box(u, 6.82, v * 1.86, .96, .12, .8, CZ2);

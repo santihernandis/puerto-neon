@@ -4,6 +4,7 @@ import { Batch, M, gfx, groundTex, lampMats, lin, lowSeg, std } from '../motor/g
 import { addSolid, city } from './world.js';
 import { en } from './jardin.js';
 import { CELDAS, laminaVanos } from './cibeles.js';
+import { solids } from '../motor/colisiones.js';
 const RELOJ = { x: -20, z: 21, y: 18.2, agujas: [] };
 const JINETE = { x: -6, z: -8 }, GATO_M = { x: 28, z: -1 }, RADIO_T = { x: 4, z: -129 }, PROA = { x: -74, z: -80 }, ROTONDA = { x: 83, z: -65.5 };
 const PS = '#d6cab2', PS2 = '#bfb196', PS3 = '#a2947a', TEJA_S = '#9a5b42', PIZ = '#55616e', BRO = '#5f5a42', BRO2 = '#746c4c', DOR = '#cfa040';
@@ -88,7 +89,7 @@ function torreRadio(B) {
 /* ---------- la proa: esquina redonda con bandas y torre de rótulos ---------- */
 function proa(B) {
   const { f, caja, curva, faja } = obra(B, PROA.x, PROA.z, Math.PI), o = en(B.or, PROA.x, PROA.z, Math.PI), A = '#d3c4ad', A2 = '#c0b098', V = 9, R = 8, n = gfx.low ? 9 : 14, q = 1.72, aro = (y, h, s, col) => f.torno(0, y, V, [[0, 0], [R + s, 0], [R + s, h], [0, h]], col, gfx.low ? 20 : 36);
-  faja(0, 0, 11, 9, .3, .6, .3, PS3); caja(0, 0, 11, 9, .6, 5, 0, 3.7, PS2, PS3); curva(0, V, R + .02, -q, q, n >> 1, .4, 5, (i => 4), PS2); aro(5, .5, 1.3, '#8c3f3a'); faja(0, 0, 11, 9, 5.2, .3, .4);
+  faja(0, 0, 11, 9, .3, .6, .3, PS3); caja(0, 0, 11, 9, .6, 5, 0, 3.7, PS2, PS3); curva(0, V, R + .02, -q, q, n >> 1, .4, 5, (i => 4), PS2); aro(5, .5, .65, '#8c3f3a'); faja(0, 0, 11, 9, 5.2, .3, .4);
   for (let i = 0; i < 8; i++) { const y = 5.5 + i * 3.6; caja(0, 0, 11, 9, y, y + 3.6, 2, 3.6, A, A2); curva(0, V, R, -q, q, n, y, y + 3.1, 2, A); aro(y + 3.05, .55, .32, i % 2 ? A : PS); }
   faja(0, 0, 11, 9, 34.4, .5, .8, PS); aro(34.3, .8, .7, PS); f.torno(0, 35.1, V, [[6.6, 0], [6.6, 1.4], [7, 1.5], [7, 1.8], [0, 1.8]], A2, 28);
   // torre de aletas donde van los rótulos
@@ -128,4 +129,9 @@ function construyeSol() { const S1 = lotes(), G = lotes(); casaReloj(S1); farole
   torreRadio(G); proa(G); rotonda(G); ponObra(S1); ponObra(G); }
 escucha('luces', (cam, t, dentro, h) => { for (const a of RELOJ.agujas) { const e = a.g.matrix.elements, cerca = Math.hypot(cam.position.x - e[12], cam.position.z - e[14]) < 110; a.g.visible = cerca; if (cerca) a.h.rotation.z = -(a.larga ? h % 1 : h / 12) * 6.28318; } });
 
-export { construyeSol, esferaReloj, lotes, obra, pina, ponObra };
+const losaEscalera = (m, u0, u1, v0, v1, h) => {
+  const p = new THREE.Vector3(u0, 0, v0).applyMatrix4(m), q = new THREE.Vector3(u1, 0, v1).applyMatrix4(m);
+  solids.push({ x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z), h, b: 0, r: null, big: false, losa: { h0: h, h1: h } });
+};
+
+export { construyeSol, esferaReloj, losaEscalera, lotes, obra, pina, ponObra };
