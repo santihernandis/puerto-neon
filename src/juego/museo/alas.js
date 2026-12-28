@@ -25,22 +25,22 @@ function mbPinta(K) {
   }
 }
 
-function amueblaZonaB(K, focos) {
-  creaMatB(K.OB.mats);
+function* amueblaZonaB(K, focos) {
+  yield; creaMatB(K.OB.mats);
   mbEnMarcha();
   mbPinta(K);
   mbAnima(() => mbRecorta(K.OB.grupos));      // lo primero: las puertas y las luces miran qué salas se ven
   // fuera las lámparas de serie de estas salas: cada una pone las suyas
   for (let i = focos.length - 1; i >= 0; i--) { const s = salaDeM(focos[i].x, focos[i].z); if (s && MB_PIEL[s.id]) focos.splice(i, 1); }
-  mbHojaRotulos(K);
-  mbFlamencos(K);
-  mbRenacimiento(K);
-  mbGoya(K);
-  mbNegras(K);
-  mbBarroco(K);
-  mbTaller(K);
-  mbPeines(K);
-  mbPuertas(K);
+  yield; mbHojaRotulos(K);
+  yield; mbFlamencos(K);
+  yield; mbRenacimiento(K);
+  yield; mbGoya(K);
+  yield; mbNegras(K);
+  yield; mbBarroco(K);
+  yield; mbTaller(K);
+  yield; mbPeines(K);
+  yield; mbPuertas(K);
 }
 
 export { amueblaZonaB };

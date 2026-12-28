@@ -58,12 +58,37 @@ function techoSalaGenerica(s) {
   }
 }
 
-function cierraObraM(g) {
+/* Detalle menudo: los triángulos con todos los lados cortos (hojas, tachuelas, rosetas, perlas) van a una malla aparte
+   que solo se pinta en la sala en la que estás o junto a su puerta. De lejos no miden ni un píxel. */
+const MENUDO_M = .17;
+function separaMenudo(l) {
+  for (const k of Object.keys(l)) {
+    if (k === 'luz' || k.endsWith('_fino') || k.startsWith('h_') || !l[k].p.length) continue;
+    const a = l[k], P3 = a.p, n = P3.length / 9, corto = new Uint8Array(n), M2 = MENUDO_M * MENUDO_M;
+    let c = 0;
+    for (let t = 0, i = 0; t < n; t++, i += 9) {
+      const ax = P3[i], ay = P3[i + 1], az = P3[i + 2], bx = P3[i + 3] - ax, by = P3[i + 4] - ay, bz = P3[i + 5] - az, cx = P3[i + 6] - ax, cy = P3[i + 7] - ay, cz = P3[i + 8] - az;
+      if (bx * bx + by * by + bz * bz < M2 && cx * cx + cy * cy + cz * cz < M2 && (bx - cx) ** 2 + (by - cy) ** 2 + (bz - cz) ** 2 < M2) { corto[t] = 1; c++; }
+    }
+    if (c < 400) continue;      // no compensa un dibujo más
+    const f = l[k + '_fino'] || (l[k + '_fino'] = new Batch()), q = new Batch();
+    for (const [de, paso] of [['p', 9], ['n', 9], ['c', 9], ['u', 6]]) {
+      const A = a[de], F = f[de], Q = q[de];
+      for (let t = 0, i = 0; t < n; t++) { const D = corto[t] ? F : Q; for (const e = i + paso; i < e; i++) D.push(A[i]); }
+    }
+    l[k] = q;
+  }
+}
+
+function* cierraObraM(g) {
+  for (const id in OBM.lotes) { yield; separaMenudo(OBM.lotes[id]); }
   for (const id in OBM.lotes) {
+    yield;
     for (const k in OBM.lotes[id]) {
-      if (!OBM.mats[k]) throw new Error('falta el material ' + k + ' (' + id + ')');
+      const mat = OBM.mats[k] || OBM.mats[k.replace(/_fino$/, '')];
+      if (!mat) throw new Error('falta el material ' + k + ' (' + id + ')');
       if (!OBM.lotes[id][k].p.length) continue;
-      const m = new THREE.Mesh(OBM.lotes[id][k].geo(), OBM.mats[k]);
+      const m = new THREE.Mesh(OBM.lotes[id][k].geo(), mat);
       m.matrixAutoUpdate = false;
       m.userData.fino = k.endsWith('_fino');
       OBM.grupo(id).add(m);
@@ -86,12 +111,14 @@ function veSalasM(x, z) {
   for (const q of SAL_M) if (OBM.grupos[q.id]) OBM.grupos[q.id].visible = ve.has(q);
 }
 
-function levantaMuseo(g, creaKitFn) {
+/* Se levanta a pasos (generador): mientras te acercas a pie va un paso cada pocos fotogramas, y al entrar se acaba lo que falte. */
+function* levantaMuseo(g, creaKitFn) {
   OBM.raiz = g; OBM.focos.length = 0; OBM.lotes = {}; OBM.grupos = {};
   ponRecorteM(OBM);
-  creaMaterialesMuseo(OBM.mats);
-  materialesNobles(OBM.mats);
+  yield; creaMaterialesMuseo(OBM.mats);
+  yield; materialesNobles(OBM.mats);
   for (const s of SAL_M) {
+    yield;
     paredesSala(s);
     if (s.id === 'rotonda') sueloRotonda(s, OBM);
     else OBM.lote(s.id, s.suelo).floor(s.x0, s.x1, s.z0, s.z1, s.y, 2.2);
@@ -99,13 +126,13 @@ function levantaMuseo(g, creaKitFn) {
   }
   const K = creaKitFn(OBM);
   rotulosNobles(K);
-  amueblaGaleria(K, OBM.focos);
-  amueblaMeninas(K);
-  amueblaRotonda(K, OBM.focos);
-  amueblaEscultura(K);
-  amueblaZonaB(K, OBM.focos);
-  montaCuadros(K);
-  cierraObraM(g);
+  yield; amueblaGaleria(K, OBM.focos);
+  yield; amueblaMeninas(K);
+  yield; amueblaRotonda(K, OBM.focos);
+  yield; amueblaEscultura(K);
+  yield* amueblaZonaB(K, OBM.focos);
+  yield; montaCuadros(K);
+  yield* cierraObraM(g);
   return OBM;
 }
 
