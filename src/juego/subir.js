@@ -44,8 +44,8 @@ function enAsiento(m, c, l, dt) {
   m.visible = true; m.position.copy(delCoche(c, ...l)); m.rotation.set(c.mesh.rotation.x, c.a, c.mesh.rotation.z, 'YXZ'); animatePerson(m, T, 0, false); const u = m.userData;
   u.legL.rotation.x = u.legR.rotation.x = -1.45; u.kneeL.rotation.x = u.kneeR.rotation.x = 1.3; u.torso.rotation.x = -.1; u.armL.rotation.x = u.armR.rotation.x = -1; u.elbL.rotation.x = u.elbR.rotation.x = -.45; desdeCadera(u);
 }
-function dePie(dt, v) {      // quien juega, de camino a la puerta
-  const m = P.mesh; m.visible = true; m.position.set(P.x, groundH(P.x, P.z) + P.y, P.z); m.rotation.set(0, P.a, 0, 'YXZ'); animatePerson(m, T, v, false);
+function dePie(dt, v, echa = 0) {      // quien juega, de camino a la puerta
+  const m = P.mesh; m.visible = true; m.position.set(P.x, groundH(P.x, P.z) + P.y, P.z); m.rotation.set(-echa, P.a, 0, 'YXZ'); animatePerson(m, T, v, false);      // al frenar, el cuerpo se echa atrás
   holdWeapon(true); if (P.gun) P.gun.visible = false; P.manosLibres = true; remata(m, dt, P, false); updateHead(m, 1, 'neutro', null, dt);
 }
 const mira = (o, dt) => { P.a += angDiff(Math.atan2(o.x - P.x, o.z - P.z), P.a) * Math.min(1, dt * 14); };
@@ -60,7 +60,7 @@ function subeA(c) {
   if (P.ocio || P.car || P.dead || P.stun > 0 || !c) return; if (Math.abs(c.v) > 9) { toast('Va demasiado rápido'); return; }
   const hay = c.driver === 'npc' || c.driver === 'cop'; if (c.caja) return enterCar(c);      // volcado: se entra como se pueda
   const [l] = local(c, P), cerca = l > 0 ? 1 : -1; let lado = hay ? 1 : cerca; if (!cabeEn(c, lado)) lado = cabeEn(c, -lado) ? -lado : cerca;
-  Object.assign(ASALTO, { on: true, c, hay, cop: c.driver === 'cop', lado, f: 'anda', t: 0, k: null, quita: 0, dura: 0, guion: false }); if (hay) { c.atraco = true; c.chase = null; } P.run = false; P.vx = P.vz = 0; P.aimT = 0; P.ocio = pasoSubir;
+  Object.assign(ASALTO, { on: true, vel: Math.hypot(P.vx || 0, P.vz || 0) || (P.speed || 0), frena: 0, c, hay, cop: c.driver === 'cop', lado, f: 'anda', t: 0, k: null, quita: 0, dura: 0, guion: false }); if (hay) { c.atraco = true; c.chase = null; } P.run = false; P.vx = P.vz = 0; P.aimT = 0; P.ocio = pasoSubir;
 }
 const fase = f => { ASALTO.f = f; ASALTO.t = 0; };
 function pasoSubir(dt) {
@@ -70,8 +70,8 @@ function pasoSubir(dt) {
   if (s.f === 'anda') {
     // por fuera del coche: si estás al otro lado, se rodea por la esquina más cercana
     const [l, z] = local(c, P), [mw, ml] = medidas(c); let t = H; if (l * s.lado < mw + .15 && Math.abs(z) < ml + .5) t = punto(c, l + Math.sign(l || 1) * .3, (z > 0 ? 1 : -1) * (ml + .8)); else if (l * s.lado < mw + .15) t = punto(c, s.lado * (mw + .7), Math.sign(z) * (ml + .75));
-    const d = dist(P, t), v = Math.min(5.2, 2 + d * 3); mira(t, dt); P.x += (t.x - P.x) / (d || 1) * Math.min(d, v * dt); P.z += (t.z - P.z) / (d || 1) * Math.min(d, v * dt); collide(P, .3, P.y); P.speed = v; dePie(dt, v);
-    if (t === H && d < .12 && Math.abs(c.v) < 1 || s.t > 3.2) return conGuion(); return true;
+    const d = dist(P, t), quiere = Math.min(5.2, t === H ? Math.sqrt(1.7 + 9.5 * Math.max(0, d - .3)) : 5.2), v0 = s.vel, v = s.vel = v0 + clamp(quiere - v0, -9 * dt, 11 * dt); s.frena += ((v0 - v) / Math.max(dt, .001) - s.frena) * Math.min(1, dt * 8); mira(t, dt); P.x += (t.x - P.x) / (d || 1) * Math.min(d, v * dt); P.z += (t.z - P.z) / (d || 1) * Math.min(d, v * dt); collide(P, .3, P.y); P.speed = v; dePie(dt, v, clamp(s.frena * .022, -.1, .19));
+    if (t === H && d < .3 && Math.abs(c.v) < 1 || s.t > 3.2) return conGuion(); return true;
   }
   if (representa(dt)) { const t = ACTO.t, M = ACTO.M; s.f = t < M.grito ? 'abre' : !s.hay ? 'mete' : M.golpe && t < M.golpe + .46 ? 'cabezazo' : t < M.suelta ? 'forcejeo' : t < M.suelta + .4 ? 'aparta' : 'mete'; return true; } acabaSubir(true); return true;
 }
