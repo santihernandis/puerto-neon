@@ -1,80 +1,65 @@
-/* Mobiliario del Sótano del Museo del Prado:
-   S1 Egipto, S2 Tesoro del Delfín, S3-S5 Oficinas y Gas Halón, S6 Armería (máscaras),
-   S7 16 monitores, S10 Bóveda Cero (4 Secretos de Estado) y S12 Metro Fantasma + bloques del túnel. */
+/* Atlas de papeles/pantallas del Sótano + mobiliario completo de S10 Bóveda Cero (4 Secretos de Estado
+   modelados, estanterías ignífugas, boquillas de gas) y S12 Metro Fantasma (estación 1924 + campamento túnel). */
 import { SECRETOS_S } from '../../contenido/museo_sotano.js';
 import { gfx, lin } from '../../motor/gfx.js';
+import { amueblaAntiguoYOficinas, estanteriaArchivo } from './sotano_antiguo.js';
+import { amueblaSeguridadS } from './sotano_seguridad.js';
 
 const TUNEL_M = { bloques: [], entibado: [], archivador: null, monitores: null, gasMalla: null, secretos: {} };
 
-function rotuloSot(K, id, x, y, z, w, h, a, t1, t2, fondo = '#1a2026', fg = '#f2ead8') {
-  const tex = K.tex(id, 384, 96, (g, W, H) => {
-    g.fillStyle = fondo; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#d4a62a'; g.lineWidth = 4; g.strokeRect(4, 4, W - 8, H - 8);
-    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '700 22px system-ui, sans-serif'; g.fillText(t1, W / 2, t2 ? 34 : H / 2, W - 20);
-    if (t2) { g.fillStyle = '#c8c4b8'; g.font = '14px system-ui, sans-serif'; g.fillText(t2, W / 2, 68, W - 20); }
+function creaAtlasSotano(K) {
+  K.hojas('sot_papeles', 4, 4, 256, 128, (g, i, w, h) => {
+    const cart = (bg, bdr, t1, t2, fg = '#f2ead8') => {
+      g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = bdr; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8);
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '700 18px system-ui, sans-serif'; g.fillText(t1, w / 2, t2 ? 42 : h / 2, w - 18);
+      if (t2) { g.fillStyle = '#c8c4b8'; g.font = '13px system-ui, sans-serif'; g.fillText(t2, w / 2, 82, w - 18); }
+    };
+    if (i === 0) return cart('#2b241c', '#c8a24a', '▲ PLANTA NOBLE', 'Escalera a Rotonda Norte');
+    if (i === 1) { // jeroglíficos egipcios
+      g.fillStyle = '#c4ac84'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6b502a'; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = '#4a361a';
+      for (let k = 0; k < 7; k++) { const x = 22 + k * 33; g.fillRect(x, 22, 16, 4); g.beginPath(); g.arc(x + 8, 52, 9, 0, 7); g.stroke(); g.fillRect(x + 5, 72, 6, 32); }
+      return;
+    }
+    if (i === 2) { // fresco románico
+      g.fillStyle = '#8c3b2b'; g.fillRect(0, 0, w, h); g.fillStyle = '#2d4b6e'; g.beginPath(); g.ellipse(w / 2, h / 2, 54, 52, 0, 0, 7); g.fill();
+      g.strokeStyle = '#d4a62a'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#e8d4a2'; g.beginPath(); g.arc(w / 2, 36, 14, 0, 7); g.fill();
+      g.fillStyle = '#c94f3a'; g.fillRect(w / 2 - 20, 52, 40, 44); return;
+    }
+    if (i === 3) return cart('#2c2920', '#c8a24a', 'TESORO DEL DELFÍN', 'Panel mantenimiento · S11');
+    if (i === 4) return cart('#10202a', '#4db8ff', 'CATÁLOGO PRADO · S3', 'Expedientes digitales: 4.812', '#8ad6e0');
+    if (i === 5) return cart('#162028', '#ffb84a', 'CORREO INTERNO', '«Ruidos bajo el muro Este»', '#ffe08a');
+    if (i === 6) return cart('#5a161c', '#ffd166', 'ÁREA DE SEGURIDAD ×2', 'Tarjeta · Láser 3D · Gas', '#ffd166');
+    if (i === 7) { // tablón de corcho
+      g.fillStyle = '#b88b5a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#4e2e1b'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6);
+      for (const [x, y, c] of [[24, 18, '#f5f0d8'], [96, 24, '#ffd98a'], [172, 16, '#e2f0f5'], [42, 66, '#f8d8d8'], [134, 72, '#e8f5e0']]) { g.fillStyle = c; g.fillRect(x, y, 56, 38); }
+      return;
+    }
+    if (i === 8) { // plano geotécnico del túnel
+      g.fillStyle = '#18304a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6ec1e4'; g.lineWidth = 2; g.strokeRect(12, 12, 120, 100); g.strokeRect(142, 22, 98, 80);
+      g.strokeStyle = '#ff4b4b'; g.lineWidth = 4; g.beginPath(); g.moveTo(132, 62); g.lineTo(148, 62); g.stroke();
+      g.fillStyle = '#ffffff'; g.font = '700 11px system-ui, sans-serif'; g.fillText('BÓVEDA CERO', 26, 62); g.fillText('METRO 1924', 154, 62); return;
+    }
+    if (i === 9) return cart('#2b3a30', '#c8a24a', '▲ TRAMPILLA 1819', 'Sube a Restauración');
+    if (i === 10) { // manómetro gas
+      g.fillStyle = '#eef2f4'; g.fillRect(0, 0, w, h); g.strokeStyle = '#22262a'; g.lineWidth = 8; g.beginPath(); g.arc(w / 2, h / 2, 50, 0, 7); g.stroke();
+      g.strokeStyle = '#e63946'; g.lineWidth = 4; g.beginPath(); g.moveTo(w / 2, h / 2); g.lineTo(w / 2 + 32, h / 2 - 22); g.stroke();
+      g.fillStyle = '#222'; g.font = '700 13px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('12 BAR', w / 2, h - 16); return;
+    }
+    if (i === 11) return cart('#3a2c0e', '#ffe066', '☣ RED GAS HALÓN · S9/S10', 'Rueda de PURGA MANUAL', '#ffe066');
+    if (i === 12) return cart('#1d2d22', '#a8e61d', 'ARMERO · MÁSCARAS', 'Protección Gas Halón', '#a8e61d');
+    if (i === 13) return cart('#1e2a22', '#d8d0be', 'PIZARRA TÁCTICA · S6', '6 metralletas · Clave 00:00');
+    if (i === 14) { // sismógrafo S7
+      g.fillStyle = '#0c1816'; g.fillRect(0, 0, w, h); g.strokeStyle = '#5fe08a'; g.lineWidth = 2; g.beginPath();
+      for (let x = 8; x < w - 8; x += 6) g.lineTo(x, h / 2 + Math.sin(x * .25) * (x > 120 && x < 180 ? 34 : 7)); g.stroke();
+      g.fillStyle = '#5fe08a'; g.font = '700 12px system-ui, sans-serif'; g.fillText('SISMÓGRAFO MURO ESTE', 12, 18); return;
+    }
+    return cart('#3a1a1c', '#ff9f1c', '▲ MONTACARGAS M1', 'Sube a Almacén de Peines');
   });
-  K.lamina(x, y, z, w, h, a, tex);
 }
 
-function amueblaSotano(K, focos) {
-  const seg = gfx.low ? 6 : 12;
-  TUNEL_M.bloques.length = 0; TUNEL_M.entibado.length = 0; TUNEL_M.secretos = {};
-
-  // S1 · EGIPTO Y ANTIGÜEDAD: Escalera de subida a Rotonda (E1), sarcófago y columnas papiriformes
-  for (let i = 0; i < 6; i++) K.c(0, i * .22, 14.2 + i * .26, 2.8, .22, .28, '#d8d0bf', false, 'mu_marmol');
-  rotuloSot(K, 's_rot_sube', 0, 2.4, 15.8, 2.5, .52, Math.PI, '▲ PLANTA NOBLE', 'Escalera a Rotonda Norte', '#2b241c');
-  // Sarcófago egipcio central sobre peana con jeroglíficos
-  K.c(0, 0, 9.6, 1.5, .5, 2.8, '#5a4d3c', true, 'mu_piedra');
-  K.c(0, .5, 9.6, 1.05, .72, 2.25, '#8c724c', false, 'mu_egipto');
-  K.c(0, 1.22, 9.6, 1.12, .16, 2.34, '#c8a24a', false, 'mu_oro');
-  const pPap = [[0, 0], [.36, 0], [.28, .24], [.22, 3.6], [.34, 4.1], [.28, 4.35], [0, 4.35]];
-  for (const sx of [-4.2, 4.2]) for (const sz of [6.5, 12.5]) { K.torno(sx, 0, sz, pPap, '#c9b28a', seg, 'mu_egipto'); K.solido(sx, sz, .7, .7, 4.4); }
-  focos.push({ x: 0, y: 4.1, z: 9.6, c: '#ffe3ad', i: 14, al: 10 });
-
-  // S2 · TESORO DEL DELFÍN: vitrinas acorazadas con copas torneadas + falso fondo al conducto S11
-  const pCopa = [[0, 0], [.14, 0], [.05, .14], [.04, .32], [.18, .48], [.2, .64], [.14, .68], [0, .68]];
-  for (const [vx, vz] of [[-12, 11], [-9.2, 13.4], [-14.8, 13.4], [-16.2, 7.6]]) {
-    K.c(vx, 0, vz, 1.2, 1.05, 1.2, '#2d2924', true, 'mu_ebano');
-    K.torno(vx, 1.08, vz, pCopa, '#d4af37', seg, 'mu_oro');
-    K.c(vx, 1.06, vz, 1.14, .95, 1.14, '#bfe0e6', false, 'liso'); // urna protectora
-  }
-  rotuloSot(K, 's_rot_delf', -12, 2.6, 15.82, 2.6, .5, Math.PI, 'TESORO DEL DELFÍN', 'Orfebrería y Cristal de Roca', '#2c2920');
-
-  // S3 · OFICINAS SUBTERRÁNEAS: escritorios, tarjeta de acceso y estanterías
-  for (const x of [-3.2, 2.8]) {
-    K.c(x, 0, -2.5, 2.2, .76, 1.0, '#6a4b30', true, 'mu_nogal');
-    K.c(x, .76, -2.7, .48, .34, .06, '#1f262c', false, 'liso');
-  }
-  K.c(-2.2, .77, -2.2, .16, .02, .1, '#3ee6e0', false, 'luz'); // tarjeta brillante en la mesa
-  rotuloSot(K, 's_rot_seg', 0, 2.6, -5.82, 2.8, .5, 0, 'ÁREA DE SEGURIDAD ×2', 'Acceso restringido · Tarjeta obligatoria', '#5a161c', '#ffd166');
-
-  // S4 · DIRECCIÓN SUBTERRÁNEA: mesa noble, caja fuerte con código rotatorio y llegada Trampilla T1
-  K.c(-11.5, 0, -1.2, 2.6, .78, 1.2, '#4e2e1b', true, 'mu_nogal');
-  K.c(-14.6, 0, -3.5, 1.1, 1.4, .95, '#394047', true, 'metal');
-  K.luz(-14.04, 1.05, -3.5, .04, .14, .22, '#5fe08a');
-  rotuloSot(K, 's_rot_t1', -15.2, 2.3, 3.82, 2.2, .48, Math.PI, '▲ TRAMPILLA 1819', 'Sube al Taller de Restauración', '#2b3a30');
-
-  // S5 · CLIMATIZACIÓN Y VÁLVULAS DE GAS HALÓN: 3 depósitos presurizados amarillos + rueda de purga
-  for (let i = 0; i < 3; i++) {
-    const gx = -14.8 + i * 2.1;
-    K.cil(gx, 0, -13.6, .58, .58, 2.5, '#d4a62a', seg, 'metal');
-    K.solido(gx, -13.6, 1.2, 1.2, 2.5);
-  }
-  // tubería de gas y rueda roja de purga manual en (-11.5, -13.2)
-  K.cil(-11.5, 2.6, -10.5, .14, .14, 6.2, '#a8e61d', 8, 'metal');
-  K.torno(-11.5, 1.25, -12.7, [[0, 0], [.28, 0], [.28, .08], [.22, .08], [.22, .02], [0, .02]], '#e63946', 10, 'metal');
-  rotuloSot(K, 's_rot_gas', -11.5, 2.3, -14.82, 3.0, .58, 0, '☣ RED DE GAS HALÓN · S9/S10', 'Rueda de PURGA MANUAL de emergencia', '#3a2c0e', '#ffe066');
-
-  // S6 · CUARTEL Y ARMERÍA TÁCTICA: taquillas, mesa táctica y armero con Máscaras Antigás
-  K.c(12.0, 0, -.5, 3.0, .82, 1.4, '#363c42', true, 'metal');
-  for (let i = 0; i < 5; i++) K.c(16.8, 0, -4.2 + i * 1.1, .65, 2.1, .95, '#3b454e', true, 'metal');
-  K.c(15.5, 0, 3.4, 2.2, 1.8, .65, '#2b3238', true, 'metal');
-  K.luz(15.5, 1.4, 3.06, 1.6, .08, .04, '#a8e61d');
-  rotuloSot(K, 's_rot_arm', 15.5, 2.15, 3.06, 2.0, .44, Math.PI, 'ARMERO · MÁSCARAS ANTIGÁS', 'Equipo táctico contra Gas Halón', '#1d2d22', '#a8e61d');
-
-  // S7 · CENTRO NEURÁLGICO: muro de 16 monitores en vivo + consola + montacargas M1
-  K.c(12.0, 0, -13.6, 4.4, .92, 1.1, '#262c32', true, 'metal');
+function creaMonitoresS7(K) {
   const monTex = K.tex('s_monitores', 512, 256, (g, w, h) => {
     g.fillStyle = '#0c1418'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 16; i++) {
@@ -85,50 +70,119 @@ function amueblaSotano(K, focos) {
     }
   });
   TUNEL_M.monitores = monTex;
-  K.lamina(12.0, 2.15, -14.78, 4.6, 1.8, 0, monTex, { brilla: true });
-  rotuloSot(K, 's_rot_m1', 16.2, 2.2, -6.18, 2.1, .46, Math.PI, '▲ MONTACARGAS M1', 'Sube a Almacén de Peines', '#3a1a1c');
+  K.lamina(12.0, 2.2, -14.78, 4.8, 1.85, 0, monTex, { brilla: true });
+}
 
-  // S10 · BÓVEDA CERO: 4 Secretos de Estado en vitrinas blindadas + archivador hidráulico + niebla de gas
-  for (const sec of SECRETOS_S) {
-    K.c(sec.x, 0, sec.z, 1.25, 1.05, 1.25, '#262b30', true, 'metal');
-    const obj = new THREE.Mesh(new THREE.BoxGeometry(.52, .32, .38), new THREE.MeshLambertMaterial({ color: lin('#ffd166') }));
-    obj.position.set(sec.x, 1.25, sec.z);
-    K.suelto(sec.x, sec.z, obj);
-    TUNEL_M.secretos[sec.id] = obj;
-    focos.push({ x: sec.x, y: 3.6, z: sec.z, c: '#ffe8a8', i: 9, al: 6 });
+function amueblaBovedaYMetro(K, focos) {
+  const seg = gfx.low ? 6 : 12;
+
+  /* ---------- S10 · BÓVEDA CERO · ARCHIVO DE SECRETOS DE ESTADO ---------- */
+  // Tiras LED doradas en el suelo técnico formando ejes hacia el centro de la bóveda
+  K.luz(13.0, .02, -21.0, 12.2, .015, .08, '#ffd166');
+  K.luz(13.0, .02, -21.0, .08, .015, 10.2, '#ffd166');
+  // Estanterías acorazadas ignífugas llenas de expedientes en paredes Norte y Sur
+  estanteriaArchivo(K, 13.0, -26.55, 0, 5.4, 2.5);
+  estanteriaArchivo(K, 13.0, -15.45, Math.PI, 5.4, 2.5);
+  // 6 Boquillas de Gas Halón en el techo + tubería verde lima
+  K.c(13.0, 4.15, -21.0, .18, .18, 11.2, '#a8e61d', false, 'metal');
+  for (const sx of [9.0, 13.0, 17.0]) for (const sz of [-25.0, -17.0]) {
+    K.cil(sx, 4.05, sz, .16, .24, .35, '#a8e61d', 8, 'metal');
+    K.luz(sx, 4.02, sz, .14, .04, .14, '#ffb84a');
   }
-  rotuloSot(K, 's_rot_bov', 13.0, 3.6, -26.8, 4.2, .72, 0, 'BÓVEDA CERO · ARCHIVO DE SECRETOS DE ESTADO', 'SISTEMA ACTIVO DE INUNDACIÓN POR GAS HALÓN', '#3a0d12', '#ffd166');
-  // Archivador hidráulico ocultando el boquete del túnel en (19.65, -21.0)
+  // 4 Cápsulas/Vitrinas de Alta Seguridad con piezas 3D diferenciadas
+  SECRETOS_S.forEach((sec, idx) => {
+    K.cil(sec.x, 0, sec.z, .68, .74, 1.02, '#22282e', 8, 'metal');
+    K.cil(sec.x, 1.02, sec.z, .72, .72, .06, '#c8a24a', 8, 'mu_oro');
+    for (const dx of [-.48, .48]) for (const dz of [-.48, .48]) K.c(sec.x + dx, 1.08, sec.z + dz, .04, 1.05, .04, '#c8a24a', false, 'mu_oro');
+    K.c(sec.x, 2.13, sec.z, 1.04, .06, 1.04, '#22282e', false, 'metal');
+    K.luz(sec.x, 2.1, sec.z, .55, .02, .55, '#fff0c4');
+    K.solido(sec.x, sec.z, 1.4, 1.4, 1.2);
+    // Objeto 3D único y reconocible en cada cápsula
+    const gObj = new THREE.Group(); gObj.position.set(sec.x, 1.12, sec.z);
+    if (idx === 0) { // Tubo cilíndrico de latón sellado (Escorial 1939)
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .56, 10), new THREE.MeshLambertMaterial({ color: lin('#d4af37') }));
+      t.rotation.z = Math.PI / 2; t.position.y = .14; gObj.add(t);
+    } else if (idx === 1) { // Códice abierto sobre atril
+      const l = new THREE.Mesh(new THREE.BoxGeometry(.54, .08, .4), new THREE.MeshLambertMaterial({ color: lin('#f2e6c8') }));
+      l.rotation.x = .35; l.position.y = .2; gObj.add(l);
+    } else if (idx === 2) { // Maletín blindado del Consorcio con LED azul
+      const m = new THREE.Mesh(new THREE.BoxGeometry(.56, .22, .42), new THREE.MeshLambertMaterial({ color: lin('#1e242a') }));
+      m.position.y = .14; gObj.add(m);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(.18, .04, .04), new THREE.MeshBasicMaterial({ color: lin('#4cc9f0'), toneMapped: false }));
+      led.position.set(0, .26, .18); gObj.add(led);
+    } else { // Lienzo oculto en caballete pequeño
+      const q = new THREE.Mesh(new THREE.BoxGeometry(.52, .64, .05), new THREE.MeshLambertMaterial({ color: lin('#c8a24a') }));
+      q.rotation.x = -.18; q.position.y = .36; gObj.add(q);
+    }
+    K.suelto(sec.x, sec.z, gObj);
+    TUNEL_M.secretos[sec.id] = gObj;
+    focos.push({ x: sec.x, y: 3.6, z: sec.z, c: '#ffe8a8', i: 9, al: 6 });
+  });
+  const rotBov = K.tex('s_rot_bov_tex', 512, 96, (g, w, h) => {
+    g.fillStyle = '#3a0d12'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffd166'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = '#ffd166'; g.textAlign = 'center'; g.font = '700 22px system-ui, sans-serif'; g.fillText('BÓVEDA CERO · SECRETOS DE ESTADO', w / 2, 36);
+    g.fillStyle = '#f2ead8'; g.font = '14px system-ui, sans-serif'; g.fillText('SISTEMA ACTIVO DE INUNDACIÓN POR GAS HALÓN', w / 2, 70);
+  });
+  K.lamina(13.0, 3.65, -26.8, 4.4, .82, 0, rotBov);
+  // Archivador hidráulico + pistones + malla de gas
   const arch = new THREE.Mesh(new THREE.BoxGeometry(.48, 2.35, 2.1), new THREE.MeshLambertMaterial({ color: lin('#444c54') }));
-  arch.position.set(19.65, 1.18, -21.0);
-  K.suelto(19.2, -21.0, arch);
-  TUNEL_M.archivador = arch;
-  // Malla translúcida de Gas Halón que sube cuando se inunda la bóveda
+  arch.position.set(19.65, 1.18, -21.0); K.suelto(19.2, -21.0, arch); TUNEL_M.archivador = arch;
   const gasM = new THREE.Mesh(new THREE.BoxGeometry(13.6, 3.6, 11.6), new THREE.MeshBasicMaterial({ color: lin('#88cc22'), transparent: true, opacity: 0, depthWrite: false, side: THREE.BackSide }));
-  gasM.position.set(13.0, 2.0, -21.0); gasM.visible = false;
-  K.suelto(13.0, -21.0, gasM);
-  TUNEL_M.gasMalla = gasM;
+  gasM.position.set(13.0, 2.0, -21.0); gasM.visible = false; K.suelto(13.0, -21.0, gasM); TUNEL_M.gasMalla = gasM;
 
-  // S12 · ANDÉN DEL METRO FANTASMA Y TÚNEL EXCAVABLE (4 bloques de tierra/ladrillo + entibado 3D)
-  K.c(25.0, 0, -18.0, 8.8, .35, 1.8, '#363b40', false, 'mu_cemento'); // vía hundida
-  for (const z of [-18.4, -17.6]) K.c(25.0, .36, z, 8.8, .08, .08, '#7a7e82', false, 'metal');
-  rotuloSot(K, 's_rot_met', 25.0, 2.5, -24.8, 3.8, .68, 0, 'ESTACIÓN FANTASMA · PRADO 1924', 'Acceso a muro Este de Bóveda Cero (3,5 m)', '#162436', '#66d9ff');
-  rotuloSot(K, 's_rot_esc', 29.8, 2.2, -21.0, 2.0, .5, -Math.PI / 2, '▲ SALIDA A SUPERFICIE', 'Alcantarilla Paseo del Prado', '#1b3a2e', '#7ee8a2');
-  // 4 bloques excavables en x = 20.1 .. 21.7 (se retiran uno a uno al avanzar 25/50/75/100 %)
+  /* ---------- S12 · ANDÉN DEL METRO FANTASMA (1924) + CAMPAMENTO DE EXCAVACIÓN ---------- */
+  // Vías con traviesas de madera y raíles de acero + borde de andén amarillo desgastado
+  K.c(25.0, 0, -18.0, 9.2, .22, 1.85, '#2b2d30', false, 'mu_cemento');
+  for (let x = 21.0; x <= 29.0; x += .8) K.c(x, .22, -18.0, .2, .06, 1.6, '#4a3525', false, 'mu_nogal');
+  for (const z of [-18.45, -17.55]) K.c(25.0, .28, z, 9.2, .08, .08, '#7a7e82', false, 'metal');
+  K.c(25.0, .02, -19.05, 9.2, .04, .18, '#c89b2b', false, 'liso');
+  // Banco clásico de estación 1924 + farola de hierro fundido + escalera metálica de alcantarilla
+  K.c(25.5, .42, -24.1, 2.4, .08, .58, '#6b462a', true, 'mu_nogal');
+  K.c(25.5, .74, -24.38, 2.4, .42, .06, '#6b462a', false, 'mu_nogal');
+  for (const dx of [-1.0, 1.0]) K.c(25.5 + dx, 0, -24.1, .08, .44, .56, '#262b30', false, 'metal');
+  K.torno(28.4, 0, -24.1, [[0, 0], [.22, 0], [.14, .18], [.06, 2.4], [.18, 2.65], [0, 2.75]], '#262b30', seg, 'metal');
+  K.luz(28.4, 2.65, -24.1, .28, .28, .28, '#ffe2a0');
+  // Escalera vertical de alcantarilla en pared Este (29.7, -21.0)
+  for (const dz of [-.26, .26]) K.c(29.72, 0, -21.0 + dz, .06, 3.4, .06, '#5a6268', false, 'metal');
+  for (let y = .35; y < 3.3; y += .38) K.c(29.72, y, -21.0, .06, .04, .52, '#6c747a', false, 'metal');
+  // Campamento de excavación del túnel: perforadora en trípode, foco halógeno, carretilla de escombros y puntales apilados
+  K.c(22.6, .68, -22.5, .95, .28, .28, '#d4a62a', true, 'metal'); // perforadora
+  K.cil(22.0, .72, -22.5, .04, .02, .75, '#8a9298', 6, 'metal');
+  K.c(22.6, 0, -22.5, .12, .68, .12, '#3a4046', false, 'metal');
+  K.c(23.8, 0, -23.6, .1, 1.45, .1, '#c89b2b', false, 'metal'); // trípode foco de obra
+  K.luz(23.8, 1.5, -23.6, .34, .22, .12, '#fff5cc');
+  focos.push({ x: 23.2, y: 1.7, z: -22.0, c: '#ffe8b0', i: 13, al: 9 });
+  K.c(24.2, .25, -20.0, .95, .36, .62, '#5a6268', true, 'metal'); // carretilla con escombros
+  K.bola(24.2, .62, -20.0, .38, .24, .28, '#6e523a', 6, 'liso');
+  for (let i = 0; i < 4; i++) K.c(23.0, .08 + i * .14, -24.2, 1.8, .12, .16, '#8a623c', false, 'mu_nogal'); // puntales apilados
+  const rotMet = K.tex('s_rot_met_tex', 512, 96, (g, w, h) => {
+    g.fillStyle = '#f2f0e8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1d4e89'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = '#1d4e89'; g.textAlign = 'center'; g.font = '700 24px Georgia, serif'; g.fillText('ESTACIÓN PRADO · 1924 (CLAUSURADA)', w / 2, 38);
+    g.fillStyle = '#4a5568'; g.font = '14px system-ui, sans-serif'; g.fillText('FRENTE DE EXCAVACIÓN → BÓVEDA CERO (3,5 m)', w / 2, 72);
+  });
+  K.lamina(25.0, 2.55, -24.8, 4.2, .8, 0, rotMet);
+
+  // 4 Bloques excavables y 4 marcos de entibado de madera 3D (usando material compartido!)
+  const matBloq = new THREE.MeshLambertMaterial({ color: lin('#5e402c') });
+  const matEnt = new THREE.MeshLambertMaterial({ color: lin('#8a623c') });
   for (let i = 0; i < 4; i++) {
     const bx = 21.55 - i * .44;
-    const bloq = new THREE.Mesh(new THREE.BoxGeometry(.44, 2.4, 2.1), new THREE.MeshLambertMaterial({ color: lin(i % 2 ? '#5a3d2b' : '#6c4934') }));
-    bloq.position.set(bx, 1.2, -21.0);
-    K.suelto(22.0, -21.0, bloq);
-    TUNEL_M.bloques.push(bloq);
-    // marco de entibado de madera que aparece cuando se retira el bloque
+    const bloq = new THREE.Mesh(new THREE.BoxGeometry(.44, 2.4, 2.1), matBloq);
+    bloq.position.set(bx, 1.2, -21.0); K.suelto(22.0, -21.0, bloq); TUNEL_M.bloques.push(bloq);
     const ent = new THREE.Group(); ent.position.set(bx, 0, -21.0); ent.visible = false;
-    const mEnt = new THREE.MeshLambertMaterial({ color: lin('#8a623c') });
-    for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.12, 2.4, .12), mEnt); p.position.set(0, 1.2, sz * 1.02); ent.add(p); }
-    const viga = new THREE.Mesh(new THREE.BoxGeometry(.14, .14, 2.18), mEnt); viga.position.set(0, 2.38, 0); ent.add(viga);
-    K.suelto(22.0, -21.0, ent);
-    TUNEL_M.entibado.push(ent);
+    for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.12, 2.4, .12), matEnt); p.position.set(0, 1.2, sz * 1.02); ent.add(p); }
+    const viga = new THREE.Mesh(new THREE.BoxGeometry(.14, .14, 2.18), matEnt); viga.position.set(0, 2.38, 0); ent.add(viga);
+    K.suelto(22.0, -21.0, ent); TUNEL_M.entibado.push(ent);
   }
+}
+
+function amueblaSotano(K, focos) {
+  TUNEL_M.bloques.length = 0; TUNEL_M.entibado.length = 0; TUNEL_M.secretos = {};
+  creaAtlasSotano(K);
+  amueblaAntiguoYOficinas(K, focos);
+  amueblaSeguridadS(K, focos);
+  creaMonitoresS7(K);
+  amueblaBovedaYMetro(K, focos);
 }
 
 export { TUNEL_M, amueblaSotano };

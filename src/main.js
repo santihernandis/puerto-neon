@@ -264,6 +264,8 @@ import './juego/museo/muebles_alas.js';
 import './juego/museo/salas.js';
 import './juego/museo/personal.js';
 import './juego/museo/sotano_plano.js';
+import './juego/museo/sotano_antiguo.js';
+import './juego/museo/sotano_seguridad.js';
 import './juego/museo/sotano_muebles.js';
 import './juego/museo/sotano_obra.js';
 import './juego/museo/sotano.js';

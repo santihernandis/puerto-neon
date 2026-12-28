@@ -172,6 +172,12 @@ PRADO_S.contexto = () => {
       Snd.coin(); toast(`${sec.nombre}\n${sec.desc}\nValor: ${eur(sec.valor)} (escapa por S12 para cobrar)`, 5);
     });
   }
+  // Interacciones con piezas y mobiliario del sótano
+  if (c(0, 9.6, 2.3)) return o('Examinar el sarcófago egipcio', () => toast('Cartucho jeroglífico: «Quien perturbe el descanso bajo el Paseo del Prado hallará piedra y silencio».', 4.5));
+  if (c(-12, 11.2, 2.2)) return o('Admirar el Tesoro del Delfín', () => toast('Copas de cristal de roca talladas con montura de oro y esmaltes del siglo XVI.', 4));
+  if (c(-4.8, 3.0, 1.8)) return o('Tomar un café de oficina (+20 salud)', () => { S.hp = Math.min(100, S.hp + 20); Snd.metro('pago'); toast('Café aguado de archivo subterráneo. Te despeja.'); });
+  if (c(-11.5, -1.2, 2.1)) return o('Leer los planos geotécnicos', () => toast('Plano secreto: el muro Este de Bóveda Cero (S10) linda con el ladrillo de 1924 de la Estación Fantasma (S12).', 5));
+  if (c(9.2, 4.0, 2.0)) return o('Leer la pizarra táctica', () => toast('«Turno noche: 6 agentes con metralleta. Si salta el sismógrafo del muro Este, bajar a S10».', 4.5));
   return null;
 };
 

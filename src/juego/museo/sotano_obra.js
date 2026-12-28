@@ -112,7 +112,7 @@ function veSalasS(x, z) {
   const ve = new Set([s]), cola = [[s, 0]];
   for (let i = 0; i < cola.length; i++) {
     const [q, n] = cola[i]; if (n > 2) continue;
-    for (const p of q.px) { const o = p.a === q ? p.b : p.a; if (!ve.has(o)) { ve.add(o); cola.push([o, n + 1]); } }
+    for (const p of q.px) if (p.k > .01) { const o = p.a === q ? p.b : p.a; if (!ve.has(o)) { ve.add(o); cola.push([o, n + 1]); } }
   }
   for (const q of SAL_S) if (OBS.grupos[q.id]) OBS.grupos[q.id].visible = ve.has(q);
   for (const p of PUE_S) if (OBS.grupos['ps_' + p.id]) OBS.grupos['ps_' + p.id].visible = ve.has(p.a) || ve.has(p.b);
