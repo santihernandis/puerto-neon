@@ -176,7 +176,7 @@ class Cuerpo extends THREE.Skeleton {
     if (con.mira) this.miraA(con.mira, Math.min(1, con.cuanto)); this.cuello(con.mira ? .38 : .87); this.frenaCuello(con.latigo ? 16 : 4, dt); if (this.hielo) this.funde(con.funde === undefined ? 1 : con.funde);
   }
   // guarda la postura tal como se ve ahora, en el mundo, para salir de ella sin saltos (de una caída, por ejemplo)
-  congela() { const g = this.g, D = this.D, h = this.hielo = { q: new Float32Array(NC * 4), p: g.localToWorld(new THREE.Vector3(...this.R)) }; pasaQ(Q1, 0, g.quaternion); for (let b = 0; b < NC; b++) mulQ(h.q, b * 4, Q1, 0, D, b * 4); }
+  congela() { const g = this.g, D = this.D, h = this.hielo = { q: new Float32Array(NC * 4), p: new THREE.Vector3(...this.R).multiply(g.scale).applyQuaternion(g.quaternion).add(g.position) }; pasaQ(Q1, 0, g.quaternion); for (let b = 0; b < NC; b++) mulQ(h.q, b * 4, Q1, 0, D, b * 4); }
   funde(k) { const h = this.hielo, g = this.g, D = this.D; if (!h) return; if (k >= 1) { this.hielo = null; return; } pasaQ(Q1, 0, g.quaternion); invQ(Q1, 0, Q1, 0); for (let b = 0; b < NC; b++) { mulQ(Q0, 0, Q1, 0, h.q, b * 4); mezQ(D, b * 4, Q0, 0, D, b * 4, k); } VM.copy(h.p).sub(g.position).applyQuaternion(QM.copy(g.quaternion).invert()).divide(g.scale); for (let c = 0; c < 3; c++) this.R[c] = VM.getComponent(c) + (this.R[c] - VM.getComponent(c)) * k; }
   // si una mano no llega, el tronco va detrás de ella
   inclina(con, dt) {
@@ -202,7 +202,7 @@ class Cuerpo extends THREE.Skeleton {
   }
   // la cara apunta a un punto del mundo: la grabación trae la cabeza vuelta por su cuenta, y sumarle el giro la dejaba mirando a otro lado
   miraA(p, w) {
-    const D = this.D, PO = this.PO, i = H_CAB * 3; this.sitios(); VS.copy(p); this.g.worldToLocal(VS); const x = VS.x - PO[i], y = VS.y - PO[i + 1] - .06, z = VS.z - PO[i + 2], h = Math.hypot(x, z), dt = T - (this.mirT || -9); giraV(D, 12, 0, 0, 1, VG3); const pe = Math.atan2(VG3[0], VG3[2]), cerca = Math.max(0, Math.min(1, (h - .22) / .3)), corto = a => Math.atan2(Math.sin(a), Math.cos(a));
+    const D = this.D, PO = this.PO, i = H_CAB * 3; this.sitios(); VS.copy(p).sub(this.g.position).applyQuaternion(QM.copy(this.g.quaternion).invert()).divide(this.g.scale); const x = VS.x - PO[i], y = VS.y - PO[i + 1] - .06, z = VS.z - PO[i + 2], h = Math.hypot(x, z), dt = T - (this.mirT || -9); giraV(D, 12, 0, 0, 1, VG3); const pe = Math.atan2(VG3[0], VG3[2]), cerca = Math.max(0, Math.min(1, (h - .22) / .3)), corto = a => Math.atan2(Math.sin(a), Math.cos(a));
     // con las dos cabezas casi pegadas la dirección no dice nada: manda el pecho. Y el cuello gira a la velocidad de un cuello
     giraV(D, 12, 0, 1, 0, VG3); const tope = .12 + .6 * suaveG(VG3[1], .6, .97);      // con el tronco volcado se mira con los ojos, no torciendo el cuello
     let gi = Math.max(-tope, Math.min(tope, corto(Math.atan2(x, z) - pe))) * cerca, ca = Math.max(-.6, Math.min(.7, Math.atan2(-y, Math.max(h, .3)))); if (dt < .2) { const m = dt * 2, k = 1 - Math.exp(-dt * 9), s = (a, b) => a + Math.max(-m, Math.min(m, (b - a) * k)); gi = s(this.mirG, gi); ca = s(this.mirC, ca); } if (dt) { this.mirG = gi; this.mirC = ca; this.mirT = T; }

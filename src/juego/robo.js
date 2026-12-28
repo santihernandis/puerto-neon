@@ -47,7 +47,7 @@ function escena(c, lado, yo, otro) {
   // de coordenadas del mundo a las del coche, para arrancar desde la postura en la que esté cada uno
   const aCoche = v => { const q = v.clone().sub(c.mesh.position).applyQuaternion(c.mesh.quaternion.clone().invert()); return [q.x * lado, q.y, q.z]; };
   const frente = m => marca(m.userData.neck.localToWorld(V3(0, .15, .13)));
-  return { d, F, A, punto, donde, aCoche, frente, suelto };
+  return { otro: yo === otro ? null : otro, yo, d, F, A, punto, donde, aCoche, frente, suelto };
 }
 const alFrente = m => m.localToWorld(V3(0, 1.45, 2));      // sin nadie a quien mirar, la vista va al frente y algo baja: la cabeza no vuelve de golpe a la de la grabación
 const cabeza = m => m.userData.neck.localToWorld(V3(0, .12, 0));
@@ -60,6 +60,8 @@ function blanda(K, t) { const fin = K[K.length - 1][0], ini = K[0][0], o = curva
 const ANTES = { mira: .16, cue: .12, rum: .03, inc: -.03, gir: -.05, lad: -.03 };
 const grabaGesto = (L, t) => { let q = null; for (const x of L) if (t >= x[0]) q = x; return q && q[2] ? q : null; };      // cara: [[desde, gesto, cuánto], …]
 function actua(E, c, lado, m, G, t, aQuien, tira) {
+  // al dibujar, las matrices llevan sumada la altura del terreno; el guion va en llano. Sin esto las manos buscan su sitio metros más arriba
+  m.updateMatrixWorld(true); for (const q of [E.yo, E.otro]) if (q && q !== m) q.updateMatrixWorld(true);
   SECO = G.seco || -9;
   if (G.cara) { const n = grabaGesto(G.cara, t); if (n) m.userData.gesto = { n: n[1], k: n[2], T }; }
   const v = (k, z) => G[k] ? blanda(G[k], t + (ANTES[k] || 0) * Math.min(1, t * 5))[0] : z || 0, [l, y, f] = blanda(G.cad, t), cadera = tira ? E.punto(l, y, f).add(tira) : E.punto(l, y, f), dn = k => k === 'frente' ? E.frente(m) : E.donde(k);
@@ -202,7 +204,7 @@ function aRastras(a, dt) {
   if (!falta) e.multiplyScalar(Math.exp(-dt * 1.5)); e.y = 0; if (e.length() > .3) e.setLength(.3); return e;      // tira de él, no lo levanta
 }
 function representa(dt) {
-  const a = ACTO, { M, c, lado, E } = a; if (!a.on) return false; let v = PASO_ACTO[a.tipo] || 1; const gas = input.a || input.y < -.55 || S.wanted > 0 && a.tipo !== 'baja';
+  const a = ACTO, { M, c, lado, E } = a; if (!a.on) return false; P.mesh.updateMatrixWorld(true); let v = PASO_ACTO[a.tipo] || 1; const gas = input.a || input.y < -.55 || S.wanted > 0 && a.tipo !== 'baja';
   if (a.el && M.arrastre && a.t >= M.arrastre && a.t < M.tope) v /= a.aguante; else if (M.dentro && a.t > (M.suelta || 0) && gas || /baja|desmonta/.test(a.tipo) && Math.hypot(input.x, input.y) > .5) v = a.tipo === 'vacio' ? 1.7 : 1.45;      // con prisa se da prisa
   a.t += dt * v; const t = a.t;
   if (c.t.m && conPuertas(c)) {
