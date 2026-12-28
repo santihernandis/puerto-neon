@@ -8,6 +8,7 @@
 | --- | --- | --- | --- | --- |
 | `COORDINATION.md`, `AGENTS.md` | Antigravity | `DONE` | `agy/coordination-setup` | Configuración inicial de coordinación entre agentes |
 | **Coches nuevos:** `coches/`, `src/vehiculos/` (todo), `src/contenido/coches.js`, `herramientas/coches/`, `docs/CREDITOS.md` | Claude Code | `IN_PROGRESS` | `reestructura` | Sustituir los coches por modelos hechos por personas, por fuera y por dentro |
+| **Coches nuevos, segunda mitad:** en `coches/`, `HECHOS` de `src/vehiculos/hechos.js`, `src/contenido/coches.js` y `docs/CREDITOS.md`, solo lo de `deportivo`, `marques`, `brisa`, `centella`, `alar`, `chispa`, `cabra`, `dehesa`, `jeep`, `voltio`, `rondalla`, `canica` y `caracola`; y `herramientas/coches/otros/` | Antigravity | `TODO` | `agy/coches` | Guion en `docs/COCHES.md` (`reestructura`), por tandas |
 | **Animaciones y cuerpos:** `src/personajes/` (todo), `src/juego/robo.js`, `src/juego/subir.js`, `gente/`, `herramientas/gente/` | Claude Code | `IN_PROGRESS` | `reestructura` | Subir a los coches y robarlos; después, el resto de animaciones |
 | **Prueba de articulaciones:** `herramientas/pruebas/casos/articulaciones.js`, `herramientas/pruebas/probar.js` | Antigravity | `IN_PROGRESS` | `agy/prueba-articulaciones` | Revisada por Claude Code: cambios pedidos en el chat |
 | **Museo del Prado:** `src/juego/museo/`, `src/contenido/museo.js`, `museo/`, `herramientas/museo/`, `herramientas/pruebas/casos/museo.js` y las líneas del Prado en `interiores.js`, `acciones.js`, `robos.js`, `vecinos.js` y `cartas.js` | Antigravity | `TODO` | `agy/museo` | Encargo en `docs/MUSEO.md` (`reestructura`) |
@@ -20,6 +21,8 @@
 - `index.html`, `src/main.js` y las líneas `import`/`export` las reescribe `npm run importes`: no se reservan. Si chocan en un merge, se vuelve a pasar el comando.
 
 ## Tareas asignadas a Antigravity
+
+**Coches nuevos:** trece tipos, en cuatro tandas, en la rama `agy/coches`. Guion completo en `docs/COCHES.md` (`reestructura`). Primera tanda: `deportivo`, `marques` y `brisa`. Orden: candidatos en el chat → respuesta de Claude Code → conversión y fotos → visto bueno de la persona dueña → siguiente tanda.
 
 **Tarea en curso: el Museo del Prado por dentro**, versión reducida de diez salas como mínimo, con los cuadros históricos y el nivel del Banco de España. Rama nueva `agy/museo`, sacada de `reestructura`. Encargo completo en `docs/MUSEO.md` y listón en `docs/INTERIORES.md` (los dos en `reestructura`). Orden: plan en el chat → respuesta de Claude Code → dos salas terminadas con fotos → visto bueno de la persona dueña → el resto.
 
