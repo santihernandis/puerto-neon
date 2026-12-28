@@ -270,6 +270,8 @@ import './juego/museo/bajo_papeles.js';
 import './juego/museo/bajo_muebles.js';
 import './juego/museo/bajo_reliquias.js';
 import './juego/museo/bajo_egipto.js';
+import './juego/museo/bajo_brillo.js';
+import './juego/museo/bajo_tapiz.js';
 import './juego/museo/bajo_joyas.js';
 import './juego/museo/bajo_delfin.js';
 import './juego/museo/bajo_enseres.js';

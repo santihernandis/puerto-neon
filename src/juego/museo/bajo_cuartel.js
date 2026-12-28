@@ -34,9 +34,9 @@ function bjPlato(S, pap, u, f, comida) {
 
 function bjCuartel(K, focos, pap) {
   const id = 's_cuartel';
-  bjPlano(K, id, 'mc_cemento', 6.15, 17.85, -5.85, 4.85, .008, 2.6, '#7c8a74');
+  K.OB.lote(id, 'mc_resina').quad([6.15, .008, -5.85], [6.15, .008, 4.85], [17.85, .008, 4.85], [17.85, .008, -5.85], [[0, 1], [0, 0], [1, 0], [1, 1]], '#ffffff');
   bjPlano(K, id, 'mc_placa', 6.15, 17.85, -5.85, 4.85, 3.46, 1.2, '#b8bab2', true);
-  bjZocalo(K, id, 0, .14, .04, '#262a26', 'liso'); bjZocalo(K, id, .14, 1.35, .012, '#66745c', 'mc_cemento', 1.5); bjZocalo(K, id, 1.35, 1.41, .025, '#262a26', 'liso'); bjZocalo(K, id, 1.41, 3.0, .006, '#c4c0b0', 'mc_cemento', 1.9);
+  bjZocalo(K, id, 0, .14, .04, '#262a26', 'liso'); bjZocalo(K, id, .14, 1.35, .014, '#546a58', 'mc_pintura', 1.3); bjZocalo(K, id, 1.35, 1.41, .025, '#262a26', 'liso'); bjZocalo(K, id, 1.41, 3.46, .008, '#d2cdbc', 'mc_pintura', 2);
   // conductos redondos y bandeja por el techo
   const T = bjEn(K, 12, -.5, 0);
   T.tubo([-5.85, 3.24, -2.4], [5.85, 3.24, -2.4], .18, '#aeb4b8', 'metal', 16); for (let u = -5; u < 5.5; u += 1.6) { T.aro(u, 3.24, -2.4, .19, .014, '#80878c', 'metal', 0, Math.PI / 2, 18); T.tubo([u + .8, 3.42, -2.4], [u + .8, 3.45, -2.4], .03, '#40464c', 'metal', 6); }
@@ -94,8 +94,8 @@ function bjCuartel(K, focos, pap) {
   // lámparas de fluorescentes
   const luces = [[9, -2.8], [15, -2.8], [9, 1.8], [15, 1.8]];
   for (const [x, z] of luces) { const Q = bjEn(K, x, z, 0); Q.b(0, 3.38, 0, 1.3, .08, .34, '#c8ccd0', 'metal'); for (const f of [-.08, .08]) Q.tubo([-.6, 3.36, f], [.6, 3.36, f], .03, '#f4f8ff', 'luz', bjSeg(8)); }
-  const P = bjEn(K, 12, -.4, 0); P.tubo([0, 3.46, 0], [0, 2.3, 0], .008, '#17181a', 'liso', 4); P.torno(0, 2.1, 0, [[.34, 0], [.31, .06], [.15, .18], [.04, .22], [0, .23]], '#2f4a3a', 'metal', 18); P.bola(0, 2.12, 0, .08, .06, .08, '#ffe8b0', 'luz', 10);
-  bjLuces(focos, id, [...luces.map(([x, z]) => [x, 2.7, z, '#e8f0fa', gfx.low ? 4.6 : 4.2, 6]), [12, 2.0, -.4, '#ffdca0', 3.6, 3.5], [15, 1.9, 3.2, '#f0f6e8', 3.2, 3.5], [9.4, 2.3, 3.6, '#fff0d8', 2, 3.5]]);
+  const P = bjEn(K, 12, -.4, 0); P.tubo([0, 3.46, 0], [0, 2.3, 0], .008, '#17181a', 'liso', 4); P.torno(0, 2.1, 0, [[.34, 0], [.31, .06], [.15, .18], [.04, .22], [0, .23]], '#2f4a3a', 'metal', 18); P.bola(0, 2.12, 0, .1, .07, .1, '#ffd27a', 'luz', 10); P.cil(0, 2.095, 0, .3, .3, .004, '#ffe2a8', 18, 'luz');
+  bjLuces(focos, id, [...luces.map(([x, z]) => [x, 2.7, z, '#f4f0e4', gfx.low ? 5 : 4.6, 6]), [12, 1.95, -.4, '#ffb45c', 7, 3.6], [15.2, 2.2, 3.0, '#fff2dc', 4.5, 3.5], [9.4, 2.3, 3.6, '#ffe4bc', 2.4, 3.5]]);
 }
 
 export { bjCuartel };

@@ -48,9 +48,9 @@ function bjCanopos(K, pap, x, z, a) {
 
 /* un jeroglífico en relieve dentro de un cuadrado de lado s centrado en (u, y) */
 function glifo(S, t, u, y, f, s, col) {
-  const b = (x, v, w, h, rz = 0) => S.g(u + x * s, y + v * s, f, w * s, h * s, .022, col, 'mc_cemento', 0, 0, rz);
-  const o = (x, v, rx, ry) => S.bola(u + x * s, y + v * s, f - .004, rx * s, ry * s, .018, col, 'mc_cemento', 5);
-  const a = (x, v, R, g) => S.aro(u + x * s, y + v * s, f, R * s, g * s, col, 'mc_cemento', 0, 0, 8);
+  const b = (x, v, w, h, rz = 0) => S.placa(u + x * s, y + v * s, f, w * s, h * s, .022, col, 'mc_cemento', rz);
+  const o = (x, v, rx, ry) => S.disco(u + x * s, y + v * s, f + .012, rx * s, ry * s, col, 'mc_cemento');
+  const a = (x, v, R, g) => S.anillo(u + x * s, y + v * s, f + .012, R * s, g * s, col, 'mc_cemento');
   if (t === 0) { o(-.05, 0, .26, .17); o(.14, .24, .12, .11); b(.33, .23, .16, .05, -.5); b(-.34, -.12, .26, .08, .45); b(-.02, -.28, .05, .24); b(.1, -.28, .05, .24); b(.04, -.4, .34, .05); }
   else if (t === 1) { a(0, .24, .13, .045); b(0, -.16, .09, .52); b(0, .05, .46, .09); }
   else if (t === 2) { for (const v of [.14, -.12]) for (let i = 0; i < 6; i++) b(-.32 + i * .128, v + (i % 2 ? .05 : -.02), .18, .06, i % 2 ? -.7 : .7); }
@@ -70,7 +70,7 @@ function bjEstela(K, x, z, a, w, h, puerta, r) {
   if (puerta) {
     // falsa puerta: jambas escalonadas, dintel y el hueco oscuro del fondo
     S.b(0, base, .02, w, h - base, .1, '#cdb286', 'mc_cemento');
-    for (let i = 0; i < 3; i++) { const m = w / 2 - .09 - i * .17, alto = h - .62 - i * .17; for (const s of [-1, 1]) { S.b(s * m, base, .09 + i * .025, .15, alto, .05, ['#c2a678', '#b4986c', '#a68a60'][i], 'mc_cemento'); for (let k = 0; k < Math.floor(alto / (gfx.low ? .34 : .17)) - 1; k++) glifo(S, (r() * 10) | 0, s * m, base + .2 + k * (gfx.low ? .34 : .17), .128 + i * .025, .13, '#e0c895'); } S.b(0, base + alto, .1 + i * .025, m * 2 + .2, .16, .05, '#c2a678', 'mc_cemento'); }
+    for (let i = 0; i < 3; i++) { const m = w / 2 - .09 - i * .17, alto = h - .62 - i * .17; for (const s of [-1, 1]) { S.b(s * m, base, .09 + i * .025, .15, alto, .05, ['#c2a678', '#b4986c', '#a68a60'][i], 'mc_cemento'); for (let k = 0; k < Math.floor(alto / (gfx.low ? .5 : .17)) - 1; k++) glifo(S, (r() * 10) | 0, s * m, base + .2 + k * (gfx.low ? .5 : .17), .128 + i * .025, .13, '#e0c895'); } S.b(0, base + alto, .1 + i * .025, m * 2 + .2, .16, .05, '#c2a678', 'mc_cemento'); }
     S.b(0, base, .085, w - 1.14, h - 1.1, .012, '#2c2216'); S.cil(0, h - .98, .1, .07, .07, w - 1.14, '#c2a678', 10, 'mc_cemento');
     S.b(0, h, .07, w + .16, .1, .2, '#b59a6c', 'mc_cemento'); S.cil(0, h + .09, .08, .05, .05, .001, '#b59a6c', 8, 'mc_cemento');
     for (let k = 0; k < 8; k++) glifo(S, (k * 3 + 1) % 10, -w / 2 + .2 + k * (w - .4) / 7, h - .2, .09, .17, '#e8d09c');
@@ -97,12 +97,12 @@ function bjAmuletos(K, pap, x, z, a, r) {
   const S = bjEn(K, x, z, a);
   for (const u of [-.72, .72]) for (const f of [-.3, .3]) S.tubo([u * 1.02, 0, f * 1.05], [u, .8, f], .028, '#2a201a', 'mu_nogal');
   S.b(0, .76, 0, 1.56, .09, .72, '#3a2a20', 'mu_nogal'); S.b(0, .85, 0, 1.46, .012, .62, '#d8ccb0', 'mu_terciopelo');
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) {
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i += gfx.low && j === 1 ? 2 : 1) {
     const u = -.62 + i * .207 + (r() - .5) * .03, f = -.2 + j * .19 + (r() - .5) * .025, c = ['#2f8a8a', '#1f4f9a', '#b04a2a', '#d8b45a', '#3a6a3a', '#e8dcc0'][(r() * 6) | 0], t = (i + j * 2) % 4, k = c === '#d8b45a' ? 'mc_oro' : 'mc_veta', y = .862;
     if (t === 0) { S.bola(u, y + .012, f, .034, .022, .046, c, k, 8); S.b(u, y + .03, f - .005, .004, .006, .075, '#1a1410'); S.bola(u, y + .015, f - .046, .022, .016, .016, c, k, 6); }
     else if (t === 1) { S.aro(u, y + .006, f - .028, .018, .006, c, k, 1.571, 0, 10); S.b(u, y, f + .022, .014, .01, .066, c, k); S.b(u, y, f, .056, .01, .013, c, k); }
-    else if (t === 2) { S.b(u, y, f + .012, .022, .014, .07, c, k); for (let q = 0; q < 4; q++) S.b(u, y, f - .04 + q * .013, .05 - q * .004, .012, .008, c, k); }
-    else { S.aro(u, y + .006, f, .03, .006, '#d8b45a', 'mc_oro', 1.571, 0, 12); for (let q = 0; q < 9; q++) S.bola(u + Math.cos(q * .7) * .052, y + .008, f + Math.sin(q * .7) * .052, .009, .009, .009, c, k, 5); }
+    else if (t === 2) { S.b(u, y, f + .012, .022, .014, .07, c, k); for (let q = 0; q < (gfx.low ? 1 : 4); q++) S.b(u, y, f - .04 + q * .013, .05 - q * .004, .012, .008, c, k); }
+    else { S.aro(u, y + .006, f, .03, .006, '#d8b45a', 'mc_oro', 1.571, 0, 12); for (let q = 0; q < (gfx.low ? 0 : 9); q++) S.bola(u + Math.cos(q * .7) * .052, y + .008, f + Math.sin(q * .7) * .052, .009, .009, .009, c, k, 5); }
   }
   for (const u of [-.74, .74]) for (const f of [-.32, .32]) S.b(u, .85, f, .018, .2, .018, '#c9a24a', 'mc_oro');
   for (const f of [-.32, .32]) { S.b(0, .86, f, 1.48, .19, .005, '#cfe8f0', 'mc_vidrio'); S.b(0, 1.05, f, 1.5, .022, .022, '#c9a24a', 'mc_oro'); }

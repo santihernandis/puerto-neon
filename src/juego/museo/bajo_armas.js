@@ -1,7 +1,7 @@
 /* La armería de S6: reja, armas largas de silueta propia, máscaras antigás, munición; y los chalecos y las literas. */
 import { bjEn } from './bajo_comun.js';
 
-const bjAcero = '#3a4046', bjPavon = '#20242a';
+const bjAcero = '#4a525a', bjPavon = '#2a3038';
 
 // chaleco antibalas colgado: placa, hombreras, portacargadores y radio
 function bjChaleco(S, u, y, f, col) {
@@ -14,7 +14,7 @@ function bjChaleco(S, u, y, f, col) {
 
 // arma larga de pie: cuatro siluetas genéricas (subfusil, carabina, escopeta y fusil con visor)
 function bjArma(S, u, y, f, t) {
-  const m = t === 2 ? '#7a4a28' : '#2a2e34', k = t === 2 ? 'mu_nogal' : 'liso';
+  const m = t === 2 ? '#8a5028' : '#343a42', k = t === 2 ? 'mu_nogal' : 'liso';
   S.perfil([[-.055, 0], [.05, .01], [.035, .2], [.018, .3], [-.035, .3], [-.045, .18]], u, y, f, .045, m, k);
   S.b(u, y + .29, f, .075, .26, .05, bjPavon, 'metal'); S.g(u - .065, y + .33, f, .035, .12, .032, m, k, 0, 0, -.35);
   S.aro(u - .045, y + .38, f, .028, .005, bjPavon, 'metal');
@@ -34,7 +34,7 @@ function bjMascara(S, u, y, f) {
 function bjArmeria(K, pap) {
   // armero enrejado contra la pared del fondo, con las armas a la vista
   const A = bjEn(K, 15.5, 4.45, Math.PI);
-  A.b(0, 0, -.34, 3.5, 2.3, .03, '#2a3034', 'metal'); A.b(.62, .08, -.315, 2.2, 2.14, .012, '#b8b4a4');
+  A.b(0, 0, -.34, 3.5, 2.3, .03, '#2a3034', 'metal'); A.b(.62, .08, -.315, 2.2, 2.14, .012, '#c4ccc4', 'luz'); for (const u of [-.46, 1.69]) A.b(u, .12, .14, .025, 2.06, .025, '#fff4dc', 'luz');
   A.b(0, 0, -.06, 3.5, .08, .6, bjAcero, 'metal'); A.b(0, 2.24, -.06, 3.56, .07, .62, bjAcero, 'metal');
   for (const u of [-1.73, -.52, 1.73]) A.b(u, .08, -.06, .05, 2.16, .6, bjAcero, 'metal');
   // puertas de reja: la de las máscaras está abierta

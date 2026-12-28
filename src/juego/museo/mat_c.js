@@ -5,8 +5,11 @@ import { M, canvasTex, gfx, seeded, std } from '../../motor/gfx.js';
 const mcCache = {};
 const mcTex = (id, w, h, f) => mcCache[id] || (mcCache[id] = canvasTex(w, h, f));
 
+// motas claras y oscuras de 1 a 4 px; van juntas en ocho tandas, que pintarlas una a una tardaba demasiado
 function mcGrano(g, w, h, r, n, a) {
-  for (let i = 0; i < n / 2; i++) { g.fillStyle = `rgba(${r() < .5 ? '30,24,18' : '255,250,240'},${a * (.4 + r())})`; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3); }
+  const T = Array.from({ length: 8 }, () => []);
+  for (let i = 0; i < n / 2; i++) T[(r() * 8) | 0].push(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3);
+  T.forEach((t, k) => { g.fillStyle = `rgba(${k % 2 ? '30,24,18' : '255,250,240'},${a * (.55 + (k >> 1) * .23)})`; g.beginPath(); for (let i = 0; i < t.length; i += 4) g.rect(t[i], t[i + 1], t[i + 2], t[i + 3]); g.fill(); });
 }
 function mcNubes(g, w, h, r, n, a) {
   for (let i = 0; i < n; i++) {
@@ -87,6 +90,23 @@ const texCemento = () => mcTex('cemento', 512, 512, (g, w) => {
   const r = seeded(908); g.fillStyle = '#cfccc6'; g.fillRect(0, 0, w, w); mcNubes(g, w, w, r, 90, .085); mcGrano(g, w, w, r, 5000, .18);
   for (let i = 0; i < 24; i++) { const x = r() * w, y = r() * w; mcRaya(g, 'rgba(40,36,30,.22)', .8, [x, y], [x + r() * 50 - 25, y + r() * 20 - 10]); }
 });
+// resina del cuartel: se pinta entera, con el desgaste fino en las zonas de paso (x 6.15..17.85, z -5.85..4.85)
+const texResina = () => mcTex('resina', 512, 512, (g, w, h) => {
+  const r = seeded(913), X = x => (x - 6.15) / 11.7 * w, Z = z => (z + 5.85) / 10.7 * h;
+  g.fillStyle = '#7f8d80'; g.fillRect(0, 0, w, h); mcGrano(g, w, h, r, 3600, .09);
+  for (const p of [[6.3, -1, 9.6, -1, 10, -2.2, 12, -2.4, 12, -5.6], [9.6, -1, 9.8, 1.6, 12, 2.2, 15.4, 3.4], [12, -2.4, 15, -2.4, 16, -1.4], [9.8, 1.6, 9.4, 3.6]]) {
+    for (const [a, c] of [[44, .035], [28, .04], [14, .045]]) { g.lineJoin = g.lineCap = 'round'; mcRaya(g, `rgba(214,220,204,${c})`, a, ...Array.from({ length: p.length / 2 }, (_, i) => [X(p[i * 2]), Z(p[i * 2 + 1])])); }
+    for (let i = 0; i + 3 < p.length; i += 2) for (let k = 0; k < 40; k++) { const t = r(), x = X(p[i] + (p[i + 2] - p[i]) * t) + r() * 34 - 17, y = Z(p[i + 1] + (p[i + 3] - p[i + 1]) * t) + r() * 34 - 17, d = Math.atan2(Z(p[i + 3]) - Z(p[i + 1]), X(p[i + 2]) - X(p[i])) + r() * .5 - .25, L = 3 + r() * 9; mcRaya(g, r() < .6 ? 'rgba(225,230,218,.17)' : 'rgba(34,38,32,.16)', .7, [x, y], [x + Math.cos(d) * L, y + Math.sin(d) * L]); }
+  }
+});
+// pintura plástica limpia: casi lisa, con su grano de rodillo
+const texPintura = () => mcTex('pintura', 256, 256, (g, w) => { const r = seeded(914); g.fillStyle = '#e6e6e2'; g.fillRect(0, 0, w, w); mcGrano(g, w, w, r, 2600, .05); });
+// panel acústico: tela gris acanalada entre juntas
+const texAcustico = () => mcTex('acustico', 256, 512, (g, w, h) => {
+  const r = seeded(915); g.fillStyle = '#b9bec4'; g.fillRect(0, 0, w, h); mcGrano(g, w, h, r, 3000, .16);
+  for (let x = 16; x < w; x += 21) { g.fillStyle = 'rgba(30,34,40,.28)'; g.fillRect(x, 14, 4, h - 28); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x + 4, 14, 2, h - 28); }
+  g.fillStyle = '#5a6068'; g.fillRect(0, 0, 5, h); g.fillRect(w - 3, 0, 3, h); g.fillRect(0, 0, w, 6); g.fillRect(0, h * .5 - 3, w, 6);
+});
 // losetas de suelo técnico con tornillos
 const texTecnico = () => mcTex('tecnico', 256, 256, (g, w) => {
   const r = seeded(909); g.fillStyle = '#c3c7ca'; g.fillRect(0, 0, w, w); mcGrano(g, w, w, r, 1800, .2);
@@ -152,6 +172,9 @@ function creaMaterialesBajo(mats) {
     mc_cemento: pul({ map: texCemento() }, .5, .45),
     mc_obra: techo(texCemento(), .17),
     mc_tecnico: pul({ map: texTecnico() }, .4, .6, .2),
+    mc_resina: pul({ map: texResina() }, .34, .5),
+    mc_pintura: l({ map: texPintura() }),
+    mc_acustico: l({ map: texAcustico(), emissive: new THREE.Color(.035, .04, .05) }),
     mc_veta: pul({ map: texVeta() }, .12, 1.3, .15),
     mc_alfombra: l({ map: texAlfombra() }),
     mc_tapa: pul({ map: texTapa(), emissive: new THREE.Color(.05, .035, .01) }, .32, 1, .2),
