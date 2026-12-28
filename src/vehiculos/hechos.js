@@ -2,8 +2,8 @@
    Todos de DanielZhabotinsky (Sketchfab), CC BY 4.0. Los prepara herramientas/coches/coche.py.
    El exterior se baja al arrancar; el interior, justo después, y solo se monta al abrir una puerta. */
 import { avisa } from '../nucleo/eventos.js';
-import { M, gfx, glassMat, lampMats, paint, partsMat, std } from '../motor/gfx.js';
-const HECHOS = { sedan: 'sedan', nube: 'nube', trasiego: 'trasiego', castizo: 'castizo', poli: 'poli' }, TEX = {}, LISTOS = {}, bajandoInt = {};
+import { M, canvasTex, gfx, glassMat, lampMats, paint, partsMat, std } from '../motor/gfx.js';
+const HECHOS = { sedan: 'sedan', nube: 'nube', trasiego: 'trasiego', castizo: 'castizo', poli: 'poli', taxi: 'taxi', furgo: 'furgo', berrueco: 'berrueco' }, TEX = {}, LISTOS = {}, bajandoInt = {};
 const bajaDos = n => Promise.all([fetch('coches/' + n + '.json').then(r => r.json()), fetch('coches/' + n + '.bin').then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); })]);
 // vértices comprimidos por herramientas/coches/comprime.py: posición y textura en 16 bits entre los límites de la malla, normal en 16 y color medio en 8 (para la versión sin texturas y la de lejos)
 function mallasH(j, b) {
@@ -12,7 +12,10 @@ function mallasH(j, b) {
     for (let i = 0; i < nv * 3; i++) { const e = i % 3, c = C[i] / 255; at.position[i] = P[i] / 65535 * q.pd[e] + q.p0[e]; at.normal[i] = N[i] / 32767; at.color[i] = c * c; } for (let i = 0; i < nv * 2; i++) at.uv[i] = T[i] / 65535 * q.td[i % 2] + q.t0[i % 2];
     for (const a in at) at[a] = new THREE.BufferAttribute(at[a], a === 'uv' ? 2 : 3);
     const I = nv < 65536 ? Uint16Array : Uint32Array; r[n] = { at, n: q.n, i: new I(b, q.i, q.n.reduce((a, c) => a + c, 0)), g: {} };
-  } return r;
+  }
+  // hay modelos sin insignias o sin matrícula: cuenta como una malla vacía
+  if (r.pintura) for (const n of ['insignias', 'placas']) if (!r[n]) r[n] = { at: r.pintura.at, n: [0, 0, 0], i: new Uint16Array(0), g: {} };
+  return r;
 }
 // partes: '012' = cuerpo, puerta izquierda y puerta derecha
 function geoH(q, partes) {
@@ -34,12 +37,18 @@ function pideHecho(tipo) { const n = HECHOS[tipo]; return bajaDos(n).then(([j, b
 // se baja un poco después de arrancar, para que esté a mano al abrir la primera puerta; montarse, solo se monta al abrirla
 function bajaInterior(tipo) { const d = LISTOS[tipo]; return bajandoInt[tipo] = bajandoInt[tipo] || bajaDos(d.n + '_int').then(([j, b]) => { d.int = mallasH(j, b); interiorH(d); }).catch(() => { bajandoInt[tipo] = null; }); }
 function pideInterior(tipo, f) { const d = LISTOS[tipo]; if (d.int) f(d); else bajaInterior(tipo).then(() => { if (d.int) f(d); }); }
+let luzTaxi = null;
+function luminoso() {      // el cartel del techo del taxi
+  if (!luzTaxi) { const map = canvasTex(256, 96, (q, w, h) => { q.fillStyle = '#fff3c4'; q.fillRect(0, 0, w, h); q.fillStyle = '#0f8f86'; q.fillRect(0, h - 14, w, 14); q.fillStyle = '#1b1d20'; q.font = '800 62px system-ui, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('TAXI', w / 2, h / 2 - 5); }); luzTaxi = [new THREE.BoxGeometry(.52, .17, .15), new THREE.MeshBasicMaterial({ map })]; luzTaxi[0].userData.comun = true; }
+  const o = new THREE.Mesh(...luzTaxi); o.position.set(0, 1.42, .02); return o;
+}
 // llena el grupo g con el coche; el resto del juego usa las mismas fichas que con los demás
 function montaHecho(g, tipo, color, luzMat, pilotoMat) {
   const d = LISTOS[tipo], u = g.userData, pon = (n, m, sombra) => { const o = new THREE.Mesh(geoH(d.m[n], '012'), m); o.castShadow = o.receiveShadow = !!sombra; g.add(o); return o; };
   u.hecho = tipo; u.paint = pon('pintura', d.j.tex && d.j.tex.pintura ? matH(d, 'pintura') : paint(color), true); u.glass = pon('cristal', M(glassMat), true); u.detail = [pon('piezas', matH(d, 'piezas'), true), pon('placas', matH(d, 'placas')), pon('insignias', matH(d, 'insignias'))]; u.fx = [pon('luces', matH(d, 'luces'))];
   if (d.m.sirenaR) { u.red = pon('sirenaR', SIRENA[0]); u.blue = pon('sirenaA', SIRENA[1]); u.fx.push(u.red, u.blue); if (d.m.sirenaC) u.detail.push(pon('sirenaC', matH(d, 'luces'))); }
   u.focos = d.j.focos; u.atras = pon('atras', pilotoMat); u.nivel = 0; u.fx.push(u.atras);
+  if (tipo === 'taxi') g.add(luminoso());
   const eje = d.j.ruedas.reduce((q, w) => q + w[1], 0) / 4;      // el juego apoya las cuatro a la misma altura; el modelo difiere en un milímetro
   u.wheels = ['FL', 'FR', 'RL', 'RR'].map((k, i) => { const w = pon('rueda' + k, matH(d, 'rueda')), [x, , z] = d.j.ruedas[i]; w.userData.r = eje; if (d.m['goma' + k]) w.add(new THREE.Mesh(geoH(d.m['goma' + k], '012'), matH(d, 'goma'))); w.position.set(x, eje, z); w.rotation.order = 'YXZ'; u.detail.push(w); return w; }); return g;
 }
