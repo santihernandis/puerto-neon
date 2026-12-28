@@ -84,7 +84,6 @@ function roomAction(r) {
   if (r.id === 'palacio' && Math.hypot(P.x - r.ox, P.z + 5) < 3) return { label: 'Probar el trono', run: () => { P.x = r.ox; P.z = r.oz - 5.2; P.a = 0; toast(pick(['Cómodo no es. Ahora se entienden muchas cosas.', '«¡Baje de ahí inmediatamente!»'])); if (Math.random() < .4) crime(8); } };
   if (r.id === 'catedral' && P.z < r.oz - 6) return { label: 'Encender una vela', run: () => { S.hp = 100; toast('Un momento de calma\nSalud completa'); } };
   if (r.id === 'taberna' && P.x < r.ox - 6 && Math.abs(P.z - r.oz + 3) < 2.6) return { label: 'Pizarra', run: () => S.heist && mission && mission.d.name.startsWith('9') ? openBoard() : toast('Una pizarra en blanco.\nDe momento.') };
-  if (r.id === 'prado' && P.z < r.oz - 4.5 && Math.abs(P.x - r.ox) > 4) return { label: 'Mirar el cuadro', run: () => toast(pick(['«Tarde en la isla», óleo. Parece una discusión entre naranjas.', '«Retrato de mi casera». Los ojos te siguen. El alquiler, también.', '«Niebla sobre Cibeles». Te gusta y no sabes por qué.', '«Composición número 7». Nadie encuentra las otras seis.'])) };
   return null;
 }
 

@@ -6,6 +6,7 @@ import { makePerson } from '../personajes/persona.js';
 import { makeCar } from '../vehiculos/modelos.js';
 import { preparaBanco } from './banco.js';
 import { preparaConservatorio } from './conservatorio.js';
+import { preparaMuseo } from './museo/index.js';
 /* ---------- interiores ---------- */
 // cuadros inventados: manchas, horizontes y figuras geométricas
 function abstractArt(n) {
@@ -22,6 +23,7 @@ const oscuro = c => '#' + new THREE.Color(c).lerp(new THREE.Color('#d8d2c6'), .4
 function buildInterior(id, idx, scene) {
   if (id === 'banco') return interiors[id] = preparaBanco(scene, makePerson('#2f6b4f', '#333'));
   if (id === 'conservatorio') return interiors[id] = preparaConservatorio(scene);
+  if (id === 'prado') return interiors[id] = preparaMuseo(scene, makePerson('#2b3648', '#1d222b'));
   const ox = 2000 + idx * 100, oz = 0, [W, D] = { prado: [32, 16], palacio: [30, 18], catedral: [18, 26], atocha: [34, 18], mercado: [26, 16], tablao: [20, 16] }[id] || [18, 14];
   const g = new THREE.Group(); g.position.set(ox, 0, oz); scene.add(g); g.userData.local = true;
   const theme = {
@@ -62,10 +64,6 @@ function buildInterior(id, idx, scene) {
   } else if (id === 'mercado') {
     ['#c94f5d', '#e0b44a', '#5f7f3c', '#4d7a9a', '#c98a4b', '#9a6fb0'].forEach((c, i) => { const x = (i % 3 - 1) * 8 + (i < 3 ? 0 : 0), z = i < 3 ? -6.4 : 3; if (i === 1 && z < 0) return; furn(x, z, 5, 1.1, 1.6, '#e6dfd0'); bx(g, x, 3, z, 5.4, .1, 2.4, c); for (const s of [-2.5, 2.5]) bx(g, x + s, 1.6, z - .6, .08, 2.9, .08, '#333'); for (let k = 0; k < 8; k++) bx(g, x - 2 + k * .56, 1.25, z, .4, .25 + (k % 3) * .1, .8, ['#c94f5d', '#e0b44a', '#5f7f3c', '#e8e2d2'][(k + i) % 4]); person(x, z - 1.4, c, 0); });
     person(-4, 1, '#dddddd', 2); person(5, 6, '#4361ee', 3);
-  } else if (id === 'prado') {
-    for (let k = 0; k < 7; k++) { const x = -13 + k * 4.3, w = 2.2 + (k % 3) * .5; if (k === 3) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 2), new THREE.MeshLambertMaterial({ map: abstractArt(k) })); m.position.set(x, 2.4, -D / 2 + .2); bx(g, x, 2.4, -D / 2 + .1, w + .4, 2.4, .12, '#c79a3a'); g.add(m); }
-    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.9), new THREE.MeshLambertMaterial({ map: abstractArt(9 + k + (s > 0 ? 3 : 0)) })); m.position.set(s * (W / 2 - .2), 2.3, -4 + k * 4); m.rotation.y = -s * Math.PI / 2; bx(g, s * (W / 2 - .1), 2.3, -4 + k * 4, .12, 2.3, 3.2, '#c79a3a'); g.add(m); }
-    furn(-8, 1.5, 3, .5, 1, '#5a3a24'); furn(8, 1.5, 3, .5, 1, '#5a3a24'); person(12, -5, '#24303f', 0); person(-9, -4, '#e0b44a', Math.PI); person(6, -3, '#c94f5d', Math.PI);
   } else if (id === 'palacio') {
     bx(g, 0, .03, 0, 4, .04, D - 1, '#8c1f2f'); for (const x of [-10, 10]) for (const z of [-6, 0, 6]) { furn(x, z, 1, 4.4, 1, '#efe6d2'); bx(g, x, .3, z, 1.4, .6, 1.4, '#c79a3a'); }
     furn(0, -7, 6, .5, 3, '#8c1f2f'); furn(0, -7.4, 1.6, 2.4, 1, '#c79a3a', 1.6); bx(g, 0, 1.3, -6.9, 1.1, .3, 1, '#8c1f2f'); bx(g, 0, 3.4, -8.6, 7, 2, .2, '#5a1420'); for (const x of [-5, 5]) { bx(g, x, 3.6, 0, 1.6, .2, 1.6, '#c79a3a'); bx(g, x, 3.9, 0, 1, .3, 1, glow('#ffe9b8')); } for (const x of [-13, 13]) for (const z of [-3, 3]) furn(x, z, 1.4, 1.1, 2.6, '#6b4a2b'); person(-3, -4, '#24303f', 0); person(3, -4, '#24303f', 0); person(8, 3, '#e0b44a', 2);
