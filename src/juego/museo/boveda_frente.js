@@ -45,10 +45,18 @@ function focoObraFR(L, x, z, a) {
   for (let i = 0; i < 3; i++) { const b = a + i * 2.094; L.tubo('metal', [[x + Math.sin(b) * .36, 0, z + Math.cos(b) * .36], [x + Math.sin(b) * .06, .75, z + Math.cos(b) * .06], [x, .9, z]], .018, '#2b2f33', 6); }
   L.cil('metal', x, 1.2, z, .022, .022, .7, '#c89b2b', 8);
   for (const d of [-.2, .2]) {
-    const px = x + Math.cos(a) * d, pz = z - Math.sin(a) * d;
-    L.caja('metal', px, 1.6, pz, .24, .17, .09, '#b8901f', a).caja('luz', px + Math.sin(a) * .048, 1.6, pz + Math.cos(a) * .048, .19, .12, .008, '#fff6d0', a);
-    for (let i = -2; i <= 2; i++) L.caja('metal', px - Math.sin(a) * .06 + Math.cos(a) * i * .042, 1.6, pz - Math.cos(a) * .06 - Math.sin(a) * i * .042, .012, .14, .035, '#2b2f33', a);
-    L.tubo('metal', [[px - Math.sin(a) * .05, 1.68, pz - Math.cos(a) * .05], [px - Math.sin(a) * .1, 1.75, pz - Math.cos(a) * .1], [px + Math.sin(a) * .02, 1.71, pz + Math.cos(a) * .02]], .009, '#22262a', 8);
+    const px = x + Math.cos(a) * d, pz = z - Math.sin(a) * d, s = Math.sin(a), c = Math.cos(a);
+    // en ejes del propio foco: u a lo ancho, v alto, w hacia delante
+    const en = (k, u, v, w, lu, h, lw, col, inc) => L.caja(k, px + c * u + s * w, 1.6 + v, pz - s * u + c * w, lu, h, lw, col, a, 0, inc);
+    en('metal', 0, 0, -.035, .24, .18, .03, '#b8901f'); en('metal', 0, 0, -.065, .16, .12, .04, '#9a7818');
+    for (let i = -3; i <= 3; i++) en('metal', i * .026, 0, -.095, .008, .12, .03, '#2b2f33');
+    // marco abierto, reflector plateado y el tubo de la lámpara
+    for (const e of [-1, 1]) { en('metal', 0, e * .09, .012, .25, .018, .07, '#d0a526'); en('metal', e * .12, 0, .012, .018, .18, .07, '#d0a526'); en('metal', 0, e * .052, -.006, .21, .05, .006, '#c9cfd3', e * .6); }
+    en('metal', 0, 0, -.018, .21, .16, .004, '#8a9298'); en('luz', 0, 0, -.004, .15, .022, .02, '#fff6d0');
+    en('md_cristal', 0, 0, .04, .22, .16, .004, '#e8f4ff');
+    // rejilla de protección
+    for (let i = -2; i <= 2; i++) en('metal', i * .044, 0, .058, .005, .17, .005, '#22262a'); for (const v of [-.055, .055]) en('metal', 0, v, .058, .23, .005, .005, '#22262a');
+    L.tubo('metal', [[px - s * .05, 1.68, pz - c * .05], [px - s * .1, 1.76, pz - c * .1], [px + s * .02, 1.73, pz + c * .02]], .009, '#22262a', 8);
   }
   L.caja('metal', x, 1.55, z, .42, .035, .035, '#2b2f33', a);
 }

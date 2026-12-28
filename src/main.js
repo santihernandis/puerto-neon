@@ -273,6 +273,7 @@ import './juego/museo/boveda_laser.js';
 import './juego/museo/boveda_esclusa.js';
 import './juego/museo/boveda_archivo.js';
 import './juego/museo/boveda_secretos.js';
+import './juego/museo/boveda_mobiliario.js';
 import './juego/museo/boveda_boquete.js';
 import './juego/museo/boveda_ducto.js';
 import './juego/museo/boveda_metro.js';

@@ -3,6 +3,7 @@
    Con k = 0 la zona es un trozo de suelo más: no se nota nada. */
 import { clamp } from '../../nucleo/utiles.js';
 import { canvasTex, gfx, seeded } from '../../motor/gfx.js';
+import { OX_S } from './sotano_plano.js';
 import { animaD, loteD } from './mat_d.js';
 
 const BQ = { k: 0, x: 12.9, z: -18.2, M: 1.3, m: null, OBS: null };
@@ -99,30 +100,51 @@ function grietasBQ() {
 }
 
 /* ---------- el agujero: canto de la solera, tierra, hierros, cascotes y la fresa ---------- */
+// capas del corte, de arriba abajo: [hasta qué hondo, radio relativo, material, color]
+const CAPAS_BQ = [
+  [-.24, 1.0, 'md_hormigon', '#b6b3aa'], [-.3, .97, 'md_hormigon', '#3f3c38'], [-.55, .99, 'md_hormigon', '#8a8478'],
+  [-.95, .9, 'md_tierra', '#85705a'], [-1.3, .8, 'md_tierra', '#5e4e40'], [-1.75, .66, 'md_tierra', '#3d3630'],
+];
 function pozoBQ(G, OBS) {
-  const r = seeded(33), n = gfx.low ? 14 : 28, aro = [], pos = [[], []], uv = [[], []];
+  const r = seeded(33), n = gfx.low ? 16 : 30, aro = [], pos = { md_hormigon: [], md_tierra: [] }, uv = { md_hormigon: [], md_tierra: [] }, col = { md_hormigon: [], md_tierra: [] }, c = new THREE.Color();
   for (let i = 0; i < n; i++) { const a = i / n * 6.283, q = 1.0 + r() * .22; aro.push([BQ.x + Math.cos(a) * q, BQ.z + Math.sin(a) * q]); }
-  const capas = [[0, 1], [-.3, 1], [-.9, .86], [-1.55, .66]];
-  const pt = (i, j) => { const [x, z] = aro[i % n], [y, f] = capas[j]; return [BQ.x + (x - BQ.x) * f, y, BQ.z + (z - BQ.z) * f]; };
-  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) {
-    const m = j ? 1 : 0, q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)], u = [[i * .3, -capas[j][0]], [(i + 1) * .3, -capas[j][0]], [(i + 1) * .3, -capas[j + 1][0]], [i * .3, -capas[j + 1][0]]];
-    for (const t of [0, 1, 2, 0, 2, 3]) { pos[m].push(...q[t]); uv[m].push(...u[t]); }
-  }
-  for (let i = 0; i < n; i++) for (const q of [pt(i, 3), [BQ.x, -1.6, BQ.z], pt(i + 1, 3)]) { pos[1].push(...q); uv[1].push(q[0] * .7, q[2] * .7); }
+  // cada anillo ondula por su cuenta: los estratos no salen a regla
+  const anillos = [[0, 1], ...CAPAS_BQ].map(([y, f], j) => aro.map(([x, z]) => { const g = j ? f + (r() - .5) * .1 : f; return [BQ.x + (x - BQ.x) * g, y + (j > 0 && j < CAPAS_BQ.length ? (r() - .5) * .11 : 0), BQ.z + (z - BQ.z) * g]; }));
+  const punto = (m, p, u, v, tono, luz) => { pos[m].push(...p); uv[m].push(u, v); c.set(tono).convertSRGBToLinear().multiplyScalar(luz); col[m].push(c.r, c.g, c.b); };
+  CAPAS_BQ.forEach(([, , m, tono], j) => {
+    for (let i = 0; i < n; i++) {
+      const q = [anillos[j][i], anillos[j][(i + 1) % n], anillos[j + 1][(i + 1) % n], anillos[j + 1][i]];
+      // sombreado cocido: cada cara del corte recibe su luz y el fondo se oscurece
+      const cara = .8 + .22 * Math.sin(i / n * 6.283 + .9) + (i % 2 ? .06 : -.06);
+      for (const t of [0, 1, 2, 0, 2, 3]) { const p = q[t]; punto(m, p, (i + (t === 1 || t === 2 ? 1 : 0)) * .3, p[1], tono, cara * (1.05 + p[1] * .3)); }
+    }
+  });
+  const fondo = anillos[CAPAS_BQ.length];
+  for (let i = 0; i < n; i++) for (const p of [fondo[i], [BQ.x, -1.8, BQ.z], fondo[(i + 1) % n]]) punto('md_tierra', p, p[0] * .7, p[2] * .7, '#2a2521', .6);
   // corona plana entre el borde roto y el cuadrado, para que no se vea el vacío
   for (let i = 0; i < n; i++) {
     const fuera = p => { const dx = p[0] - BQ.x, dz = p[2] - BQ.z, f = BQ.M / Math.max(Math.abs(dx), Math.abs(dz)); return [BQ.x + dx * f, -.165, BQ.z + dz * f]; };
-    const a = pt(i, 0), b = pt(i + 1, 0); a[1] = b[1] = -.165;
-    for (const q of [a, fuera(a), fuera(b), a, fuera(b), b]) { pos[1].push(...q); uv[1].push(q[0] * .7, q[2] * .7); }
+    const a = anillos[0][i].slice(), b = anillos[0][(i + 1) % n].slice(); a[1] = b[1] = -.165;
+    for (const p of [a, fuera(a), fuera(b), a, fuera(b), b]) punto('md_hormigon', p, p[0] * .7, p[2] * .7, '#77736a', 1);
   }
-  const hormi = mallaBQ(OBS.mats.md_hormigon, pos[0], uv[0], '#a8a49c'), tierra = mallaBQ(OBS.mats.md_tierra, pos[1], uv[1], '#6a5240');
-  // el pozo se mira por dentro: material propio a dos caras (clonar el compartido no vale en calidad mínima)
-  for (const m of [hormi, tierra]) m.material = new THREE.MeshLambertMaterial({ map: m.material.map, vertexColors: true, side: THREE.DoubleSide });
-  G.add(hormi, tierra);
+  for (const m in pos) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos[m], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv[m], 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col[m], 3));
+    // sin luces de la sala (teñían el pozo de rojo): la sombra va en los vértices
+    G.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: OBS.mats[m].map, vertexColors: true, side: THREE.DoubleSide })));
+  }
+  // piedras y ladrillo viejo asomando en las capas, y varillas cortadas del mallazo
+  const L = loteD(null);
+  for (let i = 0; i < (gfx.low ? 30 : 80); i++) {
+    const a = r() * 6.283, y = -.32 - r() * 1.25, q = (1.04 - Math.max(0, -y - .5) * .3) * (.98 + r() * .1), s = .03 + r() * r() * .1;
+    L.bola(y > -.55 ? 'md_hormigon' : 'md_tierra', BQ.x + Math.cos(a) * q, y, BQ.z + Math.sin(a) * q, s * 1.3, s * .8, s, y > -.55 ? '#a49e90' : y > -1 ? '#9a826a' : '#7a4434');
+  }
+  for (let i = 0; i < (gfx.low ? 12 : 26); i++) { const a = r() * 6.283, x = BQ.x + Math.cos(a) * 1.05, z = BQ.z + Math.sin(a) * 1.05; L.tubo('metal', [[x + Math.cos(a) * .1, -.13, z + Math.sin(a) * .1], [x - Math.cos(a) * (.08 + r() * .16), -.13 - r() * .08, z - Math.sin(a) * (.08 + r() * .16)]], .012, '#8a5a3a', 2); }
+  L.mete(G, OBS.mats);
   // resplandor de los focos de abajo
-  const gl = canvasTex(128, 128, g => { const d = g.createRadialGradient(64, 64, 4, 64, 64, 64); d.addColorStop(0, 'rgba(255,214,140,1)'); d.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = d; g.fillRect(0, 0, 128, 128); });
+  const gl = canvasTex(128, 128, g => { const d = g.createRadialGradient(64, 64, 4, 64, 64, 64); d.addColorStop(0, 'rgba(255,238,205,.55)'); d.addColorStop(1, 'rgba(255,225,180,0)'); g.fillStyle = d; g.fillRect(0, 0, 128, 128); });
   const luz = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({ map: gl, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  luz.rotation.x = -Math.PI / 2; luz.position.set(BQ.x, -1.45, BQ.z); G.add(luz);
+  luz.rotation.x = -Math.PI / 2; luz.position.set(BQ.x, -1.55, BQ.z); G.add(luz);
   return { aro, gl };
 }
 function hierrosBQ(G, OBS, aro) {
@@ -143,27 +165,39 @@ function cascotesBQ(G, OBS) {
   for (let i = 0; i < n / 3; i++) { const a = r() * 6.283, q = r() * .65, s = .06 + r() * .14; L.bola('md_hormigon', BQ.x + Math.cos(a) * q, -1.45 + (.6 - q) * .2, BQ.z + Math.sin(a) * q, s * 1.4, s * .5, s, '#6c675f'); }
   const g = new THREE.Group(); L.mete(g, OBS.mats); G.add(g); return g;
 }
-// cabeza de corte: tambor con cortadores de disco, picas de widia y el piloto del centro
+// cabeza de corte: corona de picas, tres brazos con cortadores, piloto cónico, tambor y barrena helicoidal
 function fresaBQ(G, OBS) {
-  const g = new THREE.Group(), L = loteD(null), acero = '#6e767c', widia = '#d8dde0';
-  L.cil('metal', 0, -.62, 0, .2, .2, .62, '#c8781c', 20).cil('metal', 0, -.27, 0, .3, .24, .1, '#3f464c', 24).cil('metal', 0, -.13, 0, .44, .44, .18, acero, 28);
-  L.toro('metal', 0, -.05, 0, .43, .022, '#c8781c', 'y', Math.PI * 2, 32);
+  const g = new THREE.Group(), L = loteD(null), cuerpo = '#343b42', acero = '#6f7981', widia = '#e8ecee', naranja = '#c8781c';
+  const pica = (x, y, z, r, h, inc, a) => L.add('metal', new THREE.ConeGeometry(r, h, gfx.low ? 4 : 7).rotateX(inc).rotateY(a).translate(x, y, z), widia);
+  L.cil('metal', 0, -.3, 0, .68, .68, .34, cuerpo, 32).cil('metal', 0, -.09, 0, .68, .56, .09, acero, 32).cil('metal', 0, -.045, 0, .54, .54, .02, '#2a2f34', 32);
+  L.toro('metal', 0, -.17, 0, .685, .03, naranja, 'y', Math.PI * 2, 40).toro('metal', 0, -.45, 0, .66, .035, acero, 'y', Math.PI * 2, 40);
+  // picas de la corona, inclinadas hacia fuera
+  for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, x = Math.sin(a) * .64, z = Math.cos(a) * .64; L.cil('metal', x, -.08, z, .055, .045, .09, '#2a2f34', 8); pica(x * 1.04, .045, z * 1.04, .045, .17, .42, a); }
+  // bocas de desescombro por el canto
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; L.caja('metal', Math.sin(a) * .68, -.31, Math.cos(a) * .68, .14, .18, .03, '#171a1d', a).caja('metal', Math.sin(a + .2) * .695, -.31, Math.cos(a + .2) * .695, .03, .3, .03, acero, a); }
   for (let i = 0; i < 3; i++) {
     const a = i * 2.094;
-    L.caja('metal', Math.sin(a) * .22, -.015, Math.cos(a) * .22, .1, .06, .42, '#4a5157', a);
-    for (let j = 0; j < 4; j++) { const q = .1 + j * .095, b = a + 1.047 + j * .12; L.add('metal', new THREE.ConeGeometry(.032, .085, 6).translate(Math.sin(b) * q, .0, Math.cos(b) * q), widia); }
-    for (const q of [.16, .33]) L.cil('metal', Math.sin(a) * q, .03, Math.cos(a) * q, .07, .07, .028, '#aab1b6', 14, 'x');
+    L.caja('metal', Math.sin(a) * .3, -.01, Math.cos(a) * .3, .13, .08, .52, acero, a);
+    for (let j = 0; j < 4; j++) { const q = .18 + j * .11; pica(Math.sin(a) * q, .09, Math.cos(a) * q, .042, .13, .15, a); }
+    // cortadores de disco entre brazo y brazo
+    for (const [q, d] of [[.24, .85], [.44, 1.25]]) { const x = Math.sin(a + d) * q, z = Math.cos(a + d) * q; L.cil('metal', x, -.02, z, .05, .05, .06, '#2a2f34', 8); for (const e of [-.025, .025]) L.add('metal', new THREE.CylinderGeometry(.095, .095, .022, gfx.low ? 8 : 16).rotateZ(Math.PI / 2).translate(e, 0, 0).rotateY(a + d).translate(x, .02, z), e < 0 ? acero : widia); }
   }
-  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; L.caja('metal', Math.sin(a) * .445, -.09, Math.cos(a) * .445, .05, .1, .05, widia, a, .5); }
-  L.cil('metal', 0, .06, 0, .07, .07, .14, '#8a9298', 12).add('metal', new THREE.ConeGeometry(.07, .14, 10).translate(0, .2, 0), widia);
-  L.mete(g, OBS.mats); g.position.set(BQ.x - .1, -1.6, BQ.z + .08); g.rotation.set(.16, 0, -.12); G.add(g); return g;
+  L.cil('metal', 0, .04, 0, .13, .11, .1, cuerpo, 16).add('metal', new THREE.ConeGeometry(.11, .24, gfx.low ? 8 : 14).translate(0, .21, 0), widia);
+  // eje con su hélice de barrena
+  L.cil('metal', 0, -.95, 0, .2, .2, .96, naranja, 18);
+  const n = gfx.low ? 30 : 64, p = [];
+  const pt = (i, q) => { const a = i / n * Math.PI * 6; return [Math.sin(a) * q, -1.4 + i / n * .9, Math.cos(a) * q]; };
+  for (let i = 0; i < n; i++) { const A = pt(i, .19), B = pt(i, .46), C = pt(i + 1, .46), D = pt(i + 1, .19); p.push(...A, ...B, ...C, ...A, ...C, ...D, ...A, ...C, ...B, ...A, ...D, ...C); }
+  const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); h.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(p.length / 3 * 2).fill(0), 2)); h.computeVertexNormals();
+  L.add('metal', h, acero);
+  L.mete(g, OBS.mats); g.position.set(BQ.x - .06, -1.8, BQ.z + .05); g.rotation.set(.09, 0, -.07); G.add(g); return g;
 }
 function polvoBQ(G) {
   const t = canvasTex(128, 128, g => { const r = seeded(8); for (let i = 0; i < 26; i++) { const x = 34 + r() * 60, y = 34 + r() * 60, q = 14 + r() * 24, d = g.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, 'rgba(255,255,255,.3)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 128, 128); } });
   const r = seeded(12);
   return Array.from({ length: gfx.low ? 7 : 16 }, () => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: 0x8d8070, transparent: true, depthWrite: false, opacity: 0 }));
-    s.userData = { a: r() * 6.283, q: .2 + r() * 1.5, y: .15 + r() * .9, v: r(), s: .7 + r() * 1.2 }; G.add(s); return s;
+    s.userData = { a: r() * 6.283, q: .95 + r() * 1.0, y: .15 + r() * .9, v: r(), s: .7 + r() * 1.2 }; G.add(s); return s;
   });
 }
 
@@ -184,7 +218,7 @@ function ponBQ() {
   m.pozo.visible = k > .2;
   m.hierros.visible = k > .45; m.hierros.position.y = -(1 - sBQ(k, .45, .7)) * .12;
   m.cascotes.visible = k > .3; m.cascotes.scale.y = .2 + .8 * sBQ(k, .3, .7);
-  m.fresa.visible = k > .7; m.fresa.position.y = -1.55 + 1.4 * sBQ(k, .75, 1);
+  m.fresa.visible = k > .7; m.fresa.position.y = -1.75 + 1.63 * sBQ(k, .72, 1);
   ponPolvoBQ(0);
 }
 function ponPolvoBQ(t) {
@@ -192,15 +226,24 @@ function ponPolvoBQ(t) {
   for (const s of m.polvo) {
     const u = s.userData, f = (t * .08 + u.v) % 1;
     s.position.set(BQ.x + Math.cos(u.a) * u.q * (.6 + k * .5), u.y * (.3 + k * .7) + f * .35, BQ.z + Math.sin(u.a) * u.q * (.6 + k * .5));
-    s.scale.setScalar(u.s * (.5 + k * .8) + f * .3); s.material.opacity = fuerza * (.34 - .2 * sBQ(k, .7, 1)) * Math.sin(f * Math.PI * .9 + .15);
+    s.scale.setScalar(u.s * (.5 + k * .8) + f * .3); s.material.opacity = fuerza * (.22 - .14 * sBQ(k, .7, 1)) * Math.sin(f * Math.PI * .9 + .15);
   }
 }
 
 // la misión: k de 0 (suelo intacto) a 1 (boquete abierto)
-function abreBoquete(k) { BQ.k = clamp(k, 0, 1); if (BQ.OBS) ponBQ(); }
+function abreBoquete(k) { BQ.k = clamp(k, 0, 1); if (BQ.OBS) { ponBQ(); cercaBQ(); } }
+// con k > .6 no se puede pisar: tres cajas que redondean el borde (bajas, la cámara no las nota)
+function cercaBQ() {
+  const hay = BQ.k > .6;
+  BQ.cajas.forEach(([q, w, d]) => { q.x0 = hay ? OX_S + BQ.x - w / 2 : -1e9; q.x1 = hay ? OX_S + BQ.x + w / 2 : -1e9; q.z0 = BQ.z - d / 2; q.z1 = BQ.z + d / 2; });
+}
+// dónde hacer aparecer al jugador al salir del boquete (x en coordenadas del mundo, «a» mirando al agujero)
+const salidaBoquete = { x: OX_S + BQ.x - 2.2, z: BQ.z, a: Math.PI / 2 };
 
-function montaBoquete(OBS) {
-  BQ.OBS = OBS; BQ.m = null;
+function montaBoquete(K) {
+  const OBS = BQ.OBS = K.OB; BQ.m = null;
+  BQ.cajas = [[2.5, 1.3], [1.3, 2.5], [1.96, 1.96]].map(([w, d]) => [K.solido(BQ.x, BQ.z, w, d, 1.1), w, d]);
+  cercaBQ();
   const M = BQ.M;
   const g = new THREE.PlaneGeometry(2 * M, 2 * M); g.rotateX(-Math.PI / 2); g.translate(BQ.x, 0, BQ.z);
   const u = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, ...uvBQ(p.getX(i), p.getZ(i)));
@@ -209,7 +252,7 @@ function montaBoquete(OBS) {
   const plano = OBS.boqueteLiso = new THREE.Mesh(g, OBS.mats.md_losa); OBS.grupo('s_boveda').add(plano);
   // un tornillo perdido bajo el suelo hace girar la fresa y mueve el polvo
   const giro = new THREE.Mesh(new THREE.BoxGeometry(.01, .01, .01), OBS.mats.liso); giro.position.set(BQ.x - M, -.02, BQ.z - M); giro.frustumCulled = false; OBS.grupo('s_boveda').add(giro);
-  animaD(giro, (t, dt) => { if (BQ.m && BQ.k > 0) { BQ.m.fresa.rotation.y += dt * 2.5; ponPolvoBQ(t); } });
+  animaD(giro, (t, dt) => { if (BQ.m && BQ.k > 0) { BQ.m.fresa.rotation.y += dt * 3.2; ponPolvoBQ(t); } });
   if (BQ.k > 0) ponBQ();
 }
 

@@ -52,11 +52,11 @@ const TEX_MD = {
     g.strokeStyle = 'rgba(15,18,22,.85)'; g.lineWidth = 8; g.strokeRect(0, 0, w, w); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; g.strokeRect(8, 8, w - 16, w - 16);
     for (const x of [30, w - 30]) for (const y of [30, w - 30]) { g.fillStyle = '#596066'; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); g.strokeStyle = '#23272b'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 8, y - 4); g.lineTo(x + 8, y + 4); g.stroke(); }
   }),
-  md_losa: () => canvasTex(512, 512, (g, w) => { // losa grande de piedra pulida
-    const r = seeded(615); g.fillStyle = '#cbc6bc'; g.fillRect(0, 0, w, w);
-    manchasMD(g, w, w, r, 40, .2); motasMD(g, w, w, r, 2600, .34, 3);
-    for (let i = 0; i < 9; i++) { g.strokeStyle = `rgba(90,80,68,${.1 + r() * .2})`; g.lineWidth = 1 + r() * 1.5; let x = r() * w, y = r() * w; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) g.lineTo(x += (r() - .3) * 50, y += (r() - .5) * 40); g.stroke(); }
-    g.strokeStyle = 'rgba(12,10,8,.8)'; g.lineWidth = 7; g.strokeRect(0, 0, w, w); g.strokeStyle = 'rgba(255,250,240,.45)'; g.lineWidth = 2; g.strokeRect(6, 6, w - 12, w - 12);
+  md_losa: () => canvasTex(512, 512, (g, w) => { // losa grande de piedra pulida: grano fino, algún arañazo y junta limpia
+    const r = seeded(615); g.fillStyle = '#c6c3bc'; g.fillRect(0, 0, w, w);
+    motasMD(g, w, w, r, 5200, .16, 1.4); manchasMD(g, w, w, r, 7, .045);
+    for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(${r() < .5 ? '255,255,250' : '80,74,66'},${.1 + r() * .16})`; g.lineWidth = .7; const x = r() * w, y = r() * w, a = -.5 + r() * .5, l = 10 + r() * 60; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    g.strokeStyle = '#3f3c38'; g.lineWidth = 5; g.strokeRect(0, 0, w, w); g.strokeStyle = 'rgba(255,252,244,.6)'; g.lineWidth = 2; g.strokeRect(4, 4, w - 8, w - 8);
   }),
   md_tierra: () => medioMD(512, 512, (g, w) => {
     const r = seeded(616); g.fillStyle = '#bfae98'; g.fillRect(0, 0, w, w);
@@ -122,13 +122,13 @@ function loteD(K, x0 = 0, z0 = 0) {
       const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry); g.translate(x, y, z); return o.add(k, g, col);
     },
     cil(k, x, y, z, r0, r1, h, col, seg = 12, eje) {
-      const n = gfx.low ? Math.max(4, seg * .4 | 0) : Math.max(5, seg * .75 | 0), id = r0 + ',' + r1 + ',' + h + ',' + n;
+      const n = gfx.low ? Math.max(4, seg * .4 | 0) : Math.max(5, seg * .65 | 0), id = r0 + ',' + r1 + ',' + h + ',' + n;
       const g = CILINDROS_MD[id] || (CILINDROS_MD[id] = new THREE.CylinderGeometry(r1, r0, h, n));
       if (MEDIDA_MD[k]) return o.add(k, g.clone().applyMatrix4(matrizMD(x, y, z, eje === 'z' ? Math.PI / 2 : 0, 0, eje === 'x' ? Math.PI / 2 : 0)), col);
       return o.pon(k, g, col, matrizMD(x, y, z, eje === 'z' ? Math.PI / 2 : 0, 0, eje === 'x' ? Math.PI / 2 : 0));
     },
     pon(k, geo, col, m) { (K ? K.lote(x0, z0, k) : L[k] || (L[k] = new Batch())).add(geo, col || '#ffffff', m); return o; },
-    toro(k, x, y, z, R, r, col, eje, arco = Math.PI * 2, seg = 24) { const g = new THREE.TorusGeometry(R, r, gfx.low ? 3 : 5, gfx.low ? seg >> 1 : Math.min(seg, 40), arco); if (eje === 'x') g.rotateY(Math.PI / 2); if (eje === 'y') g.rotateX(Math.PI / 2); g.translate(x, y, z); return o.add(k, g, col); },
+    toro(k, x, y, z, R, r, col, eje, arco = Math.PI * 2, seg = 24) { const g = new THREE.TorusGeometry(R, r, gfx.low ? 3 : 4, gfx.low ? seg * .4 | 0 : Math.min(seg, 40), arco); if (eje === 'x') g.rotateY(Math.PI / 2); if (eje === 'y') g.rotateX(Math.PI / 2); g.translate(x, y, z); return o.add(k, g, col); },
     tubo(k, pts, r, col, seg = 12) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); return o.add(k, new THREE.TubeGeometry(c, gfx.low ? seg >> 1 : seg, r, gfx.low ? 3 : 5, false), col); },
     bola(k, x, y, z, a, b, c, col, det = 0) { const g = new THREE.IcosahedronGeometry(1, gfx.low ? 0 : det); g.scale(a, b, c); g.translate(x, y, z); return o.add(k, g, col); },
     cuenta(k) { return L[k] ? L[k].p.length / 3 : 0; },

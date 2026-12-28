@@ -1,8 +1,9 @@
 /* Bóveda Cero: el archivo. Compacto sobre raíles, cintas con su etiqueta, carruseles de carpetas, mesa de escuchas,
    magnetófonos de bobina, trituradora, horno de destrucción y el archivador corredero que tapa el túnel. */
-import { gfx, lin, seeded } from '../../motor/gfx.js';
+import { canvasTex, gfx, lin, seeded } from '../../motor/gfx.js';
 import { animaD, loteD, partesD } from './mat_d.js';
 import { atlasRotulosD, giraD, rotuloD } from './boveda_rotulos.js';
+import { tuboGasD } from './boveda_techos.js';
 
 const CARPETAS_D = ['#c9a86a', '#b8975c', '#8d3b32', '#3d5a4c', '#3a4f74', '#d6c8a4', '#6b5844', '#a8743c'];
 
@@ -12,7 +13,7 @@ const gD = (K, x, y, z, w, h, d, a, col, k = 'liso') => { loteD(K, x, z).caja(k,
 function carpetasD(K, x, y, z, a, ancho, r, hondo = .24) {
   const p = giraD(x, z, a); let u = -ancho / 2 + .02;
   while (u < ancho / 2 - .06) {
-    const g = .035 + r() * .07, h = .26 + r() * .08, c = CARPETAS_D[r() * 8 | 0];
+    const g = (gfx.low ? .19 : .055) + r() * .07, h = .26 + r() * .08, c = CARPETAS_D[r() * 8 | 0];
     if (r() < .07) { u += g * 2; continue; }
     const [px, pz] = p(u + g / 2, 0); gD(K, px, y, pz, g - .006, h, hondo, a, c);
     if (!gfx.low && r() < .3) { const [ex, ez] = p(u + g / 2, hondo / 2 + .003); gD(K, ex, y + h * .55, ez, g * .65, .08, .004, a, '#efe8d6'); }
@@ -46,7 +47,7 @@ function compactoD(K) {
 // bobina plana de cinta, mirando a «a»
 function bobinaD(K, x, y, z, a, R) {
   const s = Math.sin(a), k = Math.cos(a);
-  for (const [r0, d, c] of [[R, 0, '#b9c0c5'], [R * .78, .012, '#3a2418'], [R * .3, .018, '#d9dde0'], [R * .09, .024, '#22262a']]) K.geo(x + s * d, z + k * d, new THREE.CylinderGeometry(r0, r0, .02, gfx.low ? 7 : r0 < R * .5 ? 6 : 12).rotateX(Math.PI / 2).rotateY(a).translate(0, y, 0), c, 'metal');
+  for (const [r0, d, c] of [[R, 0, '#b9c0c5'], [R * .78, .012, '#3a2418'], [R * .3, .018, '#d9dde0'], [R * .09, .024, '#22262a']].slice(0, gfx.low ? 2 : 3)) K.geo(x + s * d, z + k * d, new THREE.CylinderGeometry(r0, r0, .02, gfx.low ? 6 : r0 < R * .5 ? 6 : 9).rotateX(Math.PI / 2).rotateY(a).translate(0, y, 0), c, 'metal');
   if (!gfx.low) for (let i = 0; i < 3; i++) K.geo(x + s * .03, z + k * .03, new THREE.BoxGeometry(R * .2, R * .85, .004).translate(0, R * .5, 0).rotateZ(i * 2.094 + x * 9).rotateY(a).translate(0, y, 0), '#4a5056', 'liso');
 }
 function estanteCintasD(K, x, z, a, ancho, semilla) {
@@ -59,7 +60,7 @@ function estanteCintasD(K, x, z, a, ancho, semilla) {
       let u = lado * ancho / 4 - ancho / 4 + .08; const fin = u + ancho / 2 - .16;
       if ((n + lado + semilla) % 4 === 0) { for (; u < fin - .2; u += .4) { const [bx, bz] = p(u + .12, .02); bobinaD(K, bx, y + .2, bz, a, .165); } continue; }
       while (u < fin - .08) {
-        const g = .06 + r() * .04 + (gfx.low ? .05 : 0), c = ['#8a6a44', '#73583a', '#9c7a4c', '#4e5a66', '#6e2f2c'][r() * (n < 2 ? 3 : 5) | 0];
+        const g = .065 + r() * .045 + (gfx.low ? .2 : 0), c = ['#8a6a44', '#73583a', '#9c7a4c', '#4e5a66', '#6e2f2c'][r() * (n < 2 ? 3 : 5) | 0];
         if (r() < .08) { u += .12; continue; }
         const [bx, bz] = p(u + g / 2, 0); gD(K, bx, y + .03, bz, g - .008, .3, .31, a, c);
         const [ex, ez] = p(u + g / 2, .158); gD(K, ex, y + .09, ez, g * .66, .17, .004, a, r() < .12 ? '#c0392b' : '#e9e2cc');
@@ -131,21 +132,33 @@ function magnetoArmarioD(K, G, x) {
   for (let i = 0; i < 6; i++) K.c(x, .2 + i * .08, -15.75, .5, .025, .008, '#15181b', false, 'liso');
   magnetofonoD(K, G, x, .82, -15.66, Math.PI, 1.3);
 }
+// lomos numerados de los archivadores: dieciséis en una sola lámina
+let lomos = null;
+function lomosD() {
+  if (lomos) return lomos;
+  const t = canvasTex(1024, 256, g => { for (let i = 0; i < 16; i++) {
+    g.save(); g.translate(i * 64, 0); g.fillStyle = '#e9e3d0'; g.fillRect(0, 0, 64, 256); g.strokeStyle = '#2b2a26'; g.lineWidth = 4; g.strokeRect(5, 5, 54, 246);
+    g.fillStyle = '#8d1f22'; g.fillRect(8, 14, 48, 18); g.fillStyle = '#22211e'; g.textAlign = 'center'; g.font = '700 26px "Courier New", monospace'; g.fillText('C-0', 32, 68); g.font = '800 44px "Courier New", monospace'; g.fillText(String(i + 1).padStart(2, '0'), 32, 116);
+    g.beginPath(); g.arc(32, 208, 15, 0, 7); g.stroke(); for (let k = 0; k < 3; k++) g.fillRect(14, 134 + k * 14, 36, 4); g.restore();
+  } });
+  return (lomos = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }));
+}
 function carruselD(K, x, z, R, semilla) {
-  const g = new THREE.Group(), r = seeded(semilla), L = loteD(null); g.position.set(x, 0, z);
+  const g = new THREE.Group(), L = loteD(null); g.position.set(x, 0, z); K.OB.mats.md_lomos = lomosD();
   K.cil(x, 0, z, R * .55, R * .6, .1, '#2f353a', 20, 'metal'); K.cil(x, .1, z, .05, .05, 2.0, '#c4cacf', 10, 'metal');
+  const paso = gfx.low ? .25 : .145, M = Math.floor(6.283 * (R - .04) / paso);
   for (let n = 0; n < 4; n++) {
     const y = .26 + n * .46;
     L.cil('metal', 0, y, 0, R, R, .028, '#69727a', 28).toro('metal', 0, y + .03, 0, R, .012, '#c4cacf', 'y', Math.PI * 2, 24);
-    const M = gfx.low ? 20 : 34;
     for (let i = 0; i < M; i++) {
-      if (r() < .09) continue; const a = i / M * 6.283, h = .25 + r() * .09, q = R - .17;
-      L.caja('liso', Math.sin(a) * q, y + h / 2 + .015, Math.cos(a) * q, .048 + r() * .024, h, .26, CARPETAS_D[r() * 8 | 0], a);
-      if (i % 3 === 0) L.caja('liso', Math.sin(a) * (R - .036), y + h * .6, Math.cos(a) * (R - .036), .03, .09, .004, '#efe8d6', a);
+      const a = i / M * 6.283, q = R - .17, k = (n * M + i + semilla) % 16, lomo = new THREE.PlaneGeometry(Math.min(.14, paso - .04), .29), u = lomo.attributes.uv;
+      L.caja('metal', Math.sin(a) * q, y + .18, Math.cos(a) * q, paso - .021, .32, .26, '#56656e', a);
+      for (let j = 0; j < u.count; j++) u.setX(j, (k + u.getX(j)) / 16);
+      lomo.translate(0, y + .185, q + .132).rotateY(a); L.add('md_lomos', lomo);
     }
   }
   L.cil('metal', 0, 2.14, 0, .28, .06, .1, '#b8934a', 16);
-  const ms = L.mete(g, K.OB.mats); animaD(ms.liso, (t, dt) => { g.rotation.y += dt * .07; });
+  const ms = L.mete(g, K.OB.mats); animaD(ms.md_lomos, (t, dt) => { g.rotation.y += dt * .07; });
   K.suelto(x, z, g); K.solido(x, z, R * 1.9, R * 1.9, 2.1);
 }
 function destruccionD(K, focos) {
@@ -211,12 +224,12 @@ function amueblaArchivoD(K, focos, TM) {
   correderaD(K, TM);
   // pilastras, zócalo de acero y boquillas de halón con su tubería
   for (const [x, z, w, d] of [[11.05, -26.8, .5, .14], [15.7, -26.8, .6, .2], [6.22, -20.0 - 6.6, .14, .5], [19.8, -24.0, .14, .5], [19.8, -18.0 + 1.4, .14, .5], [11.0, -15.2, .1, .1]]) K.c(x, 0, z, w, 4.5, d, '#6a6864', false, 'md_hormigon');
-  K.c(13, 3.82, -21, .16, .16, 11.6, '#86943a', false, 'metal');
-  for (const x of [9.0, 17.0]) K.c(x, 3.82, -21, .1, .1, 8.4, '#86943a', false, 'metal');
-  K.c(13, 3.86, -25, 8.1, .1, .1, '#86943a', false, 'metal'); K.c(13, 3.86, -17, 8.1, .1, .1, '#86943a', false, 'metal');
-  for (const x of [9.0, 13.0, 17.0]) for (const z of [-25.0, -17.0]) { K.cil(x, 3.66, z, .05, .05, .2, '#86943a', 8, 'metal'); K.cil(x, 3.6, z, .11, .05, .07, '#c4cacf', 10, 'metal'); }
+  tuboGasD(K, 13, -26.8, 13, -15.2, 3.82, 4.5);
+  for (const x of [9.0, 17.0]) tuboGasD(K, x, -25.2, x, -16.8, 3.82, 4.5);
+  for (const z of [-25.0, -17.0]) tuboGasD(K, 9.0, z, 17.0, z, 3.88, 4.5);
+  for (const x of [9.0, 13.0, 17.0]) for (const z of [-25.0, -17.0]) { K.cil(x, 3.66, z, .022, .022, .2, '#8a9298', 8, 'metal'); K.cil(x, 3.6, z, .085, .04, .06, '#c4cacf', 10, 'metal'); }
   const gas = new THREE.Mesh(new THREE.BoxGeometry(13.6, 3.6, 11.6), new THREE.MeshBasicMaterial({ color: lin('#88cc22'), transparent: true, opacity: 0, depthWrite: false, side: THREE.BackSide }));
   gas.position.set(13, 2.0, -21); gas.visible = false; K.suelto(13, -21, gas); TM.gasMalla = gas;
 }
 
-export { amueblaArchivoD };
+export { amueblaArchivoD, carpetasD };
