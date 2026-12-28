@@ -13,7 +13,7 @@ const cupo = () => gfx.quality === 'alta' ? [26, 1024] : gfx.quality === 'media'
 const OFICIO_G = { cocinero: ['p48'], camarero: ['p46'], repartidor: ['p51'], agente: ['p59'], vigilante: ['p57', 'p58'], nico: ['p24'], vera: ['p12'] }, RESERVA = new Set(['p24', 'p12', 'p57', 'p58', 'p59']), OBRA = new Set(['p48', 'p49', 'p50', 'p51', 'p52', 'p53', 'p54', 'p55', 'p56']);
 
 /* quién es cada personaje con nombre: el mismo cuerpo en la calle y en las escenas (actores.js). Salvo Nico y Vera, se cargan solo cuando hacen falta y nadie más los lleva */
-const ELENCO = { nico: 'p24', vera: 'p12', chata: 'p02', cangrejo: 'p49', marques: 'p20', regina: 'p09', robles: 'p37', ines: 'p38', wifi: 'p23', maruja: 'p13', bruno: 'p29', paca: 'p07', julian: 'p21', samira: 'p17', anselmo: 'p50' };
+const ELENCO = { nico: 'p24', vera: 'p12', chata: 'p02', cangrejo: 'p49', marques: 'p20', regina: 'p09', robles: 'p37', ines: 'p38', wifi: 'p23', maruja: 'p13', bruno: 'p29', paca: 'p07', julian: 'p21', samira: 'p17', anselmo: 'p30' };
 for (const k in ELENCO) { OFICIO_G[k] = [ELENCO[k]]; RESERVA.add(ELENCO[k]); } const APARTE = new Set(Object.values(ELENCO).filter(x => x !== 'p24' && x !== 'p12'));
 
 /* ---------- cuentas con giros en matrices planas: [x, y, z, w] ---------- */
