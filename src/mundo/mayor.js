@@ -41,10 +41,10 @@ function plazaPorticada(B, tiendas) {
     for (const [y0, y1, c] of PISOS) for (const [i, j] of paso ? y0 < 8 ? [[0, c0], [c1, n]] : g === 0 ? [[0, c0 - 1], [c1 + 1, n]] : [[0, n]] : [[0, n]]) pano(P(i * w), P(j * w), y0, y1, c, w, g % Math.PI ? RO2 : RO);
     bx(L / 2, 4.68, .1, L, .2, .5, PG2); bx(L / 2, 8.2, .02, L, .16, .2, PG); bx(L / 2, 11.6, .02, L, .16, .2, PG); bx(L / 2, 14.75, .2, L + .6, .36, .9, PG); if (!baja) for (let k = 1; k < n; k++) if (!(paso && k > c0 && k < c1)) bx(k * w, 9.7, .03, .28, 9.6, .16, PG);
     /* balcones: corrido en el primero, sueltos arriba */
-    const reja = (s0, s1, y) => { bx((s0 + s1) / 2, y, .42, s1 - s0, .12, .8, PG2); bx((s0 + s1) / 2, y + .98, .78, s1 - s0, .06, .06, HI, o); if (!baja) { const m = Math.round((s1 - s0) / .34); for (let k = 0; k <= m; k++) { const p = P(s0 + (s1 - s0) * k / m, .78); me.hueso([p[0], y, p[1]], [p[0], y + .98, p[1]], .018, .018, HI, 3); } } };
+    const reja = (s0, s1, y) => { bx((s0 + s1) / 2, y, .42, s1 - s0, .12, .8, PG2); bx((s0 + s1) / 2, y + .98, .78, s1 - s0, .06, .06, HI, o); if (!baja) { const m = Math.round((s1 - s0) / .34); for (let k = 0; k <= m; k++) { const p = P(s0 + (s1 - s0) * k / m, .78); o.hueso([p[0], y, p[1]], [p[0], y + .98, p[1]], .018, .018, HI, 3); } } };
     for (const [i, j] of paso ? [[0, c0], [c1, n]] : [[0, n]]) reja(i * w + .2, j * w - .2, 4.95); if (!baja) for (let k = 0; k < n; k++) if (!(paso && k >= c0 - 1 && k < c1 + 1 && g === 0) && k % 2 === 0) reja((k + .5) * w - .85, (k + .5) * w + .85, 8.35);
     /* farolillos bajo los arcos y buhardillas en el tejado */
-    for (let k = 1; k < n; k += 2) { if (k >= c0 && k < c1) continue; const p = P((k + .5) * w, -1.2); es.torno(p[0], 3.45, p[1], [[.08, 0], [.17, .14], [.17, .42], [.03, .56]], '#ffe2a0', 6); me.hueso([p[0], 4, p[1]], [p[0], 4.5, p[1]], .02, .02, HI, 3); }
+    for (let k = 1; k < n; k += 2) { if (k >= c0 && k < c1) continue; const p = P((k + .5) * w, -1.2); es.torno(p[0], 3.45, p[1], [[.08, 0], [.17, .14], [.17, .42], [.03, .56]], '#ffe2a0', 6); o.hueso([p[0], 4, p[1]], [p[0], 4.5, p[1]], .02, .02, HI, 3); }
     for (let k = 1; k < n; k += 2) { if (paso && g === 0 && k > c0 - 3 && k < c1 + 2) continue; const s = (k + .5) * w; bx(s, 15.75, -1.05, 1.35, 1.7, 1.7, RO); bx(s, 15.8, -.19, .75, 1.05, .04, '#1f2930', o); bx(s, 16.7, -1, 1.7, .16, 2, PZM2, t); }
   }
   /* techo de los soportales y de los dos pasos */
