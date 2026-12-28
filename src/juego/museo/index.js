@@ -15,7 +15,8 @@ import { creaKit } from '../banco/kit.js';
 import { OX_M, PUE_M, SAL_M, hastaDondeM, pasoMuseo, rumboMuseo, salaDeM, seguroM, tapadoM } from './plano.js';
 import { LIENZOS, cargaCuadrosSala, liberaCuadros } from './cuadros.js';
 import { CAB_M, actualizaCaballete } from './muebles.js';
-import { PEINE_M } from './muebles_alas.js';
+import { contextoAlas } from './alas_usos.js';
+import { PEINE_M } from './alas_peines.js';
 import { OBM, levantaMuseo, veSalasM } from './salas.js';
 import { pueblaMuseo, vaciaGenteM, viajeroMuseo } from './personal.js';
 import { PRADO_S, apagaSotano, entraSotano, preparaSotano, updateSotano } from './sotano.js';
@@ -154,6 +155,8 @@ PRADO.contexto = () => {
   if (c(...SITIOS_M.plano_museo, 2.2)) return o('Mirar el plano del museo', () => toast('Abiertas las 11 salas de Planta Noble y la planta inferior de Arte Antiguo.', 4.5));
   if (c(...SITIOS_M.caballete, 2.1)) return o('Mirar el caballete de Amparo', () => toast(['Encaje a carboncillo de «Las hilanderas».', 'Primeras manchas de ocre y azul.', 'Veladuras casi terminadas.', 'Cubierto con tela blanca hasta mañana.'][CAB_M.fase] || 'Estudio al óleo.', 4.5));
   if (c(...SITIOS_M.banco_meninas, 2.4)) return o('Sentarse frente a Las Meninas', () => { PRADO.sentado = true; P.x = OX_M + 12.55; P.z = 0; P.a = Math.PI / 2; P.mx = undefined; cambia.camYaw(Math.PI / 2); toast('Silencio en la sala. Velázquez te devuelve la mirada.', 4); });
+  const al = contextoAlas(x, z);
+  if (al) return al;
   const cua = cuadroCercano(x, z);
   if (cua) return o('Mirar: ' + cua.def.titulo, () => inspeccionaCuadro(cua));
   const v = nearPed();
