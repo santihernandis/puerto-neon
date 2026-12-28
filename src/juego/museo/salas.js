@@ -12,7 +12,7 @@ import { techoNoble } from './noble_techos.js';
 import { amueblaRotonda, sueloRotonda } from './noble_rotonda.js';
 import { amueblaEscultura } from './noble_escultura.js';
 import { amueblaMeninas } from './muebles.js';
-import { amueblaAlas } from './muebles_alas.js';
+import { amueblaZonaB } from './alas.js';
 
 const OBM = { mats: {}, focos: [], lotes: {}, grupos: {}, raiz: null };
 OBM.grupo = id => { if (!OBM.grupos[id]) { OBM.grupos[id] = new THREE.Group(); OBM.raiz.add(OBM.grupos[id]); } return OBM.grupos[id]; };
@@ -103,7 +103,7 @@ function levantaMuseo(g, creaKitFn) {
   amueblaMeninas(K);
   amueblaRotonda(K, OBM.focos);
   amueblaEscultura(K);
-  amueblaAlas(K, OBM.focos);
+  amueblaZonaB(K, OBM.focos);
   montaCuadros(K);
   cierraObraM(g);
   return OBM;

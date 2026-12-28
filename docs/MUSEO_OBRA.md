@@ -29,7 +29,7 @@ Cada sala tiene que servir para contarla.
 | C | S1 a S7 (Egipto, Delfín, oficinas, dirección, gas, cuartel, control) | `sotano_antiguo.js`, `sotano_seguridad.js` (S5 a S7), nuevos `bajo_*.js` |
 | D | S8 a S12 (láseres, esclusa, puerta redonda, bóveda, túnel) | `sotano_muebles.js`, `sotano_obra.js` (puertas y techos), nuevos `boveda_*.js` |
 
-`muebles_alas.js` lo parte B: la parte de rotonda y escultura la recibe A en `noble_*.js`. Materiales nuevos: en un archivo propio de la zona (`mat_a.js`…), con nombre `ma_…`, `mb_…`, `mc_…`, `md_…`, sin tocar `mat.js`.
+`muebles_alas.js` ya no existe (cada zona engancha lo suyo desde `salas.js`): la parte de rotonda y escultura la recibe A en `noble_*.js`. Materiales nuevos: en un archivo propio de la zona (`mat_a.js`…), con nombre `ma_…`, `mb_…`, `mc_…`, `md_…`, sin tocar `mat.js`.
 
 ## Reglas
 - Piezas con `K` (lotes). Nombres exportados únicos en todo el proyecto; nada de `import … as`. Tras cada cambio, `node herramientas/analisis/importes.js` y `npm run -s dependencias`.

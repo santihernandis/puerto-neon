@@ -17,7 +17,8 @@ import { LIENZOS, cargaCuadrosSala, liberaCuadros } from './cuadros.js';
 import { cargaEstatuas, liberaEstatuas } from './noble_estatuas.js';
 import { nobleActualiza, nobleContexto } from './noble_sorpresas.js';
 import { CAB_M, actualizaCaballete } from './muebles.js';
-import { PEINE_M } from './muebles_alas.js';
+import { contextoAlas } from './alas_usos.js';
+import { PEINE_M } from './alas_peines.js';
 import { OBM, levantaMuseo, veSalasM } from './salas.js';
 import { pueblaMuseo, vaciaGenteM, viajeroMuseo } from './personal.js';
 import { PRADO_S, apagaSotano, entraSotano, preparaSotano, updateSotano } from './sotano.js';
@@ -160,6 +161,8 @@ PRADO.contexto = () => {
   if (c(...SITIOS_M.banco_meninas, 2.4)) return o('Sentarse frente a Las Meninas', () => { PRADO.sentado = true; P.x = OX_M + 12.55; P.z = 0; P.a = Math.PI / 2; P.mx = undefined; cambia.camYaw(Math.PI / 2); toast('Silencio en la sala. Velázquez te devuelve la mirada.', 4); });
   const noble = nobleContexto(x, z, o);
   if (noble) return noble;
+  const al = contextoAlas(x, z);
+  if (al) return al;
   const cua = cuadroCercano(x, z);
   if (cua) return o('Mirar: ' + cua.def.titulo, () => inspeccionaCuadro(cua));
   const v = nearPed();

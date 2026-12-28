@@ -2,6 +2,9 @@
    cartelas en atlas único 5x5, tríptico 3D articulado de El Bosco y carga/descarga WebP. */
 import { CUADROS_M } from '../../contenido/museo.js';
 import { canvasTex, gfx, lin } from '../../motor/gfx.js';
+import { mbMarco, mbTabla } from './alas_marcos.js';
+import { mbPeana } from './alas_peana.js';
+import { mbJunta } from './alas_vista.js';
 
 const loader = new THREE.TextureLoader();
 const LIENZOS = []; // { def, mesh, mat, grupo, alas, abierto, ang, angObj, tex, cargando }
@@ -23,51 +26,25 @@ function creaCartelas(K) {
 // Dorso en grisalla de las alas del tríptico de El Bosco (La Creación del Mundo)
 function texGrisallaBosco(lado) {
   return canvasTex(256, 512, (g, w, h) => {
-    g.fillStyle = '#2c2c2a'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#6e6a60'; g.lineWidth = 5;
+    g.fillStyle = '#55534c'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#b4ae9e'; g.lineWidth = 5;
     const cx = lado < 0 ? w : 0;
     g.beginPath(); g.arc(cx, h * .52, w * .88, 0, 7); g.stroke();
-    g.fillStyle = '#4a4a46'; g.beginPath(); g.arc(cx, h * .52, w * .84, 0, 7); g.fill();
-    g.fillStyle = '#64625a'; g.fillRect(lado < 0 ? w * .2 : 0, h * .46, w * .8, h * .14);
-    g.fillStyle = '#9b968a'; g.font = 'italic 14px Georgia, serif';
+    g.fillStyle = '#8a877b'; g.beginPath(); g.arc(cx, h * .52, w * .84, 0, 7); g.fill();
+    g.fillStyle = '#a9a595'; g.fillRect(lado < 0 ? w * .2 : 0, h * .46, w * .8, h * .14);
+    g.fillStyle = '#e6e0cc'; g.font = 'italic 14px Georgia, serif';
     g.fillText(lado < 0 ? 'La Creación (grisalla)' : 'El Bosco · c. 1500', 18, h - 24);
   });
 }
 
 function ponMarco(K, c, grupo) {
-  const matMarco = c.marco === 'ebano' ? 'mu_ebano' : 'mu_oro';
-  const colExt = c.marco === 'ebano' ? '#2c1f18' : '#c69e46';
-  const colMed = c.marco === 'ebano' ? '#4a3224' : '#a97e2f';
-  const colInt = '#e2bf6a';
-  const gw = c.w < 1 ? .085 : .14, gd = c.w < 1 ? .06 : .09, W = c.w, H = c.h;
-
-  const tramos = [
-    [0, H / 2 + gw / 2, gd / 2, W + gw * 2, gw, gd, colExt, matMarco],
-    [0, -H / 2 - gw / 2, gd / 2, W + gw * 2, gw, gd, colExt, matMarco],
-    [-W / 2 - gw / 2, 0, gd / 2, gw, H, gd, colExt, matMarco],
-    [W / 2 + gw / 2, 0, gd / 2, gw, H, gd, colExt, matMarco],
-    [0, H / 2 + gw * .22, gd * .72, W + gw * .85, gw * .44, gd * .45, colMed, matMarco],
-    [0, -H / 2 - gw * .22, gd * .72, W + gw * .85, gw * .44, gd * .45, colMed, matMarco],
-    [-W / 2 - gw * .22, 0, gd * .72, gw * .44, H, gd * .45, colMed, matMarco],
-    [W / 2 + gw * .22, 0, gd * .72, gw * .44, H, gd * .45, colMed, matMarco],
-    [0, H / 2 + .016, gd * .55, W + .064, .032, gd * .32, colInt, 'mu_oro'],
-    [0, -H / 2 - .016, gd * .55, W + .064, .032, gd * .32, colInt, 'mu_oro'],
-    [-W / 2 - .016, 0, gd * .55, .032, H, gd * .32, colInt, 'mu_oro'],
-    [W / 2 + .016, 0, gd * .55, .032, H, gd * .32, colInt, 'mu_oro'],
-  ];
-
-  if (grupo) {
-    for (const [lx, ly, lz, sw, sh, sd, col] of tramos) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, sd), new THREE.MeshLambertMaterial({ color: lin(col) }));
-      m.position.set(lx, ly, lz); grupo.add(m);
-    }
-    return;
-  }
-  const s = Math.sin(c.a), k = Math.cos(c.a);
-  for (const [lx, ly, lz, sw, sh, sd, col, mk] of tramos) {
-    const q = new THREE.BoxGeometry(sw, sh, sd);
-    q.translate(lx, ly, lz); if (c.rotZ) q.rotateZ(c.rotZ); q.rotateY(c.a); q.translate(c.x, c.y, c.z);
-    K.lote(c.x + s * .25, c.z + k * .25, mk).add(q, col);
+  const lotes = mbMarco(c), s = Math.sin(c.a), k = Math.cos(c.a);
+  for (const mk in lotes) {
+    if (!lotes[mk].p.length) continue;
+    const q = lotes[mk].geo();
+    if (grupo) { grupo.add(new THREE.Mesh(q, K.OB.mats[mk])); continue; }
+    if (c.rotZ) q.rotateZ(c.rotZ); q.rotateY(c.a); q.translate(c.x, c.y, c.z);
+    K.lote(c.x + s * .25, c.z + k * .25, mk).add(q);
   }
 }
 
@@ -77,28 +54,26 @@ function montaTriptico(K, c) {
   g.position.set(c.x, c.y, c.z); g.rotation.y = c.a;
   const wc = c.w * .5, wa = c.w * .25, H = c.h;
   const matBase = new THREE.MeshLambertMaterial({ color: lin('#c8c1b0') });
-  // Peana fija de nogal
-  K.c(c.x, 0, c.z, .55, c.y - H / 2 - .12, wc + .6, '#3a2214', true, 'mu_nogal');
+  mbPeana(K, c, wc);
   // Panel central (UV 0.25 .. 0.75)
   const geoC = new THREE.PlaneGeometry(wc, H);
   const uvC = geoC.attributes.uv;
   uvC.setXY(0, .25, 1); uvC.setXY(1, .75, 1); uvC.setXY(2, .25, 0); uvC.setXY(3, .75, 0);
   const mC = new THREE.Mesh(geoC, matBase); mC.position.z = .05;
-  const cajaC = new THREE.Mesh(new THREE.BoxGeometry(wc + .18, H + .18, .09), new THREE.MeshLambertMaterial({ color: lin('#2b1d14') }));
-  g.add(cajaC, mC);
+  g.add(mC);
+  mbTabla(g, K.OB.mats, wc, H, 0, .05, 0, [0, wc + .18, H + .18, .09]);
 
   const hazAla = lado => {
     const piv = new THREE.Group();
-    piv.position.set(lado * (wc / 2 + .06), 0, .04);
-    const hoja = new THREE.Mesh(new THREE.BoxGeometry(wa + .08, H + .14, .06), new THREE.MeshLambertMaterial({ color: lin('#2b1d14') }));
-    hoja.position.x = lado * (wa / 2 + .02);
+    piv.position.set(lado * (wc / 2 + .08), 0, .1);
     const geoA = new THREE.PlaneGeometry(wa, H), uvA = geoA.attributes.uv;
     const u0 = lado < 0 ? 0 : .75, u1 = lado < 0 ? .25 : 1;
     uvA.setXY(0, u0, 1); uvA.setXY(1, u1, 1); uvA.setXY(2, u0, 0); uvA.setXY(3, u1, 0);
     const frente = new THREE.Mesh(geoA, matBase); frente.position.set(lado * (wa / 2 + .02), 0, .034);
     const dorso = new THREE.Mesh(new THREE.PlaneGeometry(wa, H), new THREE.MeshLambertMaterial({ map: texGrisallaBosco(lado) }));
     dorso.position.set(lado * (wa / 2 + .02), 0, -.034); dorso.rotation.y = Math.PI;
-    piv.add(hoja, frente, dorso);
+    piv.add(frente, dorso);
+    mbTabla(piv, K.OB.mats, wa, H, lado * (wa / 2 + .02), .034, lado, [0, wa + .08, H + .14, .06]);
     g.add(piv);
     return piv;
   };
@@ -106,7 +81,7 @@ function montaTriptico(K, c) {
   // Abierto ligeramente hacia dentro (.22 rad) al empezar
   alaI.rotation.y = .22; alaD.rotation.y = -.22;
   K.suelto(c.x, c.z, g);
-  K.foco(c.x + 1.4, 4.6, c.z, '#ffefd0', 11, { al: 8 });
+  K.foco(c.x + 1.4, 4.6, c.z, '#ffefd0', 9, { al: 8 });
   LIENZOS.push({ def: c, mesh: mC, mat: matBase, grupo: g, alas: [alaI, alaD], abierto: true, ang: .22, angObj: .22, tex: null, cargando: false });
 }
 
@@ -167,6 +142,7 @@ function montaCuadros(K) {
     ponAplique(K, c); ponCordon(K, c);
     LIENZOS.push({ def: c, mesh, mat: matLienzo, grupo, tex: null, cargando: false, ang: c.rotZ || 0, angObj: c.rotZ || 0 });
   });
+  mbJunta(K);
 }
 
 function cargaCuadrosSala(salaId) {
