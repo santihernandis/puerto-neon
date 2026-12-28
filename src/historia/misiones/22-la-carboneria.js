@@ -15,7 +15,7 @@ import { CARBO, ponCarbo } from '../../juego/carboneria/index.js';
 const SITIO_VAN = [149.5, 171];      // la camioneta, en la explanada de la puerta
 const VIAJES = [
   { pieza: 'el brazo', calle: ['LAT PTO', .5, 1], donde: 'la chatarrería de La Latina' },
-  { pieza: 'el cuerpo', calle: ['BIL QUE', .5, 1], donde: 'el depósito de grúas de los Bulevares', plazo: 100 },
+  { pieza: 'el cuerpo', calle: ['BIL QUE', .5, 1], donde: 'el depósito de grúas de los Bulevares', plazo: 130 },
   { pieza: 'las orugas', calle: ['VEL GOY', .5, 1], donde: 'una nave de Salamanca', poli: true },
 ];
 const DICE_CARGA = [
