@@ -115,7 +115,7 @@ const path = require('path');
       return { ok: false, dist: +mejor.toFixed(2), pasos: maxPasos };
     };
 
-    const pruebaTramo = (nombre, x0, z0, waypoints) => {
+    const pruebaTramo = (nombre, x0, z0, waypoints, salaEsperada = null) => {
       paused = false;
       P.inside = PRADO_S;
       P.car = null; P.dead = 0;
@@ -130,21 +130,31 @@ const path = require('path');
       }
       paused = true;
       const sFin = salaDeS(P.x - OX_S, P.z);
-      return { nombre, inicio: inicio ? inicio.id : null, fin: sFin ? sFin.id : null, ok: todoOk, tramos };
+      const fin = sFin ? sFin.id : null;
+      if (salaEsperada && fin !== salaEsperada) todoOk = false;
+      return { nombre, inicio: inicio ? inicio.id : null, fin, salaEsperada, ok: todoOk, tramos };
     };
 
     // Reinicia estado de puertas/objetos antes de caminar
     PRADO_S.tarjeta = false; PRADO_S.clave = null; PRADO_S.gasPurgado = false;
     const pDelf = puertaS('s_rej_delf');
     if (pDelf) { pDelf.abierta = true; pDelf.k = 1; }
+    const pGas = puertaS('s_rej_gas');
+    if (pGas) { pGas.abierta = false; pGas.k = 0; }
 
     return [
-      // Rotonda -> s_egipto -> s_delfin -> agachado por s_rej_delf -> s_ducto
+      // Rotonda -> s_egipto -> s_delfin -> agachado por s_rej_delf -> dentro de s_ducto
       pruebaTramo('Rotonda a conducto (agachado por s_rej_delf)', 0, 14.5, [
         [-6, 11, false],
         [-15.5, 6.2, false],
         [-18.1, 6.2, true],
-      ]),
+        [-18.1, 2, true],
+      ], 's_ducto'),
+      // Conducto (s_ducto) -> intenta salir por s_rej_gas hacia s_gas (hoy debe dar MAL)
+      pruebaTramo('Conducto: salida por s_rej_gas a s_gas', -18.1, 2, [
+        [-18.1, -10.5, true],
+        [-15.5, -10.5, true],
+      ], 's_gas'),
       // Trampilla del Taller (s_direccion) -> caja_dir -> s_gas (valvula) -> s_oficinas (tarjeta)
       pruebaTramo('Taller: S4 -> S5 -> S3', -14.2, 2.2, [
         [-14.5, -3.5, false],
@@ -163,7 +173,12 @@ const path = require('path');
   });
 
   for (const r of resCamina) {
-    ok(`[caminata] ${r.nombre}`, r.ok, { inicio: r.inicio, fin: r.fin, tramos: r.tramos });
+    ok(`[caminata] ${r.nombre}`, r.ok, {
+      inicio: r.inicio,
+      fin: r.fin,
+      ...(r.salaEsperada ? { salaEsperada: r.salaEsperada } : {}),
+      tramos: r.tramos,
+    });
   }
 
   console.log('ERR', [...new Set(errs)].slice(0, 6));
