@@ -89,7 +89,7 @@ function torreRadio(B) {
 /* ---------- la proa: esquina redonda con bandas y torre de rótulos ---------- */
 function proa(B) {
   const { f, caja, curva, faja } = obra(B, PROA.x, PROA.z, Math.PI), o = en(B.or, PROA.x, PROA.z, Math.PI), A = '#d3c4ad', A2 = '#c0b098', V = 9, R = 8, n = gfx.low ? 9 : 14, q = 1.72, aro = (y, h, s, col) => f.torno(0, y, V, [[0, 0], [R + s, 0], [R + s, h], [0, h]], col, gfx.low ? 20 : 36);
-  faja(0, 0, 11, 9, .3, .6, .3, PS3); caja(0, 0, 11, 9, .6, 5, 0, 3.7, PS2, PS3); curva(0, V, R + .02, -q, q, n >> 1, .4, 5, (i => 4), PS2); aro(5, .5, 1.3, '#8c3f3a'); faja(0, 0, 11, 9, 5.2, .3, .4);
+  faja(0, 0, 11, 9, .3, .6, .3, PS3); caja(0, 0, 11, 9, .6, 5, 0, 3.7, PS2, PS3); curva(0, V, R + .02, -q, q, n >> 1, .4, 5, (i => 4), PS2); aro(5, .5, .65, '#8c3f3a'); faja(0, 0, 11, 9, 5.2, .3, .4);
   for (let i = 0; i < 8; i++) { const y = 5.5 + i * 3.6; caja(0, 0, 11, 9, y, y + 3.6, 2, 3.6, A, A2); curva(0, V, R, -q, q, n, y, y + 3.1, 2, A); aro(y + 3.05, .55, .32, i % 2 ? A : PS); }
   faja(0, 0, 11, 9, 34.4, .5, .8, PS); aro(34.3, .8, .7, PS); f.torno(0, 35.1, V, [[6.6, 0], [6.6, 1.4], [7, 1.5], [7, 1.8], [0, 1.8]], A2, 28);
   // torre de aletas donde van los rótulos
