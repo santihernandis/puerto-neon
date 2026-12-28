@@ -178,7 +178,7 @@ function cargaCuadrosSala(salaId) {
     loader.load(pref + item.def.id + '.webp', tex => {
       item.cargando = false;
       if (!LIENZOS.includes(item)) { tex.dispose(); return; }
-      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = gfx.low ? 1 : 4;
+      tex.encoding = THREE.sRGBEncoding; tex.anisotropy = gfx.low ? 1 : 4;
       item.tex = tex; item.mat.map = tex; item.mat.color.setHex(0xffffff); item.mat.needsUpdate = true;
     }, undefined, () => { item.cargando = false; });
   }
