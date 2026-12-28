@@ -2,7 +2,7 @@
 (async()=>{const {b,p,errs}=await require('../navegador').abrir('minima',{width:390,height:844},true);const L=[];const ok=(n,c,d)=>L.push((c?'OK    ':'FALLA ')+n+(d!==undefined?' · '+d:''));
 const adv=n=>p.evaluate(`(()=>{paused=false;for(let i=0;i<${n};i++){if(scene_)skipTalk();S.hp=100;paused=false;update(1/30);if(i%9==0)updateHud(1)}})()`);
 await p.evaluate(`localStorage.setItem('puertoNeon1',JSON.stringify(Object.assign(fresh(),{money:777,mission:3,vera:true,x:10,z:12})));1`);await p.waitForTimeout(1500);await p.reload();await p.waitForTimeout(1500);
-await p.click('#playTest');await p.waitForTimeout(300);await p.screenshot({path:require('../navegador').SALIDA+'/n1.png'});ok('19 fichas de historia',await p.evaluate(`document.querySelectorAll('#navLista .ficha').length`)===19);
+await p.click('#playTest');await p.waitForTimeout(300);await p.screenshot({path:require('../navegador').SALIDA+'/n1.png'});ok('23 fichas de historia',await p.evaluate(`document.querySelectorAll('#navLista .ficha').length`)===23);
 for(const t of ['vecinos','vidas','lugares']){await p.click(`#navTabs [data-t=${t}]`);await p.screenshot({path:require('../navegador').SALIDA+'/n_'+t+'.png'});ok('pestaña '+t,await p.evaluate(`document.querySelectorAll('#navLista .ficha').length`)>1)}
 ok('sin desborde',await p.evaluate(`$('navLista').scrollWidth<=$('navLista').clientWidth+1`));
 await p.click('#navTabs [data-t=historia]');await p.check('#navSin');await p.locator('.ficha',{hasText:'4 · Cuentas'}).getByText('Con Vera').click();await p.waitForTimeout(300);

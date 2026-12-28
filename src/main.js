@@ -176,6 +176,8 @@ import './historia/misiones/18-horario-de-oficina.js';
 import './historia/misiones/19-el-corazon.js';
 import './historia/misiones/20-las-meninas.js';
 import './historia/misiones/21-horario-de-invierno.js';
+import './historia/misiones/22-la-carboneria.js';
+import './historia/misiones/23-por-abajo.js';
 import './online/online.js';
 import './historia/vecinos.js';
 import './historia/vecinos/paca.js';
