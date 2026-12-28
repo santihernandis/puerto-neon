@@ -4,6 +4,7 @@ import { amueblaLaserD } from './boveda_laser.js';
 import { amueblaEsclusaD } from './boveda_esclusa.js';
 import { amueblaArchivoD } from './boveda_archivo.js';
 import { amueblaSecretosD } from './boveda_secretos.js';
+import { amueblaMobiliarioD } from './boveda_mobiliario.js';
 import { montaBoquete } from './boveda_boquete.js';
 import { amueblaDuctoD } from './boveda_ducto.js';
 import { amueblaMetroD } from './boveda_metro.js';
@@ -90,7 +91,8 @@ function amueblaSotano(K, focos) {
   amueblaEsclusaD(K, focos);
   amueblaArchivoD(K, focos, TUNEL_M);
   amueblaSecretosD(K, focos, TUNEL_M);
-  montaBoquete(K.OB);
+  amueblaMobiliarioD(K, focos);
+  montaBoquete(K);
   amueblaDuctoD(K, focos);
   amueblaMetroD(K, focos);
   amueblaFrenteD(K, focos, TUNEL_M);

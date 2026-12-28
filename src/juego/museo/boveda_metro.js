@@ -98,6 +98,13 @@ function escalaMT(K, focos) {
   const t = K.tex('md_salida_mt', 256, 128, (g, w, h) => { g.fillStyle = '#e8e4d6'; g.fillRect(0, 0, w, h); g.fillStyle = '#163a6b'; g.fillRect(8, 8, w - 16, h - 16); g.fillStyle = '#f2eee0'; g.font = '700 40px Georgia'; g.textAlign = 'center'; g.fillText('SALIDA ↑', w / 2, 60); g.font = '500 22px Georgia'; g.fillText('Paseo del Prado', w / 2, 100); });
   K.lamina(29.82, 2.1, -22.0, .9, .45, -Math.PI / 2, t);
   focos.push({ x: 29.0, y: 2.8, z, c: '#a8c8ff', i: 5, al: 4.5 });
+  // dos apliques estancos en el testero, a los lados de la escala
+  for (const az of [-19.55, -22.75]) {
+    L.cil('metal', 29.8, 2.05, az, .15, .15, .08, '#2b3a34', 16, 'x').cil('luz', 29.745, 2.05, az, .11, .11, .04, '#ffe2a8', 16, 'x');
+    for (const d of [-.05, .05]) L.caja('metal', 29.715, 2.05, az + d, .012, .26, .012, '#22262a'); L.caja('metal', 29.715, 2.05, az, .012, .012, .26, '#22262a');
+    L.cil('metal', 29.82, 1.15, az, .014, .014, 1.72, '#59616a', 6);
+    focos.push({ x: 29.1, y: 2.0, z: az, c: '#ffd596', i: 4.5, al: 4.5 });
+  }
 }
 function cuadrosMT(K) {
   const L = loteD(K, 27.5, -24);

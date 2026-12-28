@@ -62,7 +62,7 @@ function camarasSotanoD() {
     bx(c, .06, .09, .22, .05, .05, .05, luz);
     const geo = new THREE.CircleGeometry(al, 12, Math.PI / 2 - .45, .9);
     geo.rotateX(-Math.PI / 2); geo.rotateY(Math.PI);
-    const m = new THREE.MeshBasicMaterial({ color: lin('#ff3a44'), transparent: true, opacity: .065, depthWrite: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicMaterial({ color: lin('#ff3a44'), transparent: true, opacity: .045, depthWrite: false, side: THREE.DoubleSide });
     const v = new THREE.Mesh(geo, m); v.position.set(x, .05, z); v.rotation.y = a;
     OBS.grupo(n).add(v);
     return { x: OX_S + x, z, a, a0: a, ba, al, c, v, m, luz, sala: n };

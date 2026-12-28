@@ -2,8 +2,10 @@
    bisagra de grúa y junta de goma, dentro de un paso de 2,3 m de muro.
    mueveBoveda(k): 0 cerrada → .3 pernos dentro → .6 volante girado → 1 abierta.   rearmaBoveda(): se cierra de golpe, en rojo. */
 import { clamp } from '../../nucleo/utiles.js';
+import { P } from '../../nucleo/estado.js';
 import { canvasTex, gfx, lin } from '../../motor/gfx.js';
 import { Snd } from '../../motor/audio.js';
+import { OX_S } from './sotano_plano.js';
 import { animaD, loteD, luzMD, partesD } from './mat_d.js';
 
 const PCB = { p: null, k: 0, manda: null, alerta: false, m: null };
@@ -13,7 +15,7 @@ const sPC = (k, a, b) => { const t = clamp((k - a) / (b - a), 0, 1); return t * 
 
 // anillo o disco a lo largo del eje x: perfil [[r, x], …]
 function giraPC(perfil, seg) {
-  const g = new THREE.LatheGeometry(perfil.map(p => new THREE.Vector2(p[0], p[1])), gfx.low ? seg * .3 | 0 : seg * .75 | 0);
+  const g = new THREE.LatheGeometry(perfil.map(p => new THREE.Vector2(p[0], p[1])), gfx.low ? seg * .3 | 0 : seg * .65 | 0);
   g.rotateZ(-Math.PI / 2); return g;
 }
 // plancha cuadrada con hueco redondo, de x0 a x0 + e
@@ -156,6 +158,8 @@ function mueveBoveda(fase) {
 }
 function rearmaBoveda() {
   mueveBoveda(0); PCB.manda = null; PCB.alerta = true; ponPC(0);
+  // a quien pille dentro del paso se le echa al lado en el que esté
+  if (PCB.p && Math.abs(P.x - OX_S - PCB.p.x) < PCB.p.hondo && Math.abs(P.z - PCB.p.z) < 1.55) { P.x = OX_S + PCB.p.x + (P.x - OX_S < PCB.p.x ? -1 : 1) * (PCB.p.hondo + .05); P.mx = undefined; }
   Snd.metro('cierra'); Snd.alarm();
 }
 
@@ -172,7 +176,7 @@ function montaPuertaBoveda(OBS, p, q) {
   animaD(bal, (t, dt) => {
     if (PCB.manda !== null && p.abierta && PCB.manda < .98) PCB.manda = null;    // la han abierto a mano tras moverla la misión
     const meta = PCB.manda !== null ? PCB.manda : p.k;
-    if (PCB.manda === null && PCB.k !== meta) { const antes = PCB.k; ponPC(meta > PCB.k ? Math.min(meta, PCB.k + dt * .2) : Math.max(meta, PCB.k - dt * .5)); if (antes < .6 && PCB.k >= .6 || antes < .25 && PCB.k >= .25) Snd.metro('rueda', 1); }
+    if (PCB.manda === null && PCB.k !== meta) { const antes = PCB.k; ponPC(meta > PCB.k ? Math.min(meta, PCB.k + dt * .5) : Math.max(meta, PCB.k - dt * .5)); if (antes < .6 && PCB.k >= .6 || antes < .25 && PCB.k >= .25) Snd.metro('rueda', 1); }
     else ponPC(PCB.k);
     if (PCB.alerta) lamp.color.copy(lin(t * 3 % 1 < .6 ? '#ff1c24' : '#4a0a0c'));
     halo.color.copy(lamp.color); halo.opacity = .45 + .25 * Math.sin(t * 6); aura.visible = PCB.alerta;

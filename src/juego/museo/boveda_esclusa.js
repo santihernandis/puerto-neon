@@ -3,6 +3,7 @@
 import { gfx, lin, seeded } from '../../motor/gfx.js';
 import { puertaS } from './sotano_plano.js';
 import { animaD, loteD, luzMD } from './mat_d.js';
+import { tuboGasD } from './boveda_techos.js';
 
 function cabinaD(K) {
   const L = loteD(K, 0, -18.5), cz = -18.5;
@@ -25,8 +26,8 @@ function cabinaD(K) {
   for (const [x, z] of [[1.5, -19.95], [1.5, -17.05], [-1.6, -17.0]]) { L.cil('metal', x, 1.35, z, .055, .055, 2.7, '#8a9298', 12); L.bola('metal', x, 2.72, z, .075, .05, .075, '#c4cacf', 1); }
   for (const [x, z, w, d] of [[-.05, -19.95, 3.2, .16], [-.05, -17.02, 3.2, .16], [-1.6, -18.5, .16, 3.0], [1.5, -18.5, .16, 3.0]]) L.caja('metal', x, 2.72, z, w, .14, d, '#2f353b');
   K.luz(-.05, 2.645, -19.85, 2.8, .008, .05, '#d8f2ff'); K.luz(-.05, 2.645, -17.12, 2.8, .008, .05, '#d8f2ff');
-  for (const x of [-1.2, 1.1]) for (const z of [-19.55, -17.4]) { L.cil('metal', x, 2.68, z, .06, .09, .1, '#c4cacf', 12).cil('metal', x, 2.95, z, .022, .022, .5, '#86943a', 8); }
-  L.caja('metal', -.05, 3.2, -19.55, 3.4, .06, .06, '#86943a').caja('metal', -.05, 3.2, -17.4, 3.4, .06, .06, '#86943a');
+  for (const x of [-1.2, 1.1]) for (const z of [-19.55, -17.4]) { L.cil('metal', x, 2.68, z, .06, .09, .1, '#c4cacf', 12).cil('metal', x, 2.95, z, .016, .016, .46, '#9aa1a7', 8); }
+  for (const z of [-19.55, -17.4]) tuboGasD(K, -1.75, z, 1.65, z, 3.2, 3.8);
 }
 function escanerD(K) {
   const x = -1.18, z = -18.5, L = loteD(K, x, z);
@@ -92,7 +93,7 @@ function paredesEsclusaD(K) {
   K.c(0, 1.45, -21.82, 2.2, 1.18, .05, '#15181b', false, 'metal'); K.lamina(0, 2.04, -21.785, 2.08, 1.04, 0, t, { brilla: true });
   for (const [y, c] of [[2.95, '#a83a2a'], [3.15, '#8a9298'], [3.34, '#2a5a8a']]) { K.geo(0, -21.75, new THREE.CylinderGeometry(.06, .06, 7.6, 10).rotateZ(Math.PI / 2).translate(0, y, 0), c, 'metal'); for (let x = -3; x <= 3; x += 1.5) K.c(x, y - .08, -21.79, .06, .16, .1, '#3a4248', false, 'metal'); }
   // boquillas de halón
-  for (const x of [-3.2, 3.2]) for (const z of [-21.2, -15.8]) { K.cil(x, 3.36, z, .03, .03, .44, '#86943a', 8, 'metal'); K.cil(x, 3.26, z, .14, .06, .12, '#c4cacf', 12, 'metal'); }
+  for (const x of [-3.2, 3.2]) for (const z of [-21.2, -15.8]) { K.cil(x, 3.36, z, .02, .02, .44, '#9aa1a7', 8, 'metal'); K.cil(x, 3.42, z, .024, .024, .08, '#2f8a4a', 8, 'metal'); K.cil(x, 3.26, z, .14, .06, .12, '#c4cacf', 12, 'metal'); }
 }
 function amueblaEsclusaD(K, focos) {
   cabinaD(K); escanerD(K); lamparasD(K); paredesEsclusaD(K);

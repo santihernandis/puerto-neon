@@ -100,6 +100,48 @@
     ok(!fallosS.length && PRADO_S.tunelPct === 100 && gasDisparado && PRADO_S.gasPurgado && cobrado === 240000 && !P.inside,
       'golpe Sótano (túnel 100 %, gas Halón + máscara + purga S5, 4 secretos, escape Metro Fantasma +' + cobrado + ' €) ' + fallosS.join(' | '));
 
+    // Puerta redonda y boquete: se cruzan (o no) andando con la palanca, sin colocar al personaje por el camino
+    const f2 = [], EX = () => P.x - OX_S;
+    entraSotano(1, -18.5, Math.PI / 2); paso(3);
+    let camMal = 0;
+    const enTubo = x => Math.abs(x - 5) < 1.29;
+    const anda = (rumbo, llega, n = 420) => {
+      for (let i = 0; i < n && !llega(); i++) {
+        S.hp = 100; P.stun = 0; cambia.camYaw(rumbo); input.x = 0; input.y = -1; paused = false; update(dt); PRADO_S.camara();
+        const cx = camera.position.x - OX_S, r = Math.hypot(camera.position.z + 18.5, camera.position.y - 1.36);
+        if (enTubo(cx) && Math.abs(camera.position.z + 18.5) < 1.37 && (!enTubo(EX()) || r > 1.3)) camMal++;
+      }
+      input.y = 0; paused = true; paso(6);
+    };
+    const E = Math.PI / 2, O = -Math.PI / 2;
+    mueveBoveda(0); paso(3);
+    anda(E, () => EX() > 8, 200); if (EX() > 3.4) f2.push('cerrada deja pasar desde la esclusa (x=' + EX().toFixed(2) + ')');
+    mueveBoveda(1); paso(3);
+    anda(E, () => EX() > 8.5); if (EX() <= 8) f2.push('abierta no se llega a la bóveda (x=' + EX().toFixed(2) + ')');
+    anda(O, () => EX() < 1); if (EX() >= 1.5) f2.push('abierta no se vuelve a la esclusa (x=' + EX().toFixed(2) + ')');
+    anda(E, () => EX() > 8.5); mueveBoveda(0); paso(3);
+    anda(O, () => EX() < 1, 200); if (EX() < 6.6) f2.push('cerrada deja pasar desde la bóveda (x=' + EX().toFixed(2) + ')');
+    if (camMal) f2.push('la cámara se mete en el tubo (' + camMal + ' pasos)');
+    // un guardia cruza la puerta abierta en los dos sentidos
+    mueveBoveda(1); paso(3);
+    const g = peds.find(q => q.room === PRADO_S && q.tactico);
+    g.x = g.mx = OX_S + 2; g.z = g.mz = -18.5; g.mr = undefined;
+    for (const [meta, bien] of [[9, x => x > 8], [1.5, x => x < 2.5]]) {
+      g.f = { r: [[meta, -18.5, 0, 'relajado', 999]] }; g.i = 0; g.t = 999;
+      for (let i = 0; i < 500 && !bien(g.x - OX_S); i++) { S.hp = 100; P.x = OX_S + 1; P.z = -21; paused = false; update(dt); } paused = true;
+      if (!bien(g.x - OX_S)) f2.push('guardia atascado en x=' + (g.x - OX_S).toFixed(2) + ' yendo a ' + meta);
+    }
+    ok(!f2.length, 'puerta redonda: cerrada no pasa, abierta se cruza andando en los dos sentidos (jugador y guardia), cámara fuera del tubo ' + f2.join(' | '));
+    // boquete: con k > .6 el borde frena; antes se pisa; la salida es un sitio libre
+    const f3 = [];
+    const desde = () => { P.x = OX_S + 9.6; P.z = -18.2; P.mx = undefined; P.vx = P.vz = 0; paso(3); };
+    abreBoquete(.5); desde(); anda(E, () => EX() > 15.5); if (EX() <= 15) f3.push('a medio abrir no se pisa (x=' + EX().toFixed(2) + ')');
+    abreBoquete(1); desde(); anda(E, () => EX() > 15.5, 150); if (Math.hypot(EX() - 12.9, P.z + 18.2) < 1.3) f3.push('abierto se anda por el agujero (x=' + EX().toFixed(2) + ')');
+    P.x = salidaBoquete.x; P.z = salidaBoquete.z; P.mx = undefined; P.vx = P.vz = 0; paso(6);
+    if (!seguroS(EX(), P.z, P) || Math.hypot(P.x - salidaBoquete.x, P.z - salidaBoquete.z) > .05) f3.push('la salida no está libre');
+    abreBoquete(0); mueveBoveda(0); leave(); paso(5);
+    ok(!f3.length, 'boquete: borde con colisión al abrirse y punto de salida libre ' + f3.join(' | '));
+
     // 7. Presupuesto en alta en ambas plantas + liberación de memoria al salir
     enter(place('prado')); paso(4);
     let maxCalls = 0, maxTri = 0;

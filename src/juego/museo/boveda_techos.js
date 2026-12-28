@@ -56,6 +56,15 @@ function industrialTH(L, s, lamparas) {
   // tubos rígidos con sus abrazaderas pegados al forjado
   for (let i = 0; i < 3; i++) { const v = v0 + 2.2 + i * .11; if (larga === 'x') L.cil('metal', (u0 + u1) / 2, y - .05, v, .028, .028, u1 - u0, i === 1 ? '#a8332a' : '#8a9298', 8, 'x'); else L.cil('metal', v, y - .05, (u0 + u1) / 2, .028, .028, u1 - u0, i === 1 ? '#a8332a' : '#8a9298', 8, 'z'); }
 }
+// tubería de gas halón: redonda, fina, gris con bandas verdes, bridas y varillas colgadas del forjado
+function tuboGasD(K, x0, z0, x1, z1, y, techo) {
+  const L = loteD(K, (x0 + x1) / 2, (z0 + z1) / 2), eje = Math.abs(x1 - x0) > Math.abs(z1 - z0) ? 'x' : 'z', l = Math.hypot(x1 - x0, z1 - z0);
+  const en = u => [x0 + (x1 - x0) * u / l, z0 + (z1 - z0) * u / l], anillo = (u, r, ancho, col) => { const [x, z] = en(u); L.cil('metal', x, y, z, r, r, ancho, col, 10, eje); };
+  anillo(l / 2, .038, l, '#9aa1a7');
+  for (let u = .5; u < l - .2; u += gfx.low ? 3 : 1.5) anillo(u, .041, .16, '#2f8a4a');
+  for (let u = .9; u < l; u += gfx.low ? 4.8 : 2.4) anillo(u, .058, .035, '#6a737b');
+  for (let u = .25; u < l; u += 1.9) { const [x, z] = en(u); anillo(u, .047, .03, '#3a4248'); L.cil('metal', x, (y + techo) / 2 + .02, z, .006, .006, techo - y - .04, '#59616a', 5).caja('metal', x, techo - .012, z, .09, .02, .09, '#3a4248'); }
+}
 function techoD(OBS, s) {
   if (s.id === 's_ducto') return;
   const cx = (s.x0 + s.x1) / 2, cz = (s.z0 + s.z1) / 2, tono = TONO_TH[s.id] || '#d2ecfa', luzBaja = s.id === 's_laseres';
@@ -71,4 +80,4 @@ function techoD(OBS, s) {
   }
 }
 
-export { techoD };
+export { techoD, tuboGasD };
