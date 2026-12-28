@@ -9,7 +9,7 @@ import { pisaLatina } from './latina.js';
 const PALACIO_R = { x: -258, z: -22 }, CATEDRAL = { x: -256, z: 58 }, HACIA_E = Math.PI / 2, REAL = { menudo: [] };
 /* casas que tapaban el palacio y la catedral: se reservan (para no cambiar el resto de la ciudad) pero no se levantan */
 // delante de estos sitios no se levantan casas: x0, x1, z0, z1 en coordenadas del plano (palacio, patio, estación, plaza de la cometa y basílica)
-const ACCESOS = [[-231, -214, -53, 82], [-253, -234, 14, 34], [236, 245, 226, 236], [-163, -157, -178, -156], [-228, -196, 173, 181]].map(([a, b, c, d]) => [enX(a), enX(b), enZ(c), enZ(d)]);
+const ACCESOS = [[-231, -214, -53, 82], [-253, -234, 14, 34], [236, 245, 226, 236], [-163, -157, -178, -156], [-228, -196, 173, 181], [236, 256, -70, -58]].map(([a, b, c, d]) => [enX(a), enX(b), enZ(c), enZ(d)]);
 const despejado = o => pisaLatina(o) || ACCESOS.some(([a, b, c, d]) => { const I = Math.ceil((b - a) / 4), K = Math.ceil((d - c) / 4); for (let i = 0; i <= I; i++) for (let k = 0; k <= K; k++) { const x = a + (b - a) * i / I - o.cx, z = c + (d - c) * k / K - o.cz; if (Math.abs(x * o.c + z * o.s) < o.hw && Math.abs(z * o.c - x * o.s) < o.hd) return true; } return false; });
 const LP = '#d9cfb9', LP2 = '#c3b79d', LP3 = '#a3977f', GN = '#8f8a80', PZ = '#526070', PZ2 = '#475363', DO = '#cfa040', BRC = '#565443';
 
