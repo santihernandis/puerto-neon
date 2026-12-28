@@ -99,8 +99,8 @@ if (!ZONAS[zonaId]) {
       const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
       if (bb.max.x < x0 - 15 || bb.min.x > x1 + 15 || bb.max.z < z0 - 15 || bb.min.z > z1 + 15) return;
       const sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
-      // Excluir cielo / cúpulas gigantes / planos de mar
-      if (sx > 1500 && sz > 1500) return;
+      // No descartar las mallas combinadas (Batch) por tamaño: el raycaster devolverá el primer triángulo
+      if (o.name === 'sky' || o.name === 'water') return;
       mallas.push(o);
       // Objetos pequeños individuales para comprobar si flotan
       if (sx < 12 && sz < 12 && sy < 15 && sy > 0.1 && sx > 0.05 && sz > 0.05) {
