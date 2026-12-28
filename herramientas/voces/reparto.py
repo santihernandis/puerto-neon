@@ -9,6 +9,7 @@ VOCES = {
  'marques': ('Voz masculina de 60 años, español de clase alta, grave, pausada, elegante y fría, amenaza sin levantar la voz.' + ES, 70, 140),
  'regina': ('Voz femenina de 58 años, española, empresaria de clase alta, grave, lenta, elegante y despectiva, muy segura.' + ES, 130, 220),
  'robles': ('Voz femenina de 45 años, española, inspectora de policía, grave, seca y autoritaria, cansada pero justa.' + ES, 140, 220),
+ 'ines': ('Mujer española de 48 años, contralto, funcionaria del Estado, seca, precisa y muy educada. Habla bajo, sin prisa y con serenidad, sin desprecio ni cansancio.' + ES, 140, 210),
  'wifi': ('Voz masculina de chico joven, español de 22 años, tenor, claramente de hombre, acelerada, nerviosa y entusiasta.' + ES, 110, 230),
  'maruja': ('Mujer española de 75 años, voz aguda y temblorosa, vecina cotilla y cariñosa.' + ES, 150, 290),
  'bruno': ('Voz masculina de 50 años, español, mecánico, muy grave, bruta y de pocas palabras.' + ES, 65, 135),
