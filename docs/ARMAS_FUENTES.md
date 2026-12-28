@@ -1,95 +1,60 @@
-# Fuentes y selección de armas (Entrega 1)
+# Fuentes y selección de armas PBR realistas (Entrega 1 — v2)
 
-> **Estado:** Entrega 1 lista para revisión de la persona dueña (NO se ha tocado `src/`).
+> **Estado:** 4 primeras candidatas PBR realistas listas para visto bueno de la persona dueña (**NO se ha tocado `src/`**).
 > **Rama:** `agy/armeria` (salida de `origin/reestructura` @ `1868a68`).
-> **Hoja de fotos para móvil (`343,2 KB` total):** [`docs/armas/candidatas_1.jpg`](armas/candidatas_1.jpg) (`#01–#10`, `189,7 KB`) y [`docs/armas/candidatas_2.jpg`](armas/candidatas_2.jpg) (`#11–#18`, `153,5 KB`).
+> **Buscador:** [`herramientas/armas/buscar.py`](../herramientas/armas/buscar.py) (adaptado de `herramientas/coches/buscar.py`).
+> **Descartados anteriores:** Quaternius y Kenney descartados por completo tras revisión de la persona dueña (no eran suficientemente realistas).
+> **Peso total de las 4 fichas de fotos:** **`272,0 KB`** (`01_pistola.jpg`, `02_escopeta.jpg`, `03_fusil.jpg`, `04_precision.jpg`).
 
 ---
 
-## Resumen rápido
+## Las 4 propuestas (pistola, escopeta, fusil y precisión)
 
-- **Familia principal recomendada:** **Quaternius — *50+ LowPoly Guns*** (`#01–#15`), empaquetado en [`Touhid-HZ/shooter-asset-library`](https://github.com/Touhid-HZ/shooter-asset-library). Las 15 armas comparten exactamente la misma silueta, lenguaje de biseles y acabados (metal, metal oscuro, madera, polímero). **1.176,3 KB (`1,15 MB`)** entre las 15.
-- **Complemento para pesadas / cuerpo a cuerpo alternativo:** **Kenney — *Weapon Pack*** (`#16–#18`), también en `Touhid-HZ/shooter-asset-library`. Estilo algo más grueso/simplificado que Quaternius, útil para cubrir granada y lanzacohetes si se quiere sustituir la geometría procedural actual.
-- **Peso total de las 18 candidatas:** **`1.381,9 KB` (`1,35 MB`)** y **`24.174` triángulos** (muy por debajo del tope de `2,5 MB` de `docs/ARMERIA.md`).
-- **Licencia leída directamente en la fuente:** `ATTRIBUTION.md` de `Touhid-HZ/shooter-asset-library` declara explícitamente **Creative Commons CC0 1.0 Universal (dominio público)** para todos los modelos de Kenney ([kenney.nl](https://kenney.nl)) y Quaternius ([quaternius.com](https://quaternius.com)).
+Las **4 armas** tienen:
+- **Texturas PBR completas reales (`1024×1024`)**: color base (`baseColor`), normal (`normalMap`), metal/rugosidad (`metallicRoughness`) y oclusión ambiental (`AO`).
+- **Entre `9.300` y `25.103` triángulos** en el modelo original (dentro del rango `5.000–40.000` pedido).
+- **Piezas móviles separadas** verificadas abriendo cada `.glb`.
+- **Licencia CC-BY** leída directamente en el catálogo de Objaverse (metadatos de Sketchfab) con **autor y enlace al original**.
+- **Sin nombres de marcas reales ni rips de juegos/películas.**
 
-![Candidatas 1/2 (#01–#10)](armas/candidatas_1.jpg)
-![Candidatas 2/2 (#11–#18)](armas/candidatas_2.jpg)
+| N.º | Foto | Nombre inventado | Categoría | Autor | Enlace al original (Objaverse / Sketchfab) | Licencia | Triángulos | GLB original | Texturas PBR | Piezas móviles separadas |
+| --- | --- | --- | --- | --- | --- | --- | ---: | ---: | --- | --- |
+| **#01** | [`01_pistola.jpg`](armas/01_pistola.jpg) | **Yunque .50** | Pistola pesada | **bumstrum** | [`animated pistol` · `30d1b612`](https://sketchfab.com/3d-models/30d1b612b2334a8294b02692b8c10cf1) | **CC-BY** | 13.589 | 7,48 MB | `1024×1024` (`bc`, `mr`, `n`, `ao`) | **Sí:** `slide`, `mag`, `hammer`, `trigger` *(+ `arms` FPS a quitar al importar)* |
+| **#02** | [`02_escopeta.jpg`](armas/02_escopeta.jpg) | **Roble 12** | Escopeta corredera | **JonathanSteylaerts** | [`Shotgun` · `bec49e6f`](https://sketchfab.com/3d-models/bec49e6f99e347cbb60e6390b2c4202c) | **CC-BY** | 9.300 | 3,59 MB | `1024×1024` (`bc`, `mr`, `n`, `ao`) | **Sí:** `BarrelPump_Lp`, `Trigger_Lp`, `EjectorTop_Lp`, `EjectorBottom_Lp`, `Barrel_Lp`, `StockWood_Lp`, `Body_Lp` *(sin brazos)* |
+| **#03** | [`03_fusil.jpg`](armas/03_fusil.jpg) | **Cierzo Carbine** | Fusil / carabina | **bumstrum** | [`fps animated carbine` · `62977bb4`](https://sketchfab.com/3d-models/62977bb4c53047a185b9f3a0cdf56b87) | **CC-BY** | 25.103 | 7,58 MB | `1024×1024` (`bc`, `mr`, `n`, `ao`) + lente `512×512` | **Sí:** `bolt`, `boltcatch`, `release`, `clip`, `trigger`, `handle`, `handle2`, `scope`, `lens`, `lid` *(+ `arms` FPS a quitar al importar)* |
+| **#04** | [`04_precision.jpg`](armas/04_precision.jpg) | **Halcón Cerrojo** | Precisión (cerrojo) | **bumstrum** | [`Sniper` · `cdefd833`](https://sketchfab.com/3d-models/cdefd833b4b5407ba32c53c9e7f50cae) | **CC-BY** | 13.087 | 4,43 MB | `1024×1024` (`bc`, `mr`, `n`, `ao`) | **Sí:** `bolt`, `boltback`, `release`, `trigger`, `mag`, `bullet`, `scope` *(sin brazos)* |
 
----
+### Fichas de fotos (vista lateral + primer plano con texturas originales y luz de estudio)
 
-## Tabla de candidatas (`#01–#18`)
-
-> Todos los nombres de la columna «Nombre inventado» son ficticios en español (sin marcas reales). Los nombres originales solo aparecen en «Archivo original» como referencia técnica de procedencia.
-
-| N.º | Foto | Nombre inventado | Familia | Autor | Enlace al original | Licencia (leída en fuente) | Triángulos | Peso | Piezas móviles separadas |
-| --- | --- | --- | --- | --- | --- | --- | ---: | ---: | --- |
-| **#01** | `candidatas_1.jpg` | **Gorrión 9** | Pistola ligera | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-pistol-2.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-pistol-2.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.200 | 64,8 KB | **No** (mallas por material: `LightMetal`, `Black`, `Metal`, `Wood`) |
-| **#02** | `candidatas_1.jpg` | **Yunque .45** | Pistola pesada | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-pistol-6.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-pistol-6.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.878 | 94,0 KB | **No** (`LightMetal`, `Black`, `Metal`) |
-| **#03** | `candidatas_1.jpg` | **Tambor .357** | Revólver | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-revolver-3.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-revolver-3.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.438 | 76,5 KB | **No** (`Grey`, `Metal`, `LightMetal`, `DarkWood`) |
-| **#04** | `candidatas_1.jpg` | **Avispa Compacta** | Subfusil | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-submachinegun-2.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-submachinegun-2.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.374 | 69,8 KB | **No** (`Grey`, `Black`, `Metal`, `DarkMetal`) |
-| **#05** | `candidatas_1.jpg` | **Galgo SM** | Subfusil | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-submachinegun-5.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-submachinegun-5.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.440 | 75,3 KB | **No** (`Black`, `Grey`, `Metal`, `DarkMetal`) |
-| **#06** | `candidatas_1.jpg` | **Cerrojo 12** | Escopeta corredera | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-shotgun-1.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-shotgun-1.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.270 | 66,2 KB | **No** (`Black`, `DarkMetal`, `Metal`, `LightMetal`) |
-| **#07** | `candidatas_1.jpg` | **Recortada Dos** | Escopeta dos cañones | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-shotgun-sawedoff.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-shotgun-sawedoff.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 956 | 55,2 KB | **No** (`DarkWood`, `Metal`, `Wood`, `Black`, `DarkMetal`) |
-| **#08** | `candidatas_1.jpg` | **Lince Corto** | Fusil compacto | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-bullpup-1.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-bullpup-1.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 2.782 | 149,2 KB | **No** (`MainLight`, `Main`, `MainDark`) |
-| **#09** | `candidatas_1.jpg` | **Cierzo M1** | Fusil de asalto | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-assaultrifle2-1.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-assaultrifle2-1.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.930 | 130,4 KB | **No** (`MainLight`, `MainDark`, `Main`) |
-| **#10** | `candidatas_1.jpg` | **Batalla 76** | Fusil de batalla | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-assaultrifle2-4.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-assaultrifle2-4.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.372 | 88,6 KB | **No** (`MainLight`, `MainDark`, `Main`) |
-| **#11** | `candidatas_2.jpg` | **Roble 7.62** | Fusil clásico (madera) | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-assaultrifle-2.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-assaultrifle-2.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.306 | 73,0 KB | **No** (`DarkWood`, `Metal`, `DarkMetal`, `Black`, `Wood`) |
-| **#12** | `candidatas_2.jpg` | **Halcón Cerrojo** | Precisión cerrojo | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-sniperrifle-5.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-sniperrifle-5.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.690 | 96,1 KB | **No** (`Glass`, `Grey`, `Black`, `Metal`, `LightMetal`) |
-| **#13** | `candidatas_2.jpg` | **Águila Semi** | Precisión semiauto | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-sniperrifle-2.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-sniperrifle-2.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.732 | 97,3 KB | **No** (`Glass`, `Grey`, `LightMetal`, `DarkMetal`, `Black`) |
-| **#14** | `candidatas_2.jpg` | **Hoja Retiro** | Cuerpo a cuerpo | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-bayonet.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-bayonet.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 240 | 17,0 KB | N/A (pieza única) |
-| **#15** | `candidatas_2.jpg` | **Filo Táctico** | Cuerpo a cuerpo | Quaternius | [quaternius.com](https://quaternius.com) · `q-guns50-bayonet-2.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/q-guns50-bayonet-2.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 368 | 22,8 KB | N/A (pieza única) |
-| **#16** | `candidatas_2.jpg` | **Cuchillo Puerto** | Cuerpo a cuerpo (alt.) | Kenney | [kenney.nl](https://kenney.nl) · `k-weapon-knife-sharp.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/k-weapon-knife-sharp.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.288 | 77,8 KB | N/A (pieza única) |
-| **#17** | `candidatas_2.jpg` | **Piña M-01** | Pesada · Granada | Kenney | [kenney.nl](https://kenney.nl) · `k-weapon-grenade.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/k-weapon-grenade.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 548 | 41,4 KB | N/A (`grip` separado) |
-| **#18** | `candidatas_2.jpg` | **Tubo Bazoca** | Pesada · Lanzacohetes | Kenney | [kenney.nl](https://kenney.nl) · `k-weapon-rocketlauncher.glb` ([repo](https://github.com/Touhid-HZ/shooter-asset-library/blob/main/assets/weapons/k-weapon-rocketlauncher.glb)) | CC0 1.0 (`ATTRIBUTION.md`) | 1.362 | 86,4 KB | **Parcial** (`Group` internos) |
-
-*(El bate actual del juego se mantiene sin cambios según `docs/ARMERIA.md`.)*
+![#01 Pistola · Yunque .50](armas/01_pistola.jpg)
+![#02 Escopeta · Roble 12](armas/02_escopeta.jpg)
+![#03 Fusil · Cierzo Carbine](armas/03_fusil.jpg)
+![#04 Precisión · Halcón Cerrojo](armas/04_precision.jpg)
 
 ---
 
-## Accesorios CC0 de la misma familia (Quaternius)
+## Notas honestas / lo flojo y qué habrá que hacer al importar
 
-Disponibles en el mismo pack `50+ LowPoly Guns` (CC0 1.0), listos por si se quieren usar en las vitrinas de la armería o como mejoras futuras:
-
-| Archivo | Tipo | Triángulos | Peso |
-| --- | --- | ---: | ---: |
-| `q-guns50-silencer-1.glb` | Silenciador estándar | 248 | 13,5 KB |
-| `q-guns50-silencer-2.glb` | Silenciador táctico | 608 | 35,1 KB |
-| `q-guns50-silencer-3.glb` | Silenciador largo estriado | 832 | 41,3 KB |
-| `q-guns50-scope-1.glb` | Mira óptica 1 | 412 | 25,3 KB |
-| `q-guns50-scope-2.glb` | Mira óptica 2 | 468 | 29,9 KB |
-| `q-guns50-scope-3.glb` | Mira óptica 3 | 428 | 26,3 KB |
-| `q-guns50-flashlight.glb` | Linterna de carril | 156 | 9,8 KB |
-| `q-guns50-grip.glb` | Empuñadura delantera | 796 | 47,6 KB |
-| `q-guns50-bipod.glb` | Bípode | 476 | 28,7 KB |
-| `q-guns50-stock.glb` | Culata plegable | 170 | 8,4 KB |
-| `q-guns50-tripod.glb` | Trípode | 648 | 38,7 KB |
+1. **Brazos FPS incluidos en `#01` y `#03`:** `pistol_bumstrum` (`30d1b612`) y `rifle_bumstrum` (`62977bb4`) traen un rig de manos/brazos FPS (`arms`) dentro del GLB original (en las fotos se han ocultado para enseñar solo el arma). Al importarlos en la Entrega 2 habrá que **eliminar el skin/malla `arms`**, lo que también reducirá bastante su peso.
+2. **Peso y aligerado:** los GLB originales van de `3,59 MB` a `7,58 MB` (por texturas PNG/JPG 1024 sin comprimir a WebP y los brazos FPS en `#01`/`#03`). Habrá que comprimir texturas a WebP y aligerar geometría para entrar cómodos en el presupuesto del juego (igual que se hizo con los coches).
+3. **Referencia visual en `#01`, `#03` y `#04`:** aunque en título, descripción y etiquetas no se usan marcas comerciales ni rips (salvo la etiqueta `ar15` en `#03`), visualmente recuerdan a siluetas clásicas modernas. No llevan logotipos grandes de marcas reales; en `#02` el cajón de mecanismos tiene un grabado muy pequeño casi ilegible en la textura original.
+4. **Licencia:** en `object-paths.json.gz` / metadatos de Objaverse los 4 figuran como **`by` (CC-BY)** — exigirá acreditar a **`bumstrum`** y **`JonathanSteylaerts`** con sus enlaces en `docs/CREDITOS.md`.
 
 ---
 
-## Descartados / origen incompleto
+## Otros candidatos evaluados y descartados en esta pasada
 
-Cumpliendo la norma de `docs/ARMERIA.md` (*«Descarta lo que no tenga autor o licencia claros ni lo que salga de juegos comerciales»*):
-
-1. **`Godot-Dojo/Deprecated-Godot-XR-Weapons`** — **EN CUARENTENA / NO USAR COMO PRINCIPAL.**
-   - **Lo bueno:** muy alto nivel de detalle (1.795–4.888 tris) y **sí tiene piezas móviles separadas** (`Magazine`, `Slide`, `Trigger`, `Hammer`, `Bolt`, `Drum`, `Barrel`, `Ejection_Port`, `Charging_Handle`, `Scope`, `Safety`, `Selector_Switch`).
-   - **Por qué se descarta:** el repositorio lleva licencia **MIT (`Copyright (c) 2022 Godot Dojo`)**, mientras que los archivos `.gltf` declaran `'copyright': 'CC0 Public Domain'` en su cabecera —con errata `'CCO Public Domain'` en `sniper.gltf`— y **no incluyen el nombre del autor original de los modelos ni enlace a la fuente**. Sin procedencia verificada no es seguro incluirlos.
-2. **`k-blaster-*` (Kenney Blaster)** — **DESCARTADO.**
-   - Son lanzadores de juguete / ciencia ficción de espuma de colores. No encajan con la estética urbana de Madrid.
-3. **Variantes restantes de `k-weapon-*` (pistola, uzi, francotirador, lanzallamas)** — **DESCARTADAS.**
-   - Geometría mucho más cúbica/cartoon que Quaternius; solo se proponen `#16` (como alternativa de cuchillo) y `#17–#18` (pesadas) donde Quaternius no tiene equivalente.
-
----
-
-## Lo flojo / riesgos honestos para la Entrega 2
-
-1. **Sin piezas móviles separadas en Quaternius (`#01–#15`):** las mallas vienen separadas por *material* (`LightMetal`, `Metal`, `DarkMetal`, `Wood`, `DarkWood`, `Black`, `Grey`, `Glass`), no por *pieza mecánica*. Esto significa que la animación de recarga tendrá que hacerse por **movimiento del conjunto del arma** (bajada/inclinación/golpe de recarga) o separando mallas manualmente si se desea deslizar un cargador.
-2. **Colores `baseColorFactor` originales muy oscuros:** en los `.glb` originales de Quaternius los metales vienen en lineal `0.023–0.098` (casi negro puro en los PNG de muestra del repo). **Para las hojas de fotos de esta Entrega 1** se renderizaron con iluminación de estudio en Three.js reasignando los tonos por nombre de material para apreciar cada bisel, raíl y madera. En la Entrega 2 habrá que aplicar el mismo ajuste de materiales PBR (o paleta propia) para que las armas no se vean negras dentro del juego.
-3. **Contraste de estilo Kenney vs Quaternius (`#16–#18`):** la granada (`#17`) y el lanzacohetes (`#18`) de Kenney tienen líneas algo más blandas y gruesas que los fusiles de Quaternius. Se han marcado en **ámbar** en la hoja de fotos para que la persona dueña decida si entran o si se mantienen las piezas actuales de `granada`/`lanzacohetes`.
-4. **Cuerpo a cuerpo duplicado (`#14`, `#15`, `#16`):** hay 3 candidatos para los 2 huecos (además del bate) para que Santi elija los 2 que más le gusten.
+| Modelo | Autor | Motivo |
+| --- | --- | --- |
+| [`9mm Pistol` · `30222f9a`](https://sketchfab.com/3d-models/30222f9a59104426ba526a6b20cd7532) | Urpo | Descartado frente a `#01`: menor nivel de desgaste/detalle y su corredera se renderizó semitransparente con los materiales brutos del GLB. |
+| [`Shotgun` · `2f5b48d9`](https://sketchfab.com/3d-models/2f5b48d9904145a39c1c2fcc6e5579b7) | bumstrum | Descartado frente a `#02`: aunque también tiene buena calidad (`16.260` tris), su descripción menciona inspiración directa en *Half-Life: Opposing Force*. `#02` es más realista y tiene madera PBR muy fina. |
+| [`4K Weapons Mega Pack - Rifle 1` · `9f421e63`](https://sketchfab.com/3d-models/9f421e63c2e241cdb5ec85fd10837853) | heartstategames | **Alternativa válida** (`36.382` tris, sin brazos, acabado arena/táctico, 4× PBR `1024×1024`). Se deja de reserva si la persona dueña prefiere acabado claro frente al `#03` oscuro. |
+| [`sniper animated` · `eae1ba5b`](https://sketchfab.com/3d-models/eae1ba5b43ae4bc89b0647fb5d8a2d27) | bumstrum | Descartado frente a `#04`: es el mismo fusil que `#04` pero con brazos FPS y `20.747` tris (`8,27 MB`). `#04` está limpio, sin brazos y pesa la mitad (`4,43 MB`). |
+| [`Assault Rifle PBR` · `8c6ed34a`](https://sketchfab.com/3d-models/8c6ed34adaf740318f6ab1b08ac4e7d4) | Mamba_Negra | Descartado: su descripción dice *«Model of Odin Fernandez»* (el que sube el modelo solo hizo las texturas, autor original no enlazado). |
+| **Quaternius / Kenney** (Entrega 1 v1) | Quaternius / Kenney | Descartados por decisión de la persona dueña (colores planos, no suficientemente realistas). |
 
 ---
 
-## Qué necesitamos antes de la Entrega 2
+## Siguiente paso
 
-Que la persona dueña elija los números (p. ej. *«todas menos #16»*, o sustituciones puntuales entre las variantes de `q-guns50-*` si prefiere otra silueta) y confirme si quiere mantener o cambiar `#17` (granada) y `#18` (lanzacohetes). En cuanto dé el visto bueno, empezamos la **Entrega 2** (armas en mano, recarga, armería y selector radial).
+Esperar el **visto bueno de la persona dueña** sobre estas 4 armas (`#01`, `#02`, `#03`, `#04`) antes de buscar el resto del catálogo o tocar `src/`.
