@@ -9,6 +9,7 @@ import { mision } from '../../juego/encargos.js';
 import { sub } from '../historia.js';
 import { S_, bar, place, ring } from '../ayudas.js';
 import { OX_CA } from '../../juego/carboneria/plano.js';
+import { CAJA_CG, cargaCA, sueltaCarga } from '../../juego/carboneria/carga.js';
 import { CARBO, ponCarbo } from '../../juego/carboneria/index.js';
 
 const SITIO_VAN = [149.5, 171];      // la camioneta, en la explanada de la puerta
@@ -25,23 +26,12 @@ const DICE_CARGA = [
 const DICE_LLEGA = [['chata', 'Un brazo. Faltan el tronco y los pies. Como en la feria.', 'ironia'], ['vera', 'Medio bicho abajo. Que no se entere el museo.'], ['nico', 'Las orugas. Ya está entera. A trozos, pero entera.', 'alegre']];
 const DICE_MONTA = [[.2, 'vera', 'Perno de la orejeta. No, ese no. El gordo.'], [.55, 'nico', 'Sobran dos tornillos.'], [.75, 'vera', 'En una ambulancia eso se llama repuesto.']];
 
-// las piezas envueltas: cajas sencillas, las mismas en la acera y en la caja de la camioneta
-const mPieza = c => new THREE.MeshLambertMaterial({ color: c });
-function piezaCarga(i) {
-  const g = new THREE.Group(), am = mPieza(0xe0a21c), ne = mPieza(0x22242a), gr = mPieza(0x6d7278);
-  const caja = (w, h, d, x, y, z, m, rx) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.set(x, y, z); if (rx) q.rotation.x = rx; g.add(q); };
-  if (i === 0) { caja(.34, .34, 1.9, 0, .5, -.1, am, -.16); caja(.26, .26, 1.0, .02, .34, .5, am, .3); caja(.5, .3, .32, 0, .2, -.95, ne); caja(.1, .1, 1.1, .24, .55, 0, gr, -.16); }
-  else if (i === 1) { caja(1.3, .5, 1.2, 0, .27, 0, am); caja(.6, .55, .62, -.33, .8, .24, am); caja(.5, .3, .03, -.33, .86, .56, ne); caja(1.32, .14, 1.22, 0, .05, 0, ne); caja(.46, .3, .5, .36, .67, -.28, gr); }
-  else for (const s of [-.36, .36]) { caja(.34, .36, 1.5, s, .2, 0, ne); for (const z of [-.6, -.2, .2, .6]) caja(.38, .2, .2, s, .2, z, gr); caja(.36, .05, 1.54, s, .4, 0, ne); }
-  g.traverse(o => { o.castShadow = false; });
-  return g;
-}
 const enCarbo = () => P.inside === CARBO, puntoDe = v => S_(v.calle[0], v.calle[1], v.calle[2], -1.6);
-function quitaBulto(m) { if (m.bulto) scene.remove(m.bulto); m.bulto = null; if (m.carga) m.carga.parent && m.carga.parent.remove(m.carga); m.carga = null; }
+function quitaBulto(m) { sueltaCarga(m.bulto); sueltaCarga(m.carga); m.bulto = m.carga = null; }
 function preparaViaje(m) {
   const v = VIAJES[m.viaje], q = S_(v.calle[0], v.calle[1], v.calle[2], .9);
   m.punto = puntoDe(v); m.lleva = false; m.t = 0;
-  m.bulto = piezaCarga(m.viaje); m.bulto.position.set(q.x, 0, q.z); m.bulto.rotation.y = q.along; scene.add(m.bulto);
+  m.bulto = cargaCA(m.viaje); m.bulto.position.set(q.x, 0, q.z); m.bulto.rotation.y = q.along; scene.add(m.bulto);
   toast(`Viaje ${m.viaje + 1}/3: ${v.pieza}\nEn ${v.donde}`, 4);
 }
 // parado con la camioneta junto al sitio (subido o recién bajado): barra breve
@@ -74,8 +64,8 @@ mision({ name: '22 · La carbonería', duo: true, pay: 0, brief: 'Inés compra l
       if (!m.lleva) {
         m.target = P.car === van ? m.punto : van; ring.position.set(m.punto.x, .3, m.punto.z); ring.scale.setScalar(2.4);
         if (paradaEn(m, dt, m.punto, 9, 2.6)) {
-          m.lleva = true; m.t = 0; bar(null); m.barra = false; if (m.bulto) scene.remove(m.bulto); m.bulto = null;
-          m.carga = piezaCarga(m.viaje); m.carga.position.set(0, .66, -1.45); van.mesh.add(m.carga); Snd.metro('puertas'); toast(`Cargado: ${v.pieza}`);
+          m.lleva = true; m.t = 0; bar(null); m.barra = false; sueltaCarga(m.bulto); m.bulto = null;
+          m.carga = cargaCA(m.viaje, true); m.carga.position.set(0, CAJA_CG.suelo, CAJA_CG.z); van.mesh.add(m.carga); Snd.metro('puertas'); toast(`Cargado: ${v.pieza}`);
           m.plazo = v.plazo || 0; if (v.poli) crime(75);
           talkScene(DICE_CARGA[m.viaje]);
         }

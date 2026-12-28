@@ -1,7 +1,7 @@
 /* El carbón y lo suyo: montones, carboneras de tablones, sacos, palas, carretilla, báscula, serones y cisco por el suelo. */
 import { gfx, seeded } from '../../motor/gfx.js';
 import { HONDO_CA, sueloCA } from './plano.js';
-import { aroCA, barraCA, cajaCA, cilCA, pedrusco, pon, tuboCA } from './piezas.js';
+import { aroCA, barraCA, cajaCA, cilCA, minimaCA, pedrusco, pon, tuboCA } from './piezas.js';
 
 const NEGROS = ['#22201f', '#2c2927', '#1a1918', '#383331', '#262b30'];
 // montón de carbón: un cono de fondo y pedruscos encima, más menudos cuanto más arriba
@@ -9,7 +9,7 @@ function montonCA(G, x, z, rx, rz, alto, n, semilla, solido = true) {
   const r = seeded(semilla), B = G.K.OB.lote(0, 'liso'), cono = new THREE.ConeGeometry(1, 1, gfx.low ? 8 : 14, gfx.low ? 2 : 3, true), p = cono.attributes.position;
   for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + .16 * Math.sin(a * 5 + semilla) + .09 * Math.sin(a * 11 + p.getY(i) * 7); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
   cono.scale(rx * .92, alto * .9, rz * .92); cono.computeVertexNormals(); cono.translate(x, HONDO_CA + alto * .45, z); B.add(cono, '#1d1b1a');
-  for (let i = 0; i < n * (gfx.low ? .3 : 1); i++) {
+  for (let i = 0; i < n * (minimaCA() ? .15 : gfx.low ? .3 : 1); i++) {
     const a = r() * 6.283, d = Math.sqrt(r()), y = alto * Math.max(0, 1 - d) * (.85 + r() * .25), q = (.045 + r() * r() * .11) * (1.2 - y / alto * .5);
     B.add(pon(pedrusco(q, semilla + i), x + Math.cos(a) * d * rx, HONDO_CA + y + q * .35, z + Math.sin(a) * d * rz, r() * 3, r() * 6, r() * 3), NEGROS[i % NEGROS.length]);
   }
@@ -18,11 +18,11 @@ function montonCA(G, x, z, rx, rz, alto, n, semilla, solido = true) {
 // cisco y pedazos sueltos por el suelo, sin estorbar
 function ciscoCA(G, x, z, rx, rz, n, semilla) {
   const r = seeded(semilla), B = G.K.OB.lote(0, 'liso');
-  for (let i = 0; i < n * (gfx.low ? .25 : 1); i++) { const q = .012 + r() * r() * .045; B.add(pon(pedrusco(q, i, .6), x + (r() - .5) * rx * 2, HONDO_CA + q * .4, z + (r() - .5) * rz * 2, 0, r() * 6, 0), NEGROS[i % 5]); }
+  for (let i = 0; i < n * (minimaCA() ? .1 : gfx.low ? .25 : 1); i++) { const q = .012 + r() * r() * .045; B.add(pon(pedrusco(q, i, .6), x + (r() - .5) * rx * 2, HONDO_CA + q * .4, z + (r() - .5) * rz * 2, 0, r() * 6, 0), NEGROS[i % 5]); }
 }
 // saco de arpillera lleno: almohadón con bultos de carbón, culo cuadrado con sus picos, boca fruncida y atada
 function sacoCA(G, x, y, z, a, tumbado, tono = '#6f5d40') {
-  const B = G.K.OB.lote(0, 'liso'), q = new THREE.BoxGeometry(.44, .6, .3, gfx.low ? 2 : 5, gfx.low ? 3 : 7, gfx.low ? 1 : 3), p = q.attributes.position;
+  const B = G.K.OB.lote(0, 'liso'), q = new THREE.BoxGeometry(.44, .6, .3, gfx.low ? 2 : 5, minimaCA() ? 2 : gfx.low ? 3 : 7, gfx.low ? 1 : 3), p = q.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const u = p.getX(i) / .22, v = (p.getY(i) + .3) / .6, w = p.getZ(i) / .15, boca = Math.max(0, (v - .7) / .3), panza = 1 + .16 * Math.sin(v * Math.PI) - .06 * v;
     const bulto = v > .02 && v < .72 ? 1 + .09 * Math.sin(u * 4.1 + v * 13 + x * 5) * Math.sin(w * 3.3 + v * 9 + z * 7) : 1;
@@ -33,7 +33,7 @@ function sacoCA(G, x, y, z, a, tumbado, tono = '#6f5d40') {
   const cu = aroCA(.05, .014, 5, 9); cu.rotateX(Math.PI / 2); cu.scale(1.2, 1, .7); cu.translate(0, .625, 0);
   const pico = cilCA(.085, .045, .09, 8, 1, true); pico.scale(1, 1, .5); pico.translate(0, .67, 0);
   const cos = new THREE.BoxGeometry(.012, .42, .012); cos.translate(.09, .27, .172);
-  for (const [g, c] of [[q, tono], [pico, tono], [cu, '#c2ab78'], [cos, '#5d4c30']]) { if (tumbado) { g.translate(0, -.34, 0); g.rotateZ(Math.PI / 2); g.translate(0, .21, 0); g.scale(1, .85, 1.1); } B.add(pon(g, x, y, z, 0, a, 0), c); }
+  for (const [g, c] of [[q, tono], [pico, tono], [cu, '#c2ab78'], [cos, '#5d4c30']].slice(0, minimaCA() ? 2 : 4)) { if (tumbado) { g.translate(0, -.34, 0); g.rotateZ(Math.PI / 2); g.translate(0, .21, 0); g.scale(1, .85, 1.1); } B.add(pon(g, x, y, z, 0, a, 0), c); }
 }
 // pala carbonera apoyada: hoja ancha con bordes subidos, cubo, astil y puño
 function palaCA(G, x, z, a, inc) {

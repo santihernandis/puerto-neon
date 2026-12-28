@@ -61,10 +61,13 @@ function cineSpot() {
     if (ins) { if (Math.abs(x - ins.ox) > ins.W / 2 - r || Math.abs(z - ins.oz) > ins.D / 2 - r) return false; return !collide({ x, z }, r, 0, ins.boxes); }
     return !isWater(x, z) && !collide({ x, z }, r, 0) && !cars.some(c => Math.hypot(c.x - x, c.z - z) < r + 1.9);
   };
+  // salas sencillas (sin mapa de por dónde se pisa): la cámara no puede salirse de las cuatro paredes
+  const sala = ins && !ins.pisable, dentro = (x, z) => Math.abs(x - ins.ox) < ins.W / 2 - .3 && Math.abs(z - ins.oz) < ins.D / 2 - .3;
   let best = null, sc = -1e9; const sx = sv.x, sz = sv.z, dirs = ins ? [0, .35, -.35] : [0, 1, 2, 3, 4, 5, 6, 7].map(i => i * Math.PI / 4);
   if (!C.air) for (let r = 0; r <= 14; r += r < 4 ? 1 : 2) { for (let k = 0; k < (r ? 10 : 1); k++) { const x = P.x + Math.sin(k * .628) * r, z = P.z + Math.cos(k * .628) * r; if (!free(x, z, .5)) continue;
     for (const d of dirs) { const dx = Math.sin(d), dz = Math.cos(d), at = (a, b) => [x + dz * a + dx * b, z - dx * a + dz * b];
       let s = -r * .5 + (ins ? -Math.abs(d) : (dx * sx + dz * sz) * 1.5); for (const [a, b, q, w] of [[-.6, 0, .4, 4], [.6, 0, .4, 4], [0, 1.7, .25, 2], [-.9, 1.5, .25, 2], [.9, 1.5, .25, 2], [0, -1, .3, 1]]) if (!free(...at(a, b), q)) s -= w;
+      if (sala && !dentro(...at(0, 3.5))) s -= 9;      // el plano de conjunto se rueda a 3,4 m: fuera de la sala solo se vería la espalda del muro
       if (s > sc) { sc = s; best = [x, z, d]; } } } if (sc > -r * .5 - 1) break; }
   [C.x, C.z, C.d] = best || [P.x, P.z, ins ? 0 : C.air ? Math.atan2(sx, sz) : camYaw + Math.PI];
   if (!ins && !C.air) C.y = groundH(C.x, C.z);

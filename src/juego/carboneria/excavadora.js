@@ -1,7 +1,7 @@
 /* La excavadora de la carbonería: diseño propio. Se arma en tres piezas (orugas, cuerpo y brazo) que también se enseñan sueltas.
    En su sistema mira hacia +x; lo que se mueve (eslabones, cilindros, latiguillos, palancas) va instanciado. */
 import { Batch, M, canvasTex, gfx, seeded, std } from '../../motor/gfx.js';
-import { MEDIO, barraCA, cajaCA, cilCA, pon, tuboCA } from './piezas.js';
+import { MEDIO, barraCA, cajaCA, cilCA, minimaCA, pon, tuboCA } from './piezas.js';
 
 const OCRE = '#d8a125', OSCURO_EX = '#34322f', GOMA = '#1b1a19', ACERO_EX = '#8d9498', CROMO = '#d9e0e4';
 // medidas del brazo: pivote en la torreta y largos
@@ -52,7 +52,7 @@ function orugasEX() {
     for (const x of [-.72, .72]) ruedas.push([x, z]);
   }
   L.fin();
-  const n = gfx.low ? 26 : 42, cadena = instancias(B => { B.box(0, .0, 0, .088, .045, .28, '#46423d'); B.box(.004, .033, 0, .03, .035, .28, '#6c655c'); if (!gfx.low) B.box(0, -.035, 0, .04, .03, .07, '#57514a'); }, EX_M.metal, n * 2);
+  const n = gfx.low ? 26 : 42, cadena = instancias(B => { B.box(0, .0, 0, .088, .045, .28, '#46423d'); if (!minimaCA()) B.box(.004, .033, 0, .03, .035, .28, '#6c655c'); if (!gfx.low) B.box(0, -.035, 0, .04, .03, .07, '#57514a'); }, EX_M.metal, n * 2);
   const llantas = ruedaEX(); g.add(cadena, ...llantas);
   return { g, ruedas, llantas, cadena, n };
 }
@@ -75,7 +75,7 @@ function rodarEX(O, s) {
 function cuerpoEX() {
   const g = new THREE.Group(), L = loteEx(g), y = .55;
   L.pint.add(cajaCA(1.55, .1, 1.24, -.08, y + .05, 0), OCRE); L.metal.add(cajaCA(1.57, .035, 1.27, -.08, y, 0), OSCURO_EX);
-  for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) L.metal.add(cajaCA(.07, .008, .014, -.2 + i * .08, y + .103, .18 + j * .1, 0, (i + j) % 2 ? .7 : -.7), '#8a8780');
+  for (let i = 0; i < (minimaCA() ? 0 : 9); i++) for (let j = 0; j < 4; j++) L.metal.add(cajaCA(.07, .008, .014, -.2 + i * .08, y + .103, .18 + j * .1, 0, (i + j) % 2 ? .7 : -.7), '#8a8780');
   // contrapeso redondeado y capó del motor con sus rejillas
   const c = cilCA(.62, .62, .5, 16, 1, false, Math.PI, Math.PI); c.scale(.42, 1, 1); L.pint.add(pon(c, -.84, y + .35, 0), OCRE);
   L.pint.add(cajaCA(.36, .5, 1.22, -.67, y + .35, 0), OCRE); L.pint.add(cajaCA(.4, .05, 1.1, -.69, y + .625, 0), '#bd8a1c');

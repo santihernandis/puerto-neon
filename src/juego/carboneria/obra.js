@@ -2,7 +2,7 @@
    la escalera desde la calle, la trampilla del carbón y el hueco (tapiado o no) por donde empieza el túnel. */
 import { gfx, seeded } from '../../motor/gfx.js';
 import { ABAJO_CA, ANCHO_T, ARRANQUE_CA, ARRIBA_CA, HONDO_CA, NAVES_CA, TZ_CA, bovedaCA, sueloCA, techoT } from './plano.js';
-import { barraCA, cajaCA, tuboCA } from './piezas.js';
+import { barraCA, cajaCA, minimaCA, tuboCA } from './piezas.js';
 
 const LADRILLO_CA = '#8d5a44', HOLLIN = '#4a3a33';
 // cuadrilátero que mira hacia «d»: si sale al revés, se le da la vuelta. col: color; k: sombreado por vértice
@@ -42,7 +42,7 @@ function canon(B, z0, z1, x0, x1) {
 }
 // arco fajón: dovelas que sobresalen bajo la bóveda
 function fajon(B, x, z0, z1) {
-  const N = gfx.low ? 9 : 17, zc = (z0 + z1) / 2, Z = i => zc - Math.cos(Math.PI * (i + .15) / (N + .3)) * (z1 - z0) / 2;
+  const N = minimaCA() ? 6 : gfx.low ? 9 : 17, zc = (z0 + z1) / 2, Z = i => zc - Math.cos(Math.PI * (i + .15) / (N + .3)) * (z1 - z0) / 2;
   for (let i = 0; i < N; i++) { const a = Z(i), b = Z(i + 1), ya = bovedaCA(a, z0, z1), yb = bovedaCA(b, z0, z1), g = Math.atan2(yb - ya, b - a); B.add(cajaCA(.42, .16, Math.hypot(b - a, yb - ya) - .012, x, HONDO_CA + (ya + yb) / 2 - .06, (a + b) / 2, -g), i % 2 ? '#7a4734' : '#6a3d2e'); }
 }
 const enHueco = z => Math.abs(z - TZ_CA) < ANCHO_T / 2 ? techoT((z - TZ_CA) / (ANCHO_T / 2)) : 0;
@@ -73,6 +73,7 @@ function escaleraCA(G) {
   for (let i = 0; i < N; i++) {      // peldaños de piedra gastados por el centro
     const z1 = ARRIBA_CA - i * paso, y = HONDO_CA * (i + 1) / N;
     K.OB.lote(0, 'suelo').box(5.4, (y + HONDO_CA - .02) / 2, z1 - paso / 2, 1.6, y - HONDO_CA + .02, paso, i % 2 ? '#8b847a' : '#7d766d');
+    if (minimaCA()) continue;
     K.OB.lote(0, 'liso').box(5.4, y + .006, z1 - paso + .04, 1.56, .012, .07, '#3f3a35');
     K.OB.lote(0, 'liso').box(5.4 + (i % 3 - 1) * .08, y + .003, z1 - paso / 2, .7, .006, paso - .08, '#9a938a');
   }

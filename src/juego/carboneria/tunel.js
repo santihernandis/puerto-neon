@@ -2,7 +2,7 @@
    las cimbras que se van poniendo detrás, los raíles y, al final, el boquete al suelo de la bóveda. */
 import { Batch, canvasTex, gfx, seeded } from '../../motor/gfx.js';
 import { ANCHO_T, CAPAS_CA, HONDO_CA, LARGO_T, TZ_CA, capaDe, techoT } from './plano.js';
-import { barraCA, cajaCA, cilCA, pedrusco, pon, tuboCA } from './piezas.js';
+import { barraCA, cajaCA, cilCA, minimaCA, pedrusco, pon, tuboCA } from './piezas.js';
 import { degradadoCA } from './excavadora.js';
 
 const MEDIOT = ANCHO_T / 2, NU_T = gfx.low ? 11 : 18, NV_T = gfx.low ? 9 : 16;
@@ -32,7 +32,7 @@ function ponCascara(m, d) {
   for (let j = 0; j <= ny; j++) {
     const prof = Math.min(capa.desde + j * (capa.hasta - capa.desde) / ny, Math.max(capa.desde, fin));
     let s = 0; for (let i = 0; i <= nx; i++) {
-      const [u, y] = contornoT[i % nx], k = Math.round(prof / .15), r = ruidoT(i % nx, k) - .3, suelo = y === 0, junta = j === 0 && capa.desde > 0 ? (capa.id === 'ladrillo' ? .085 : .025) : amp, f = 1 + (suelo ? 0 : r * junta / MEDIOT * (prof < .05 ? .2 : 1));
+      const [u, y] = contornoT[i % nx], k = Math.round(prof / .15), r = ruidoT(i % nx, k) - .3, suelo = y === 0, rr = y > 1.45 ? Math.abs(r) : r, junta = j === 0 && capa.desde > 0 ? (capa.id === 'ladrillo' ? .085 : .025) : amp, f = 1 + (suelo ? 0 : rr * junta / MEDIOT * (prof < .05 ? .2 : 1));
       if (i) { const [a, b] = contornoT[(i - 1) % nx]; s += Math.hypot((u - a) * MEDIOT, y - b); }
       // inclinado hacia dentro: el orden de la rejilla deja la cara mirando al hueco
       pintaT(m, j * (nx + 1) + i, -7 - prof, HONDO_CA + (suelo ? .004 + ruidoT(k, i) * .025 : y * f), TZ_CA + u * MEDIOT * f, prof / e, s / e, col, (suelo ? .7 : .62 + .34 * ruidoT(k * 3 + 1, i * 5) - (y > 1.9 ? .12 : 0)));
@@ -56,17 +56,18 @@ function ponFrente(m, mats, d, fresa) {
 }
 // cimbras de acero y tablas que se colocan detrás del frente
 function cimbraT(mats) {
-  const B = new Batch(), pts = contornoT.slice(0, 21).map(([u, y]) => [u * (MEDIOT - .045), y > 1.45 ? y - .045 : y]);
-  const salto = gfx.low ? 2 : 1; for (let i = salto; i < pts.length; i += salto) { const a = pts[i - salto], b = pts[i]; B.add(barraCA([0, HONDO_CA + a[1], a[0]], [0, HONDO_CA + b[1], b[0]], .032, 6), '#b4622a'); }
+  const B = new Batch(), pts = contornoT.slice(0, 21).map(([u, y]) => [u * (MEDIOT - .06), y > 1.45 ? y - .08 : y]);      // la cimbra, por debajo de las tablas del techo
+  const salto = minimaCA() ? 4 : gfx.low ? 2 : 1; for (let i = salto; i < pts.length; i += salto) { const a = pts[i - salto], b = pts[i]; B.add(barraCA([0, HONDO_CA + a[1], a[0]], [0, HONDO_CA + b[1], b[0]], .032, 6), '#b4622a'); }
   for (const s of [-1, 1]) { B.add(cajaCA(.16, .035, .14, 0, HONDO_CA + .02, s * (MEDIOT - .06)), '#8a5a30'); B.add(cajaCA(.09, .06, .09, 0, HONDO_CA + 1.45, s * (MEDIOT - .05)), '#5a5048'); B.add(tuboCA(.02, .3, 0, HONDO_CA + 1.46, s * (MEDIOT - .07), 0, 0, Math.PI / 2), '#888078'); }
-  for (const [u, g] of [[-.8, -.9], [-.3, -.28], [.3, .28], [.8, .9]]) B.add(cajaCA(.95, .03, .2, -.02, HONDO_CA + techoT(u) - .008, u * MEDIOT, -g * .9), '#a07c4e');
+  // cada tabla, sentada sobre la cimbra y con la inclinación de la bóveda en su sitio
+  for (const [u, g] of [[-.72, -.68], [-.3, -.24], [.3, .24], [.72, .68]]) B.add(cajaCA(.95, .024, .2, -.02, HONDO_CA + techoT(u) - .042, u * MEDIOT * .98, g), '#a07c4e');
   const m = new THREE.InstancedMesh(B.geo(), mats.ca_metal, 6), M4 = new THREE.Matrix4(); m.frustumCulled = false;
   for (let i = 0; i < 6; i++) m.setMatrixAt(i, M4.makeTranslation(-7.12 - i * 1.02, 0, TZ_CA));
   return m;
 }
 // raíles con traviesas, de medio en medio metro
 function railesT(mats) {
-  const B = new Batch(); for (const s of [-.24, .24]) { B.box(0, HONDO_CA + .06, s, .5, .035, .032, '#6b6460'); B.box(0, HONDO_CA + .082, s, .5, .014, .05, '#a7a29a'); }
+  const B = new Batch(); for (const s of [-.24, .24]) { B.box(0, HONDO_CA + .06, s, .5, .035, .032, '#6b6460'); if (!minimaCA()) B.box(0, HONDO_CA + .082, s, .5, .014, .05, '#a7a29a'); }
   for (const x of [-.125, .125]) B.box(x, HONDO_CA + .028, 0, .1, .045, .66, '#5a4030'); for (const x of [-.125, .125]) for (const s of gfx.low ? [] : [-.24, .24]) B.box(x, HONDO_CA + .056, s + .03, .035, .016, .02, '#33302d');
   const m = new THREE.InstancedMesh(B.geo(), mats.ca_metal, 20), M4 = new THREE.Matrix4(); m.frustumCulled = false;
   for (let i = 0; i < 20; i++) m.setMatrixAt(i, M4.makeTranslation(-3.45 - i * .5, 0, TZ_CA));
@@ -75,7 +76,7 @@ function railesT(mats) {
 // las barras del armado, que asoman torcidas del hormigón
 function armadoT(mats) {
   const B = new Batch(), r = seeded(55);
-  for (let i = 0; i < 9; i++) { const u = -.8 + i * .2; const y1 = techoT(u) - .08; let a = [0, HONDO_CA + .05, u * MEDIOT]; for (let k = 1; k <= 4; k++) { const b = [k < 4 ? r() * .09 : 0, HONDO_CA + y1 * k / 4, u * MEDIOT + (r() - .5) * .07]; B.add(barraCA(a, b, .013, 5), i % 2 ? '#8a4a2a' : '#6a3a22'); a = b; } }
+  for (let i = 0; i < 9; i += minimaCA() ? 2 : 1) { const u = -.8 + i * .2; const y1 = techoT(u) - .08; let a = [0, HONDO_CA + .05, u * MEDIOT]; for (let k = 1; k <= 4; k++) { const b = [k < 4 ? r() * .09 : 0, HONDO_CA + y1 * k / 4, u * MEDIOT + (r() - .5) * .07]; B.add(barraCA(a, b, .013, 5), i % 2 ? '#8a4a2a' : '#6a3a22'); a = b; } }
   for (const y of [.35, .85, 1.35, 1.8]) { let a = [.02, HONDO_CA + y, -MEDIOT * .9]; for (let k = 1; k <= 6; k++) { const b = [r() * .08, HONDO_CA + y + (r() - .5) * .08, -MEDIOT * .9 + MEDIOT * 1.8 * k / 6]; B.add(barraCA(a, b, .011, 5), '#7a4426'); a = b; } }
   const m = B.mesh(mats.ca_metal, false, false); return m;
 }
@@ -91,7 +92,7 @@ function boqueteT(mats) {
   for (let i = 0; i < 9; i++) { const a = i * .7 + r(), p = [x + Math.cos(a) * .55, HONDO_CA + 2.19, TZ_CA + Math.sin(a) * .55]; L.add(barraCA(p, [x + Math.cos(a) * (.25 + r() * .2), p[1] - .1 - r() * .28, TZ_CA + Math.sin(a) * (.25 + r() * .2)], .012, 5), '#7a4426'); }
   for (const s of [-.21, .21]) L.add(barraCA([x + .62, HONDO_CA + .02, TZ_CA + s], [x + .08, HONDO_CA + 2.55, TZ_CA + s * .85], .025, 7), '#c8ccd0');
   for (let i = 1; i < 9; i++) { const k = i / 9.3; L.add(barraCA([x + .62 - .54 * k, HONDO_CA + .02 + 2.53 * k, TZ_CA - .21], [x + .62 - .54 * k, HONDO_CA + .02 + 2.53 * k, TZ_CA + .21], .017, 6), '#aab0b4'); }
-  for (let i = 0; i < 40; i++) { const q = .05 + r() * .13; C.add(pon(pedrusco(q, i + 9), -12.75 + r() * .5 - .2, HONDO_CA + q * .5, TZ_CA + (r() < .5 ? -1 : 1) * (.45 + r() * .45), r() * 3, r() * 3, 0), ['#8f8f89', '#7d7d78', '#8a4a36'][i % 3]); }
+  for (let i = 0; i < (minimaCA() ? 16 : 40); i++) { const q = .05 + r() * .13; C.add(pon(pedrusco(q, i + 9), -12.75 + r() * .5 - .2, HONDO_CA + q * .5, TZ_CA + (r() < .5 ? -1 : 1) * (.45 + r() * .45), r() * 3, r() * 3, 0), ['#8f8f89', '#7d7d78', '#8a4a36'][i % 3]); }
   g.add(L.mesh(mats.ca_metal, false, false), C.mesh(mats.ca_horm, false, false));
   if (!gfx.low) {
     const haz = new THREE.Mesh(cilCA(.52, .8, 2.2, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xffdc9a, map: degradadoCA(), transparent: true, opacity: .1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); haz.position.set(x, HONDO_CA + 1.14, TZ_CA); g.add(haz);

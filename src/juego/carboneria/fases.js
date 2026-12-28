@@ -2,7 +2,7 @@
    los puntales en acopio, los calzos de las piezas, los raíles, la vagoneta y el escombro. */
 import { canvasTex, gfx, seeded } from '../../motor/gfx.js';
 import { HONDO_CA, TZ_CA } from './plano.js';
-import { MEDIO, aroCA, barraCA, bolaCA, cajaCA, pedrusco, pon, tuboCA } from './piezas.js';
+import { MEDIO, aroCA, barraCA, bolaCA, cajaCA, minimaCA, pedrusco, pon, tuboCA } from './piezas.js';
 
 // el plano del museo, grande, en azul, con la línea del túnel en rojo
 const planoMesaCA = () => canvasTex(512, 320, (g, w, h) => {
@@ -56,7 +56,14 @@ function generadorCA(G, x, z) {
 function mangaCA(G, pts, r = .15) {
   const L = G.K.OB.lote(0, 'liso'), curva = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], HONDO_CA + p[1], p[2]))), n = Math.round(curva.getLength() / (gfx.low ? .42 : .2));
   L.add(new THREE.TubeGeometry(curva, n, r * .9, gfx.low ? 6 : 8, false), '#c2a52a'); const t = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), m = new THREE.Matrix4(), q = new THREE.Quaternion(), u = new THREE.Vector3(1, 1, 1);
-  for (let i = 0; i <= n; i++) { curva.getTangentAt(i / n, t); const aro = aroCA(r * .93, r * .09, 3, 8); aro.applyMatrix4(m.compose(curva.getPointAt(i / n), q.setFromUnitVectors(Z, t), u)); L.add(aro, i % 3 ? '#8d7a22' : '#5c5018'); }
+  for (let i = 0; i <= n; i += minimaCA() ? 4 : 1) { curva.getTangentAt(i / n, t); const aro = aroCA(r * .93, r * .09, 3, 8); aro.applyMatrix4(m.compose(curva.getPointAt(i / n), q.setFromUnitVectors(Z, t), u)); L.add(aro, i % 3 ? '#8d7a22' : '#5c5018'); }
+}
+// abrazadera que sujeta la manguera al muro: el aro que la rodea y la pletina atornillada (eje: hacia dónde queda el muro; s: su sentido)
+function grapaCA(G, x, y, z, eje, s) {
+  const M = G.K.OB.lote(0, 'metal'), enZ = eje === 'z', muro = enZ ? 5 : -7, hueco = Math.abs(muro - (enZ ? z : x));
+  M.add(pon(aroCA(.142, .018, 4, 12), x, HONDO_CA + y, z, 0, enZ ? MEDIO : 0), '#3a3430');
+  M.add(enZ ? cajaCA(.05, .05, hueco - .1, x, HONDO_CA + y + .1, z + s * (hueco + .1) / 2) : cajaCA(hueco - .1, .05, .05, x + s * (hueco + .1) / 2, HONDO_CA + y + .1, z), '#3a3430');
+  M.add(enZ ? cajaCA(.09, .2, .02, x, HONDO_CA + y + .08, muro - s * .012) : cajaCA(.02, .2, .09, muro - s * .012, HONDO_CA + y + .08, z), '#4a423c');
 }
 function extractorCA(G, x, z) {
   const M = G.K.OB.lote(0, 'metal');
@@ -67,7 +74,10 @@ function extractorCA(G, x, z) {
 function obraCarboCA(G) {
   focoObraCA(G, -5.9, -1.35, 2.2, 5.5); focoObraCA(G, -1.0, -5.3, -.9, 6);
   generadorCA(G, 6.0, .9); extractorCA(G, -6.3, 3.9);
-  mangaCA(G, [[-6.3, .48, 4.15], [-5.9, .9, 4.6], [-5.2, 1.7, 4.8], [-3.85, 1.8, 4.9]]);
+  // del extractor a la calle: trepa por el muro, va grapada a él y sale por la boca de la tolva
+  mangaCA(G, [[-6.3, .48, 4.15], [-6.0, .95, 4.66], [-5.45, 1.5, 4.83], [-4.8, 1.72, 4.83], [-4.42, 1.74, 4.84], [-4.22, 1.74, 4.99]]);
+  for (const [x, y] of [[-5.45, 1.5], [-4.8, 1.72]]) grapaCA(G, x, y, 4.83, 'z', 1);
+  for (const [z, y] of [[2.3, 1.72], [.2, 1.78], [-1.75, 2.0]]) grapaCA(G, -6.74, y, z, 'x', -1);
   mangaCA(G, [[-6.3, .48, 3.66], [-6.68, .8, 3.0], [-6.74, 1.72, 2.3], [-6.74, 1.78, .2], [-6.74, 1.9, -1.0], [-6.74, 2.0, -1.75]]);
   cableCA(G, [[5.5, .9], [4.2, .5], [2.2, -.4], [-.6, -1.4], [-2.2, -1.6], [-4.4, -1.35], [-5.8, -1.35]]); cableCA(G, [[-.6, -1.4], [-.8, -3.4], [-1.0, -5.2]]); cableCA(G, [[5.5, .9], [2.8, 2.9], [-.4, 3.6], [-1.6, 4.0]], '#c25a1c');
   // acopio de puntales: rollizos y tablones apilados junto al muro norte

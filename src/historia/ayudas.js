@@ -13,6 +13,6 @@ function endGang(m) { for (const k of m.thugs || []) { k.keep = false; k.thug = 
 const hoop = new THREE.Mesh(new THREE.TorusGeometry(11, .7, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffd166, toneMapped: false })); hoop.visible = false;
 const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .1, 8, 24), new THREE.MeshBasicMaterial({ color: 0xffd166, toneMapped: false })); ring.rotation.x = Math.PI / 2; ring.visible = false;
 const bags = [];
-function bar(f) { $('rob').style.display = f === null ? 'none' : 'block'; if (f !== null) $('rob').firstElementChild.style.width = clamp(f, 0, 1) * 100 + '%'; }
+function bar(f, color) { const c = $('rob'), i = c.firstElementChild; c.style.display = f === null ? 'none' : 'block'; if (f !== null) i.style.width = clamp(f, 0, 1) * 100 + '%'; i.style.background = color || ''; c.style.borderColor = color || ''; }      // color: avisa de un peligro (si no, la barra verde de siempre)
 
 export { S_, bags, bar, endGang, gang, hoop, place, ring };

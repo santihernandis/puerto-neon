@@ -2,7 +2,7 @@
    perchero, calendario, fotos y un flexo. Y el tubo de hierro que sale del muro, por donde se oye el otro lado. */
 import { Batch, gfx, seeded } from '../../motor/gfx.js';
 import { HONDO_CA } from './plano.js';
-import { MEDIO, aroCA, barraCA, bolaCA, cajaCA, cilCA, pon, tuboCA } from './piezas.js';
+import { MEDIO, aroCA, barraCA, bolaCA, cajaCA, cilCA, minimaCA, pon, tuboCA } from './piezas.js';
 
 // paño de tabique de a a b (eje x o z): zócalo de tablas, montantes, cabecero y vidrios sucios
 function tabiqueCA(G, eje, c, a, b, vidrio) {
@@ -30,7 +30,7 @@ function oficinaCA(G) {
   W.add(cajaCA(1.55, .05, .72, 5, HONDO_CA + .76, -5.55), '#6e4426'); for (const s of [-1, 1]) { W.add(cajaCA(.44, .72, .64, 5 + s * .53, HONDO_CA + .37, -5.57), '#5b3820'); for (let j = 0; j < 3; j++) { W.add(cajaCA(.38, .2, .02, 5 + s * .53, HONDO_CA + .16 + j * .23, -5.24), '#6e4426'); M.add(cajaCA(.1, .022, .025, 5 + s * .53, HONDO_CA + .18 + j * .23, -5.22), '#c2a15a'); } }
   W.add(cajaCA(1.5, .46, .04, 5, HONDO_CA + 1.01, -5.9), '#5b3820'); W.add(cajaCA(1.55, .035, .24, 5, HONDO_CA + 1.25, -5.8), '#6e4426');
   for (let i = 0; i <= 6; i++) W.add(cajaCA(.025, .2, .22, 4.28 + i * .24, HONDO_CA + 1.13, -5.8), '#5b3820');
-  for (let i = 0; i < 22; i++) L.add(cajaCA(.012 + r() * .03, .1 + r() * .07, .17, 4.33 + r() * 1.34, HONDO_CA + 1.11, -5.78, 0, 0, (r() - .5) * .3), ['#d9cfb4', '#c8bb98', '#8d3a30', '#35503f'][i % 4]);
+  for (let i = 0; i < (minimaCA() ? 7 : 22); i++) L.add(cajaCA(.012 + r() * .03, .1 + r() * .07, .17, 4.33 + r() * 1.34, HONDO_CA + 1.11, -5.78, 0, 0, (r() - .5) * .3), ['#d9cfb4', '#c8bb98', '#8d3a30', '#35503f'][i % 4]);
   K.solido(5, -5.55, 1.6, .75, 1.3);
   // libros de cuentas, abierto y en pila; tintero, secante, gafas y campanilla
   K.hoja('ca_pap', 1, 4.9, .792, -5.45, .46, .34, .05); W.add(cajaCA(.5, .012, .37, 4.9, HONDO_CA + .79, -5.45, 0, .05), '#4a1f18');
@@ -47,7 +47,7 @@ function oficinaCA(G) {
   // caja de caudales con volante
   M.add(cajaCA(.7, .9, .55, 6.55, HONDO_CA + .47, -5.6), '#2c3a34'); M.add(cajaCA(.58, .76, .03, 6.55, HONDO_CA + .47, -5.31), '#38483f'); M.add(pon(aroCA(.09, .012, 6, 16), 6.45, HONDO_CA + .52, -5.27), '#c9b27a'); for (let i = 0; i < 3; i++) M.add(cajaCA(.17, .016, .016, 6.45, HONDO_CA + .52, -5.275, 0, 0, i * 1.047), '#c9b27a'); M.add(tuboCA(.035, .04, 6.68, HONDO_CA + .52, -5.29, MEDIO), '#c9b27a'); K.solido(6.55, -5.6, .7, .56, .92);
   // estantería de archivadores en el muro este
-  for (const y of [.9, 1.3, 1.7]) { W.add(cajaCA(.3, .03, 1.5, 6.82, HONDO_CA + y, -4.2), '#5b3820'); for (let z = -4.9; z < -3.55;) { const a = .05 + r() * .06, h = .24 + r() * .08; L.add(cajaCA(.22, h, a - .008, 6.82, HONDO_CA + y + .015 + h / 2, z + a / 2), ['#6a2f25', '#2f4a3a', '#8a7244', '#31384a', '#cdbf98'][r() * 5 | 0]); L.add(cajaCA(.004, .06, a * .6, 6.705, HONDO_CA + y + .1, z + a / 2), '#e6dcc0'); z += a; } }
+  for (const y of [.9, 1.3, 1.7]) { W.add(cajaCA(.3, .03, 1.5, 6.82, HONDO_CA + y, -4.2), '#5b3820'); for (let z = -4.9; z < -3.55;) { const a = (.05 + r() * .06) * (minimaCA() ? 3 : 1), h = .24 + r() * .08; L.add(cajaCA(.22, h, a - .008, 6.82, HONDO_CA + y + .015 + h / 2, z + a / 2), ['#6a2f25', '#2f4a3a', '#8a7244', '#31384a', '#cdbf98'][r() * 5 | 0]); if (!minimaCA()) L.add(cajaCA(.004, .06, a * .6, 6.705, HONDO_CA + y + .1, z + a / 2), '#e6dcc0'); z += a; } }
   for (const z of [-4.96, -3.44]) W.add(cajaCA(.32, 1.95, .04, 6.82, HONDO_CA + .98, z), '#4f321d'); K.solido(6.82, -4.2, .34, 1.55, 1.9);
   // calendario, fotos enmarcadas, precios, recibos en un pincho y reloj parado
   K.hojaPared('ca_pap', 0, 6.985, 1.25, -2.5, .42, .5, -MEDIO); W.add(cajaCA(.02, .02, .46, 6.98, HONDO_CA + 1.76, -2.5), '#3c2a1a');

@@ -43,10 +43,12 @@ function preparaSotano(sc, subeFn) {
   return PRADO_S;
 }
 
+// cada guardia lleva uno de los tres uniformes grabados (seguridad de hombre o de mujer y policía), sin repetir en la misma sala
+const PLANTILLA_S = [['guardaP', 4], ['guardaH', 2], ['guardaM', 1], ['guardaP', 0], ['guardaH', 2], ['guardaM', 1]];      // [cuerpo, cara de reserva: el 1 es de mujer]
 function pueblaGuardiasS() {
   for (const l of [peds, cops]) for (let i = l.length - 1; i >= 0; i--) if (l[i].room === PRADO_S) { scene.remove(l[i].mesh); l.splice(i, 1); }
-  for (const f of GUARDIAS_S) {
-    const p = makeNPC(OX_S + f.r[0][0], f.r[0][1], '#1a2028', '#12161c', { v: 2, abajo: 'recto' });
+  for (const [n, f] of GUARDIAS_S.entries()) {
+    const [oficio, v] = PLANTILLA_S[n % PLANTILLA_S.length], p = makeNPC(OX_S + f.r[0][0], f.r[0][1], '#1a2028', '#12161c', { v, oficio, abajo: 'recto' });
     Object.assign(p, { room: PRADO_S, keep: true, agente: true, tactico: true, f, i: 0, t: rand(2, f.r[0][4]), a: f.r[0][2], hp: 130, hp0: 130, walk: 1.45 });
     p.loop = [{ x: p.x, z: p.z }]; genio(p);
     // Metralleta visible en la mano de cada guardia táctico

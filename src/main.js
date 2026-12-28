@@ -346,6 +346,7 @@ import './juego/carboneria/oficina.js';
 import './juego/carboneria/fases.js';
 import './juego/carboneria/excavadora.js';
 import './juego/carboneria/maniobra.js';
+import './juego/carboneria/carga.js';
 import './juego/carboneria/tunel.js';
 import './juego/carboneria/efectos.js';
 import './juego/carboneria/usos.js';

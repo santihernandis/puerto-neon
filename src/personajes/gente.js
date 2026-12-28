@@ -10,7 +10,7 @@ const NH = 28, NC = 26, H_PEL = 0, H_CAB = 5, H_MAND = 26, H_PARP = 27, PADRE_H 
 const GENTE = { listo: false, clips: null, datos: null, fichas: [], cargadas: [], vivos: new Set(), espera: new Set(), cola: [], turno: 0, pide: false, sin: false };
 const cupo = () => gfx.quality === 'alta' ? [26, 1024] : gfx.quality === 'media' ? [22, 512] : gfx.quality === 'baja' ? [14, 512] : [10, 256];
 // quién es quién: el resto (1 a 47 y 60) es gente de la calle
-const OFICIO_G = { cocinero: ['p48'], camarero: ['p46'], repartidor: ['p51'], agente: ['p59'], vigilante: ['p57', 'p58'], nico: ['p24'], vera: ['p12'] }, RESERVA = new Set(['p24', 'p12', 'p57', 'p58', 'p59']), OBRA = new Set(['p48', 'p49', 'p50', 'p51', 'p52', 'p53', 'p54', 'p55', 'p56']);
+const OFICIO_G = { cocinero: ['p48'], camarero: ['p46'], repartidor: ['p51'], agente: ['p59'], vigilante: ['p57', 'p58'], guardaH: ['p58'], guardaM: ['p57'], guardaP: ['p59'], nico: ['p24'], vera: ['p12'] }, RESERVA = new Set(['p24', 'p12', 'p57', 'p58', 'p59']), OBRA = new Set(['p48', 'p49', 'p50', 'p51', 'p52', 'p53', 'p54', 'p55', 'p56']);
 
 /* quién es cada personaje con nombre: el mismo cuerpo en la calle y en las escenas (actores.js). Salvo Nico y Vera, se cargan solo cuando hacen falta y nadie más los lleva */
 const ELENCO = { nico: 'p24', vera: 'p12', chata: 'p02', cangrejo: 'p49', marques: 'p20', regina: 'p09', robles: 'p37', ines: 'p38', wifi: 'p23', maruja: 'p13', bruno: 'p29', paca: 'p07', julian: 'p21', samira: 'p17', anselmo: 'p30' };

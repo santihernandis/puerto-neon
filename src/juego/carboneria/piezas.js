@@ -37,8 +37,10 @@ function barraCA(a, b, r, seg = 6) {
   q.applyMatrix4(mPz.compose(v1Pz.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), quPz.setFromUnitVectors(arrPz, v2Pz.divideScalar(L || 1)), unoPz));
   return q;
 }
-// en calidad baja los redondos se hacen con la mitad de caras
-const carasCA = (n, min) => gfx.low ? Math.max(min, Math.round((n || 8) * .5)) : n;
+// en mínima (el modo tostadora) se quitan además detalles menudos: el tope son 40.000 triángulos a la vista
+const minimaCA = () => gfx.quality === 'minima';
+// en calidad baja los redondos se hacen con la mitad de caras; en mínima, con un tercio
+const carasCA = (n, min) => gfx.low ? Math.max(min, Math.round((n || 8) * (minimaCA() ? .32 : .5))) : n;
 const cilCA = (rt, rb, h, s, hs, abierto, t0, t1) => new THREE.CylinderGeometry(rt, rb, h, carasCA(s, Math.max(rt, rb) < .05 ? 3 : 5), hs, abierto, t0, t1);
 const aroCA = (r, t, rs, ts, arco) => new THREE.TorusGeometry(r, t, gfx.low ? 3 : rs, carasCA(ts, 6), arco);
 const bolaCA = (r, w, h, p0, p1, t0, t1) => new THREE.SphereGeometry(r, carasCA(w, 5), carasCA(h, 3), p0, p1, t0, t1);
@@ -55,4 +57,4 @@ function pedrusco(r, semilla, achata = .8) {
   return q.clone().scale(r, r * achata, r);
 }
 
-export { MEDIO, aroCA, barraCA, bolaCA, cajaCA, cierraCA, cilCA, fundeCA, grupoCA, pedrusco, pon, tuboCA };
+export { MEDIO, aroCA, barraCA, bolaCA, cajaCA, cierraCA, cilCA, fundeCA, grupoCA, minimaCA, pedrusco, pon, tuboCA };

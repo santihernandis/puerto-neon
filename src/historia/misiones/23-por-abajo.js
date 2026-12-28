@@ -68,14 +68,18 @@ function eligeFinal(m) {
 mision({ name: '23 · Por abajo', duo: true, get pay() { return PAGA[(mission && mission.fin) || 'quemar']; }, brief: 'De noche, desde la carbonería. Tres metros de tierra, ladrillo de 1924 y hormigón hasta la Bóveda Cero. Sin despertar al cuartel.',
   intro: [['ines', 'Mi carpeta es azul, con una goma roja. Si la ven, no la abran.', 'serio'], ['wifi', 'He puesto el sismógrafo del cuartel en mi pantalla. Si salta, lo sabré antes que ellos.', 'orgullo'], ['vera', '¿Cuánto antes?', 'duda'], ['wifi', 'Un poquito.', 'miedo'], ['chata', 'Y si salís llenos de polvo, no entráis por la puerta principal.'], ['nico', 'Yo llevo la máquina. Tengo carné de casi todo.', 'ironia']],
   start(m) {
-    Object.assign(m, { step: 0, t: 0, fuerza: 0, alerta: 0, golpe: 0, capa: '', hito: 0, fin: null, elegido: false, visto: 0, dicho: 0, hecho: false, aviso: 0, arriba: false, alto: false });
+    Object.assign(m, { step: 0, t: 0, cavado: 0, fuerza: 0, alerta: 0, golpe: 0, capa: '', hito: 0, fin: null, elegido: false, visto: 0, dicho: 0, hecho: false, aviso: 0, arriba: false, alto: false });
     reiniciaSotano(); abreBoquete(0); ponCarbo(3); reiniciaCarbo(); CARBO.traidas = 3; S.time = 22.8; m.target = place('carboneria'); toast('Esa noche');
   },
   text(m) {
     const dentro = P.inside === CARBO;
     if (m.step === 0) return 'Vuelve de noche a la carbonería';
     if (m.step === 1) return dentro ? 'Súbete a la excavadora' : 'Vuelve a la carbonería';
-    if (m.step === 2) return CARBO.sentado ? `Mantén A (J) para apretar, suelta para aflojar\nAvance ${Math.floor(m.avance * 100)} % · temblor ${m.temblor} de ${SISMO_LIM}${m.temblor > SISMO_LIM ? ' ¡AFLOJA!' : ''}` : 'Súbete otra vez a la excavadora';
+    if (m.step === 2) {
+      if (!CARBO.sentado) return 'Súbete otra vez a la excavadora';
+      if (m.cavado < 6) return 'Mantén A (J) para apretar. Suelta si tiembla';
+      return `Avance ${Math.floor(m.avance * 100)} % · temblor ${m.temblor}/${SISMO_LIM}${m.temblor > SISMO_LIM ? ' ¡SUELTA!' : ''}`;
+    }
     if (m.step === 3) return 'El muro ha cedido: sube por la escala del fondo del túnel';
     if (m.step === 4) return PRADO_S.alarma ? 'Os han visto: busca la carpeta de Inés' : 'Busca la carpeta de Inés en el compacto del fondo. Que no os vean';
     if (m.step === 5) return m.fin ? FINAL[m.fin].ir : 'Decide qué hacer con la carpeta';
@@ -103,7 +107,9 @@ mision({ name: '23 · Por abajo', duo: true, get pay() { return PAGA[(mission &&
       P.noFire = true;      // la A es el mando de la máquina, no un puñetazo
       m.fuerza = clamp(m.fuerza + (input.a ? .42 : -.6) * dt, 0, 1); m.golpe = Math.max(0, m.golpe - dt);
       const r = cavaCarbo(dt, m.fuerza && clamp(m.fuerza + (m.golpe ? .14 : 0), 0, 1));
-      m.avance = r.avance; m.temblor = r.temblor; bar(r.avance);
+      m.avance = r.avance; m.temblor = r.temblor; m.cavado += dt;
+      // la barra es el avance; se pone naranja cuando el temblor se acerca al límite y roja cuando lo pasa
+      bar(r.avance, r.temblor > SISMO_LIM ? '#ff3b30' : r.temblor > SISMO_LIM * .75 || m.alerta > .7 ? '#ff9f1c' : '');
       if (r.capa !== m.capa) { m.capa = r.capa; if (r.capa === 'ladrillo') sub('vera', 'Ladrillo del veinticuatro. Trátalo como a un abuelo.'); if (r.capa === 'hormigon') sub('wifi', 'Hormigón. Aquí el cuartel tiene el oído fino.'); }
       // en el hormigón hay dos trancas de ferralla que sacuden la máquina
       if (m.hito < 2 && r.avance > [.79, .9][m.hito]) { m.hito++; m.golpe = 1.8; sub('vera', ['¡Ferralla! Afloja.', '¡Otra vez hierro! Suelta.'][m.hito - 1]); Snd.crash(.35); }

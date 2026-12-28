@@ -1,7 +1,7 @@
 /* Caldera de hierro, tuberías, manómetros, bombillas, humedades, telarañas y los trastos del carbonero. */
 import { gfx, seeded } from '../../motor/gfx.js';
 import { HONDO_CA, bovedaCA } from './plano.js';
-import { aroCA, barraCA, bolaCA, cajaCA, pon, tuboCA } from './piezas.js';
+import { aroCA, barraCA, bolaCA, cajaCA, minimaCA, pon, tuboCA } from './piezas.js';
 
 // caldera de carbón de hierro fundido: cuerpo con aros roblonados, hogar, cenicero, chimenea, manómetro y grifos
 function calderaCA(G, x, z) {
@@ -36,6 +36,7 @@ function bombillaCA(G, x, z, alto, fuerza, color = '#ffc27a') {
 }
 // telaraña: radios y espiral en un plano de rincón (o: centro; u, v: los dos lados)
 function telaranaCA(G, o, u, v, semilla) {
+  if (minimaCA()) return;
   const r = seeded(semilla), B = G.K.OB.lote(0, 'liso'), n = 6, p = (i, k) => { const t = i / (n - 1); return [0, 1, 2].map(j => o[j] + (u[j] * (1 - t) + v[j] * t) * k); };
   const hilo = (a, b) => B.add(barraCA(a, b, .0022, 3), '#cfccc2');
   for (let i = 0; i < n; i++) hilo(o, p(i, 1));
@@ -52,10 +53,17 @@ function charcoCA(G, x, z, r0, semilla) {
     B.add(q, col);
   }
 }
-// salitre: ronchas claras en la parte baja del muro
-function salitreCA(G, eje, c, u0, u1, d, semilla) {
-  const r = seeded(semilla), B = G.K.OB.lote(0, 'liso');
-  for (let i = 0; i < (gfx.low ? 8 : 30); i++) { const u = u0 + r() * (u1 - u0), y = .08 + r() * r() * .75, w = .03 + r() * .11, h = .02 + r() * .06, e = c + d * (.004 + r() * .002); B.add(pon(new THREE.CircleGeometry(1, 7).scale(w, h, 1), eje === 'x' ? e : u, HONDO_CA + y, eje === 'x' ? u : e, 0, eje === 'x' ? d * Math.PI / 2 : d > 0 ? 0 : Math.PI), r() < .5 ? '#a58f7c' : '#8d7766'); }
+// salitre: una mancha de humedad que sube desde el suelo, difuminada, con su cerco blanquecino y motas de sal
+const manchaSalitreCA = (g, w, h) => {
+  const r = seeded(47), borron = (x, y, rx, ry, c, a) => { g.save(); g.translate(x, y); g.scale(rx, ry); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.6, `rgba(${c},${a * .6})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); };
+  g.clearRect(0, 0, w, h);
+  const alto = x => h * (.42 + .2 * Math.sin(x * .021 + 1) + .12 * Math.sin(x * .057));      // hasta dónde ha trepado la humedad
+  for (let x = 30; x < w - 30; x += 9) { const t = alto(x); borron(x, h, 34, t, '52,36,28', .16); borron(x + r() * 14 - 7, h - t * .8, 16 + r() * 18, 8 + r() * 14, '214,196,172', .12 + r() * .1); }
+  for (let i = 0; i < 900; i++) { const x = 24 + r() * (w - 48), y = h - alto(x) * (.55 + r() * .4); g.fillStyle = `rgba(232,222,204,${.12 + r() * .3})`; g.fillRect(x, y + r() * 14 - 7, 1 + r() * 2, 1 + r() * 2); }
+};
+function salitreCA(G, eje, c, u0, u1, d) {
+  const u = (u0 + u1) / 2, e = c + d * .007, t = G.K.tex('ca_salitre', 512, 128, manchaSalitreCA);
+  G.K.lamina(eje === 'x' ? e : u, .46, eje === 'x' ? u : e, Math.abs(u1 - u0) + .5, .92, eje === 'x' ? d * Math.PI / 2 : d > 0 ? 0 : Math.PI, t, { trans: true });
 }
 // escoba, cubo de cinc, farol de aceite y cajas
 function trastosCA(G) {
