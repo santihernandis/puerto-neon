@@ -27,13 +27,13 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
 
 ## Lo siguiente
 
-- [ ] **Todos los coches nuevos** (`docs/COCHES.md`). Hechos doce: `sedan`, `nube`, `trasiego`, `castizo`, `poli`, `taxi`, `furgo`, `berrueco`, `linde`, `morlaco`, `mula` y `recadera` (los cuatro últimos, sin publicar). De Claude Code quedan `blindado` y `furia`; el candidato de `furia` se parece demasiado a un coche real de rally y hay que buscar otro. Los otros trece los lleva Antigravity.
+- [ ] **Todos los coches nuevos** (`docs/COCHES.md`). Hechos doce: `sedan`, `nube`, `trasiego`, `castizo`, `poli`, `taxi`, `furgo`, `berrueco`, `linde`, `morlaco`, `mula` y `recadera`. De Claude Code quedan `blindado` y `furia`; el candidato de `furia` se parece demasiado a un coche real de rally y hay que buscar otro. Los otros trece los lleva Antigravity.
 - [ ] **El Prado, rehecho por Claude Code** cuando acaben los coches, con agentes de Sonnet para cada parte. Máximo realismo y detalle, al nivel del Banco de España o mejor, y con sorpresas propias. Fallos vistos en la versión actual: bancos y muebles casi negros y sin detalle, *Saturno* azulado, *Perro* demasiado claro, tríptico cerrado y oscuro, sótano pobre.
 - [ ] **Capítulo nuevo de misiones en el Prado.** Historia, personajes y escenas propios.
   - Nos contrata alguien del Gobierno para destruir una información guardada en la cámara acorazada.
   - Primer golpe: se llega hasta la puerta de la cámara y falla la logística de nuestro hacker. Hay que irse.
   - Segundo golpe: se compra un sótano cercano al museo, se baja una excavadora y se taladra directamente la cámara.
-  - Por confirmar con la persona dueña: si la cámara es la del museo (lo que se entiende por el sótano de al lado) o la del Banco de España.
+  - La cámara acorazada es la del museo (confirmado por la persona dueña).
 - [ ] Si le gusta a la persona dueña, explicarle a Antigravity paso a paso las correcciones y cómo va el capítulo.
 
 ## Para decidir contigo

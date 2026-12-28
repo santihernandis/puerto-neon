@@ -46,6 +46,7 @@ def atlas(q):
         im,c=textura(m); t=Image.fromarray((px(im)[::-1]*255).clip(0,255).astype('u1')).resize((T,T),Image.LANCZOS) if im else Image.new('RGB',(T,T),tuple(int(v**(1/2.2)*255) for v in c)); I.paste(t,(i%g*T,(g-1-i//g)*T))
     return I,{n:(i%g,i//g,g) for i,(n,_) in enumerate(L)}
 ATL={q:atlas(q) for q in AT}
+if NOM=='linde': ATL['luces']=(Image.new('RGB',ATL['luces'][0].size,(196,204,212)),ATL['luces'][1])
 def tris(o):      # (n, 3, 11)
     me=o.data; me.calc_loop_triangles(); L=len(me.loops); vi=np.empty(L,int); me.loops.foreach_get('vertex_index',vi); M=np.array(o.matrix_world)[:3,:3]; no=np.array([c.vector for c in me.corner_normals])@np.linalg.inv(M); no/=np.linalg.norm(no,axis=1,keepdims=True)+1e-9; no=np.stack([-no[:,1]*G,no[:,2],-no[:,0]*G],1)
     p=giro(pts(o)[vi]); p[:,0]-=XM; p[:,2]-=ZM; uv=np.zeros(L*2)
@@ -119,6 +120,10 @@ def foco(q):
     P=np.vstack([t[:,:3] for t in DAT[q][0]]); return [[round(float(v),3) for v in P[P[:,0]*s>0].mean(0)] for s in(1,-1)]
 for q in('luces','atras'):
     if not DAT.get(q,[[]])[0]: print('SIN',q)
+if NOM=='linde':      # no trae matrícula: dos placas planas, con una casilla de nuestra textura, pegadas a la chapa
+    def placa(y,sz,w=.26,h=.057):
+        P=np.vstack([t[:,:3] for q in('pintura','piezas') for t in DAT[q][0]]); k=(abs(P[:,0])<.3)&(abs(P[:,1]-y)<.12); z=(P[k][:,2]*sz).max()*sz+.006*sz; v=lambda x,yy,a,b:np.array([x*sz,yy,z,0,0,sz,(a+.03)/6 if a==0 else (a-.03)/6,(b+.05)/12 if b==0 else (b-.05)/12,.8,.8,.8]); q=[v(-w,y-h,0,0),v(w,y-h,1,0),v(w,y+h,1,1),v(-w,y+h,0,1)]; return [np.array([q[0],q[1],q[2]]),np.array([q[0],q[2],q[3]])]
+    E.pon('placas',[placa(.42,1)+placa(.52,-1),[],[]])
 E.guarda(NOM,{'ruedas':rue,'focos':{'del':foco('luces'),'tras':foco('atras')}})
 # el volante es la pieza suelta del interior más parecida a un aro delante de quien conduce
 I=Archivo(); T=np.array(DAT['interior'][0]); p=np.round(T[:,:,:3]*500).astype(int); _,inv=np.unique(p.reshape(-1,3),axis=0,return_inverse=True); inv=inv.reshape(-1,3); par=np.arange(inv.max()+1)
