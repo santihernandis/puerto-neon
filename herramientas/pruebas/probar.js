@@ -29,6 +29,8 @@ const CASOS = [
   { id: 'historia3', t: 'Misiones 13 a 17: el Consorcio, el avión y la torre', a: ['historia', 12, 16], pide: [t => n(/^OK /gm, t) === 5], veta: [/FALLA|NO ENTRA|sin mision/] },
   { id: 'historia4', t: 'Misiones 18 y 19: las pruebas sin alarma y el Corazón de Neón', a: ['historia', 17, 18], pide: [t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA|sin mision/] },
   { id: 'historia5', t: 'Misiones 20 y 21: Inés y el primer golpe al Prado', a: ['historia', 19, 20], pide: [/^OK +20 · .*bajadas/m, /^OK +21 · .*puerta redonda/m], veta: [/FALLA|NO ENTRA|sin mision|sin acción/] },
+  { id: 'historia6', t: 'Misiones 22 y 23: la carbonería y por abajo', a: ['historia', 21, 22], pide: [/^OK +22 · .*camioneta/m, /^OK +23 · .*excavadora/m, /perforado en [6-8]\d s/], veta: [/FALLA|NO ENTRA|sin mision|sin acción/] },
+  { id: 'prado_finales', t: 'Los tres finales del Prado y los fallos: camioneta rota, plazo, sismógrafo y abandono', a: ['prado_finales'], pide: [t => n(/^OK /gm, t) === 11], veta: [/^FALLA/m] },
   { id: 'sigilo', t: 'Golpe con sigilo', a: ['historia', 8, 9, 'sigilo'], pide: [/controles:.*tarjeta.*código.*código/, /alarma false/, t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA/] },
   { id: 'disfraz', t: 'Golpe con disfraz, jugando con Vera', a: ['historia', 8, 9, 'disfraz', 'wifi', 'bruno', 1], pide: [/controles:.*tarjeta.*vigilante.*Remedios/, /alarma false/, t => n(/^OK /gm, t) === 2], veta: [/FALLA|NO ENTRA/] },
   { id: 'vecinos', t: 'Vecinos, metro rápido, trenes, locales y atracos', a: ['vecinos_locales'], pide: [t => n(/ENCARGO SUPERADO|-> [123] /g, t) >= 12, /arena victorias [1-9]/, /heroe [01]/], veta: [/^contexto|sin encargo|^METRO /m] },

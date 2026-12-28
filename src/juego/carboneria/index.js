@@ -2,7 +2,7 @@
    Lo que usan las misiones: CARBO, ponCarbo, CARBO.traidas, subeExcavadora, bajaExcavadora, cavaCarbo y reiniciaCarbo. */
 import { clamp } from '../../nucleo/utiles.js';
 import { escucha, save, toast } from '../../nucleo/eventos.js';
-import { P, S, T, cambia } from '../../nucleo/estado.js';
+import { P, S, T, cambia, mate } from '../../nucleo/estado.js';
 import { camera, scene } from '../../motor/escena.js';
 import { Batch, canvasTex, gfx } from '../../motor/gfx.js';
 import { LS } from '../../motor/luz_sala.js';
@@ -251,9 +251,10 @@ function pasoCarbo(dt) {
   mueveEfectosCA(h.fx, dt); pasoSorpresasCA(h.sorpresas, dt);
   if (CARBO.sentado) {
     P.vx = P.vz = 0; P.speed = 0; P.mx = undefined; P.a = -Math.PI / 2;
+    if (!CARBO.yo && mate.mesh) mate.mesh.visible = false;      // jugando con Vera, el compañero es Nico y ya está a los mandos
     if (CARBO.yo) { P.x = OX_CA + CARBO.maquina(); P.z = TZ_CA; if (P.mesh) P.mesh.visible = false; } else if (CARBO.antes) { P.x = CARBO.antes.x; P.z = CARBO.antes.z; }
   }
 }
 escucha('vida', pasoCarbo);
 
-export { preparaCarbo };
+export { CARBO, bajaExcavadora, cavaCarbo, ponCarbo, preparaCarbo, reiniciaCarbo };

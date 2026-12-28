@@ -43,6 +43,7 @@ function contextoCA(C) {
   if (c(-1.05, -5.55, .9)) return o(S.carboLata ? 'Mirar el hueco del ladrillo' : 'Tirar del ladrillo suelto', () => abreLata(C));
   if (f === 3 && Math.hypot(x - C.maquina(), z - TZ_CA) < 2.6) return o('Subir a la excavadora', () => C.sube());
   if (f >= 4 && c(C.maquina(), TZ_CA, 2.2)) return o('Mirar la excavadora', () => toast('Caliente todavía. Huele a aceite y a piedra molida.', 4));
+  if (f >= 4 && C.escala && c(-12.3, TZ_CA, 1.3)) return o('Subir a la Bóveda Cero', () => C.escala());
   if (f === 2 && (c(-4.1, -3.3, 1.9) || c(.3, -3.3, 2) || c(2.8, 2.4, 1.9))) return o('Mirar las piezas de la máquina', () => toast(['Ni una pieza todavía. Hay sitio y calzos para tres.', 'Ya está el brazo. Faltan el cuerpo y las orugas.', 'Brazo y cuerpo. Solo faltan las orugas.', 'Las tres piezas. Toca montarla.'][C.traidas] || '', 4));
   if (c(.5, 1.4, 1.5) && f >= 1) return o('Estudiar el plano del museo', () => panel('El plano sobre los caballetes', 'La Bóveda Cero queda a seis metros de este muro:\n· 3 m de tierra de relleno\n· 1,5 m del ladrillo de 1924\n· 1,5 m de hormigón armado\n\nAnotado a lápiz: «Si tiembla demasiado, el sismógrafo despierta al cuartel».'));
   if (c(4.9, -4.55, 1.1)) return o('Hojear el libro de cuentas', () => panel('Libro de cuentas, 1987', 'Las últimas líneas:\n«12 feb. Dos sacos de hulla al museo, puerta de atrás. No pagan.»\n«19 feb. El del museo pregunta si mi sótano llega hasta el suyo. Le digo que no. Miento.»\n«28 feb. Cierro.»'));

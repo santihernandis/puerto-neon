@@ -256,4 +256,4 @@ function montaBoquete(K) {
   if (BQ.k > 0) ponBQ();
 }
 
-export { montaBoquete, sueloBovedaD };
+export { abreBoquete, montaBoquete, salidaBoquete, sueloBovedaD };

@@ -32,6 +32,7 @@ import { hasMate, scene_, tapTalk } from '../historia/historia.js';
 import { netFrame, openChat, openOnline } from '../online/online.js';
 import { VECINOS } from '../historia/vecinos.js';
 import { pintaVista } from '../juego/casas/vista.js';
+import { CARBO } from '../juego/carboneria/index.js';
 import { VIDA, swapHero } from '../historia/vidas.js';
 import { closeNav, openNav, rutaPrueba } from './pruebas.js';
 import { cierraMapa, drawMapBase, drawMini, openMap, sitioCerca } from './mapa.js';
@@ -158,6 +159,7 @@ function updateHud(dt) {
     const melee = WEAPONS[S.weapon].melee;
     if (robbable()) padLabel('bA', '💰', 'ATRACAR');
     else padLabel('bA', S.weapon === 'punos' ? '👊' : melee ? '🏏' : S.weapon === 'cohete' ? '🚀' : S.weapon === 'granada' ? '💣' : '🔫', melee ? 'PEGAR' : 'DISPARAR');
+    if (CARBO.sentado) padLabel('bA', '⛏', 'APRETAR');
     padLabel('bB', '🏃', P.run ? 'CORRIENDO' : 'CORRER'); $('bB').classList.toggle('on', !!P.run); padLabel('bC', '⤴', 'SALTAR'); padLabel('bD', '🔁', 'ARMA'); padLabel('bAg', P.agachado ? '⤒' : '⤓', P.agachado ? 'DE PIE' : 'AGACHAR'); $('bAg').classList.toggle('on', !!P.agachado);
   } else if (c.t.plane) { padLabel('bA', '▲', 'ACELERAR'); padLabel('bB', '▼', 'FRENAR'); padLabel('bC', '📻', 'RADIO'); padLabel('bD', '–', ''); }
   else if (c.t.heli) { padLabel('bA', '▲', 'SUBIR'); padLabel('bB', '▼', 'BAJAR'); padLabel('bC', '📻', 'RADIO'); padLabel('bD', '–', ''); }
