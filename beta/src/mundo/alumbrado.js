@@ -1,7 +1,7 @@
 /* Farolas de las calles. */
-import { scene } from '../motor/escena.js';
 import { Batch, M, partsMat } from '../motor/gfx.js';
 import { lampSpots } from '../motor/luces.js';
+import { city } from './world.js';
 import { EDGES, edgePt, isWater, nearestEdge } from './madrid.js';
 import { pzDentro } from './sol_plaza.js';
 import { near } from '../motor/colisiones.js';
@@ -21,7 +21,7 @@ function farolasPlaza() {
   };
   for (const [x, z, w, d] of PLAZAS) if (x !== 344) for (let i = -w + 2; i <= w - 1; i += 15) for (let j = -d + 1; j <= d; j += Math.max(8, Math.min(15, d * 2 - 2))) poste(x + i, z + j);
   for (const e of EDGES) if (e.ped) for (let t = 8, k = 0; t < e.len - 5; t += 19, k++) { const p = edgePt(e, t, (k % 2 ? 1 : -1) * (e.hw - .6)); poste(p.x, p.z); }
-  if (B.p.length) scene.add(B.chunks ? B.chunks(M(partsMat), false) : B.mesh(M(partsMat), false, false));
+  if (B.p.length) city.add(B.chunks ? B.chunks(M(partsMat), false) : B.mesh(M(partsMat), false, false));
 }
 
 export { PLAZAS, farola, farolasPlaza };

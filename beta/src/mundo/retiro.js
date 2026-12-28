@@ -4,6 +4,7 @@ import { scene } from '../motor/escena.js';
 import { alturaDe } from '../motor/relieve.js';
 import { Batch, M, gfx, lampMats, lin, lowSeg, skyDome, skyU, std, waterNormal } from '../motor/gfx.js';
 import { LAKE } from './madrid.js';
+import { solids } from '../motor/colisiones.js';
 const AGUA = -.34, MUELLE = { x0: 322, x1: 336, z0: -39.6, z1: -35 };      // nivel del agua, algo por encima del mar (-0,45), que pasa por debajo; embarcadero que se pisa
 const PLAZA = { x: 371, z: -22, a: 13.4, b: 20.6 };      // media elipse de la columnata, abierta hacia el agua
 const enColumnata = (x, z) => x > PLAZA.x - 3 && Math.hypot((x - PLAZA.x) / (PLAZA.a + 3), (z - PLAZA.z) / (PLAZA.b + 3)) < 1;
@@ -153,7 +154,7 @@ function construyeEstanque(city, addSolid, piedraMapa) {
   for (const s of [-1, 1]) { const x = PLAZA.x - .6, z = PLAZA.z + s * (PLAZA.b - 1.05); p.box(x, .5, z, 4.2, .9, 4.2, PIEDRA2).box(x, 3.5, z, 3.3, 5.3, 3.3, PIEDRA).box(x, T + .3, z, 3.8, .9, 3.8, PIEDRA).box(x, T + 1, z, 4.5, .4, 4.5, PIEDRA2).box(x, T + 1.8, z, 3.4, 1.2, 3.4, PIEDRA).box(x, T + 2.5, z, 3.8, .22, 3.8, PIEDRA2); addSolid(x - 2.1, x + 2.1, z - 2.1, z + 2.1, 8);
     for (const k of [-1, 1]) p.box(x - 1.72, 3.3, z + k * 1.15, .22, 4.6, .5, PIEDRA2); placa(br, x - 1.72, 3.5, z, -Math.PI / 2, 1.3, 2.6); gata(br, x, T + 2.6, z, -Math.PI / 2 - s * .35, .72); }
   /* pedestal central con la gata */
-  const cx = PLAZA.x + 4.6, cz = PLAZA.z; for (let i = 0; i < 4; i++) p.box(cx, .14 + i * .26, cz, 9.4 - i * .8, .28, 9.4 - i * .8, i % 2 ? PIEDRA : PIEDRA2); p.box(cx, 2.3, cz, 5.4, 2.6, 5.4, PIEDRA).box(cx, 3.7, cz, 6, .3, 6, PIEDRA2).box(cx, 8, cz, 3.6, 8.4, 3.6, PIEDRA).box(cx, 12.3, cz, 4.3, .4, 4.3, PIEDRA2).box(cx, 12.75, cz, 3.9, .5, 3.9, PIEDRA).box(cx, 13.15, cz, 4.7, .3, 4.7, PIEDRA2);
+  const cx = PLAZA.x + 4.6, cz = PLAZA.z; for (let i = 0; i < 4; i++) { const w = 9.4 - i * .8, h = .28 + i * .26; p.box(cx, .14 + i * .26, cz, w, .28, w, i % 2 ? PIEDRA : PIEDRA2); solids.push({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - w / 2, z1: cz + w / 2, h, b: 0, r: null, big: false, losa: { h0: h, h1: h } }); } p.box(cx, 2.3, cz, 5.4, 2.6, 5.4, PIEDRA).box(cx, 3.7, cz, 6, .3, 6, PIEDRA2).box(cx, 8, cz, 3.6, 8.4, 3.6, PIEDRA).box(cx, 12.3, cz, 4.3, .4, 4.3, PIEDRA2).box(cx, 12.75, cz, 3.9, .5, 3.9, PIEDRA).box(cx, 13.15, cz, 4.7, .3, 4.7, PIEDRA2);
   for (const u of [-1, 1]) for (const v of [-1, 1]) torno(p, cx + u * 1.85, 3.85, cz + v * 1.85, [[.36, 0], [.36, .2], [.28, .3], [.25, 7.7], [.38, 8.1]], PIEDRA, 12); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; placa(br, cx + Math.sin(a) * 1.84, 8.2, cz + Math.cos(a) * 1.84, a, 2.1, 3.3); }
   gata(br, cx, 13.3, cz, -Math.PI / 2, 1.7); for (const [u, v] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) gata(br, cx + u * 2.35, 3.85, cz + v * 2.35, Math.atan2(u, v), .42); addSolid(cx - 3.6, cx + 3.6, cz - 3.6, cz + 3.6, 13);
   /* embarcadero */

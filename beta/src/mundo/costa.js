@@ -15,13 +15,13 @@ function contorno(l, paso) {
 const ruido = (x, y, z) => Math.sin(x * .53 + y * .9) * Math.cos(z * .47 - y * .6) * .55 + Math.sin(x * 1.37 + z * 1.13 + y * 1.7) * .3 + Math.sin(x * .21 - z * .17) * .4;
 // salientes y grietas a lo largo de la pared; las repisas siguen los estratos
 const espolon = (s, y) => Math.pow(Math.abs(Math.sin(s * .085 + Math.sin(s * .031) * 2)), .6) * 1.5 - .7 + (Math.sin(y * 1.9 + s * .03) > .35 ? .5 : 0);
-const ROCA = ['#b39a78', '#a58b6b', '#c0a886', '#94806a', '#b08f6c', '#9d9384'], enBajada = (x, z, m) => BAJADAS.some(b => { const t = (b.eje === 'x' ? x - b.x : z - b.z) * b.s, d = (x - b.x) * b.nx + (z - b.z) * b.nz; return b.L > 0 && t > -4 - m && t < b.L + 5 + m && d > -2 && d < 12; });
+const ROCA = ['#b39a78', '#a58b6b', '#c0a886', '#94806a', '#b08f6c', '#9d9384'], enBajada = (x, z, m) => BAJADAS.some(b => { const t = (b.eje === 'x' ? x - b.x : z - b.z) * b.s, d = (x - b.x) * b.nx + (z - b.z) * b.nz; return b.L > 0 && t > -4 - m && t < b.L + 5 + m && d > -2 && d < 12; }), enPuente = (x, z, m) => BRIDGES.some(b => x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m);
 function construyeCosta() {
   const roca = new Batch(), arena = new Batch(), espuma = new Batch(), piedra = new Batch(), paso = gfx.low ? 8 : 4;
   for (const l of LANDS) {
     const C = contorno(l, paso), fila = C.map(p => {
       const h = rejilla(p.x, p.z), w = anchoRoca(h), f = w + anchoPlaya(p.x, p.z), libre = !enBajada(p.x, p.z, paso), R = [], punto = (d, y) => [p.x + p.nx * d, y, p.z + p.nz * d];
-      R.push(punto(-.4, h - .02)); for (const k of gfx.low ? [.02, .3, .62, .9] : [.02, .1, .24, .4, .58, .76, .92]) { const d = k * w, q = punto(d, 0), y = libre ? alturaDe(q[0], q[2]) : alturaDe(p.x + p.nx * Math.max(d, .05), p.z + p.nz * Math.max(d, .05)), a = libre && k > .05 ? (ruido(q[0], y, q[2]) * 1.1 + espolon(p.s, y)) * Math.min(1, h * .08) : 0; R.push(punto(Math.max(.05, d + a), k < .05 ? h - .02 : y)); }
+      R.push(punto(-.4, h - .02)); for (const k of gfx.low ? [.02, .3, .62, .9] : [.02, .1, .24, .4, .58, .76, .92]) { const d = k * w, q = punto(d, 0), y = libre ? alturaDe(q[0], q[2]) : alturaDe(p.x + p.nx * Math.max(d, .05), p.z + p.nz * Math.max(d, .05)), a = libre && !enPuente(q[0], q[2], 4) && k > .05 ? (ruido(q[0], y, q[2]) * 1.1 + espolon(p.s, y)) * Math.min(1, h * .08) : 0; R.push(punto(Math.max(.05, d + a), k < .05 ? h - .02 : y)); }
       const y = d => alturaDe(p.x + p.nx * d, p.z + p.nz * d), A = [h > .9 ? punto(w * .82, y(w * .82) - .5) : punto(-.5, h - .07), punto(w + .2, y(w + .2)), punto(w + (f - w) * .5, y(w + (f - w) * .5)), punto(f - .4, y(f - .4)), punto(f + 3, -1.1), punto(f + 11, -3.4)];
       return { p, h, w, f, R, A };
     });
@@ -33,7 +33,7 @@ function construyeCosta() {
       const e = (q, d) => [q.p.x + q.p.nx * d, -.4, q.p.z + q.p.nz * d], u = [a.p.s / 30, b.p.s / 30]; espuma.quad(e(a, a.f - 1.6), e(b, b.f - 1.6), e(b, b.f + 4.4), e(a, a.f + 4.4), [[u[0], 1], [u[1], 1], [u[1], 0], [u[0], 0]], '#ffffff');
     }
     // rocas caídas al pie
-    if (!gfx.low) for (let i = 3; i < fila.length - 3; i += 4) { const q = fila[i]; if (q.h < 4 || enBajada(q.p.x, q.p.z, 6)) continue; for (let k = 0; k < 2; k++) { const g = new THREE.IcosahedronGeometry(.5 + Math.abs(ruido(q.p.x, k, q.p.z)) * 1.1, 0), d = q.w + .5 + k * 1.9, t = ruido(q.p.z, k * 3, q.p.x) * 3, x = q.p.x + q.p.nx * d - q.p.nz * t, z = q.p.z + q.p.nz * d + q.p.nx * t; g.scale(1.2, .8, 1); g.rotateY(i); g.translate(x, alturaDe(x, z) + .1, z); roca.add(g, ROCA[(i + k) % 6]); } }
+    if (!gfx.low) for (let i = 3; i < fila.length - 3; i += 4) { const q = fila[i]; if (q.h < 4 || enBajada(q.p.x, q.p.z, 6)) continue; for (let k = 0; k < 2; k++) { const g = new THREE.IcosahedronGeometry(.5 + Math.abs(ruido(q.p.x, k, q.p.z)) * 1.1, 0), d = q.w + .5 + k * 1.9, t = ruido(q.p.z, k * 3, q.p.x) * 3, x = q.p.x + q.p.nx * d - q.p.nz * t, z = q.p.z + q.p.nz * d + q.p.nx * t; if (enPuente(x, z, 4)) continue; g.scale(1.2, .8, 1); g.rotateY(i); g.translate(x, alturaDe(x, z) + .1, z); roca.add(g, ROCA[(i + k) % 6]); } }
     if (l === LANDS[0]) pretil(piedra, fila);
   }
   for (const b of BAJADAS) if (b.L > 0) escalones(piedra, b);
