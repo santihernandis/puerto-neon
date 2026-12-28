@@ -30,7 +30,7 @@ function bjControl(K, focos, pap, pant) {
   const id = 's_control';
   bjPlano(K, id, 'mc_tecnico', 6.15, 17.85, -14.85, -6.15, .008, .6, '#7c848c');
   bjPlano(K, id, 'mc_placa', 6.15, 17.85, -14.85, -6.15, 3.46, .6, '#4a5058', true);
-  bjZocalo(K, id, 0, .14, .05, '#14171c', 'liso'); bjZocalo(K, id, .14, 3.2, .012, '#333c48', 'mu_terciopelo'); bjZocalo(K, id, 1.05, 1.09, .03, '#8a9298', 'metal'); bjZocalo(K, id, 3.2, 3.26, .08, '#4db8ff', 'luz'); bjZocalo(K, id, 3.26, 3.46, .16, '#20262e', 'liso');
+  bjZocalo(K, id, 0, .14, .05, '#14171c', 'liso'); bjZocalo(K, id, .14, 3.2, .012, '#8e98a4', 'mc_acustico', 1.15); bjZocalo(K, id, .14, .17, .03, '#9fd4ff', 'luz'); bjZocalo(K, id, 3.2, 3.26, .08, '#4db8ff', 'luz'); bjZocalo(K, id, 3.26, 3.46, .16, '#20262e', 'liso');
   // una placa del suelo levantada, con los cables de abajo
   const H = bjEn(K, 14.9, -8.2, 0);
   H.b(0, .006, 0, .6, .006, .6, '#08090a'); for (const [a, c] of [[-.18, '#2a6ad0'], [-.04, '#17181a'], [.08, '#d8a22a'], [.19, '#17181a']]) H.curva([[a, .016, -.29], [a + .08, .03, -.1], [a - .06, .024, .1], [a + .02, .016, .29]], .016, c, 'liso', 10, 5); H.g(.62, .06, .06, .58, .03, .58, '#7c848c', 'mc_tecnico', .4, 0, .12);
@@ -96,7 +96,7 @@ function bjControl(K, focos, pap, pant) {
 
   // focos empotrados
   for (const [x, z] of [[9, -8], [12, -8], [15, -8], [9, -11], [15, -11], [12, -10.6]]) { const F = bjEn(K, x, z, 0); F.cil(0, 3.43, 0, .13, .13, .03, '#8a9298', 16, 'metal'); F.cil(0, 3.422, 0, .09, .09, .012, '#e4f2ff', 16, 'luz'); }
-  bjLuces(focos, id, [[9, 2.6, -8.4, '#cfe4ff', 3.6, 6], [15, 2.6, -8.4, '#cfe4ff', 3.6, 6], [12, 2.6, -10.4, '#d8ecff', 3.6, 5], [12, 1.9, -13.6, '#7fd8ff', 3, 4], [8, 2.5, -12.4, '#ffe0b0', 3, 4], [16.4, 2.5, -12.4, '#9fc8ff', 3, 4]]);
+  bjLuces(focos, id, [[9, 2.6, -8.4, '#dcebff', 4.6, 6], [15, 2.6, -8.4, '#dcebff', 4.6, 6], [12, 2.6, -10.4, '#e4f0ff', 4.2, 5], [7.4, 3.0, -10.5, '#8cc8ff', 2.4, 3.5], [16.6, 3.0, -10.5, '#8cc8ff', 2.4, 3.5], [12, 1.9, -13.6, '#7fd8ff', 3, 4], [8, 2.5, -12.4, '#ffe0b0', 3, 4], [16.4, 2.5, -12.4, '#9fc8ff', 3, 4]]);
 }
 
 export { bjControl };

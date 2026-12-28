@@ -14,8 +14,8 @@ function bjOficinas(K, focos, pap, pant) {
   bjZocalo(K, id, 0, .1, .045, '#23262b', 'liso'); bjZocalo(K, id, .1, .95, .014, '#5c7268', 'mc_cemento', 1.2); bjZocalo(K, id, .95, 1.02, .045, '#8a6a48', 'mu_nogal');
 
   const puestos = [
-    [-3.2, -2.5, 0, 'catalogo', '#2a5a70', '#4a5a3a', '#b23a2a', 0], [2.8, -2.5, 0, 'correo', '#3a3e48', null, '#2f6a8a', 1],
-    [-3.2, 1.4, Math.PI, 'hoja', '#6a2a34', '#22304a', '#e8e2d6', 2], [2.8, 1.4, Math.PI, 'solitario', '#2f5a44', '#6a4a2a', '#e0b02a', 3],
+    [-3.2, -2.5, 0, 'catalogo', '#2a5a70', '#55604a', '#b23a2a', 0], [2.8, -2.5, 0, 'correo', '#3a3e48', null, '#2f6a8a', 1],
+    [-3.2, 1.4, Math.PI, 'hoja', '#6a2a34', '#34466a', '#e8e2d6', 2], [2.8, 1.4, Math.PI, 'solitario', '#2f5a44', '#2f4464', '#e0b02a', 3],
   ];
   for (const p of puestos) bjPuesto(bjEn(K, p[0], p[1], p[2]), pap, pant, { pantalla: p[3], silla: p[4], chaqueta: p[5], taza: p[6], n: p[7] });
   // la tarjeta de seguridad, colgando de su cinta sobre la primera mesa

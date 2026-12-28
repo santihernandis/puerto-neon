@@ -41,9 +41,14 @@ function bjPuesto(S, pap, pant, o) {
   if (o.n > 1) { S.g(-.5, .835, -.3, .18, .13, .012, '#c9a24a', 'mc_oro', .3, -.15); pap.pared(S, o.n === 2 ? 'paisaje' : 'bodegon', -.497, .835, -.29, .155, .105, .15, .3); }
   if (o.n === 3) { S.lupa = [.76, .765, .28, .42]; bjPlanta(S, .76, .28, .5, .765); S.lupa = null; S.cil(.2, .765, .3, .06, .06, .01, '#e8e2d6', 12); S.bola(.2, .8, .3, .05, .03, .05, '#c98a3a', 'liso', 8); }
   bjSilla(Object.assign({}, S, { tubo: (a, b, r, c, k, s) => S.tubo([mu - a[0], a[1], .82 - a[2]], [mu - b[0], b[1], .82 - b[2]], r, c, k, s), bola: (u, y, f, ...r) => S.bola(mu - u, y, .82 - f, ...r), cil: (u, y, f, ...r) => S.cil(mu - u, y, .82 - f, ...r), b: (u, y, f, ...r) => S.b(mu - u, y, .82 - f, ...r) }), o.silla);
-  if (o.chaqueta) { // la chaqueta, echada sobre el respaldo
-    S.perfil([[-.2, 0], [.2, 0], [.19, .36], [.27, .42], [.2, .52], [.06, .55], [0, .48], [-.06, .55], [-.2, .52], [-.27, .42], [-.19, .36]], mu, .56, 1.125, .045, o.chaqueta);
-    for (const s of [-1, 1]) { S.tubo([mu + s * .24, .99, 1.13], [mu + s * .29, .66, 1.15], .042, o.chaqueta, 'liso', 7); S.tubo([mu + s * .29, .66, 1.15], [mu + s * .27, .44, 1.1], .034, o.chaqueta, 'liso', 7); }
+  if (o.chaqueta) { // la chaqueta, echada sobre el respaldo: hombros redondos, faldón con pliegues y mangas caídas
+    const c = o.chaqueta, q = new THREE.CylinderGeometry(.21, .25, .52, 20, 5, true), p = q.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + Math.sin(Math.atan2(x, z) * 7 + y * 9) * .09 * (.5 - y); p.setXYZ(i, x * k, y, z * k * .3); }
+    q.computeVertexNormals(); q.translate(mu, .78, 1.13); S.geo(q, c, 'liso');
+    S.bola(mu, 1.035, 1.13, .225, .045, .07, c, 'liso', 16);
+    for (const s of [-1, 1]) { S.curva([[mu + s * .17, 1.04, 1.13], [mu + s * .245, .97, 1.15], [mu + s * .27, .78, 1.17], [mu + s * .26, .62, 1.16], [mu + s * .29, .48, 1.12]], .036, c, 'liso', 14, 8); S.g(mu + s * .045, .975, 1.197, .045, .15, .01, '#20242c', 'liso', 0, -.12, s * .5); }
+    S.b(mu, .56, 1.196, .008, .34, .006, '#20242c'); for (const s of [-1, 1]) S.b(mu + s * .12, .66, 1.19, .09, .012, .012, '#20242c');
+    S.aro(mu, 1.085, 1.12, .07, .022, c, 'liso', Math.PI / 2, 0, 14);
   }
   S.sol(0, 0, 1.8, .94, .9);
 }
