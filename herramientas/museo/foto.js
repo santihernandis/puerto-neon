@@ -1,6 +1,5 @@
-// uso: node herramientas/museo/foto.js <carpeta del juego> <salida sin extensión> <calidad> <hora> '[[x,y,z, xm,ym,zm, fov?],...]'
-// x,z en metros de la planta del museo; y e ym desde el suelo. Espera a que carguen los cuadros WebP y guarda <salida>0..N.jpg + mosaico <salida>.jpg
-const [, , dir, out, cal, hora, vistas] = process.argv;
+// uso: node herramientas/museo/foto.js <dir> <out> <cal> <hora> <vistas> [modo: noble|sotano|sotano_gas]
+const [, , dir, out, cal, hora, vistas, modo] = process.argv;
 process.env.JUEGO = dir;
 process.env.DIBUJA_CADA = '9999';
 
@@ -16,35 +15,49 @@ process.env.DIBUJA_CADA = '9999';
     const t0 = performance.now();
     enter(place('prado'));
     const t1 = performance.now();
-    // fuerza carga de ambas salas y espera a que lleguen las texturas WebP
-    P.x = OX_M + 3; P.z = 0; paso(5);
-    const tIni = performance.now();
-    while (cuadrosCargados() < CUADROS_M.length && performance.now() - tIni < 8000) {
-      await new Promise(res => setTimeout(res, 100));
+    const esSot = ${JSON.stringify(modo || 'noble')}.startsWith('sotano');
+    if (esSot) {
+      entraSotano(0, 12, Math.PI);
+      paso(5);
+      if (${JSON.stringify(modo || '')} === 'sotano_gas') {
+        PRADO_S.gasActivo = 30; PRADO_S.gasNivel = .75; PRADO_S.mascara = true;
+        PRADO_S.tunelPct = 100;
+        for (let i = 0; i < 4; i++) { if (TUNEL_M.bloques[i]) TUNEL_M.bloques[i].visible = false; if (TUNEL_M.entibado[i]) TUNEL_M.entibado[i].visible = true; }
+        if (TUNEL_M.archivador) TUNEL_M.archivador.position.z = -18.5;
+        paso(4);
+      }
+    } else {
+      for (const s of SAL_M) { P.x = OX_M + (s.x0 + s.x1) / 2; P.z = (s.z0 + s.z1) / 2; paso(2); }
+      const tIni = performance.now();
+      while (cuadrosCargados() < CUADROS_M.length && performance.now() - tIni < 10000) {
+        await new Promise(res => setTimeout(res, 100));
+      }
+      paso(6);
     }
-    paso(10);
     const V = ${vistas}, R = [], I = [];
-    const noche = S.time >= 21 || S.time < 8 ? 1 : 0;
+    const ox = esSot ? OX_S : OX_M;
+    const salaObj = esSot ? PRADO_S : PRADO;
+    const noche = esSot || S.time >= 21 || S.time < 8 ? 1 : 0;
     const sol = noche ? new THREE.Vector3(.2, -.3, .2) : new THREE.Vector3(.35, .82, .22);
     for (const [x, y, z, a, c, e, f] of V) {
-      P.x = OX_M + x; P.z = z; P.mx = undefined; P.vx = P.vz = 0;
+      P.x = ox + x; P.z = z; P.mx = undefined; P.vx = P.vz = 0;
       paso(2);
-      veSalasM(x, z);
+      if (esSot) veSalasS(x, z); else veSalasM(x, z);
       if (P.mesh) P.mesh.visible = false;
-      camera.near = .12; camera.fov = f || 62; camera.aspect = 1.6; camera.updateProjectionMatrix();
-      camera.position.set(OX_M + x, y, z);
-      camera.lookAt(OX_M + a, c, e);
+      camera.near = .12; camera.fov = f || 64; camera.aspect = 1.6; camera.updateProjectionMatrix();
+      camera.position.set(ox + x, y, z);
+      camera.lookAt(ox + a, c, e);
       updateGfx(scene, camera, S.time, T, P.x, P.z, true);
       avisa('luces', camera, performance.now() / 1000, true);
-      enciendeSala(PRADO, noche, sol);
+      enciendeSala(salaObj, esSot ? 0 : noche, sol);
       renderer.setSize(960, 600, false);
       renderer.render(scene, camera);
       R.push(renderer.domElement.toDataURL('image/jpeg', .88));
       I.push(renderer.info.render.calls + ' dibujos ' + Math.round(renderer.info.render.triangles / 1000) + 'k tri');
     }
-    return { R, I, crear: Math.round(t1 - t0), focos: OBM.focos.length, cargados: cuadrosCargados() };
+    return { R, I, crear: Math.round(t1 - t0) };
   })()`);
-  console.log('crear', r.crear, 'ms · focos', r.focos, '· cuadros', r.cargados, '\n' + r.I.join('\n'));
+  console.log('crear', r.crear, 'ms\n' + r.I.join('\n'));
   r.R.forEach((u, i) => require('fs').writeFileSync(out + i + '.jpg', Buffer.from(u.split(',')[1], 'base64')));
   require('child_process').execFileSync('python3', ['-c', `
 from PIL import Image, ImageDraw
