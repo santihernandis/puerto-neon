@@ -139,4 +139,4 @@ function amueblaAntiguoYOficinas(K, focos) {
   K.hojaPared('sot_papeles', 9, -15.2, 2.3, 3.82, 2.2, .52, Math.PI); // rótulo Trampilla 1819
 }
 
-export { amueblaAntiguoYOficinas, estanteriaArchivo, sillaOficina };
+export { amueblaAntiguoYOficinas, sillaOficina };
