@@ -3,7 +3,7 @@
    El exterior se baja al arrancar; el interior, justo después, y solo se monta al abrir una puerta. */
 import { avisa } from '../nucleo/eventos.js';
 import { M, canvasTex, gfx, glassMat, lampMats, paint, partsMat, std } from '../motor/gfx.js';
-const HECHOS = { sedan: 'sedan', nube: 'nube', trasiego: 'trasiego', castizo: 'castizo', poli: 'poli', taxi: 'taxi', furgo: 'furgo', berrueco: 'berrueco' }, TEX = {}, LISTOS = {}, bajandoInt = {};
+const HECHOS = { sedan: 'sedan', nube: 'nube', trasiego: 'trasiego', castizo: 'castizo', poli: 'poli', taxi: 'taxi', furgo: 'furgo', berrueco: 'berrueco', linde: 'linde', morlaco: 'morlaco', mula: 'mula', recadera: 'recadera' }, TEX = {}, LISTOS = {}, bajandoInt = {};
 const bajaDos = n => Promise.all([fetch('coches/' + n + '.json').then(r => r.json()), fetch('coches/' + n + '.bin').then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); })]);
 // vértices comprimidos por herramientas/coches/comprime.py: posición y textura en 16 bits entre los límites de la malla, normal en 16 y color medio en 8 (para la versión sin texturas y la de lejos)
 function mallasH(j, b) {

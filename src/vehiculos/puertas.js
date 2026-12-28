@@ -15,7 +15,7 @@ import { burst } from '../motor/efectos.js';
 const TROZOS = [], ABIERTA = 1.15, CABINAS = {};
 const fichaDe = c => ({ ...POR_DEFECTO, ...c.t.m });
 const conPuertas = c => !!(c.t.m && !c.flat && !c.dead);
-const vano = c => { const e = fichaDe(c); return { e, z0: e.puertas[0] - .012, z1: e.puertas[1] + .012, y0: e.gy + .1, y1: Math.min(e.roof - .1, e.belt + .62), W: e.W / 2 }; };
+const vano = c => { const e = fichaDe(c); return { e, z0: e.puertas[0] - .012, z1: e.puertas[1] + .012, y0: e.gy + .1, y1: Math.min(e.roof - .1, e.belt + .62), W: (e.wp || e.W) / 2 }; };      // wp: ancho de la cabina, si la caja es más ancha
 
 /* ---------- recorte ---------- */
 // parte un polígono por el plano v[eje] = cota; devuelve [lo que queda por encima, lo que queda por debajo]
