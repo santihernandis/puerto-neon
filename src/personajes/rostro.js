@@ -271,4 +271,4 @@ function makeActor(id) {
   return { id, body, neck, head, u };
 }
 
-export { LOOKS, MOODS, NPC_N, STYLES, VISEME, clothTex, filmMats, headGeo, makeActor, plain, updateHead };
+export { LOOKS, MOODS, NPC_N, STYLES, VISEME, clothTex, filmMats, filmStd, headGeo, makeActor, plain, updateHead };

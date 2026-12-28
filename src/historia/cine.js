@@ -7,6 +7,7 @@ import { camera, renderer, scene } from '../motor/escena.js';
 import { alturaDe } from '../motor/relieve.js';
 import { blobMat, gfx, sv, updateGfx } from '../motor/gfx.js';
 import { groundH } from '../mundo/world.js';
+import { creaActor, sueltaActor, tieneActor } from '../personajes/actores.js';
 import { personGeos } from '../personajes/persona.js';
 import { isWater } from '../mundo/madrid.js';
 import { enMar } from '../mundo/relieve.js';
@@ -15,6 +16,7 @@ import { collide, pisoDe } from '../motor/colisiones.js';
 import { clerks } from '../juego/robos.js';
 import { LOOKS, MOODS, VISEME, clothTex, filmMats, makeActor, plain } from '../personajes/rostro.js';
 import { VECINOS } from './vecinos.js';
+const sinActor = new Set();
 const CINE = { on: false, actors: {}, cast: [], cam: null, scene: null };
 // gesto según el texto cuando la línea no lo indica
 function moodOf(who, t) {
@@ -44,10 +46,10 @@ function cineInit() {
 }
 function cineActor(id) {
   const o = OUTFITS[S.outfit], tag = id === 'nico' ? S.outfit : 0, c = CINE.actors[id]; if (c && c.tag === tag) return c;
-  if (id === 'nico') Object.assign(LOOKS.nico, { cloth: o.shirt, pants: o.pants });
-  if (c) cineDrop(id); const a = makeActor(id); a.tag = tag; a.noise = rand(0, 99); a.body.visible = false; CINE.scene.add(a.body); return CINE.actors[id] = a;
+  if (c && c.nuevo && !c.falla) return c; if (id === 'nico') Object.assign(LOOKS.nico, { cloth: o.shirt, pants: o.pants });
+  if (c) cineDrop(id); const a = tieneActor(id) && !sinActor.has(id) ? creaActor(id) : makeActor(id); a.tag = tag; a.noise = rand(0, 99); a.body.visible = false; CINE.scene.add(a.body); return CINE.actors[id] = a;
 }
-function cineDrop(id) { const a = CINE.actors[id]; if (!a) return; CINE.scene.remove(a.body); a.body.traverse(m => { if (m.isMesh) { if (!personShared(m.geometry)) m.geometry.dispose(); const k = m.material; if (k.map && k.map !== clothTex) k.map.dispose(); if (k.bumpMap && k.bumpMap !== clothTex) k.bumpMap.dispose(); k.dispose(); filmMats.splice(filmMats.indexOf(k) >>> 0, filmMats.includes(k) ? 1 : 0); } }); delete CINE.actors[id]; }
+function cineDrop(id) { const a = CINE.actors[id]; if (!a) return; CINE.scene.remove(a.body); if (a.nuevo) { sueltaActor(a); delete CINE.actors[id]; return; } a.body.traverse(m => { if (m.isMesh) { if (!personShared(m.geometry)) m.geometry.dispose(); const k = m.material; if (k.map && k.map !== clothTex) k.map.dispose(); if (k.bumpMap && k.bumpMap !== clothTex) k.bumpMap.dispose(); k.dispose(); filmMats.splice(filmMats.indexOf(k) >>> 0, filmMats.includes(k) ? 1 : 0); } }); delete CINE.actors[id]; }
 const personShared = g => Object.values(personGeos).some(l => l.includes(g));
 
 const SLOTS = [[-.56, 0], [.56, 0], [-.05, -.95], [.95, -.85], [-1, -.85]];
@@ -87,13 +89,15 @@ function cineLine(l) {
 const cineTyping = () => CINE.on && CINE.line && !CINE.line.choice && CINE.typed < CINE.text.length;
 function cineFinish() { CINE.typed = CINE.text.length; $('dlgText').textContent = CINE.line[1]; }
 function cineShot(kind, id) { const C = CINE; C.shot = { kind, id, t: 0, side: rand(-1, 1), in: Math.random() < .7 ? 1 : -1 }; C.bg = 0; }
-const headOf = (a, v) => v.set(a.body.position.x, 1.85 * a.body.scale.y, a.body.position.z);
+const headOf = (a, v) => v.set(a.body.position.x, a.ojos || 1.85 * a.body.scale.y, a.body.position.z);
 const cv1 = new THREE.Vector3(), cv2 = new THREE.Vector3(), cv3 = new THREE.Vector3();
 
 function cineFrame(dt) {
   const C = CINE, r = renderer; C.t += dt;
   // un personaje por fotograma mientras la pantalla sigue en negro
   if (C.queue.length) { cinePlace(C.queue.shift()); if (C.cast.length > 1 && !C.other) C.other = C.cast[1]; if (C.queue.length) { r.setClearColor(0); r.clear(); return; } C.t = 0; }
+  // los cuerpos se están trayendo: la pantalla sigue en negro; si alguno no llega, entra el muñeco de reserva
+  for (const id of C.cast) { const a = C.actors[id]; if (!a.nuevo || a.listo) continue; if (!a.falla && C.t < 8) { r.setClearColor(0); r.clear(); return; } sinActor.add(id); const { slot, x, z, face } = a; cineDrop(id); const o = Object.assign(cineActor(id), { slot, x, z, face, hx: 0, hy: 0, want: {} }); o.body.position.set(x - C.x, 0, z - C.z); o.body.rotation.y = face; }
   const l = C.line, choice = l && l.choice; if (C.who) cinePlace(C.who); const sp = CINE.actors[C.who] || CINE.actors[C.cast[0]]; if (!sp) return;
   let ot = C.actors[C.other]; if (!ot || ot === sp || !C.cast.includes(C.other)) { const o = C.cast.find(k => k !== sp.id); ot = o ? C.actors[o] : null; }
   if (l && !choice) { C.lt += dt; if (C.typed < C.text.length) { C.typed = Math.min(C.text.length, Voz.quien === C.who && Voz.modo === 'cine' ? Voz.esperando && C.lt < 2.5 ? C.typed : Math.max(C.typed, Voz.avance * C.text.length) : C.typed + dt * 27); $('dlgText').textContent = l[1].slice(0, Math.ceil(C.typed)); } }
@@ -112,6 +116,10 @@ function cineFrame(dt) {
     const b = me ? ot : sp; let yaw = 0, pit = 0; if (b && b !== a) { yaw = angDiff(Math.atan2(b.x - a.x, b.z - a.z), a.face); pit = (b.body.scale.y - a.body.scale.y) * .8; } else if (!b) yaw = .25;
     const away = me && (mood === 'triste' || mood === 'duda' || mood === 'cansado') && Math.sin(t * .8 + n) > .25 ? 1 : 0; yaw = clamp(yaw - away * .35 * Math.sign(yaw || 1), -1.1, 1.1); pit -= away * .16;
     const nod = me && talking ? Math.sin(t * 4.3 + n) * .035 + Math.sin(t * 2.2) * .03 : Math.sin(t * .7 + n) * .012 + (!me && C.lt > 1 && Math.sin(t * 1.1 + n) > .8 ? Math.sin(t * 7) * .03 : 0);
+    if (a.nuevo) {      // cuerpo grabado: la cabeza va hacia quien habla y los ojos ponen el resto
+      a.hx += (yaw * .7 - a.hx) * Math.min(1, dt * 5); a.hy += ((m.down || 0) - pit * .7 + nod - a.hy) * Math.min(1, dt * 7); const i = suena ? Voz.avance * C.text.length | 0 : C.typed | 0;
+      a.cuerpo.actua(dt, { habla: !!(me && talking), animo: mood, texto: C.text, letra: i, fuerza: suena ? Math.min(1, .15 + 1.1 * Voz.fuerza) : .75 + .2 * Math.sin(t * 5 + n), gi: a.hx, ca: a.hy, ladea: (m.tilt || 0) * .9, ojoX: clamp((yaw - a.hx) * 1.3 + Math.sin(t * 1.7 + n) * .05, -1, 1), ojoY: away * .3, t }); continue;
+    }
     a.hx += (yaw * .72 - a.hx) * Math.min(1, dt * 5); a.hy += ((m.down || 0) - pit * .7 + nod - a.hy) * Math.min(1, dt * 7); a.neck.rotation.set(a.hy, a.hx, (m.tilt || 0) * .9 + Math.sin(t * .9 + n) * .015, 'YXZ');
     a.head.pose(dt, want, yaw - a.hx, pit * .3);
     // hombros, respiración y manos

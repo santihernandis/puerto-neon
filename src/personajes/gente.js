@@ -10,7 +10,11 @@ const NH = 28, NC = 26, H_PEL = 0, H_CAB = 5, H_MAND = 26, H_PARP = 27, PADRE_H 
 const GENTE = { listo: false, clips: null, datos: null, fichas: [], cargadas: [], vivos: new Set(), espera: new Set(), cola: [], turno: 0, pide: false, sin: false };
 const cupo = () => gfx.quality === 'alta' ? [26, 1024] : gfx.quality === 'media' ? [22, 512] : gfx.quality === 'baja' ? [14, 512] : [10, 256];
 // quién es quién: el resto (1 a 47 y 60) es gente de la calle
-const OFICIO_G = { cocinero: ['p48'], camarero: ['p37', 'p46'], repartidor: ['p49'], agente: ['p59'], vigilante: ['p57', 'p58'], nico: ['p24'], vera: ['p12'] }, RESERVA = new Set(['p24', 'p12', 'p57', 'p58', 'p59']), OBRA = new Set(['p48', 'p49', 'p50', 'p51', 'p52', 'p53', 'p54', 'p55', 'p56']);
+const OFICIO_G = { cocinero: ['p48'], camarero: ['p46'], repartidor: ['p51'], agente: ['p59'], vigilante: ['p57', 'p58'], nico: ['p24'], vera: ['p12'] }, RESERVA = new Set(['p24', 'p12', 'p57', 'p58', 'p59']), OBRA = new Set(['p48', 'p49', 'p50', 'p51', 'p52', 'p53', 'p54', 'p55', 'p56']);
+
+/* quién es cada personaje con nombre: el mismo cuerpo en la calle y en las escenas (actores.js). Salvo Nico y Vera, se cargan solo cuando hacen falta y nadie más los lleva */
+const ELENCO = { nico: 'p24', vera: 'p12', chata: 'p02', cangrejo: 'p49', marques: 'p20', regina: 'p09', robles: 'p37', ines: 'p38', wifi: 'p23', maruja: 'p13', bruno: 'p29', paca: 'p07', julian: 'p21', samira: 'p17', anselmo: 'p50' };
+for (const k in ELENCO) { OFICIO_G[k] = [ELENCO[k]]; RESERVA.add(ELENCO[k]); } const APARTE = new Set(Object.values(ELENCO).filter(x => x !== 'p24' && x !== 'p12'));
 
 /* ---------- cuentas con giros en matrices planas: [x, y, z, w] ---------- */
 const mulQ = (o, i, a, j, b, k) => { const ax = a[j], ay = a[j + 1], az = a[j + 2], aw = a[j + 3], bx = b[k], by = b[k + 1], bz = b[k + 2], bw = b[k + 3]; o[i] = aw * bx + ax * bw + ay * bz - az * by; o[i + 1] = aw * by - ax * bz + ay * bw + az * bx; o[i + 2] = aw * bz + ax * by - ay * bx + az * bw; o[i + 3] = aw * bw - ax * bx - ay * by - az * bz; };
@@ -27,7 +31,7 @@ function pideGente() {
   Promise.all([trae('gente.json', 'json'), trae('clips.bin', 'arrayBuffer')]).then(([j, b]) => {
     GENTE.clips = j.clips; GENTE.datos = new Int16Array(b); GENTE.fichas = j.gente; for (const n in j.clips) j.clips[n].n0 = n;
     // orden al azar, pero con hombres, mujeres y uniformes desde el principio
-    const az = j.gente.map(f => [f, /p24|p12/.test(f.id) ? -1 : /p59|p57|p58/.test(f.id) ? 0 : Math.random()]).sort((x, y) => x[1] - y[1]).map(x => x[0]), h = az.filter(f => !f.mujer), m = az.filter(f => f.mujer); GENTE.cola = []; while (h.length || m.length) { if (h.length) GENTE.cola.push(h.shift()); if (m.length) GENTE.cola.push(m.shift()); }
+    const az = j.gente.filter(f => !APARTE.has(f.id)).map(f => [f, /p24|p12/.test(f.id) ? -1 : /p59|p57|p58/.test(f.id) ? 0 : Math.random()]).sort((x, y) => x[1] - y[1]).map(x => x[0]), h = az.filter(f => !f.mujer), m = az.filter(f => f.mujer); GENTE.cola = []; while (h.length || m.length) { if (h.length) GENTE.cola.push(h.shift()); if (m.length) GENTE.cola.push(m.shift()); }
     GENTE.listo = true; otraG(); otraG();
   }).catch(() => { GENTE.sin = true; });
 }
@@ -47,12 +51,14 @@ function ponCara(c, b) {
   g.morphAttributes.position = GESTOS_G.map((_, k) => { const a = new Float32Array(nv * 3); for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) a[ix[i] * 3 + e] = v[(k * n + i) * 3 + e] / 22000; return new THREE.BufferAttribute(a, 3); });      // décimas de milésima, en la escala del modelo (2,2 m)
   c.cara = true;
 }
-function otraG() {
-  const [n, lado] = cupo(); if (GENTE.cargadas.length >= n || !GENTE.cola.length || GENTE.sin) return; const f = GENTE.cola.shift(), c = { f, id: f.id, mujer: !!f.mujer, usos: 0 }; GENTE.cargadas.push(c);
+// un personaje con nombre: se trae ya, sin esperar turno
+function prisaG(id) { if (!GENTE.listo || GENTE.cargadas.some(c => c.id === id)) return; const f = GENTE.fichas.find(x => x.id === id); if (f) otraG(f); }
+function otraG(ya) {
+  const [n, lado] = cupo(); if (!ya && (GENTE.cargadas.filter(c => !APARTE.has(c.id)).length >= n || !GENTE.cola.length) || GENTE.sin) return; const f = ya || GENTE.cola.shift(), c = { f, id: f.id, mujer: !!f.mujer, usos: 0 }; GENTE.cargadas.push(c);
   Promise.all([trae(f.id + '.bin', 'arrayBuffer'), imagen('gente/' + f.id + '.webp', lado)]).then(([b, im]) => {
     c.geo = geometrias(f, b); const t = c.tex = new THREE.CanvasTexture(im); t.flipY = false; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; t.onUpdate = () => { t.onUpdate = null; im.width = im.height = 1; };      // subida a la tarjeta, la copia sobra
-    const o = { map: t, alphaTest: .45, side: THREE.DoubleSide }; c.mat = Object.assign(gfx.flat ? new THREE.MeshLambertMaterial(o) : std({ ...o, roughness: .82 }, .5), { skinning: true, morphTargets: true }); preparaC(c); c.lista = true; trae(f.id + '.cara', 'arrayBuffer').then(x => c.geo[0].attributes.position && ponCara(c, x)).catch(() => 0); reparteG(); setTimeout(otraG, 60);
-  }).catch(() => { GENTE.cargadas.splice(GENTE.cargadas.indexOf(c), 1); setTimeout(otraG, 4000); });
+    const o = { map: t, alphaTest: .45, side: THREE.DoubleSide }; c.mat = Object.assign(gfx.flat ? new THREE.MeshLambertMaterial(o) : std({ ...o, roughness: .82 }, .5), { skinning: true, morphTargets: true }); preparaC(c); c.lista = true; trae(f.id + '.cara', 'arrayBuffer').then(x => c.geo[0].attributes.position && ponCara(c, x)).catch(() => 0); reparteG(); if (!ya) setTimeout(() => otraG(), 60);
+  }).catch(() => { GENTE.cargadas.splice(GENTE.cargadas.indexOf(c), 1); ya || setTimeout(() => otraG(), 4000); });
 }
 // giros que llevan el cuerpo de su postura a la del mando (brazos y piernas a plomo)
 function preparaC(c) {
@@ -67,12 +73,12 @@ function reparteG() { for (const g of [...GENTE.espera]) { if (!vivoG(g)) { GENT
 // cada cierto tiempo, quien no usa nadie deja su sitio a otra persona: así acaban pasando las 60 sin llenar la memoria
 function turnoGente() {
   if (!GENTE.listo || T < GENTE.turno) return; GENTE.turno = T + 6; for (const g of GENTE.vivos) if (!vivoG(g)) { g.userData.cuerpo.c.usos--; g.userData.cuerpo.fin(); GENTE.vivos.delete(g); } if (GENTE.espera.size) reparteG();
-  const [n] = cupo(); if (GENTE.cola.length && GENTE.cargadas.length >= n) { const visto = new Set(); for (const g of GENTE.vivos) if (T - (g.userData.ojo || 0) < 45) visto.add(g.userData.cuerpo.c); const i = GENTE.cargadas.findIndex(c => c.lista && !visto.has(c) && !RESERVA.has(c.id)); if (i >= 0) { const c = GENTE.cargadas.splice(i, 1)[0];
+  const [n] = cupo(); if (GENTE.cola.length && GENTE.cargadas.filter(c => !APARTE.has(c.id)).length >= n) { const visto = new Set(); for (const g of GENTE.vivos) if (T - (g.userData.ojo || 0) < 45) visto.add(g.userData.cuerpo.c); const i = GENTE.cargadas.findIndex(c => c.lista && !visto.has(c) && !RESERVA.has(c.id)); if (i >= 0) { const c = GENTE.cargadas.splice(i, 1)[0];
     for (const g of [...GENTE.vivos]) if (g.userData.cuerpo.c === c) { const u = g.userData, o = eligeC(c.mujer, u.anon, g); if (!o) { GENTE.cargadas.push(c); return; } u.cuerpo.fin(); o.usos++; u.cuerpo = new Cuerpo(g, o); } c.geo.forEach(g => g.dispose()); c.tex.dispose(); c.mat.dispose(); const k = gfx.envMats.indexOf(c.mat); if (k >= 0) gfx.envMats.splice(k, 1); GENTE.cola.push(c.f); otraG(); } } else otraG();
 }
 function eligeC(woman, of, g) {
   const cerca = new Set(); const q = g && (g.position.x || g.position.z) ? g.position : camera.position; for (const o of GENTE.vivos) if (Math.hypot(o.position.x - q.x, o.position.z - q.z) < 60 || !o.position.x && !o.position.z) cerca.add(o.userData.cuerpo.c);      // que no haya dos iguales juntos
-  const L = GENTE.cargadas.filter(c => c.lista && c.mujer === woman), pide = OFICIO_G[of], propios = pide && L.filter(c => pide.includes(c.id)); if (propios && propios.length) return propios.reduce((a, b) => a.usos <= b.usos ? a : b); if (OFICIO_G[of] && RESERVA.has(OFICIO_G[of][0])) return null;
+  const L = GENTE.cargadas.filter(c => c.lista && c.mujer === woman), pide = OFICIO_G[of], propios = pide && L.filter(c => pide.includes(c.id)); if (propios && propios.length) return propios.reduce((a, b) => a.usos <= b.usos ? a : b); if (pide && RESERVA.has(pide[0])) { if (APARTE.has(pide[0])) prisaG(pide[0]); return null; }
   let m = null, nota = 1e9; for (const c of L) if (!RESERVA.has(c.id)) { const k = c.usos * .3 + (cerca.has(c) ? 9 : 0) + (OBRA.has(c.id) ? .9 : 0) + Math.random() * .6; if (k < nota) { nota = k; m = c; } } return m;
 }
 /* le pone cuerpo grabado a una persona recién hecha; devuelve si ha podido */
@@ -127,14 +133,17 @@ class Cuerpo extends THREE.Skeleton {
     }
     /* 3. boca y párpados */
     const ha = HABLAN.test(k.n0) || u.habla > T ? Math.max(0, Math.sin(T * 13 + this.pr) * .6 + Math.sin(T * 21.7 + this.pr * 3) * .5) * .13 : 0, par = (T + this.pr * 3) % 3.7 < .13 ? 1 : 0; for (const [b, an] of [[H_MAND, ha], [H_PARP, par * .55]]) { Q0[0] = Math.sin(an / 2); Q0[1] = Q0[2] = 0; Q0[3] = Math.cos(an / 2); mulQ(D, b * 4, D, H_CAB * 4, Q0, 0); }
-    /* 4. cada hueso en su sitio, colgando del anterior */
-    const M = this.boneMatrices; for (let b = 0; b < NH; b++) {
+    this.matrices();
+    if (this.boneTexture) this.boneTexture.needsUpdate = true; if (u.hand.children.length) this.mano(); if (u.neck.children.length > 1) this.gorro();
+    const e = this.malla.matrixWorld.elements, c = camera.matrixWorld.elements, d = Math.hypot(e[12] - c[12], e[13] + 1 - c[13], e[14] - c[14]) * Math.tan(camera.fov * .00873) / .5, L = gfx.quality === 'alta' ? [6, 24] : gfx.quality === 'media' ? [3.6, 17] : [2.2, 11], gc = this.gestoCara(dt), q = d < (gc ? Math.max(9, L[0]) : L[0]) ? 0 : d < L[1] ? 1 : 2; this.malla.geometry = this.c.geo[q];
+  }
+  // cada hueso en su sitio, colgando del anterior
+  matrices() {
+    const D = this.D, C = this.c.C, pos = this.c.pos, PO = this.PO, M = this.boneMatrices; for (let b = 0; b < NH; b++) {
       const p = PADRE_H[b], i = b * 3; if (p < 0) { PO[0] = this.R[0]; PO[1] = this.R[1]; PO[2] = this.R[2]; } else { const j = p * 3; giraV(D, p * 4, pos[i] - pos[j], pos[i + 1] - pos[j + 1], pos[i + 2] - pos[j + 2], VG3); PO[i] = PO[j] + VG3[0]; PO[i + 1] = PO[j + 1] + VG3[1]; PO[i + 2] = PO[j + 2] + VG3[2]; }
       const x = D[b * 4], y = D[b * 4 + 1], z = D[b * 4 + 2], w = D[b * 4 + 3], o = b * 16, x2 = x + x, y2 = y + y, z2 = z + z; M[o] = 1 - y * y2 - z * z2; M[o + 1] = x * y2 + w * z2; M[o + 2] = x * z2 - w * y2; M[o + 4] = x * y2 - w * z2; M[o + 5] = 1 - x * x2 - z * z2; M[o + 6] = y * z2 + w * x2; M[o + 8] = x * z2 + w * y2; M[o + 9] = y * z2 - w * x2; M[o + 10] = 1 - x * x2 - y * y2; M[o + 3] = M[o + 7] = M[o + 11] = 0; M[o + 15] = 1;
       for (let c = 0; c < 3; c++) M[o + 12 + c] = PO[i + c] - (M[o + c] * pos[i] + M[o + 4 + c] * pos[i + 1] + M[o + 8 + c] * pos[i + 2]);
     }
-    if (this.boneTexture) this.boneTexture.needsUpdate = true; if (u.hand.children.length) this.mano(); if (u.neck.children.length > 1) this.gorro();
-    const e = this.malla.matrixWorld.elements, c = camera.matrixWorld.elements, d = Math.hypot(e[12] - c[12], e[13] + 1 - c[13], e[14] - c[14]) * Math.tan(camera.fov * .00873) / .5, L = gfx.quality === 'alta' ? [6, 24] : gfx.quality === 'media' ? [3.6, 17] : [2.2, 11], gc = this.gestoCara(dt), q = d < (gc ? Math.max(9, L[0]) : L[0]) ? 0 : d < L[1] ? 1 : 2; this.malla.geometry = this.c.geo[q];
   }
   /* contacto (coreografia.js): el cuerpo lo pone una grabación, el tronco se inclina lo que pida el guion, y manos y pies van a su sitio
      con las medidas de este esqueleto. con: { clips: [[nombre, segundo, peso], …], tronco: 0..1, manos, pies } en el mundo */
@@ -250,4 +259,4 @@ function mandoG(u, o) { for (let i = 0; i < ART_G.length; i++) { const [k, p] = 
 
 escucha('montar', pideGente);
 
-export { ponCuerpo, turnoGente };
+export { Cuerpo, ELENCO, GENTE, H_CAB, geometrias, imagen, mezQ, mulQ, ponCuerpo, preparaC, trae, turnoGente };
