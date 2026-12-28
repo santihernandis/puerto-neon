@@ -11,6 +11,7 @@ for n in L:
         m=md(f)
         if m not in h: h[m]=f'{n}_{k}'; shutil.copy(f,f'coches/{n}_{k}.jpg')
         if h[m]!=f'{n}_{k}' or k=='pintura': tex[k]=h[m]
+    if 'insignias' not in j['m']: tex['insignias']='sedan_insignias'
     j['tex']=tex; json.dump(j,open(f'coches/{n}.json','w'))
     for e in('.bin','_int.bin','_int.json'): shutil.copy(f'{O}/{n}{e}','coches/')
 subprocess.run([sys.executable,'herramientas/coches/comprime.py',*L],check=True)
