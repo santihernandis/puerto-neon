@@ -80,6 +80,8 @@ function pinta_ap(x, z, dx, dz) {
   for (const [G, u] of [[APARCA.modelos, n], [APARCA.lejos, f], [APARCA.fondo, w]]) for (const k in G) { const i = G[k]; i.count = u[k]; i.visible = u[k] > 0; i.instanceMatrix.needsUpdate = true; i.instanceColor.needsUpdate = true; } APARCA.sombra.count = ns; APARCA.sombra.instanceMatrix.needsUpdate = true;
 }
 /* ---------- la copia y el coche de verdad ---------- */
+// otro coche encima de la plaza, no el que espera en el carril de al lado
+function pisaPlaza(l, c) { const x = c.x - l.x, z = c.z - l.z, s = Math.sin(l.a), k = Math.cos(l.a); return Math.abs(x * k - z * s) < 1.7 && Math.abs(x * s + z * k) < 3.4; }
 const sinTocar = (l, c) => !c.driver && !c.used && !c.dead && c !== P.car && c.hp >= c.t.hp && Math.hypot(c.x - l.x, c.z - l.z) < .35;
 function cambia_ap(dt) {
   if (P.inside || (APARCA.t -= dt) > 0) return; APARCA.t = P.car ? .05 : .12;
@@ -89,7 +91,7 @@ function cambia_ap(dt) {
   for (const l of APARCA.plazas) {
     if (l.coche) { const c = l.coche; if (!cars.includes(c)) { l.coche = null; l.vacia = true; } else if (!sinTocar(l, c)) { c.traffic = true; l.coche = null; l.vacia = true; } else if (!cerca(l, 7)) { removeCar(c); l.coche = null; APARCA.alto = true; } continue; }
     if (Math.abs(l.x - P.x) > 60 || Math.abs(l.z - P.z) > 60) { if (l.vacia && Math.hypot(l.x - P.x, l.z - P.z) > 220) l.vacia = false; continue; }      // lejos del jugador, la plaza vuelve a ocuparse
-    if (l.vacia || nuevos >= 2 || !cerca(l, 0) || cars.some(c => Math.hypot(c.x - l.x, c.z - l.z) < 3.4)) { continue; }
+    if (l.vacia || nuevos >= 2 || !cerca(l, 0) || cars.some(c => pisaPlaza(l, c))) { continue; }
     const c = l.coche = spawnCar(l.k, l.x, l.z, l.a, l.m ? '#' + l.col.clone().convertLinearToSRGB().getHexString() : l.col); c.aparcado = true; nuevos++; APARCA.alto = true;
   }
 }

@@ -180,7 +180,7 @@ function updatePlayer(dt) {
     collide(P, P.agachado ? .36 : .5, 0, r.boxes);
   } else {
     choqueGente(); collide(P, P.agachado ? .4 : .55, P.y);
-    for (const c of cars) if (Math.abs(c.y - P.y) < 1.6 && dist(c, P) < 2) { const d = dist(c, P) || 1; P.x += (P.x - c.x) / d * (2 - d); P.z += (P.z - c.z) / d * (2 - d); if (Math.abs(c.v) > 6 && c.driver) hurt(Math.abs(c.v) * .8, { x: Math.sin(c.a) * c.v * .75, y: 2.5, z: Math.cos(c.a) * c.v * .75, kind: 'car' }), c.v *= .3; if (P.dead) return; }
+    for (const c of cars) if (Math.abs(c.y - P.y) < 1.6 && apartaDe(c)) { if (Math.abs(c.v) > 6 && c.driver) hurt(Math.abs(c.v) * .8, { x: Math.sin(c.a) * c.v * .75, y: 2.5, z: Math.cos(c.a) * c.v * .75, kind: 'car' }), c.v *= .3; if (P.dead) return; }
     P.x = clamp(P.x, WORLD.x0, WORLD.x1); P.z = clamp(P.z, WORLD.z0, WORLD.z1); if (!(firme && bajo > 0)) pisaTerreno(P, x0, z0, dt);
   }
   if (!input.a) P.noFire = false;
@@ -203,6 +203,13 @@ function updatePlayer(dt) {
   P.zoom = input.e && S.weapon === 'franco' && !P.inside; if (P.zoom) { P.a = camYaw; P.aimT = .1; }
   if (S.hp < 50 && T - (P.lastHurt || 0) > 8) S.hp = Math.min(50, S.hp + dt * 3);
   if (P.inside && P.inside.id === 'disco' && !sp) { const u = P.mesh.userData; u.armL.rotation.x = -2.5 + Math.sin(T * 8); u.armR.rotation.x = -2.5 - Math.sin(T * 8); P.mesh.rotation.y = P.a + Math.sin(T * 4); }
+}
+
+// el jugador a pie no atraviesa un coche: sale por el lado más cercano de su rectángulo (con lo que abulta el cuerpo)
+function apartaDe(c) {
+  const m = c.t.m; if (!m) { const d = dist(c, P) || 1; if (d >= 2) return false; P.x += (P.x - c.x) / d * (2 - d); P.z += (P.z - c.z) / d * (2 - d); return true; }
+  const s = Math.sin(c.a), k = Math.cos(c.a), x = P.x - c.x, z = P.z - c.z, W = (m.W || 1.75) / 2 + .32, L = (m.L || 2.2) + .32; let u = x * k - z * s, v = x * s + z * k; if (Math.abs(u) >= W || Math.abs(v) >= L) return false;
+  if (W - Math.abs(u) < L - Math.abs(v)) u = W * (Math.sign(u) || 1); else v = L * (Math.sign(v) || 1); P.x = c.x + u * k + v * s; P.z = c.z - u * s + v * k; return true;
 }
 
 export { alternaAgachado, busted, dressPlayer, enterCar, heroMesh, nearestCar, updatePlayer };
