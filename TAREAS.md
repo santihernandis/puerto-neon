@@ -25,6 +25,17 @@ Una por ronda: programar, probar, publicar en la beta, preparar su revisión y a
    - [x] Neptuno, Colón y Puerta de Toledo
    - [x] Repaso de fluidez de los monumentos (Cibeles cuesta aún un 18 % más en mínima; el mercado, entre un 13 y un 20 %; la estación, entre un 17 y un 21 %; San Francisco, entre un 11 y un 35 %; el ruedo, entre un 8 y un 15 %; la Puerta de Toledo, entre un 10 y un 18 %; el palacio, un 24 % en alta; medir siempre comprobando que la cámara mira al monumento) en las cuatro calidades
 
+## Lo siguiente
+
+- [ ] **Todos los coches nuevos** (`docs/COCHES.md`). Hechos ocho: `sedan`, `nube`, `trasiego`, `castizo`, `poli`, `taxi`, `furgo` y `berrueco`.
+- [ ] **El Prado, rehecho por Claude Code** cuando acaben los coches, con agentes de Sonnet para cada parte. Máximo realismo y detalle, al nivel del Banco de España o mejor, y con sorpresas propias. Fallos vistos en la versión actual: bancos y muebles casi negros y sin detalle, *Saturno* azulado, *Perro* demasiado claro, tríptico cerrado y oscuro, sótano pobre.
+- [ ] **Capítulo nuevo de misiones en el Prado.** Historia, personajes y escenas propios.
+  - Nos contrata alguien del Gobierno para destruir una información guardada en la cámara acorazada.
+  - Primer golpe: se llega hasta la puerta de la cámara y falla la logística de nuestro hacker. Hay que irse.
+  - Segundo golpe: se compra un sótano cercano al museo, se baja una excavadora y se taladra directamente la cámara.
+  - Por confirmar con la persona dueña: si la cámara es la del museo (lo que se entiende por el sótano de al lado) o la del Banco de España.
+- [ ] Si le gusta a la persona dueña, explicarle a Antigravity paso a paso las correcciones y cómo va el capítulo.
+
 ## Para decidir contigo
 
 - Las webs de fotos (Wikimedia, esmadrid.com) están bloqueadas en el entorno de trabajo; se trabaja con descripciones. Se pueden permitir en los ajustes de red.
