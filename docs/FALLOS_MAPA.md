@@ -1,4 +1,4 @@
-# Fallos del mapa — Revisión por zonas
+# Fallos del mapa — Revisión completa por zonas
 
 Solo lista de fallos confirmados **con números y con ojos**. No se ha modificado nada en `src/`.
 
@@ -15,6 +15,8 @@ Solo lista de fallos confirmados **con números y con ojos**. No se ha modificad
 | 010 | Retiro (Puerta de Alcalá) | `(263.0, 0.1, -172.0)` | Geometría / solapamiento | **Baja** | La base rectangular de piedra bajo los pilares de la Puerta de Alcalá sobresale en las esquinas sobre el borde circular de césped e invade ligeramente la calzada de la glorieta. | `src/mundo/glorietas.js` / `src/mundo/monumentos.js` | [`010.jpg`](fallos/010.jpg) |
 | 011 | Cibeles (Palacio de Cibeles) | `(188.8, 2.0, -126.1)` | Solapamiento / monumento tapado | **Alta** | Un edificio genérico vecino (**centro `(188.8, -126.1)`, `17,9 × 20,9 × 31,0 m`**, `x: 179.8..197.7, z: -136.5..-115.6`) queda a solo `0,6 m` de la fachada norte del Palacio de Cibeles (`192.5, -92.5`, `54 × 45 × 21 m`, `z0=-115`) y tapa su pórtico y escalinata desde su propia plaza. *(Bloque contiguo: `(206.8, -130.7)`, `28,1 × 25,1 × 31,8 m`).* | `src/mundo/madrid.js` / `src/mundo/glorietas.js` | [`011.jpg`](fallos/011.jpg) |
 | 012 | Global — Escalinatas de monumentos (San Francisco, Banco de España, Prado, Retiro estanque, Almudena) | Ver tabla abajo | Pies hundidos / falta soporte | **Alta** | En las escalinatas exteriores medidas con rayo hacia abajo vs `P.y` andando, el jugador **atraviesa los peldaños y camina a `P.y = 0,00 m`** mientras la malla dibujada sube entre **`+0,36 m` y `+1,20 m`**. Misma causa probable: faltan losas/rampas en `solids` o `CIMAS` para las gradas. | `src/mundo/monumentos.js`, `src/mundo/retiro.js`, `src/motor/colisiones.js` | [`012a.jpg`](fallos/012a.jpg), [`012b.jpg`](fallos/012b.jpg) |
+| 013 | Palacio (Jardines de Sabatini) | `(-556.0, 3.0, -120.0)` | Flotante / visibilidad | **Baja** | Cuatro pantallas blancas de farola visibles flotando sobre los setos sin su poste (mismo patrón de visibilidad a media distancia que en `001`). | `src/mundo/alumbrado.js` / `src/mundo/palacio.js` | [`013.jpg`](fallos/013.jpg) |
+| 014 | Afueras (Puente de la Base) | `(535.0, 0.2, 60.5)` | Resto geométrico / calzada | **Media** | Dos peñascos/rocas del acantilado asoman en mitad de la calzada del Puente de la Base camino de Base Fuerte Manzanares. | `src/mundo/costa.js` / `src/mundo/mapa2.js` | [`014.jpg`](fallos/014.jpg) |
 
 *(Nota: **`009`** fue retirado al confirmar que `(344, 150)` caía dentro del sólido de la fuente `DANZA` en `src/mundo/jardin.js:9`.)*
 
@@ -29,7 +31,7 @@ Solo lista de fallos confirmados **con números y con ojos**. No se ha modificad
 | Retiro — estanque (O) | `(364, -22)` | Sí | `0,54` | `0,00` | **`+0,54 m`** | **FALLO (`012`)** — pies hundidos |
 | Retiro — estanque (E) | `(382, -22)` | No (`collide` true) | `0,54` *(fin)* | `0,00` | **`+0,54 m`** | **FALLO (`012`)** — salida tocando sólido |
 | Catedral de la Almudena (E) | `(-525, 57.5)` | Sí | `0,36` | `0,00` | **`+0,36 m`** | **FALLO (`012`)** — pies hundidos |
-| Costa — bajada 1 | `(-230, -547)` | No (`collide` true) | `0,26` | `0,00` *(max `1,11`)* | **`+0,26 m`** | Revisar en afueras |
+| Costa — bajada 1 | `(-230, -547)` | No (`collide` true) | `0,26` | `0,00` *(max `1,11`)* | **`+0,26 m`** | Revisar en costa |
 | Costa — bajada 2 | `(517.3, -252.5)` | No (`collide` true) | `1,08` | `0,00` *(fin `-0,03`)* | `-0,03 m` *(fin)* | OK en llegada |
 | Sol — Casa de Correos | `(-202, -16)` | Sí | `0,09` | `0,00` | `+0,09 m` | OK (`≤ 0,15 m`) |
 | Palacio de Cibeles (gradas) | `(192.5, -122)` | No (`collide` true) | `4,51` *(bloque)* | `0,00` | — | Tapado por **`011`** |
@@ -40,7 +42,14 @@ Los peldaños están dibujados a ras de suelo a propósito y se entra con el bot
 
 ---
 
-## Notas de cobertura — Prado y Atocha
-- **Vistas limpias a `1,6 m`:** fachada oeste del Prado, paseo norte, fuente de Neptuno (`NEP`), subida de Jerónimos (`JER`), fachada norte de Atocha, glorieta de Atocha y paseo sur.
-- **Resultado:** arquitectura, fuentes, aceras y calzada limpias en Prado y Atocha; único fallo confirmado es la escalinata oeste del Prado incluida en **`012`**.
-- **Siguientes zonas:** Palacio y catedral, azoteas y afueras (aeropuerto e islas).
+## Resumen de cobertura — Todas las zonas completadas
+- **Sol y calle Mayor:** `001`, `002`, `003a`/`003b` (arreglados), `004`.
+- **La Latina:** `006` (puesto del Rastro).
+- **Gran Vía y Malasaña:** `007` (Capitol), `008` (toldos en `madrid.js:256`).
+- **Cibeles y Banco de España:** `011` (bloque vecino en Palacio de Cibeles, **Alta**).
+- **Prado y Atocha:** limpio salvo escalinata del Prado (`012`).
+- **Retiro:** `010` (Puerta de Alcalá) y escalinata del estanque (`012`).
+- **Lavapiés:** limpio salvo el patrón global `008`.
+- **Palacio y catedral:** `013` (farolas en Sabatini) y escalinata de Almudena (`012`). 5/5 caminatas libres OK (`13,5 m – 15,5 m`).
+- **Azoteas:** vistas elevadas de Plaza Mayor, Gran Vía y Cibeles/Banco limpias (sin fachadas traseras abiertas ni huecos).
+- **Afueras (aeropuerto, base, isla, puentes y muelle):** `014` (rocas en Puente de la Base). 6/6 caminatas libres OK (`12,1 m – 15,5 m`).
