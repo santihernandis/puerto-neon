@@ -76,6 +76,7 @@ function entraSotano(x, z, a = Math.PI) {
 // el sótano como el primer día: puertas cerradas, sin alarma ni nada en los bolsillos
 function reiniciaSotano() {
   Object.assign(PRADO_S, { alarma: false, tarjeta: false, clave: null, mascara: false, gasPurgado: false, gasActivo: 0, gasNivel: 0, camOff: 0, laserOff: 0, geofonoOff: 0, sismo: 0, remota: false, oscuro: false });
+  for (const p of PUE_S) if (p.tipo === 'rejilla') { p.abierta = false; p.k = 0; }
   for (const p of PUE_S) if (['tarjeta', 'clave', 'boveda'].includes(p.tipo)) { p.abierta = false; if (p.led) p.led.color.copy(lin('#ff2a3a')); }
   abreTunelS(false); PRADO_S.mision = false;
 }
@@ -141,6 +142,9 @@ function perforaTunel() {
   }
 }
 
+// puertas con botón por dentro: quien ya está en la zona segura sale sin tarjeta ni código
+const SALE_S = { s_ctrl: 's_control', s_cuar: 's_cuartel' };
+
 function consolaS7() {
   const h = f => () => { closePanel(); f(); Snd.metro('pago'); };
   openPanel('Centro Neurálgico S7 · 16 Monitores', 'Control maestro del perímetro subterráneo.', [
@@ -167,8 +171,10 @@ PRADO_S.contexto = () => {
     });
   }
   // Puertas cerradas con control
+  const aqui = salaDeS(x, z);
   for (const p of PUE_S) if (!p.abierta && p.tipo !== 'rejilla' && p.tipo !== 'tunel' && Math.hypot(p.x - x, p.z - z) < 2.2) {
-    if (p.tipo === 'tarjeta') return o(PRADO_S.tarjeta ? 'Pasar tarjeta de seguridad' : 'Probar puerta (requiere tarjeta)', () => PRADO_S.tarjeta ? abrePuertaS(p) : toast('Puerta de Seguridad ×2.\nBusca la tarjeta en S3 Oficinas.'));
+    if (aqui && SALE_S[p.id] === aqui.id) return o('Abrir desde dentro', () => abrePuertaS(p));
+    if (p.tipo === 'tarjeta') return o(PRADO_S.tarjeta ? 'Pasar tarjeta de seguridad' : 'Probar puerta (requiere tarjeta)', () => PRADO_S.tarjeta ? abrePuertaS(p) : toast(p.id === 's_ofi' ? 'La tarjeta está dentro, en Oficinas.\nHay otra entrada: la rejilla del Tesoro del Delfín o la trampilla del Taller.' : 'Puerta de Seguridad ×2.\nBusca la tarjeta en S3 Oficinas.', 5));
     if (p.tipo === 'clave') return o(PRADO_S.clave ? 'Introducir código de 6 dígitos' : 'Probar esclusa (requiere clave)', () => PRADO_S.clave ? abrePuertaS(p) : toast('Esclusa Biométrica.\nEl código rotatorio está en la caja fuerte de S4.'));
     if (p.tipo === 'boveda' && !PRADO_S.remota) return o('Abrir Puerta Acorazada de Titanio (8 t)', () => abrePuertaS(p));
   }
@@ -177,7 +183,9 @@ PRADO_S.contexto = () => {
   if (!PRADO_S.gasPurgado && c(...SITIOS_S.valvula_gas, 2.2)) return o('Cerrar Rueda de Purga de Gas Halón', () => { PRADO_S.gasPurgado = true; PRADO_S.gasActivo = 0; Snd.metro('puertas'); toast('☣ Gas Halón purgado. La Bóveda Cero ya no se inundará.', 4); });
   if (!PRADO_S.mascara && c(...SITIOS_S.armero_gas, 2.2)) return o('Equipar Máscara Antigás Táctica', () => { PRADO_S.mascara = true; Snd.metro('pago'); toast('Máscara Antigás puesta · Inmune al Gas Halón'); });
   if (c(...SITIOS_S.consola_s7, 2.4)) return o('Consola Centro Neurálgico (16 monitores)', consolaS7);
-  if (c(...SITIOS_S.falso_fondo, 2.1)) return o('Abrir falso fondo hacia Conducto S11 (agachado)', () => { const r = puertaS('s_rej_delf'); r.abierta = true; r.k = 1; Snd.metro('puertas'); toast('Rejilla oculta abierta. Agáchate para entrar al Conducto S11.'); });
+  const rg = puertaS('s_rej_gas');
+  if (!rg.abierta && c(rg.x, rg.z, 1.6)) return o('Empujar la rejilla', () => { rg.abierta = true; rg.k = 1; Snd.metro('puertas'); toast('La rejilla cede. Agáchate para pasar entre el conducto y la sala del gas.', 4); });
+  if (!puertaS('s_rej_delf').abierta && c(...SITIOS_S.falso_fondo, 2.1)) return o('Abrir falso fondo hacia Conducto S11 (agachado)', () => { const r = puertaS('s_rej_delf'); r.abierta = true; r.k = 1; Snd.metro('puertas'); toast('Rejilla oculta abierta. Agáchate para entrar al Conducto S11.'); });
   if (!PRADO_S.mision && PRADO_S.tunelPct < 100 && c(...SITIOS_S.tunel_frente, 2.4)) return o(`Perforar túnel hacia Bóveda Cero (${PRADO_S.tunelPct}% · sismo ${Math.round(PRADO_S.sismo)}%)`, perforaTunel);
   // 4 Secretos de Estado en Bóveda Cero
   for (const sec of SECRETOS_S) if (!PRADO_S.mision && !PRADO_S.botin[sec.id] && c(sec.x, sec.z, 1.9)) {
