@@ -145,10 +145,9 @@ function construyeMesaAmasar(g, est, obm, m, mods) {
   caja(0.14, 0.004, 0.09, m.acero || m.bandeja, mx + 0.02, mh + 0.004, mz + 0.28).rotation.y = -0.35;
   cil(0.012, 0.012, 0.13, 8, obm.maderaPala, mx + 0.03, mh + 0.012, mz + 0.25).rotation.z = Math.PI / 2 - 0.35;
 
-  // Tamiz metálico con aro hueco y malla fina real
+  // Tamiz metálico con aro hueco mate (sin reflejo azulado) y malla fina real
   const tx = mx - 0.84, tz = mz + 0.22;
-  const aro = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.055, 20, 1, true), m.bandeja);
-  aro.material = m.bandeja.clone(); aro.material.side = THREE.DoubleSide;
+  const aro = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.055, 20, 1, true), obm.aroTamiz);
   aro.position.set(tx, mh + 0.028, tz); aro.userData.noMerge = true; g.add(aro);
   const malla = new THREE.Mesh(new THREE.CircleGeometry(0.093, 20), obm.mallaTamiz);
   malla.rotation.x = -Math.PI / 2; malla.position.set(tx, mh + 0.016, tz);

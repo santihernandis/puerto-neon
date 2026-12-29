@@ -226,9 +226,10 @@ function creaArcoDovelas() {
       }
     }
     const gr = g.createLinearGradient(0, H, 0, 0);
-    gr.addColorStop(0, 'rgba(10,8,6,0.36)');
-    gr.addColorStop(0.4, 'rgba(10,8,6,0.06)');
-    gr.addColorStop(1, 'rgba(10,8,6,0.16)');
+    gr.addColorStop(0, 'rgba(10,8,6,0.72)');
+    gr.addColorStop(0.28, 'rgba(14,10,8,0.28)');
+    gr.addColorStop(0.65, 'rgba(14,10,8,0.08)');
+    gr.addColorStop(1, 'rgba(14,10,8,0.24)');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
   });
 }
@@ -244,9 +245,9 @@ function materialesObrador() {
       roughness: 0.92, metalness: 0.02, envMapIntensity: 0.12, vertexColors: true,
     }),
     dovela: new THREE.MeshStandardMaterial({
-      map: arcoTex, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.05,
+      map: arcoTex, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.03,
     }),
-    mortero: new THREE.MeshStandardMaterial({ color: 0x4e453b, roughness: 0.99, metalness: 0.0, envMapIntensity: 0.03 }),
+    mortero: new THREE.MeshStandardMaterial({ color: 0x3b332c, roughness: 0.99, metalness: 0.0, envMapIntensity: 0.02 }),
     bovedaInterior: new THREE.MeshStandardMaterial({
       map: ladB.diff, normalMap: ladB.nor, normalScale: new THREE.Vector2(0.95, 0.95),
       roughness: 0.97, metalness: 0.0, envMapIntensity: 0.02, side: THREE.BackSide,
@@ -256,9 +257,12 @@ function materialesObrador() {
       normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.88, metalness: 0.02, envMapIntensity: 0.14,
     }),
     hierroForja: new THREE.MeshStandardMaterial({
-      color: 0x242220, normalMap: cargaTexOB('brass_nor.webp', false),
-      normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: cargaTexOB('brass_rough.webp', false),
-      roughness: 0.60, metalness: 0.78, envMapIntensity: 0.42,
+      color: 0x221f1c, normalMap: cargaTexOB('brass_nor.webp', false),
+      normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: cargaTexOB('brass_rough.webp', false),
+      roughness: 0.80, metalness: 0.35, envMapIntensity: 0.06,
+    }),
+    aroTamiz: new THREE.MeshStandardMaterial({
+      color: 0x4a453e, roughness: 0.78, metalness: 0.32, envMapIntensity: 0.06, side: THREE.DoubleSide,
     }),
     brasas: new THREE.MeshStandardMaterial({
       map: brasasTex, emissive: new THREE.Color(0xff520c), emissiveMap: brasasTex,
@@ -296,8 +300,8 @@ function materialesObrador() {
       color: 0x160e0a, emissive: new THREE.Color(0x8a1e04), emissiveIntensity: 0.36, roughness: 0.98, metalness: 0.0,
     }),
     masaCruda: new THREE.MeshStandardMaterial({
-      color: 0xdcc396, normalMap: cargaTexOB('plaster_nor.webp', false),
-      normalScale: new THREE.Vector2(0.32, 0.32), roughness: 0.94, metalness: 0.0,
+      color: 0xbaa078, normalMap: cargaTexOB('plaster_nor.webp', false),
+      normalScale: new THREE.Vector2(0.32, 0.32), roughness: 0.97, metalness: 0.0, envMapIntensity: 0.06,
     }),
     mallaTamiz: new THREE.MeshStandardMaterial({
       map: creaMallaTamiz(), transparent: true, opacity: 0.92,

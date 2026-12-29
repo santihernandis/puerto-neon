@@ -209,7 +209,7 @@ function construyeHornoPA(g, est, obm, m, mods = {}) {
 
   for (const sx of [-1, 1]) {
     const baseD = uvMundoLadrillo(new THREE.BoxGeometry(0.18, 0.14, 0.28).translate(hx + sx * (archR + 0.08), 1.07, uZFront + 0.11), hx, hz);
-    const mBase = new THREE.Mesh(baseD, obm.mortero);
+    const mBase = new THREE.Mesh(baseD, obm.dovela);
     mBase.castShadow = false; est.add(mBase);
   }
 
@@ -237,14 +237,14 @@ function construyeHornoPA(g, est, obm, m, mods = {}) {
   handle.position.set(0.45, 0.23, 0.045); doorG.add(handle);
   est.add(doorG);
 
-  /* 9. Pala de panadero con hogaza escaneada (hogaza_therendercode.glb) */
+  /* 9. Pala de panadero con hogaza escaneada (mango corto para no estorbar a la cámara) */
   const pala = new THREE.Group();
   pala.position.set(hx + 0.12, 1.045, hz + 1.24);
   pala.rotation.y = -0.10;
   const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.018, 0.42), obm.maderaPala);
   paddle.position.set(0, 0, -0.35); paddle.castShadow = false; pala.add(paddle);
-  const mango = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.022, 1.65, 8), obm.maderaPala);
-  mango.rotation.x = Math.PI / 2; mango.position.set(0, 0, 0.65); mango.castShadow = false; pala.add(mango);
+  const mango = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.022, 1.05, 8), obm.maderaPala);
+  mango.rotation.x = Math.PI / 2; mango.position.set(0, 0, 0.35); mango.castShadow = false; pala.add(mango);
   if (mods.hogaza) {
     mods.hogaza.position.set(0, 0.009, -0.34);
     pala.add(mods.hogaza);
