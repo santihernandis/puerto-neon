@@ -1,5 +1,5 @@
 /* La Miga Eterna (1931) — módulo del interior de la panadería.
-   Carga la geometría y modelos al entrar (alEntrar) y libera toda la GPU al salir (sueltaPanaderia). */
+   Carga al entrar (alEntrar), llena PANADERIA.boxes para colisiones y libera GPU/PMREM al salir. */
 import { escucha } from '../../nucleo/eventos.js';
 import { P } from '../../nucleo/estado.js';
 import { OX_PA, OZ_PA, ANCHO_PA, FONDO_PA, ALTO_PA, alturaPA, pasoPA } from './plano.js';
@@ -13,6 +13,7 @@ const PANADERIA = {
   luzZ: [-2.8, 2.8], boxes: [], dancers: [], quietos: [], focos: [],
   def: { entrada: [-0.05, 2.15, Math.PI] },
   hecha: null,
+  envRT: null,
   vivo: false,
   piso: () => alturaPA(),
   paso: o => pasoPA(o),
@@ -30,26 +31,43 @@ function preparaPanaderia(sc) {
 function levantaPanaderia() {
   if (PANADERIA.hecha) return PANADERIA.hecha;
   const mats = materialesPA();
-  PANADERIA.hecha = construyeTiendaPA(PANADERIA.g, mats);
-  return PANADERIA.hecha;
+  const prom = construyeTiendaPA(PANADERIA.g, mats).then(res => {
+    if (res && res.boxes) PANADERIA.boxes = res.boxes;
+    return res;
+  });
+  PANADERIA.hecha = prom;
+  return prom;
 }
 
 function sueltaPanaderia() {
   if (!PANADERIA.g) return;
-  const vistas = new Set();
+  const vistasMat = new Set();
+  const vistasGeo = new Set();
+  const vistasTex = new Set();
   PANADERIA.g.traverse(o => {
-    if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+    if (o.geometry && !vistasGeo.has(o.geometry)) {
+      vistasGeo.add(o.geometry);
+      if (o.geometry.dispose) o.geometry.dispose();
+    }
     const list = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
     for (const m of list) {
-      if (vistas.has(m)) continue;
-      vistas.add(m);
+      if (vistasMat.has(m)) continue;
+      vistasMat.add(m);
       for (const k of ['map', 'normalMap', 'roughnessMap', 'alphaMap', 'metalnessMap', 'emissiveMap']) {
-        if (m[k] && m[k].dispose) m[k].dispose();
+        if (m[k] && !vistasTex.has(m[k])) {
+          vistasTex.add(m[k]);
+          if (m[k].dispose) m[k].dispose();
+        }
       }
       if (m.dispose) m.dispose();
     }
   });
+  if (PANADERIA.envRT) {
+    if (PANADERIA.envRT.dispose) PANADERIA.envRT.dispose();
+    PANADERIA.envRT = null;
+  }
   while (PANADERIA.g.children.length) PANADERIA.g.remove(PANADERIA.g.children[0]);
+  PANADERIA.boxes = [];
   PANADERIA.g.visible = false;
   PANADERIA.vivo = false;
   PANADERIA.hecha = null;

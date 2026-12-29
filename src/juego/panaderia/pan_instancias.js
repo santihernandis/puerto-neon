@@ -3,9 +3,7 @@
    - Versión ligera (228–255 tris) en estanterías, cestas y escaparate.
    Mantiene 120–145 piezas a la vista por debajo de 90.000 triángulos dibujados. */
 import { seeded } from '../../motor/gfx.js';
-import { cargaGLB, extraePiezaGLB } from './glb.js';
-
-const MOD_BASE = new URL('../../../panaderia/modelos/', import.meta.url).href;
+import { MOD_BASE, cargaGLB, extraePiezaGLB } from './glb.js';
 
 const CATALOGO_PAN = [
   // Detalle alto (vitrina curva + tabla)
@@ -57,6 +55,8 @@ function creaInstanciasPan(catalogo, colocaciones) {
     if (!pieza || !lista || !lista.length) continue;
     const im = new THREE.InstancedMesh(pieza.geometry, pieza.material, lista.length);
     im.userData.noMerge = true;
+    im.castShadow = false;
+    im.receiveShadow = false;
     lista.forEach((p, i) => {
       dummy.position.set(p.x, p.y, p.z);
       dummy.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0);
@@ -199,28 +199,28 @@ function generaColocacionesPan(cfg) {
   }
   // 32 piezas detalladas en vitrina
 
-  /* 3. Cestas de mimbre con 7 BARRAS / BAGUETTES DE PIE limpias sin atravesar el mimbre */
+  /* 3. Cestas de mimbre llenas: 8–9 BARRAS / BAGUETTES DE PIE claramente visibles sobre el borde */
   const cestasPos = [
-    { x: -1.46, y: 0.24, z: -0.46, n: 7, rad: 0.044 },
-    { x: -1.85, y: 0.22, z: 0.35,  n: 6, rad: 0.038 },
-    { x: 2.20,  y: 0.23, z: -1.40, n: 7, rad: 0.042 },
+    { x: -1.46, y: 0.27, z: -0.46, n: 9, rad: 0.068 },
+    { x: -1.85, y: 0.25, z: 0.35,  n: 8, rad: 0.062 },
+    { x: 2.20,  y: 0.26, z: -1.40, n: 8, rad: 0.064 },
   ];
   cestasPos.forEach(c => {
     for (let i = 0; i < c.n; i++) {
-      const ang = (i / c.n) * Math.PI * 2 + r() * 0.2;
-      const dist = c.rad * (0.45 + r() * 0.45);
+      const ang = (i / c.n) * Math.PI * 2 + r() * 0.22;
+      const dist = c.rad * (0.28 + (i % 2) * 0.48);
       const bx = c.x + Math.cos(ang) * dist;
       const bz = c.z + Math.sin(ang) * dist;
-      const tiltX = Math.sin(ang) * 0.05;
-      const tiltZ = -Math.cos(ang) * 0.05;
-      push('baguette_lod', bx, c.y, bz, {
+      const tiltX = Math.sin(ang) * (0.06 + (i % 2) * 0.05);
+      const tiltZ = -Math.cos(ang) * (0.06 + (i % 2) * 0.05);
+      push('baguette_lod', bx, c.y + (i % 3) * 0.028, bz, {
         rx: tiltX,
         rz: Math.PI / 2 + tiltZ,
         ry: r() * Math.PI,
-        sx: 0.86 + r() * 0.14,
-        sy: 0.72,
-        sz: 0.72,
-        tueste: 0.72 + r() * 0.20,
+        sx: 0.94 + r() * 0.14,
+        sy: 0.78,
+        sz: 0.78,
+        tueste: 0.70 + r() * 0.22,
       });
     }
   });

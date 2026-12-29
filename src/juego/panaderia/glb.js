@@ -1,5 +1,6 @@
 /* Lector GLB binario minimalista en ES6 puro (sin dependencias externas).
    Compatible directamente con librerias/three.min.js (sin GLTFLoader). */
+const MOD_BASE = new URL('../../../panaderia/modelos/', import.meta.url).href;
 
 function leerAccessor(gltf, bin, idx) {
   const acc = gltf.accessors[idx];
@@ -200,4 +201,4 @@ function extraePiezaGLB(group) {
   return { geometry: geo, material: best.material, size: geo.boundingBox.getSize(new THREE.Vector3()) };
 }
 
-export { cargaGLB, extraePiezaGLB, parseGLB };
+export { MOD_BASE, cargaGLB, extraePiezaGLB, parseGLB };
