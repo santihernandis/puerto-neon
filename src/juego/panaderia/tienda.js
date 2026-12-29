@@ -112,7 +112,7 @@ async function construyeTiendaPA(g, m) {
   };
 
   // Arquitectura (suelo, paredes 15×15, escaparate con cristalCalle, estantería, techo y lámparas)
-  const lampsPos = construyeArqPA(g, est, m, { caja, cil, sombra });
+  const { lampsPos, puertaOb } = construyeArqPA(g, est, m, { caja, cil, sombra });
 
   /* ---------- Mostrador verde botella + mármol continuo con canto redondeado ---------- */
   const mw = MOSTRADOR_PA.x1 - MOSTRADOR_PA.x0;
@@ -243,6 +243,7 @@ async function construyeTiendaPA(g, m) {
     mergeInfo,
     boxes: cajasColisionPA(),
     focos,
+    puertaOb,
   };
 }
 

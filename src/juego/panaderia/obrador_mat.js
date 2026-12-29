@@ -207,19 +207,46 @@ function creaResplandor() {
   });
 }
 
+/** Textura radial de 15 dovelas de ladrillo y mortero para el arco de una sola pieza. */
+function creaArcoDovelas() {
+  const W = 512, H = 128, n = 15, r = seeded(193277);
+  return canvasTex(W, H, (g) => {
+    g.fillStyle = '#8b7f6e'; g.fillRect(0, 0, W, H); // mortero claro visible
+    const bw = W / n;
+    for (let i = 0; i < n; i++) {
+      const d = (r() - 0.5) * 30;
+      const t = Math.sin((i / (n - 1)) * Math.PI);
+      const soot = 1.0 - t * 0.24;
+      const C = v => Math.max(28, Math.min(220, Math.round(v * soot)));
+      g.fillStyle = `rgb(${C(168 + d)},${C(92 + d * 0.55)},${C(62 + d * 0.4)})`;
+      g.fillRect(i * bw + 4, 4, bw - 8, H - 8);
+      for (let k = 0; k < 5; k++) {
+        g.fillStyle = `rgba(24,14,10,${0.12 + r() * 0.22})`;
+        g.fillRect(i * bw + 4 + r() * (bw - 14), 4 + r() * (H - 18), 6 + r() * 12, 8 + r() * 20);
+      }
+    }
+    const gr = g.createLinearGradient(0, H, 0, 0);
+    gr.addColorStop(0, 'rgba(10,8,6,0.36)');
+    gr.addColorStop(0.4, 'rgba(10,8,6,0.06)');
+    gr.addColorStop(1, 'rgba(10,8,6,0.16)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  });
+}
+
 function materialesObrador() {
-  const ladM = creaLadrilloHorno('muro'), ladD = creaLadrilloHorno('dovela'), ladB = creaLadrilloHorno('boveda');
+  const ladM = creaLadrilloHorno('muro'), ladB = creaLadrilloHorno('boveda');
   const woodDiff = cargaTexOB('wood_diff.webp', true), brasasTex = creaBrasas();
+  const hayaTex = creaHayaMesa();
+  const arcoTex = creaArcoDovelas();
   return {
     ladrillo: new THREE.MeshStandardMaterial({
       map: ladM.diff, normalMap: ladM.nor, normalScale: new THREE.Vector2(1.15, 1.15),
       roughness: 0.92, metalness: 0.02, envMapIntensity: 0.12, vertexColors: true,
     }),
     dovela: new THREE.MeshStandardMaterial({
-      map: ladD.diff, normalMap: ladD.nor, normalScale: new THREE.Vector2(1.0, 1.0),
-      roughness: 0.98, metalness: 0.0, envMapIntensity: 0.02, vertexColors: true,
+      map: arcoTex, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.05,
     }),
-    mortero: new THREE.MeshStandardMaterial({ color: 0x564d42, roughness: 0.99, metalness: 0.0, envMapIntensity: 0.03 }),
+    mortero: new THREE.MeshStandardMaterial({ color: 0x4e453b, roughness: 0.99, metalness: 0.0, envMapIntensity: 0.03 }),
     bovedaInterior: new THREE.MeshStandardMaterial({
       map: ladB.diff, normalMap: ladB.nor, normalScale: new THREE.Vector2(0.95, 0.95),
       roughness: 0.97, metalness: 0.0, envMapIntensity: 0.02, side: THREE.BackSide,
@@ -234,14 +261,14 @@ function materialesObrador() {
       roughness: 0.60, metalness: 0.78, envMapIntensity: 0.42,
     }),
     brasas: new THREE.MeshStandardMaterial({
-      map: brasasTex, emissive: new THREE.Color(0xff4a0a), emissiveMap: brasasTex,
-      emissiveIntensity: 1.25, roughness: 0.96, metalness: 0.0,
+      map: brasasTex, emissive: new THREE.Color(0xff520c), emissiveMap: brasasTex,
+      emissiveIntensity: 1.55, roughness: 0.96, metalness: 0.0,
     }),
     carbon: new THREE.MeshStandardMaterial({
-      color: 0x161210, emissive: new THREE.Color(0xd63206), emissiveIntensity: 0.34,
+      color: 0x161210, emissive: new THREE.Color(0xd63206), emissiveIntensity: 0.42,
       roughness: 0.99, metalness: 0.0, flatShading: true,
     }),
-    ceniza: new THREE.MeshStandardMaterial({ color: 0x767068, roughness: 0.99, metalness: 0.0, flatShading: true }),
+    ceniza: new THREE.MeshStandardMaterial({ color: 0x4d4945, roughness: 0.99, metalness: 0.0, flatShading: true }),
     llama: new THREE.MeshBasicMaterial({
       map: creaLlamaTex(), transparent: true, opacity: 0.88,
       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
@@ -256,27 +283,28 @@ function materialesObrador() {
       polygonOffset: true, polygonOffsetFactor: -1,
     }),
     maderaMesa: new THREE.MeshStandardMaterial({
-      map: creaHayaMesa(), normalMap: cargaTexOB('wood_nor.webp', false),
+      map: hayaTex, normalMap: cargaTexOB('wood_nor.webp', false),
       normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: cargaTexOB('wood_rough.webp', false),
       roughness: 0.76, metalness: 0.0, envMapIntensity: 0.14,
     }),
     maderaHaya: new THREE.MeshStandardMaterial({
-      color: 0xc8a478, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.12,
+      color: 0xd0b48c, map: hayaTex, normalMap: cargaTexOB('wood_nor.webp', false),
+      normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.80, metalness: 0.0, envMapIntensity: 0.12,
     }),
     maderaPala: new THREE.MeshStandardMaterial({ color: 0xa47a4b, map: woodDiff, roughness: 0.78, metalness: 0.0 }),
     lenaQuemada: new THREE.MeshStandardMaterial({
       color: 0x160e0a, emissive: new THREE.Color(0x8a1e04), emissiveIntensity: 0.36, roughness: 0.98, metalness: 0.0,
     }),
     masaCruda: new THREE.MeshStandardMaterial({
-      color: 0xefe3c6, normalMap: cargaTexOB('plaster_nor.webp', false),
-      normalScale: new THREE.Vector2(0.32, 0.32), roughness: 0.93, metalness: 0.0,
+      color: 0xdcc396, normalMap: cargaTexOB('plaster_nor.webp', false),
+      normalScale: new THREE.Vector2(0.32, 0.32), roughness: 0.94, metalness: 0.0,
     }),
     mallaTamiz: new THREE.MeshStandardMaterial({
       map: creaMallaTamiz(), transparent: true, opacity: 0.92,
       roughness: 0.90, metalness: 0.25, side: THREE.DoubleSide,
     }),
     panoLino: new THREE.MeshStandardMaterial({
-      color: 0xe6dcc6, normalMap: cargaTexOB('linen_nor.webp', false),
+      color: 0xe2d5bc, normalMap: cargaTexOB('linen_nor.webp', false),
       normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.96, metalness: 0.0, side: THREE.DoubleSide,
     }),
   };

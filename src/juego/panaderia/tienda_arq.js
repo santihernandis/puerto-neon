@@ -15,15 +15,23 @@ function construyeArqPA(g, est, m, H) {
 
   const zocH = 1.50, cenH = 0.15, moldY = zocH + cenH, altoYeso = ALTO_PA - moldY;
 
-  // Norte (z = Z0_PA)
-  const pAzN = new THREE.Mesh(planoUV(ANCHO_PA, zocH, 0.60, 0.60), m.azulejo);
-  pAzN.position.set(0, zocH / 2, Z0_PA + 0.04); est.add(pAzN);
-  const pCeN = new THREE.Mesh(planoUV(ANCHO_PA, cenH, 0.60, 0.15), m.cenefa);
-  pCeN.position.set(0, zocH + cenH / 2, Z0_PA + 0.042); est.add(pCeN);
-  const pYeN = new THREE.Mesh(planoUV(ANCHO_PA, altoYeso, 1.40, 1.40), m.yeso);
-  pYeN.position.set(0, moldY + altoYeso / 2, Z0_PA + 0.04); est.add(pYeN);
-  caja(ANCHO_PA, 0.055, 0.075, m.madera, 0, moldY + 0.01, Z0_PA + 0.05, 0.8);
-  caja(ANCHO_PA, 0.12, 0.06, m.verde, 0, 0.06, Z0_PA + 0.05, 0.8);
+  // Norte (z = Z0_PA): partida alrededor del hueco de la puerta verde (PUERTA_OB_PA)
+  const d0 = PUERTA_OB_PA.x0, d1 = PUERTA_OB_PA.x1, dH = PUERTA_OB_PA.h;
+  const ponTramoN = (xa, xb, y0, y1, mat, tW, tH, zOff) => {
+    const w = xb - xa, h = y1 - y0;
+    if (w <= 0.01 || h <= 0.01) return;
+    const o = new THREE.Mesh(planoUV(w, h, tW, tH), mat);
+    o.position.set((xa + xb) / 2, (y0 + y1) / 2, Z0_PA + zOff);
+    est.add(o);
+  };
+  for (const [xa, xb] of [[X0_PA, d0], [d1, X1_PA]]) {
+    ponTramoN(xa, xb, 0, zocH, m.azulejo, 0.60, 0.60, 0.04);
+    ponTramoN(xa, xb, zocH, moldY, m.cenefa, 0.60, 0.15, 0.042);
+    ponTramoN(xa, xb, moldY, ALTO_PA, m.yeso, 1.40, 1.40, 0.04);
+    caja(xb - xa, 0.055, 0.075, m.madera, (xa + xb) / 2, moldY + 0.01, Z0_PA + 0.05, 0.8);
+    caja(xb - xa, 0.12, 0.06, m.verde, (xa + xb) / 2, 0.06, Z0_PA + 0.05, 0.8);
+  }
+  ponTramoN(d0, d1, dH, ALTO_PA, m.yeso, 1.40, 1.40, 0.04);
 
   // Este (x = X1_PA)
   const pAzE = new THREE.Mesh(planoUV(FONDO_PA, zocH, 0.60, 0.60), m.azulejo);
@@ -100,13 +108,25 @@ function construyeArqPA(g, est, m, H) {
   caja(1.80, 0.010, 0.54, m.papelHorno, -1.66, 0.625, Z1_PA - 0.32);
   sombra(1.92, 0.68, -1.66, 0.56, Z1_PA - 0.32);
 
-  /* ---------- 3. Pared norte: rótulo 1931, repisa «Remedios», puerta obrador ---------- */
+  /* ---------- 3. Pared norte: rótulo 1931, repisa «Remedios», puerta obrador abatible ---------- */
   const poW = PUERTA_OB_PA.x1 - PUERTA_OB_PA.x0;
   const poX = (PUERTA_OB_PA.x0 + PUERTA_OB_PA.x1) / 2;
-  caja(poW + 0.14, PUERTA_OB_PA.h + 0.08, 0.04, m.madera, poX, (PUERTA_OB_PA.h + 0.08) / 2, Z0_PA + 0.06, 0.8);
-  caja(poW - 0.04, PUERTA_OB_PA.h - 0.02, 0.045, m.verde, poX, (PUERTA_OB_PA.h - 0.02) / 2, Z0_PA + 0.095, 0.8);
-  caja(0.46, 0.52, 0.02, m.cristal, poX, 1.54, Z0_PA + 0.12);
-  cil(0.026, 0.026, 0.07, 10, m.laton, poX + 0.34, 1.02, Z0_PA + 0.135);
+  // Marco fijo (jambas + dintel) dejando el hueco abierto
+  caja(0.08, PUERTA_OB_PA.h + 0.06, 0.10, m.madera, PUERTA_OB_PA.x0 - 0.02, (PUERTA_OB_PA.h + 0.06) / 2, Z0_PA + 0.05, 0.8);
+  caja(0.08, PUERTA_OB_PA.h + 0.06, 0.10, m.madera, PUERTA_OB_PA.x1 + 0.02, (PUERTA_OB_PA.h + 0.06) / 2, Z0_PA + 0.05, 0.8);
+  caja(poW + 0.14, 0.08, 0.10, m.madera, poX, PUERTA_OB_PA.h + 0.03, Z0_PA + 0.05, 0.8);
+
+  // Hoja verde abatible (bisagra en jamba izquierda)
+  const puertaOb = new THREE.Group();
+  puertaOb.position.set(PUERTA_OB_PA.x0 + 0.02, 0, Z0_PA + 0.085);
+  puertaOb.userData.noMerge = true;
+  const hoja = new THREE.Mesh(new THREE.BoxGeometry(poW - 0.04, PUERTA_OB_PA.h - 0.02, 0.045), m.verde);
+  hoja.position.set((poW - 0.04) / 2, (PUERTA_OB_PA.h - 0.02) / 2, 0); puertaOb.add(hoja);
+  const vid = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.052), m.cristal);
+  vid.position.set((poW - 0.04) / 2, 1.54, 0); puertaOb.add(vid);
+  const pomo = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.085, 10), m.laton);
+  pomo.rotation.x = Math.PI / 2; pomo.position.set(poW - 0.16, 1.02, 0.045); puertaOb.add(pomo);
+  g.add(puertaOb);
 
   caja(2.68, 0.72, 0.05, m.laton, 0.55, 2.52, Z0_PA + 0.065);
   const rot = new THREE.Mesh(new THREE.PlaneGeometry(2.58, 0.64), m.rotulo);
@@ -174,7 +194,7 @@ function construyeArqPA(g, est, m, H) {
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), m.bombilla);
     bulb.position.set(lx, ALTO_PA - 0.67, lz); est.add(bulb);
   }
-  return lampsPos;
+  return { lampsPos, puertaOb };
 }
 
 export { construyeArqPA };

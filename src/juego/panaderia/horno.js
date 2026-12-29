@@ -177,53 +177,40 @@ function construyeHornoPA(g, est, obm, m, mods = {}) {
   bodyGeo.translate(hx, 1.02, uZFront - uD);
   ponMuro(bodyGeo, obm.ladrillo, 20);
 
-  /* 4. Bóveda de cañón interior muy oscura de hollín + fondo cerrado */
-  const tGeo = new THREE.CylinderGeometry(archR - 0.018, archR - 0.018, uD - 0.06, 22, 1, true, 0, Math.PI);
-  tGeo.rotateZ(-Math.PI / 2);
-  tGeo.rotateY(Math.PI / 2);
-  const tUv = tGeo.attributes.uv;
-  for (let i = 0; i < tUv.count; i++) {
-    tUv.setXY(i, tUv.getY(i) * 1.5, tUv.getX(i) * 1.2);
-  }
-  const tunnel = new THREE.Mesh(tGeo, obm.bovedaInterior);
-  tunnel.position.set(hx, 1.12, uZFront - uD / 2 - 0.02);
-  tunnel.castShadow = false; est.add(tunnel);
-
+  /* 4. Fondo cerrado de ladrillo refractario ennegrecido dentro del horno (sin paneles laterales flotando) */
   const backMat = obm.bovedaInterior.clone();
   backMat.side = THREE.FrontSide;
-  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(archR * 2.2, archR * 1.8), backMat);
-  backWall.position.set(hx, 1.28, uZFront - uD + 0.12);
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(archR * 2.2, archR * 1.9), backMat);
+  backWall.position.set(hx, 1.28, uZFront - uD + 0.14);
   backWall.castShadow = false; est.add(backWall);
 
-  /* 5. Arco de 15 dovelas en cuña solapadas sobre mortero hundido (sin rendijas ni solape frontal) */
-  const morShape = new THREE.Shape();
-  morShape.absarc(0, 0, archOut - 0.006, 0, Math.PI, false);
-  morShape.lineTo(-archR - 0.006, 0);
-  morShape.absarc(0, 0, archR + 0.006, Math.PI, 0, true);
-  morShape.closePath();
-  const morGeo = new THREE.ExtrudeGeometry(morShape, { depth: 0.22, bevelEnabled: false, curveSegments: 24 });
-  morGeo.scale(1, 0.89, 1);
-  morGeo.translate(hx, archY, uZFront - 0.02);
-  const morRing = new THREE.Mesh(morGeo, obm.mortero);
-  morRing.castShadow = false; est.add(morRing);
-
-  const nDov = 15;
-  for (let i = 0; i < nDov; i++) {
-    const a0 = (i / nDov) * Math.PI, a1 = ((i + 1) / nDov) * Math.PI;
-    const dGeo = geoDovela(archR - 0.006, archOut + 0.006, a0, a1, 0.28, 193300 + i * 17);
-    dGeo.translate(hx, archY, uZFront - 0.03);
-    uvMundoLadrillo(dGeo, hx, hz, 0.96, 0.92);
-    pintaHollinVertice(dGeo, hx, hz, true, 193400 + i * 13);
-    const dov = new THREE.Mesh(dGeo, obm.dovela);
-    dov.castShadow = false; dov.receiveShadow = false;
-    dov.userData.noMerge = true;
-    g.add(dov);
+  /* 5. Arco de dovelas de UNA sola pieza con juntas pintadas en UV polar (cero rendijas de luz) */
+  const arcoShape = new THREE.Shape();
+  arcoShape.absarc(0, 0, archOut + 0.008, 0, Math.PI, false);
+  arcoShape.lineTo(-archR + 0.006, 0);
+  arcoShape.absarc(0, 0, archR - 0.006, Math.PI, 0, true);
+  arcoShape.closePath();
+  const arcoGeo = new THREE.ExtrudeGeometry(arcoShape, { depth: 0.28, bevelEnabled: false, curveSegments: 32 }).toNonIndexed();
+  arcoGeo.scale(1, 0.89, 1);
+  const aPos = arcoGeo.attributes.position, aUv = new Float32Array(aPos.count * 2);
+  for (let i = 0; i < aPos.count; i++) {
+    const px = aPos.getX(i), py = aPos.getY(i) / 0.89;
+    const ang = Math.atan2(Math.max(0, py), px); // 0..PI
+    const rad = Math.hypot(px, py);
+    aUv[i * 2] = 1.0 - ang / Math.PI;
+    aUv[i * 2 + 1] = Math.max(0, Math.min(1, (rad - archR) / (archOut - archR)));
   }
+  arcoGeo.setAttribute('uv', new THREE.BufferAttribute(aUv, 2));
+  arcoGeo.translate(hx, archY, uZFront - 0.03);
+  const arcoMesh = new THREE.Mesh(arcoGeo, obm.dovela);
+  arcoMesh.castShadow = false; arcoMesh.receiveShadow = false;
+  arcoMesh.userData.noMerge = true;
+  g.add(arcoMesh);
+
   for (const sx of [-1, 1]) {
-    const baseD = uvMundoLadrillo(new THREE.BoxGeometry(0.18, 0.14, 0.28).translate(hx + sx * (archR + 0.08), 1.07, uZFront + 0.09), hx, hz);
-    pintaHollinVertice(baseD, hx, hz, true, 193500 + sx);
-    const mBase = new THREE.Mesh(baseD, obm.dovela);
-    mBase.castShadow = false; mBase.userData.noMerge = true; g.add(mBase);
+    const baseD = uvMundoLadrillo(new THREE.BoxGeometry(0.18, 0.14, 0.28).translate(hx + sx * (archR + 0.08), 1.07, uZFront + 0.11), hx, hz);
+    const mBase = new THREE.Mesh(baseD, obm.mortero);
+    mBase.castShadow = false; est.add(mBase);
   }
 
   // Hollín orgánico subiendo de la boca hacia la campana

@@ -35,18 +35,18 @@ function construyeFuegoHorno(g, est, obm, hx, hy, hz) {
   monticulo.userData.noMerge = true;
   g.add(monticulo);
 
-  /* 2. Más carbones sueltos y trozos de ceniza gris encima */
-  const carbGeo = new THREE.IcosahedronGeometry(0.025, 0);
+  /* 2. Carbones pequeños y ceniza gris medio, medio hundidos entre las grietas */
+  const carbGeo = new THREE.IcosahedronGeometry(0.015, 0);
   for (let i = 0; i < 48; i++) {
     const ang = r() * Math.PI * 2;
-    const rad = Math.pow(r(), 0.72) * 0.37;
+    const rad = Math.pow(r(), 0.72) * 0.36;
     const cx = fx + Math.cos(ang) * rad;
     const cz = fz + Math.sin(ang) * rad * 0.80;
-    const esCeniza = rad > 0.19 && r() > 0.32;
+    const esCeniza = rad > 0.17 && r() > 0.30;
     const c = new THREE.Mesh(carbGeo, esCeniza ? obm.ceniza : obm.carbon);
-    const sc = 0.55 + r() * 1.15;
-    c.scale.set(sc * (0.8 + r() * 0.7), sc * 0.48, sc * (0.8 + r() * 0.6));
-    c.position.set(cx, hy + 0.015 + Math.max(0, 1 - (rad / 0.38) ** 2) * 0.062, cz);
+    const sc = 0.65 + r() * 0.85;
+    c.scale.set(sc * (0.9 + r() * 0.5), sc * 0.38, sc * (0.9 + r() * 0.5));
+    c.position.set(cx, hy + 0.006 + Math.max(0, 1 - (rad / 0.38) ** 2) * 0.056, cz);
     c.rotation.set(r() * 3, r() * 3, r() * 3);
     c.castShadow = false; c.receiveShadow = false;
     est.add(c);

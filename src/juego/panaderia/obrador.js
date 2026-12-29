@@ -2,14 +2,14 @@
    Horno de leña encendido + mesa de amasar en haya clara con masa orgánica, paño plegado,
    tamiz con malla y modelos CC-BY (leña partida, pila de troncos, sacos, rodillo y cuenco). */
 import { seeded } from '../../motor/gfx.js';
-import { ALTO_PA, ANCHO_PA, X0_PA, X1_PA } from './plano.js';
+import { ALTO_PA, ANCHO_PA, OB_Z0_PA, OB_Z1_PA, X0_PA, X1_PA } from './plano.js';
 import { MOD_BASE, cargaGLB } from './glb.js';
 import { fusionaEstaticos, planoUV } from './lote.js';
 import { materialesObrador } from './obrador_mat.js';
 import { construyeHornoPA } from './horno.js';
 import { pasoFuegoHorno } from './horno_fuego.js';
 
-const OB_Z0_PA = -8.30, OB_Z1_PA = -2.90, OB_FONDO_PA = OB_Z1_PA - OB_Z0_PA;
+const OB_FONDO_PA = OB_Z1_PA - OB_Z0_PA;
 
 /** Carga un GLB, lo escala a `maxM`, centra en XZ, apoya su base en y=0 y desactiva sombras. */
 async function cargaPropOB(archivo, maxM) {
@@ -137,9 +137,9 @@ function construyeMesaAmasar(g, est, obm, m, mods) {
     mods.cuenco.userData.noMerge = true;
     g.add(mods.cuenco);
   }
-  const mCu = new THREE.Mesh(geoMasaPesada(0.095, 11.3), obm.masaCruda);
-  mCu.scale.set(1.0, 0.72, 1.0);
-  mCu.position.set(mx + 0.72, mh + 0.032, mz - 0.18); est.add(mCu);
+  const mCu = new THREE.Mesh(geoMasaPesada(0.082, 11.3), obm.masaCruda);
+  mCu.scale.set(1.0, 0.65, 1.0);
+  mCu.position.set(mx + 0.72, mh + 0.024, mz - 0.18); est.add(mCu);
 
   // Rasqueta metálica con mango de madera
   caja(0.14, 0.004, 0.09, m.acero || m.bandeja, mx + 0.02, mh + 0.004, mz + 0.28).rotation.y = -0.35;
@@ -183,7 +183,7 @@ async function construyeObradorPA(g, m) {
     cargaPropOB('pila_troncos.glb', 1.18),
     cargaPropOB('lena_partida.glb', 0.42),
     cargaPropOB('rodillo.glb', 0.44),
-    cargaPropOB('cuenco_madera.glb', 0.34),
+    cargaPropOB('cuenco_madera.glb', 0.42),
     cargaPropOB('hogaza_therendercode.glb', 0.26),
     cargaPropOB('saco_arpillera.glb', 0.62),
     cargaPropOB('saco_arpillera.glb', 0.56),
@@ -253,4 +253,4 @@ function pasoObradorPA(ob, t) {
   pasoFuegoHorno(ob.horno, t);
 }
 
-export { OB_Z0_PA, OB_Z1_PA, construyeObradorPA, pasoObradorPA };
+export { construyeObradorPA, pasoObradorPA };
