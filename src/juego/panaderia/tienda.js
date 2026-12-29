@@ -198,12 +198,17 @@ async function construyeTiendaPA(g, m) {
   campana.position.set(0.32, 2.26, Z1_PA - 0.14); est.add(campana);
   caja(0.015, 0.14, 0.08, m.hierro, 0.32, 2.34, Z1_PA - 0.10);
 
-  // Peana del escaparate vista desde dentro + paño de lino + escuadras de apoyo
+  // Peana del escaparate vista desde dentro + papel de horno + escuadras de hierro con pletina y tornillos
   caja(1.88, 0.06, 0.62, m.madera, -1.66, 0.59, Z1_PA - 0.32, 0.9);
   for (const bx of [-2.42, -1.66, -0.90]) {
-    caja(0.045, 0.26, 0.44, m.hierro, bx, 0.43, Z1_PA - 0.26);
+    caja(0.036, 0.28, 0.018, m.hierro, bx, 0.43, Z1_PA - 0.065); // pletina muro
+    caja(0.032, 0.024, 0.48, m.hierro, bx, 0.548, Z1_PA - 0.30); // brazo horizontal
+    const diag = caja(0.024, 0.024, 0.38, m.hierro, bx, 0.435, Z1_PA - 0.24);
+    diag.rotation.x = 0.58; // tirante diagonal
+    cil(0.008, 0.008, 0.022, 6, m.laton, bx, 0.50, Z1_PA - 0.075).rotation.x = Math.PI / 2;
+    cil(0.008, 0.008, 0.022, 6, m.laton, bx, 0.34, Z1_PA - 0.075).rotation.x = Math.PI / 2;
   }
-  caja(1.80, 0.014, 0.54, m.lino, -1.66, 0.627, Z1_PA - 0.32, 0.45);
+  caja(1.80, 0.010, 0.54, m.papelHorno, -1.66, 0.625, Z1_PA - 0.32);
   sombra(1.92, 0.68, -1.66, 0.56, Z1_PA - 0.32);
 
   /* ---------- 3. Pared norte: rótulo 1931, repisa «Remedios», puerta obrador ---------- */
@@ -238,19 +243,27 @@ async function construyeTiendaPA(g, m) {
   cil(0.22, 0.22, 0.05, 12, m.harinaSolida, 2.15, 0.44, Z0_PA + 0.42);
   sombra(0.62, 0.62, 2.15, 0.0, Z0_PA + 0.42);
 
-  /* ---------- 4. Estantería de barras inclinadas (oeste) + pizarra ---------- */
+  /* ---------- 4. Estantería de barras inclinadas (oeste) con pletinas y tornillos + pizarra ---------- */
   const ex = (ESTANTE_PA.x0 + ESTANTE_PA.x1) / 2;
   const eLen = ESTANTE_PA.z1 - ESTANTE_PA.z0;
   const eZ = (ESTANTE_PA.z0 + ESTANTE_PA.z1) / 2;
   for (const lz of [ESTANTE_PA.z0 + 0.06, eZ, ESTANTE_PA.z1 - 0.06]) {
-    caja(0.05, ESTANTE_PA.h, 0.05, m.hierro, X0_PA + 0.14, ESTANTE_PA.h / 2, lz);
-    caja(0.05, ESTANTE_PA.h - 0.12, 0.05, m.hierro, ESTANTE_PA.x1 - 0.04, (ESTANTE_PA.h - 0.12) / 2, lz);
+    for (const [px, ph] of [[X0_PA + 0.14, ESTANTE_PA.h], [ESTANTE_PA.x1 - 0.04, ESTANTE_PA.h - 0.12]]) {
+      caja(0.042, ph, 0.042, m.hierro, px, ph / 2, lz);
+      // Pletina de suelo con remache de latón
+      caja(0.095, 0.016, 0.095, m.hierro, px, 0.008, lz);
+      cil(0.008, 0.008, 0.022, 6, m.laton, px + 0.032, 0.018, lz + 0.032);
+      cil(0.008, 0.008, 0.022, 6, m.laton, px - 0.032, 0.018, lz - 0.032);
+    }
+    // Remates superiores de latón
+    cil(0.028, 0.028, 0.022, 10, m.laton, X0_PA + 0.14, ESTANTE_PA.h + 0.011, lz);
+    cil(0.028, 0.028, 0.022, 10, m.laton, ESTANTE_PA.x1 - 0.04, ESTANTE_PA.h - 0.109, lz);
   }
   const baldas = [0.68, 1.24, 1.78];
   baldas.forEach((by) => {
     const tab = caja(0.56, 0.04, eLen, m.madera, ex + 0.03, by, eZ, 0.9);
     tab.rotation.z = -0.18;
-    // Tope frontal de latón
+    // Tope frontal de latón con tornillos laterales
     caja(0.025, 0.06, eLen, m.laton, ex + 0.30, by - 0.02, eZ);
   });
   sombra(0.75, eLen + 0.2, ex + 0.04, 0.0, eZ);
@@ -261,7 +274,7 @@ async function construyeTiendaPA(g, m) {
   piz.rotation.y = Math.PI / 2;
   piz.position.set(X0_PA + 0.105, 1.72, 2.02); est.add(piz);
 
-  /* ---------- 5. Mostrador de mármol gastado + vitrina curva real + uso diario ---------- */
+  /* ---------- 5. Mostrador verde botella + mármol continuo con canto redondeado + vitrina curva ---------- */
   const mw = MOSTRADOR_PA.x1 - MOSTRADOR_PA.x0;
   const md = MOSTRADOR_PA.z1 - MOSTRADOR_PA.z0;
   const mx = (MOSTRADOR_PA.x0 + MOSTRADOR_PA.x1) / 2;
@@ -273,9 +286,11 @@ async function construyeTiendaPA(g, m) {
   caja(mw - 0.04, 0.11, md - 0.04, m.negro, mx, 0.055, mz);
   sombra(mw + 0.28, md + 0.32, mx, 0.0, mz);
 
-  // Tapa de mármol veteado CC0 con vuelo y ribete de latón
-  caja(mw, 0.065, md + 0.08, m.marmol, mx, cy - 0.032, mz + 0.02, 0.85);
-  caja(mw + 0.01, 0.018, 0.022, m.laton, mx, cy - 0.072, MOSTRADOR_PA.z1 + 0.035);
+  // UN SOLO tablero continuo de mármol blanco veteado (sin tileM repetido!) + canto redondeado
+  caja(mw, 0.062, md + 0.06, m.marmol, mx, cy - 0.031, mz + 0.01);
+  const bullnose = cil(0.031, 0.031, mw, 14, m.marmol, mx, cy - 0.031, MOSTRADOR_PA.z1 + 0.04);
+  bullnose.rotation.z = Math.PI / 2;
+  caja(mw + 0.01, 0.018, 0.022, m.laton, mx, cy - 0.072, MOSTRADOR_PA.z1 + 0.032);
 
   // VITRINA DE CRISTAL CURVO REAL (arco Bézier paramétrico + molduras latón + reflejo PMREM)
   const vw = VITRINA_PA.x1 - VITRINA_PA.x0;
@@ -285,8 +300,9 @@ async function construyeTiendaPA(g, m) {
   const zBack = VITRINA_PA.z0 + 0.02, zFront = VITRINA_PA.z1;
   const yKnee = vy0 + vh * 0.42, yTop = vy0 + vh;
 
-  // Base de lino dentro de la vitrina
-  caja(vw - 0.04, 0.018, zFront - zBack - 0.04, m.lino, vx, vy0 + 0.01, vz, 0.45);
+  // Bandeja metálica + papel de horno mate en base de la vitrina (adiós arpillera brillante!)
+  caja(vw - 0.04, 0.014, zFront - zBack - 0.04, m.bandeja, vx, vy0 + 0.007, vz);
+  caja(vw - 0.09, 0.006, zFront - zBack - 0.09, m.papelHorno, vx, vy0 + 0.017, vz);
   sombra(vw + 0.12, zFront - zBack + 0.12, vx, vy0, vz);
 
   // Frente curvo de cristal + tramo vertical frontal inferior
@@ -325,10 +341,10 @@ async function construyeTiendaPA(g, m) {
   caja(vw + 0.02, 0.022, 0.022, m.laton, vx, yKnee, zFront);
   caja(vw + 0.02, 0.022, 0.022, m.laton, vx, vy0 + 0.012, zFront);
 
-  // Balda interior de cristal + lino
+  // Balda interior: bandeja metálica + papel de horno mate
   const vy1 = vy0 + 0.29;
-  caja(vw - 0.06, 0.014, 0.44, m.cristal, vx, vy1, vz - 0.06);
-  caja(vw - 0.06, 0.014, 0.42, m.lino, vx, vy1 + 0.012, vz - 0.06, 0.45);
+  caja(vw - 0.06, 0.012, 0.44, m.bandeja, vx, vy1, vz - 0.06);
+  caja(vw - 0.11, 0.006, 0.39, m.papelHorno, vx, vy1 + 0.009, vz - 0.06);
 
   /* ---------- Props del mostrador: caja museo CC0 + balanza CC-BY + uso diario ---------- */
   // Dispensador de turno mejorado (forma curva metálica, pie y ranura de ticket)
@@ -339,26 +355,33 @@ async function construyeTiendaPA(g, m) {
   dome.position.set(tx, cy + 0.225, tz); est.add(dome);
   const trn = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.15), m.turno);
   trn.position.set(tx, cy + 0.13, tz + 0.088); est.add(trn);
-  caja(0.06, 0.012, 0.025, m.negro, tx, cy + 0.045, tz + 0.085); // boca del ticket
+  caja(0.06, 0.012, 0.025, m.negro, tx, cy + 0.045, tz + 0.085);
   sombra(0.24, 0.22, tx, cy, tz);
 
   // Datáfono moderno negro/azul
-  caja(0.11, 0.055, 0.16, m.negro, 2.34, cy + 0.028, -0.14);
+  caja(0.11, 0.055, 0.16, m.negro, 2.36, cy + 0.028, -0.14);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.11), m.datafono);
   scr.rotation.x = -Math.PI / 2 + 0.28;
-  scr.position.set(2.34, cy + 0.062, -0.14); est.add(scr);
-  sombra(0.18, 0.22, 2.34, cy, -0.14);
+  scr.position.set(2.36, cy + 0.062, -0.14); est.add(scr);
+  sombra(0.18, 0.22, 2.36, cy, -0.14);
 
-  // Bolsas de papel kraft dobladas + ovillo de cordel + paño doblado
-  for (let i = 0; i < 4; i++) {
-    const bag = caja(0.17, 0.014, 0.26, m.papel, 2.08 + i * 0.004, cy + 0.008 + i * 0.015, -0.16 + (i % 2) * 0.006);
-    bag.rotation.y = (i - 1.5) * 0.06;
+  // Bolsas de papel kraft FINAS dobladas + 1 bolsa abierta de pie con pliegue
+  for (let i = 0; i < 6; i++) {
+    const bag = caja(0.17, 0.0035, 0.24, m.papel, 2.04 + i * 0.003, cy + 0.002 + i * 0.0042, -0.16 + (i % 2) * 0.008);
+    bag.rotation.y = (i - 2.5) * 0.08;
   }
-  sombra(0.26, 0.34, 2.08, cy, -0.16);
-  // Bobina de cordel de panadero sobre eje vertical (no parece un huevo)
-  cil(0.042, 0.042, 0.068, 14, m.lino, 2.22, cy + 0.036, -0.44);
-  cil(0.015, 0.015, 0.076, 10, m.madera, 2.22, cy + 0.039, -0.44);
-  sombra(0.12, 0.12, 2.22, cy, -0.44);
+  // Bolsa kraft abierta de pie (4 paredes finas)
+  const bx = 2.16, bz = -0.26, bw = 0.10, bd = 0.065, bh = 0.15;
+  caja(bw, bh, 0.003, m.papel, bx, cy + bh / 2, bz - bd / 2);
+  caja(bw, bh, 0.003, m.papel, bx, cy + bh / 2, bz + bd / 2);
+  caja(0.003, bh, bd, m.papel, bx - bw / 2, cy + bh / 2, bz);
+  caja(0.003, bh, bd, m.papel, bx + bw / 2, cy + bh / 2, bz);
+  sombra(0.28, 0.34, 2.06, cy, -0.18);
+
+  // Bobina de cordel de panadero sobre eje vertical
+  cil(0.042, 0.042, 0.068, 14, m.lino, 2.26, cy + 0.036, -0.44);
+  cil(0.015, 0.015, 0.076, 10, m.madera, 2.26, cy + 0.039, -0.44);
+  sombra(0.12, 0.12, 2.26, cy, -0.44);
   // Paño de lino doblado junto a la tabla
   caja(0.24, 0.022, 0.18, m.lino, 1.02, cy + 0.011, -0.52, 0.35);
 
@@ -376,55 +399,46 @@ async function construyeTiendaPA(g, m) {
     est.add(cr);
   }
 
-  /* ---------- 6. Techo: vigas ancladas muro a muro, tubos con abrazaderas y 3 lámparas ---------- */
+  /* ---------- 6. Techo: vigas ancladas muro a muro, tubos con abrazaderas y 3 lámparas altas ---------- */
   for (const bz of [-1.45, 0.85]) {
-    // Vigas entramadas que ENTRAN en los muros oeste y este (+0.16 m)
     caja(ANCHO_PA + 0.16, 0.18, 0.20, m.viga, 0, ALTO_PA - 0.09, bz, 1.2);
-    // Ménsulas / zapatas de apoyo de hierro en cada pared
     for (const sx of [X0_PA + 0.07, X1_PA - 0.07]) {
       caja(0.08, 0.22, 0.24, m.hierro, sx, ALTO_PA - 0.14, bz);
     }
   }
-  // Tubo eléctrico galvanizado con ABRAZADERAS reales cada ~0.9 m y cajas de registro
   const pipeZ = -0.35;
   const pipe = cil(0.015, 0.015, ANCHO_PA - 0.12, 8, m.tubo, 0, ALTO_PA - 0.032, pipeZ);
   pipe.rotation.z = Math.PI / 2;
   for (let ax = -2.25; ax <= 2.25; ax += 0.90) {
     caja(0.022, 0.045, 0.056, m.hierro, ax, ALTO_PA - 0.022, pipeZ);
   }
-  for (const bx of [-1.6, 0.75, 2.0]) {
-    caja(0.11, 0.055, 0.11, m.tubo, bx, ALTO_PA - 0.032, pipeZ);
+  for (const bx2 of [-1.6, 0.75, 2.0]) {
+    caja(0.11, 0.055, 0.11, m.tubo, bx2, ALTO_PA - 0.032, pipeZ);
   }
 
-  // 3 lámparas colgantes clásicas de campana verde botella y latón
-  const lampsPos = [[-0.55, -0.35], [0.68, -0.35], [1.76, -0.35]];
+  // 3 lámparas colgantes más altas y abiertas para dejar LIBRE el rótulo «LA MIGA ETERNA»
+  const lampsPos = [[-1.32, -0.30], [0.55, 0.18], [1.92, -0.30]];
   for (const [lx, lz] of lampsPos) {
-    cil(0.008, 0.008, 0.88, 6, m.hierro, lx, ALTO_PA - 0.44, lz);
-    cil(0.032, 0.038, 0.08, 10, m.laton, lx, ALTO_PA - 0.89, lz);
+    cil(0.008, 0.008, 0.56, 6, m.hierro, lx, ALTO_PA - 0.28, lz);
+    cil(0.032, 0.038, 0.08, 10, m.laton, lx, ALTO_PA - 0.57, lz);
     const camp = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.14, 18, 1, true), m.pantalla);
-    camp.position.set(lx, ALTO_PA - 0.98, lz); est.add(camp);
+    camp.position.set(lx, ALTO_PA - 0.66, lz); est.add(camp);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), m.bombilla);
-    bulb.position.set(lx, ALTO_PA - 0.99, lz); est.add(bulb);
+    bulb.position.set(lx, ALTO_PA - 0.67, lz); est.add(bulb);
   }
 
-  /* ---------- 7. Carga en paralelo de héroes GLB y ~155 panes instanciados ---------- */
+  /* ---------- 7. Carga en paralelo de héroes GLB y ~130 panes instanciados (con LOD) ---------- */
   const [catalogoPan] = await Promise.all([
     cargaCatalogoPan(),
-    // Caja registradora antigua de museo (CC0, Virtual Museums of Małopolska)
     colocaGLB(g, 'caja_registradora.glb', { x: 1.82, y: cy, z: -0.46, scaleTo: 0.46, ry: -0.22, env: 1.05, noMerge: true }),
-    // Balanza de dos platos (CC-BY-4.0, FlukierJupiter)
     colocaGLB(g, 'balanza_metal_bajo_poli.glb', { x: 2.34, y: cy, z: -0.56, scaleTo: 0.34, ry: 0.38, env: 1.0, noMerge: true }),
-    // Tabla de cortar (CC0, Poly Haven)
     colocaGLB(g, 'tabla_cortar.glb', { x: 1.38, y: cy, z: -0.52, scaleTo: 0.42, ry: 0.08, env: 0.3, noMerge: true }),
-    // Cuchillo de pan (CC-BY-4.0, hectopod)
     colocaGLB(g, 'cuchillo_pan.glb', { x: 1.48, y: cy + 0.025, z: -0.38, scaleTo: 0.28, ry: 0.65, env: 1.1, noMerge: true }),
-    // 3 cestas de mimbre reales para las baguettes de pie
     colocaGLB(g, 'cesta_mimbre.glb', { x: -1.46, y: 0, z: -0.46, scaleTo: 0.46, ry: 0.2, env: 0.2, noMerge: true }),
     colocaGLB(g, 'cesta_mimbre.glb', { x: -1.85, y: 0, z: 0.35, scaleTo: 0.42, ry: 1.1, env: 0.2, noMerge: true }),
     colocaGLB(g, 'cesta_mimbre.glb', { x: 2.20, y: 0, z: -1.40, scaleTo: 0.44, ry: -0.4, env: 0.2, noMerge: true }),
   ]);
 
-  // Sombras de contacto bajo los héroes GLB
   sombra(0.54, 0.46, 1.82, cy, -0.46);
   sombra(0.32, 0.28, 2.34, cy, -0.56);
   sombra(0.46, 0.32, 1.38, cy, -0.52);
@@ -432,28 +446,26 @@ async function construyeTiendaPA(g, m) {
   sombra(0.52, 0.52, -1.85, 0, 0.35);
   sombra(0.55, 0.55, 2.20, 0, -1.40);
 
-  // Colocar los ~155 panes escaneados mediante InstancedMesh
   const colocaciones = generaColocacionesPan({ ESTANTE_PA, VITRINA_PA, Z1_PA });
   const panStats = creaInstanciasPan(catalogoPan, colocaciones);
   g.add(panStats.grupo);
 
-  /* ---------- 8. Luz contrastada: fría azulada de la calle + charcos cálidos cortos ---------- */
-  // Ambiente bajo para que las sombras y el contraste frío/cálido respiren
-  const hemi = new THREE.HemisphereLight(0xa4c6eb, 0x3b2a1c, 0.34);
+  /* ---------- 8. Luz más viva: fría azulada potente de calle + charcos cálidos en mostrador y suelo ---------- */
+  const hemi = new THREE.HemisphereLight(0xb5d3f5, 0x563f2a, 0.52);
   g.add(hemi);
 
-  // Luz fría azulada fuerte entrando por el escaparate (+Z)
-  const calle = new THREE.DirectionalLight(0xa0caf7, 0.92);
+  // Luz fría azulada fuerte entrando desde el escaparate (+Z)
+  const calle = new THREE.DirectionalLight(0xaad1ff, 1.45);
   calle.position.set(0.35, 2.35, 5.2);
   g.add(calle);
-  const calleFill = new THREE.PointLight(0x8cbdf2, 0.48, 4.8, 1.8);
+  const calleFill = new THREE.PointLight(0x9bc8ff, 0.95, 5.8, 1.5);
   calleFill.position.set(-0.2, 1.85, 2.55);
   g.add(calleFill);
 
-  // 3 charcos cálidos más cortos bajo las campanas colgantes
+  // 3 charcos cálidos bien visibles sobre el mostrador y suelo
   for (const [lx, lz] of lampsPos) {
-    const p = new THREE.PointLight(0xffc578, 1.25, 3.2, 2.1);
-    p.position.set(lx, ALTO_PA - 1.10, lz);
+    const p = new THREE.PointLight(0xffc978, 1.95, 4.0, 1.8);
+    p.position.set(lx, ALTO_PA - 0.85, lz);
     g.add(p);
   }
 

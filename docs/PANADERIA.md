@@ -1,27 +1,27 @@
-# La Miga Eterna (1931) — Entrega 1 v2
+# La Miga Eterna (1931) — Entrega 1 v3
 
 Interior de panadería de barrio en **La Latina** (**Carrera de San Francisco, `SFR LAT`, `f: 0.45`, `side: 1`**, `OX_PA = 6100`), en rama `agy/panaderia` rebasada sobre `2077edc`. **No se ha tocado `src/` compartido ni `interiores.js`.**
 
 ## Plano y capas de historia
 - **Dimensiones:** `5,40 × 5,80 × 3,25 m` (planta única de tienda; Entrega 2 añadirá obrador, horno de leña, trastienda y sótano).
 - **Capas:**
-  - *1931:* azulejo esmaltado biselado **15 × 15 cm** (junta clara de 2–3 mm, coordenadas reales en metros y cenefa pintada azul cobalto/ocre), suelo octagonal de terracota, rótulo «LA MIGA ETERNA · 1931», mostrador de mármol veteado, vitrina de cristal curvo y latón, tarro «Remedios · Masa madre 1931», caja registradora antigua de museo, balanza de platos y vigas de madera ancladas de muro a muro.
+  - *1931:* azulejo esmaltado biselado **15 × 15 cm** (junta clara de 2–3 mm, coordenadas reales en metros y cenefa pintada azul cobalto/ocre), yeso encalado crema claro, suelo octagonal de terracota, rótulo «LA MIGA ETERNA · 1931» despejado, madera machihembrada verde botella legible, mostrador de mármol blanco continuo veteado con canto redondeado, vitrina de cristal curvo y latón con bandejas metálicas y papel de horno mate, tarro «Remedios · Masa madre 1931», caja registradora antigua de museo, balanza de platos, estantería con pletinas/tornillos y vigas ancladas de muro a muro.
   - *Años 60–80:* instalación eléctrica vista en tubo galvanizado con cajas de registro y abrazaderas cada 0,90 m, dispensador rojo de turno «SU TURNO 42».
   - *Hoy:* datáfono NFC moderno apoyado sobre el mármol viejo.
 
 ## Métricas medidas (render real ES6 con `librerias/three.min.js`)
-- **Piezas de pan visibles (`InstancedMesh`):** **`133`** (`8` llamadas de dibujo de pan, variando giro, escala y tueste dorado).
-- **Fusión de geometría estática (`lote.js`):** **`179` mallas fusionadas → `28` llamadas estáticas**.
+- **Piezas de pan visibles (`InstancedMesh` con LOD):** **`130`** (`11` llamadas de dibujo de pan — LOD ligero 228–255 tris en baldas, cestas y escaparate; escaneos completos solo en la vitrina curva).
+- **Fusión de geometría estática (`lote.js`):** **`223` mallas fusionadas → `30` llamadas estáticas**.
+- **Triángulos totales dibujados (límite `< 90.000`):** **`69.897`** (`58` mallas finales).
 - **Llamadas de dibujo por foto (máximo permitido: `60`):**
-  - `01_tienda_general.jpg` (`104,1 KB`): **`52`**
-  - `02_vitrina_pan.jpg` (`88,8 KB`): **`41`**
-  - `03_mostrador.jpg` (`97,7 KB`): **`45`**
-  - `04_esquina_fea.jpg` (`107,9 KB`): **`32`**
-  - `05_techo_feo.jpg` (`92,4 KB`): **`36`**
-  - `06_escaparate_pizarra.jpg` (`81,0 KB`): **`28`**
-  - `07_tres_panes.jpg` (`104,0 KB`): **`29`**
-  - **Total 7 fotos:** **`675,9 KB`**
-- **Triángulos totales renderizados (incluyendo las 133 instancias):** `150.167` (`53` mallas finales).
+  - `01_tienda_general.jpg` (`98,5 KB`): **`57`**
+  - `02_vitrina_pan.jpg` (`76,8 KB`): **`46`**
+  - `03_mostrador.jpg` (`78,3 KB`): **`50`**
+  - `04_esquina_fea.jpg` (`99,7 KB`): **`37`**
+  - `05_techo_feo.jpg` (`65,2 KB`): **`42`**
+  - `06_escaparate_pizarra.jpg` (`81,0 KB`): **`32`**
+  - `07_tres_panes.jpg` (`68,8 KB`): **`34`**
+  - **Total 7 fotos:** **`568,3 KB`**
 
 ## Créditos verificados (CC0 / CC-BY 4.0)
 
