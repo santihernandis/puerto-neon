@@ -62,14 +62,15 @@ function creaAOEsquina() {
   });
 }
 
-/** Degradado horizontal suave (0 -> sombra -> 0) para rincones verticales sin borde recto. */
+/** Degradado horizontal ultra-suave cuadrático (sin franjas grises marcadas). */
 function creaAORincon() {
   return canvasTex(128, 64, (g) => {
-    const gr = g.createLinearGradient(0, 0, 128, 0);
-    gr.addColorStop(0, 'rgba(18,12,8,0)');
-    gr.addColorStop(0.5, 'rgba(18,12,8,0.40)');
-    gr.addColorStop(1, 'rgba(18,12,8,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 128, 64);
+    for (let x = 0; x < 128; x++) {
+      const t = (x / 127) * 2 - 1;
+      const a = Math.pow(Math.max(0, 1 - Math.abs(t)), 2.4) * 0.24;
+      g.fillStyle = `rgba(22,15,10,${a.toFixed(4)})`;
+      g.fillRect(x, 0, 1, 64);
+    }
   });
 }
 

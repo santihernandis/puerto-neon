@@ -60,7 +60,7 @@ function construyeArqPA(g, est, m, H) {
     [X0_PA + 0.11, Z1_PA - 0.11, 3 * Math.PI / 4],
     [X1_PA - 0.11, Z1_PA - 0.11, -3 * Math.PI / 4],
   ]) {
-    const aoV = new THREE.Mesh(new THREE.PlaneGeometry(0.46, ALTO_PA), m.aoRincon);
+    const aoV = new THREE.Mesh(new THREE.PlaneGeometry(0.76, ALTO_PA), m.aoRincon);
     aoV.rotation.y = ryA; aoV.position.set(cxA, ALTO_PA / 2, czA); est.add(aoV);
   }
 
