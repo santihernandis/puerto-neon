@@ -34,7 +34,7 @@ function miraHuecos(C) {
   C.asoma = ve; for (const s of C.salas || []) if (C.OB.grupos[s.id]) C.OB.grupos[s.id].visible = ve.has(s); for (const h of C.huecos) h.grupo.visible = h.lados.some(s => ve.has(s)); return calle;
 }
 function camaraFuera(C, r, W, H) {
-  const A = anclaje(C), c = VISTA.cam || (VISTA.cam = new THREE.PerspectiveCamera()), p = alMundoReal(C, camera.position.x - C.ox, camera.position.z); c.fov = camera.fov; c.aspect = camera.aspect; c.near = .4; c.far = Math.max(camera.far, LEJOS_V); c.position.set(p.x, A.y + camera.position.y, p.z);
+  const A = anclaje(C), c = VISTA.cam || (VISTA.cam = new THREE.PerspectiveCamera()), p = alMundoReal(C, camera.position.x - C.ox, camera.position.z); c.fov = camera.fov; c.aspect = camera.aspect; c.near = .4; c.far = C.casa ? Math.max(camera.far, LEJOS_V) : camera.far; c.position.set(p.x, A.y + camera.position.y, p.z);
   c.quaternion.setFromAxisAngle(VISTA.v.set(0, 1, 0), A.g).multiply(camera.quaternion); c.updateMatrixWorld();
   // solo el trozo de pantalla con ventanas: lo que cae fuera ni se calcula
   const x0 = Math.max(0, Math.floor((r[0] + 1) / 2 * W)), x1 = Math.min(W, Math.ceil((r[2] + 1) / 2 * W)), y0 = Math.max(0, Math.floor((1 - r[3]) / 2 * H)), y1 = Math.min(H, Math.ceil((1 - r[1]) / 2 * H)); VISTA.caja = [x0, H - y1, Math.max(1, x1 - x0), Math.max(1, y1 - y0)]; c.setViewOffset(W, H, x0, y0, VISTA.caja[2], VISTA.caja[3]);
@@ -76,18 +76,25 @@ function ponFondo(r, C) {
   u.t.value = FONDO.rt.texture; u.giro.value.setFromMatrix4(M4.makeRotationFromQuaternion(QI.copy(FONDO.q).conjugate().multiply(miraCalle(C)))); u.ahora.value.set(tx, ty); u.antes.value.set(tx * MARGEN_F, ty * MARGEN_F); r.render(FONDO.escena, FONDO.cam);
 }
 // lo translúcido de la casa va en su propia capa: se dibuja al final, encima de la calle
+const BAJO_V = 110;       // desde una tienda a pie de calle, lo de más allá lo tapan las casas
 const LEJOS_V = 430;      // desde un piso alto se ve lejos aunque la calidad sea baja: con menos, la calle de enfrente se perdía en la niebla
 const VIDRIO_V = 3, TAM = new THREE.Vector2();
 function separaVidrios(C) { if (C.vidriosT > T && C.vidriosT < T + 2) return; C.vidriosT = T + .7; C.g.traverse(o => { if (o.material) o.layers.mask = o.material.transparent ? 1 << VIDRIO_V : 1; }); if (!VISTA.luces) { VISTA.luces = true; scene.traverse(o => { if (o.isLight) o.layers.enable(VIDRIO_V); }); } }
 // los interiores de todos los locales están aparcados lejos (x > 1400): el recorte oblicuo de la fachada no los descarta solo
 const APARTADOS = [];
 function apartaLocales(si) { if (si) { for (const o of scene.children) if (o.visible && o.position.x > 1400 && !o.isLight) { o.visible = false; APARTADOS.push(o); } } else { for (const o of APARTADOS) o.visible = true; APARTADOS.length = 0; } }
+// coches y gente de la calle van en lotes que no se recortan solos: desde dentro no se ven, así que el lote sin nadie cerca se salta
+const LOTES = [], CERCA_L = 60;
+function apartaLotes(si) {
+  if (!si) { for (const o of LOTES) o.visible = true; LOTES.length = 0; return; }
+  for (const o of scene.children) { if (!o.isInstancedMesh || !o.visible || o.frustumCulled) continue; const m = o.instanceMatrix.array; let hay = false; for (let i = 0; i < o.count && !hay; i++) hay = Math.abs(m[i * 16 + 12] + o.position.x - P.x) < CERCA_L && Math.abs(m[i * 16 + 14] + o.position.z - P.z) < CERCA_L; if (!hay) { o.visible = false; LOTES.push(o); } }
+}
 /* Casa y calle en el mismo fotograma; false si no se ve la calle. La casa va primero y más cerca en profundidad, así la calle
    no pinta ni un punto de lo que tapan las paredes; los cristales van al final. */
 function pintaVista(r) {
   if (!conVista() || !VISTA.on) { sueltaFondo(); return false; } const C = P.inside; camera.updateMatrixWorld(); const hueco = miraHuecos(C); separaVidrios(C);
   const gl = r.getContext(), som = r.shadowMap.autoUpdate, auto = r.autoClear, fondo = scene.background, v = P.mesh && P.mesh.visible, casa = () => { updateGfx(scene, camera, S.time, T, P.x, P.z, true); scene.background = null; r.shadowMap.autoUpdate = false; }, niebla = [scene.fog.near, scene.fog.far];
-  OCL.quieta = true; const ciudad = city.visible; city.visible = false; casa(); gl.depthRange(0, .2); camera.layers.mask = 1; r.autoClear = true; r.render(scene, camera); r.autoClear = false;
+  OCL.quieta = true; const ciudad = city.visible; city.visible = false; casa(); gl.depthRange(0, .2); camera.layers.mask = 1; r.autoClear = true; apartaLotes(true); r.render(scene, camera); apartaLotes(false); r.autoClear = false;
   const guarda = !!C.def.azotea; if (guarda) preparaFondo(r); else sueltaFondo();
   if (hueco && !(guarda && valeFondo(C, hueco))) {
     r.getSize(TAM); const A = anclaje(C); let c, b;
@@ -97,7 +104,7 @@ function pintaVista(r) {
       FONDO.rect = R; FONDO.n = 0; FONDO.veces++; FONDO.casa = C; FONDO.fov = camera.fov; FONDO.q.copy(c.quaternion); FONDO.pos.copy(c.position); FONDO.mat.uniforms.caja.value.set((b[0] + 1) / W, (b[1] + 1) / H, (b[0] + b[2] - 1) / W, (b[1] + b[3] - 1) / H);
     } else { c = camaraFuera(C, hueco, TAM.x, TAM.y); b = VISTA.caja; }
     const f = 24;
-    const d = c.getWorldDirection(VISTA.v), q = (c.position.x - A.x) * A.nx + (c.position.z - A.z) * A.nz, h = d.x * A.nx + d.z * A.nz, t = q < .8 && h > .2 ? Math.min(12, (.8 - q) / h) : 0; OCL.otra = c; OCL.ojo = { x: c.position.x + d.x * t + (t ? 0 : A.nx * Math.max(0, .8 - q)), y: c.position.y + 1.2, z: c.position.z + d.z * t + (t ? 0 : A.nz * Math.max(0, .8 - q)) };
+    const d = c.getWorldDirection(VISTA.v), q = (c.position.x - A.x) * A.nx + (c.position.z - A.z) * A.nz, h = d.x * A.nx + d.z * A.nz, t = q < .8 && h > .2 ? Math.min(12, (.8 - q) / h) : 0; OCL.otra = c; OCL.tope = C.casa ? 0 : BAJO_V; OCL.ojo = { x: c.position.x + d.x * t + (t ? 0 : A.nx * Math.max(0, .8 - q)), y: c.position.y + 1.2, z: c.position.z + d.z * t + (t ? 0 : A.nz * Math.max(0, .8 - q)) };
     // desde un piso alto, las sombras de la calle pueden ir a un tercio del paso sin que se note
     OCL.quieta = false; city.visible = ciudad; if (P.mesh) P.mesh.visible = false; apartaLocales(true); VISTA.paso = (VISTA.paso || 0) + 1; r.shadowMap.autoUpdate = som && (guarda ? FONDO.veces : VISTA.paso) % 3 === 1; updateGfx(scene, c, S.time, T, A.x + A.nx * f, A.z + A.nz * f, false); if (c.far > camera.far) { scene.fog.far = c.far * .96; scene.fog.near = c.far * .4; } 
     if (guarda) { FONDO.rt.viewport.set(...b); FONDO.rt.scissor.set(...b); FONDO.rt.scissorTest = true; r.setRenderTarget(FONDO.rt); gl.depthRange(0, 1); r.autoClear = true; r.render(scene, c); r.autoClear = false; r.setRenderTarget(null); }
@@ -106,7 +113,7 @@ function pintaVista(r) {
     [scene.fog.near, scene.fog.far] = niebla; OCL.otra = null; OCL.quieta = true; apartaLocales(false); city.visible = false; if (P.mesh) P.mesh.visible = v;
   }
   if (hueco && guarda) { city.visible = false; gl.depthRange(.2, 1); ponFondo(r, C); }
-  casa(); gl.depthRange(0, .2); camera.layers.mask = 1 << VIDRIO_V; r.render(scene, camera); camera.layers.mask = 1; gl.depthRange(0, 1);
+  casa(); gl.depthRange(0, .2); camera.layers.mask = 1 << VIDRIO_V; apartaLotes(true); r.render(scene, camera); apartaLotes(false); camera.layers.mask = 1; gl.depthRange(0, 1);
   city.visible = ciudad; OCL.quieta = false; r.autoClear = auto; r.shadowMap.autoUpdate = som; scene.background = fondo; [scene.fog.near, scene.fog.far] = niebla; return true;
 }
 

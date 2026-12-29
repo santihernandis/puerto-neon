@@ -3,10 +3,12 @@
    arrimarse a la puerta verde y se oculta mientras está cerrada (tampoco se dibuja desde la acera). */
 import { escucha, primera } from '../../nucleo/eventos.js';
 import { P, T } from '../../nucleo/estado.js';
+import { gfx } from '../../motor/gfx.js';
 import { ALTO_PA, ANCHO_PA, OB_Z0_PA, OX_PA, OZ_PA, PUERTA_OB_PA, Z0_PA, Z1_PA, alturaPA, cajasColisionOB, camaraCortaPA, pasoPA, tapaLuzPA } from './plano.js';
 import { materialesPA } from './mat.js';
 import { construyeTiendaPA } from './tienda.js';
-import { construyeObradorPA, pasoObradorPA } from './obrador.js';
+import { FOCOS_OB, construyeObradorPA, pasoObradorPA } from './obrador.js';
+import { calientaPA } from './calienta.js';
 
 const PANADERIA = {
   id: 'panaderia',
@@ -21,12 +23,19 @@ const PANADERIA = {
   puertaOb: null, puertaAng: 0, mats: null,
   gObrador: null, envRT: null, vivo: false,
   piso: () => alturaPA(),
-  paso: o => pasoPA(o),
+  paso: o => pasoPA(o, obradorListo()), // hasta que el obrador está listo, la puerta verde no deja pasar
   camZ: [OB_Z0_PA, Z1_PA],
   cierraCam: (x, z) => camaraCortaPA(P, x - OX_PA, z - OZ_PA),
   tapaLuz: (a, b) => tapaLuzPA(a, b),
   contexto: () => primera('acción en sala', PANADERIA),
 };
+
+/** Lo que queda a la espalda de la cámara no se dibuja. */
+function recortaPA(grp) {
+  grp.traverse(o => { if (o.isMesh && !o.isInstancedMesh) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.frustumCulled = true; } });
+}
+
+const obradorListo = () => PANADERIA.obLista && !!PANADERIA.gObrador.userData.caliente;
 
 function disponeGrupo(grp) {
   if (!grp) return;
@@ -62,8 +71,9 @@ function levantaPanaderia() {
   gOb.visible = false;
   PANADERIA.g.add(gOb);
   const prom = construyeTiendaPA(PANADERIA.g, mats).then(res => {
-    PANADERIA.boxes = res.boxes.slice();
-    PANADERIA.focos = res.focos.slice();
+    PANADERIA.boxes = res.boxes.concat(cajasColisionOB());
+    PANADERIA.focos = res.focos.concat(FOCOS_OB); // las dos habitaciones de una vez: el mapa de luz se calcula solo al entrar
+    recortaPA(PANADERIA.g);
     PANADERIA.puertaOb = res.puertaOb || null;
     PANADERIA.puertaAng = 0;
     PANADERIA.lista = true;
@@ -86,9 +96,7 @@ function levantaObradorPA() {
     while (gTmp.children.length) PANADERIA.gObrador.add(gTmp.children[0]);
     PANADERIA.ob = ob;
     PANADERIA.obLista = true;
-    PANADERIA.boxes = PANADERIA.boxes.concat(cajasColisionOB());
-    PANADERIA.focos = PANADERIA.focos.concat(ob.focos || [], { x: -1.3, y: 2.7, z: -4.1, c: '#ffdcae', i: 1.7, al: 4.5 }, { x: 1.4, y: 2.7, z: -4.4, c: '#ffdcae', i: 1.2, al: 4 });
-    PANADERIA.luz = null;
+    recortaPA(PANADERIA.gObrador);
     return ob;
   });
   PANADERIA.obHecha = prom;
@@ -108,6 +116,7 @@ function sueltaPanaderia() {
   PANADERIA.gObrador = null; PANADERIA.puertaOb = null; PANADERIA.puertaAng = 0;
   PANADERIA.ob = null; PANADERIA.obHecha = null; PANADERIA.obLista = false;
   PANADERIA.mats = null; PANADERIA.g.visible = false;
+  PANADERIA.g.userData = { local: true };
   PANADERIA.vivo = false; PANADERIA.hecha = null; PANADERIA.lista = false;
 }
 
@@ -125,9 +134,10 @@ escucha('paso', dt => {
   const px = P.x - OX_PA, pz = P.z - OZ_PA;
   const poX = (PUERTA_OB_PA.x0 + PUERTA_OB_PA.x1) / 2;
   const dPuerta = Math.hypot(px - poX, pz - Z0_PA);
-  if (dPuerta < 2.4 && !PANADERIA.obHecha) levantaObradorPA();
+  if (!PANADERIA.obHecha && PANADERIA.g.userData.caliente) levantaObradorPA(); // en cuanto la tienda está lista, para que la puerta no tenga que esperar
   const enObrador = pz < Z0_PA + 0.1;
-  const quiere = enObrador || dPuerta < 1.85 ? -1.35 : (dPuerta > 2.55 ? 0 : PANADERIA.puertaAng);
+  const listo = obradorListo();
+  const quiere = enObrador || (listo && dPuerta < 1.85) ? -1.35 : (dPuerta > 2.55 ? 0 : PANADERIA.puertaAng);
   const k = Math.min(1, (dt || 0.016) * 4.5);
   PANADERIA.puertaAng += (quiere - PANADERIA.puertaAng) * k;
   if (PANADERIA.puertaOb) PANADERIA.puertaOb.rotation.y = PANADERIA.puertaAng;
@@ -136,6 +146,12 @@ escucha('paso', dt => {
     PANADERIA.gObrador.visible = ver;
     if (ver) pasoObradorPA(PANADERIA.ob, T);
   }
+});
+/** Antes de pintar: va preparando la tienda (desde la calle) y luego el obrador (desde la tienda). */
+escucha('antes de pintar', r => {
+  if (!PANADERIA.lista || gfx.flat) { if (PANADERIA.g && PANADERIA.lista) PANADERIA.g.userData.caliente = true; if (PANADERIA.obLista) PANADERIA.gObrador.userData.caliente = true; return; }
+  if (!PANADERIA.g.userData.caliente) calientaPA(r, PANADERIA, PANADERIA.g);
+  else if (PANADERIA.obLista && P.inside === PANADERIA) calientaPA(r, PANADERIA, PANADERIA.gObrador);
 });
 
 export { PANADERIA, levantaPanaderia, preparaPanaderia, sueltaPanaderia };

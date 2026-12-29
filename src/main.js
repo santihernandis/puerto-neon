@@ -365,6 +365,7 @@ import './juego/panaderia/obrador_mat.js';
 import './juego/panaderia/horno_fuego.js';
 import './juego/panaderia/horno.js';
 import './juego/panaderia/obrador.js';
+import './juego/panaderia/calienta.js';
 import './juego/panaderia/index.js';
 import './juego/panaderia/puerta.js';
 import './historia/vidas.js';

@@ -41,10 +41,10 @@ function camaraCortaPA(o, x, z) {
 }
 
 /** Límites caminables: tienda, paso por la puerta verde (PUERTA_OB_PA) y obrador. */
-function pasoPA(o) {
+function pasoPA(o, abierta = true) {
   const ox = o.x - OX_PA, oz = o.z - OZ_PA;
   const x = Math.max(X0_PA + 0.35, Math.min(X1_PA - 0.35, ox));
-  const enPuerta = x > PUERTA_OB_PA.x0 + 0.14 && x < PUERTA_OB_PA.x1 - 0.14;
+  const enPuerta = abierta && x > PUERTA_OB_PA.x0 + 0.14 && x < PUERTA_OB_PA.x1 - 0.14;
   let z = Math.max(OB_Z0_PA + 0.35, Math.min(Z1_PA - 0.35, oz));
   if (!enPuerta) {
     // Impide atravesar la pared norte fuera del hueco de la puerta verde

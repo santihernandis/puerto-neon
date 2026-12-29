@@ -9,6 +9,14 @@ import { materialesObrador } from './obrador_mat.js';
 import { pasoFuegoHorno } from './horno_fuego.js';
 import { construyeHornoPA } from './horno.js';
 
+/** Luces del obrador: fuego, lámpara de la mesa y dos de techo. Van aparte para calcular la luz de toda la panadería de una vez. */
+const FOCOS_OB = [
+  { x: -1.27, y: 1.32, z: -5.89, c: '#ff6a18', i: 2.85, al: 6.4 },
+  { x: 0.72, y: ALTO_PA - 1.15, z: -4.95, c: '#ffcb82', i: 1.25, al: 4.2 },
+  { x: -1.3, y: 2.7, z: -4.1, c: '#ffdcae', i: 1.7, al: 4.5 },
+  { x: 1.4, y: 2.7, z: -4.4, c: '#ffdcae', i: 1.2, al: 4 },
+];
+
 const OB_FONDO_PA = OB_Z1_PA - OB_Z0_PA;
 
 /** Carga un GLB, lo escala a `maxM`, centra en XZ, apoya su base en y=0 y desactiva sombras. */
@@ -234,17 +242,12 @@ async function construyeObradorPA(g, m) {
   }
 
   const horno = construyeHornoPA(g, est, obm, m, { pilaNicho, lenaBoca, hogaza });
-  const lamp = construyeMesaAmasar(g, est, obm, m, { rodillo, cuenco });
-
-  const focos = [
-    horno.focoFuego,
-    { x: lamp.x, y: lamp.y, z: lamp.z, c: '#ffcb82', i: 1.25, al: 4.2 },
-  ];
+  construyeMesaAmasar(g, est, obm, m, { rodillo, cuenco });
 
   const mergeInfo = fusionaEstaticos(est);
   est.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
 
-  return { horno, focos, mergeInfo };
+  return { horno, mergeInfo };
 }
 
 function pasoObradorPA(ob, t) {
@@ -252,4 +255,4 @@ function pasoObradorPA(ob, t) {
   pasoFuegoHorno(ob.horno, t);
 }
 
-export { construyeObradorPA, pasoObradorPA };
+export { FOCOS_OB, construyeObradorPA, pasoObradorPA };
