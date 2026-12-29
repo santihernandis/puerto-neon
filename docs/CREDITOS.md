@@ -39,4 +39,6 @@
 | Obrador: «[Wooden Rolling Pin](https://sketchfab.com/3d-models/e5d077535f1241d39121d5c87c65bfaa)» | GameDevNick | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `panaderia/modelos/rodillo.glb`. Aligerado, texturas a 512 px y escala en metros |
 | Obrador: «[Sack_v2](https://sketchfab.com/3d-models/74f60f70effb486faf645519b3dae1a9)» | thedrone | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `panaderia/modelos/saco_arpillera.glb`. Aligerado, texturas a 512 px y escala en metros |
 | Obrador: «[wooden bowl](https://sketchfab.com/3d-models/76d82eb1a6cd41e19349f0e1316082d0)» | kayaaku | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `panaderia/modelos/cuenco_madera.glb`. Aligerado, texturas a 512 px y escala en metros |
+| Trastienda: «[Rusty Bicycle](https://sketchfab.com/3d-models/08d23d386ea54399bf56e5f01a392674)» | zachiar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `panaderia/modelos/bici_reparto.glb`. Texturas a 512 px |
+| Sótano: «[Assorted Old Pots](https://sketchfab.com/3d-models/7795c6a5fa144bfcb1c33041c71eab00)» | Kigha | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `panaderia/modelos/tinajas_viejas.glb`. Texturas a 512 px |
 
