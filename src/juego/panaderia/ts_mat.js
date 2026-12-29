@@ -26,8 +26,44 @@ function ruidoValor2D(x, y, perm) {
   return (aa + u * (ba - aa)) * (1 - v) + (ab + u * (bb - ab)) * v;
 }
 
-/** Textura única [0..1] de cal desconchada: cal_diff repetida 5×6 en un lienzo 1024×1024
- *  con la máscara de ruido suave en su propio canal alfa (evita bandas por ClampToEdge en Three r128). */
+/** Pasa ladrillo_diff por canvas una sola vez: saturación 55 % y junta algo más oscura (sin aspecto nuevo). */
+function creaLadrilloDesatTex(url) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  const img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    const W = Math.min(img.width || 512, 1024), H = Math.min(img.height || 512, 1024);
+    c.width = W; c.height = H;
+    g.drawImage(img, 0, 0, W, H);
+    const im = g.getImageData(0, 0, W, H), d = im.data;
+    for (let i = 0; i < d.length; i += 4) {
+      let r = d[i], gr = d[i + 1], b = d[i + 2];
+      const lum = r * 0.299 + gr * 0.587 + b * 0.114;
+      // Saturación al 55 %
+      r = lum + (r - lum) * 0.55;
+      gr = lum + (gr - lum) * 0.55;
+      b = lum + (b - lum) * 0.55;
+      // Junta más oscura (píxeles poco rojizos o claros tipo mortero)
+      const rojizo = r - b;
+      const esJunta = Math.max(0, Math.min(1, (26 - rojizo) / 26)) * (lum > 70 ? 1 : 0.4);
+      const mul = 1 - esJunta * 0.34;
+      d[i] = Math.max(0, Math.min(255, r * mul));
+      d[i + 1] = Math.max(0, Math.min(255, gr * mul));
+      d[i + 2] = Math.max(0, Math.min(255, b * mul));
+    }
+    g.putImageData(im, 0, 0);
+    tex.needsUpdate = true;
+  };
+  img.src = url;
+  return tex;
+}
+
+/** Textura única [0..1] de cal desconchada: cal_diff repetida 5×6 en 1024×1024 con máscara
+ *  de ruido fractal (incluye octavas finas de ~3 cm y ~1 cm para borde roto y trocitos sueltos). */
 function creaCalDesconchadaTex(url, rx = 5, ry = 6) {
   const W = 1024, H = 1024;
   const r = seeded(193401);
@@ -37,13 +73,20 @@ function creaCalDesconchadaTex(url, rx = 5, ry = 6) {
   for (let py = 0; py < H; py++) {
     const v = py / (H - 1);
     const alto = Math.sin(v * Math.PI); // 0 junto al suelo, 1 en clave de bóveda
-    const umbral = 0.61 - alto * 0.24;  // ~15 % abajo, ~60 % en bóveda
+    const umbral = 0.60 - alto * 0.23;  // ~15 % abajo, ~60 % en bóveda
     for (let px = 0; px < W; px++) {
       const u = px / (W - 1);
-      const n = ruidoValor2D(u * 6.0, v * 6.0, perm) * 0.56
-              + ruidoValor2D(u * 12.0, v * 12.0, perm) * 0.28
-              + ruidoValor2D(u * 24.0, v * 24.0, perm) * 0.16;
-      mask[py * W + px] = n > umbral ? 255 : 0;
+      // Base orgánica + dos octavas finas (~3 cm y ~1 cm) + motas sueltas cerca del borde
+      const base = ruidoValor2D(u * 5.8, v * 5.8, perm) * 0.44
+                 + ruidoValor2D(u * 13.0, v * 13.0, perm) * 0.22
+                 + ruidoValor2D(u * 30.0, v * 30.0, perm) * 0.14;
+      const fino = ruidoValor2D(u * 96.0, v * 96.0, perm) * 0.12
+                 + ruidoValor2D(u * 210.0, v * 210.0, perm) * 0.08;
+      const n = base + fino;
+      const dist = n - umbral;
+      // Trocitos sueltos en el halo exterior inmediato (1–2 cm del borde roto)
+      const mota = dist > -0.048 && dist <= 0 && ruidoValor2D(u * 165.0 + 19, v * 165.0 + 7, perm) > 0.72;
+      mask[py * W + px] = (dist > 0 || mota) ? 255 : 0;
     }
   }
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -58,7 +101,19 @@ function creaCalDesconchadaTex(url, rx = 5, ry = 6) {
       for (let iy = 0; iy < ry; iy++) for (let ix = 0; ix < rx; ix++) g.drawImage(img, ix * tw, iy * th, tw, th);
     } else { g.fillStyle = '#d4cab8'; g.fillRect(0, 0, W, H); }
     const im = g.getImageData(0, 0, W, H), d = im.data;
-    for (let i = 0; i < W * H; i++) d[i * 4 + 3] = mask[i];
+    for (let py = 0; py < H; py++) {
+      // Cal algo más oscura y húmeda junto al suelo
+      const alto = Math.sin((py / (H - 1)) * Math.PI);
+      const osc = 0.74 + 0.26 * Math.min(1, alto * 2.4);
+      const row = py * W;
+      for (let px = 0; px < W; px++) {
+        const i = (row + px) * 4;
+        d[i] = Math.round(d[i] * osc);
+        d[i + 1] = Math.round(d[i + 1] * osc);
+        d[i + 2] = Math.round(d[i + 2] * (osc * 0.96));
+        d[i + 3] = mask[row + px];
+      }
+    }
     g.putImageData(im, 0, 0);
     tex.needsUpdate = true;
   };
@@ -154,8 +209,8 @@ function materialesTrastiendaSotano() {
   const woodDiff = cargaTexTS('wood_diff.webp', true), woodNor = cargaTexTS('wood_nor.webp', false);
   const plasterNor = cargaTexTS('plaster_nor.webp', false), linenDiff = cargaTexTS('linen_diff.webp', true);
 
-  // Texturas PBR fotográficas CC0 reales (1,05 m ladrillo, 1,20 m losa)
-  const ladD = cargaTexTS('ladrillo_diff.webp', true);
+  // Texturas PBR fotográficas CC0 reales (1,05 m ladrillo desaturado 55 %, 1,20 m losa)
+  const ladD = creaLadrilloDesatTex(TEX_BASE_TS + 'ladrillo_diff.webp');
   const ladN = cargaTexTS('ladrillo_nor.webp', false);
   const calTex = creaCalDesconchadaTex(TEX_BASE_TS + 'cal_diff.webp', 5, 6);
   const losaD = cargaTexTS('losa_diff.webp', true);

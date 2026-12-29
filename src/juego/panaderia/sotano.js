@@ -106,9 +106,9 @@ async function construyeSotanoPA(gPadre, matsExt) {
   pon(cajaUV(W, 2.90, 0.14, 1.05, 1.05), tm.ladrilloSO, 0, SO_PISO + 1.45, SO_Z1);
   pon(cajaUV(W - 1.15, 2.90, 0.14, 1.05, 1.05), tm.ladrilloSO, SO_X0 + 1.15 + (W - 1.15) / 2, SO_PISO + 1.45, SO_Z0);
   pon(cajaUV(1.15, 0.85, 0.14, 1.05, 1.05), tm.ladrilloSO, SO_X0 + 0.575, SO_PISO + 2.48, SO_Z0);
-  pon(new THREE.PlaneGeometry(W, 0.30), tm.aoEsquina, 0, SO_PISO + 0.15, SO_Z1 - 0.08, 0, Math.PI);
-  pon(new THREE.PlaneGeometry(D, 0.30), tm.aoEsquina, SO_X1 - 0.02, SO_PISO + 0.15, cz, 0, -Math.PI / 2);
-  pon(new THREE.PlaneGeometry(D, 0.30), tm.aoEsquina, SO_X0 + 0.02, SO_PISO + 0.15, cz, 0, Math.PI / 2);
+  pon(new THREE.PlaneGeometry(W, 0.26), tm.aoEsquina, 0, SO_PISO + 0.13, SO_Z1 - 0.08, 0, Math.PI);
+  pon(new THREE.PlaneGeometry(D, 0.26), tm.aoEsquina, SO_X1 - 0.02, SO_PISO + 0.13, cz, 0, -Math.PI / 2);
+  pon(new THREE.PlaneGeometry(D, 0.26), tm.aoEsquina, SO_X0 + 0.02, SO_PISO + 0.13, cz, 0, Math.PI / 2);
 
   /* Tinajas reales separadas + sombra de contacto bajo cada una */
   if (tinGLB) {
@@ -134,17 +134,17 @@ async function construyeSotanoPA(gPadre, matsExt) {
   pon(new THREE.TorusGeometry(0.56, 0.095, 8, 22, Math.PI), tm.ladrilloHorno, 0.08, SO_PISO + 0.72, SO_Z1 - 0.165);
   pon(new THREE.PlaneGeometry(1.55, 1.15), tm.hollinArco, 0.08, SO_PISO + 1.12, SO_Z1 - 0.168, 0, Math.PI);
 
-  /* Grieta fina y torcida en zigzag (1,5–2,2 cm), naranja apagado + brillo cálido sobre el ladrillo */
+  /* Grieta fina y torcida en zigzag (1,5–2,2 cm) en el hueco libre entre botes y balda superior */
   const zGrieta = SO_Z1 - 0.268;
   for (const [gx, gy, gw, gh, rz] of [
-    [-0.45, 0.90, 0.015, 0.15, 0.26],
-    [-0.48, 0.76, 0.022, 0.16, -0.22],
-    [-0.44, 0.62, 0.022, 0.15, 0.30],
-    [-0.47, 0.49, 0.016, 0.14, -0.24],
+    [-0.14, 1.50, 0.015, 0.12, 0.28],
+    [-0.17, 1.40, 0.022, 0.12, -0.24],
+    [-0.13, 1.30, 0.022, 0.12, 0.30],
+    [-0.16, 1.21, 0.016, 0.10, -0.22],
   ]) {
     pon(new THREE.BoxGeometry(gw, gh, 0.012), tm.grietaLuz, gx, SO_PISO + gy, zGrieta, 0, 0, rz);
   }
-  pon(new THREE.PlaneGeometry(0.32, 0.80), tm.grietaHalo, -0.46, SO_PISO + 0.70, zGrieta + 0.004, 0, Math.PI);
+  pon(new THREE.PlaneGeometry(0.36, 0.52), tm.grietaHalo, -0.15, SO_PISO + 1.36, zGrieta + 0.004, 0, Math.PI);
 
   /* Estantería centrada en el horno (x = 0,08) + balda torcida + marcas de arrastre */
   const sxC = 0.08;
