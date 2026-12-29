@@ -56,8 +56,8 @@ const aLaTienda = (x, z) => { const A = anclaje(PANADERIA), a = x - A.x, b = z -
 function pintaTienda(r) {
   const U = UMBRAL; if (!U.g) return; const v = U.vidrio.uniforms, zc = aLaTienda(camera.position.x, camera.position.z)[1]; U.g.visible = P.inside !== PANADERIA && !(T - U.t < 3 && zc < Z1_PA + .15);      // al salir la cámara aún viene de dentro
    v.dia.value = 1 - gfx.night;
-  if (P.inside || gfx.flat || !PANADERIA.lista) { v.k.value = 0; return; }
-  const A = anclaje(PANADERIA), [x, z] = aLaTienda(camera.position.x, camera.position.z), lejos = Math.hypot(x, z - Z1_PA), k = Math.max(0, Math.min(1, (VE_UM - lejos) / 6)); v.k.value = k; if (!k || z < Z1_PA + .1) { if (z < Z1_PA + .1) v.k.value = 0; return; }
+  if (P.inside || gfx.flat || !PANADERIA.lista || !PANADERIA.g.userData.caliente) { v.k.value = 0; U.ve = T; return; }
+  const A = anclaje(PANADERIA), [x, z] = aLaTienda(camera.position.x, camera.position.z), lejos = Math.hypot(x, z - Z1_PA), k = Math.max(0, Math.min(1, (VE_UM - lejos) / 6)); v.k.value = k * Math.min(1, Math.max(0, T - U.ve) / .7); if (!k || z < Z1_PA + .1) { if (z < Z1_PA + .1) v.k.value = 0; return; }
   camera.updateMatrixWorld(); const p = [9, 9, -9, -9]; let detras = 0;      // trozo de pantalla que ocupa el escaparate
   for (let i = 0; i < 4; i++) { const lx = (i & 1 ? 1 : -1) * ANCHO_PA / 2; U.v.set(A.x + lx * A.c, A.y + (i & 2 ? 2.7 : 0), A.z - lx * A.s).applyMatrix4(camera.matrixWorldInverse); if (U.v.z > -.1) { detras++; continue; } U.v.applyMatrix4(camera.projectionMatrix); p[0] = Math.min(p[0], U.v.x); p[1] = Math.min(p[1], U.v.y); p[2] = Math.max(p[2], U.v.x); p[3] = Math.max(p[3], U.v.y); }
   if (detras === 4) return; if (detras) p.splice(0, 4, -1, -1, 1, 1); for (let i = 0; i < 4; i++) p[i] = Math.max(-1, Math.min(1, p[i])); if (p[2] - p[0] < .01 || p[3] - p[1] < .01) return;

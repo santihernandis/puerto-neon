@@ -152,7 +152,7 @@ function materialesPA() {
       depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1,
     }),
     aoRincon: new THREE.MeshBasicMaterial({
-      map: creaAORincon(), transparent: true, opacity: 0.62,
+      map: creaAORincon(), transparent: true, opacity: 0.45,
       depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1,
     }),
     rotulo: new THREE.MeshStandardMaterial({ map: creaRotulo(), roughness: 0.36, metalness: 0.18 }),
