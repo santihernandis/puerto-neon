@@ -260,8 +260,8 @@ function buildCity() {
     hecho.techo = own && style === 6 ? { t: 'mansarda' } : h < 30 && style !== 2 && style !== 7 && !opt.flat && !(own && (style === 5 || style === 3)) ? { t: 'aguas' } : { t: 'plano', cup, limpia: opt.limpia, lo: own && style === 5 ? .4 : 0 }; return F;
   };
   const door = (F, v, sp, noCanopy) => {   // portal de un local
-    F.box(0, 1.75, v + .1, 4.2, 3.5, .3, '#3a3734'); if (!noCanopy) { F.box(0, 4.05, v + 1, 9, .3, 2.2, '#2f2d2c'); F.box(0, 4.05, v + 2.12, 9, .32, .06, sp.color); }
-    for (const s of [-1, 1]) { F.box(s * .92, 1.65, v + .3, 1.75, 2.9, .08, '#33434c'); F.box(s * .15, 1.5, v + .38, .06, .9, .06, '#c9c4b8'); F.cyl(s * 3, .5, v + 1, .45, .55, .8, '#a65f3e', 10); F.ball(s * 3, 1.3, v + 1, .6, .6, .6, '#4d7436', 8, leaves); }
+    if (!sp.fachadaPropia) F.box(0, 1.75, v + .1, 4.2, 3.5, .3, '#3a3734'); if (!noCanopy) { F.box(0, 4.05, v + 1, 9, .3, 2.2, '#2f2d2c'); F.box(0, 4.05, v + 2.12, 9, .32, .06, sp.color); }
+    for (const s of [-1, 1]) { if (!sp.fachadaPropia) { F.box(s * .92, 1.65, v + .3, 1.75, 2.9, .08, '#33434c'); F.box(s * .15, 1.5, v + .38, .06, .9, .06, '#c9c4b8'); } F.cyl(s * 3, .5, v + 1, .45, .55, .8, '#a65f3e', 10); F.ball(s * 3, 1.3, v + 1, .6, .6, .6, '#4d7436', 8, leaves); }
     const p = F.pt(0, v + 1.8), n = [-F.s, F.c]; places.push(Object.assign({}, sp, { x: p[0], z: p[1], nx: n[0], nz: n[1] })); if (!noCanopy) F.sign(sp.name, sp.color, 0, 4.95, v + .55, 10);
     const L = F.pt(0, v + 4); portales.push(L);
   };
@@ -289,7 +289,7 @@ function buildCity() {
       const F = frame(o.cx, o.cz, Math.atan2(o.s, o.c)), back = F.pt(0, -4); building({ cx: back[0], cz: back[1], hw, hd: 3.2, c: o.c, s: o.s }, 8, { style: 3, tint: '#dcd6ca', noShop: true, flat: true, place: true });
       F.box(0, 5.2, 4, 18, .5, 9, '#c0632a'); for (const s of [-8.4, 8.4]) { F.cyl(s, 2.6, 8, .22, .22, 5.2, '#8b8f93', 10); F.solid(s, 8, .6, .6, 5); } for (let k = 0; k < 4; k++) F.cyl(-10.5, .3 + k * .3, 1, .45, .45, .28, '#1d1d1f', 12); F.sign(sp.name, sp.color, 0, 6.3, 8.7, 12);
       const c = F.pt(0, 5), m = F.pt(6, .8); places.push(Object.assign({}, sp, { x: c[0], z: c[1], nx: -F.s, nz: F.c, mx: m[0], mz: m[1], ma: Math.atan2(-F.s, F.c) }));
-    } else door(building(o, sp.id === 'hospital' ? 18 : 13, { style: { casa: 1, armas: 1, coches: 3, hospital: 3, poli: 1 }[sp.id] || 4, place: true, tint: '#efe3cb' }), hd, sp); if (sp.portal) places.pop();      // edificio de viviendas corriente: solo el portal
+    } else door(building(o, sp.id === 'hospital' ? 18 : 13, { style: { casa: 1, armas: 1, coches: 3, hospital: 3, poli: 1 }[sp.id] || 4, place: true, tint: '#efe3cb' }), hd, sp, sp.fachadaPropia); if (sp.portal) places.pop();      // edificio de viviendas corriente: solo el portal
   }
   const levanta = (o, f) => { if (!despejado(o)) return f(); const n = solids.length; sinDibujo(f); solids.length = n; };
   // viviendas alineadas a cada calle, sin pisar calzadas, plazas ni monumentos

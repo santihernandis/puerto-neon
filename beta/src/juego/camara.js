@@ -49,7 +49,7 @@ function updateCamera(dt) {
   let d = c ? (c.t.lejos || (c.t.plane ? 19 + c.v * .05 : c.t.heli ? 18 : c.t.big ? 14 : 11 + Math.abs(c.v) * .08)) : 7.5;
   const va = vistaActo(); camActo = clamp(camActo + (va ? dt * 2.2 : -dt * 1.4), 0, 1);      // al robar un coche la cámara se acerca y busca el lado bueno, salvo que la lleve el dedo
   if (va && camIdle > .8) { cambia.camYaw(camYaw + angDiff(va.a, camYaw) * Math.min(1, dt * 3.2)); cambia.camPitch(camPitch + (.24 - camPitch) * Math.min(1, dt * 2)); } if (camActo && (va || !c)) d += ((va ? va.cerca : 5) - d) * camActo * camActo * (3 - 2 * camActo);
-  if (camera.aspect < 1) d *= 1.4;
+  if (camera.aspect < 1) d *= 1.4; const arr = !c && primera('cámara arrimada'); if (arr) d += (1.5 - d) * arr;
   const ty = P.y + (c ? 2 : 1.8 - .5 * (P.agK || 0));
   const dx = -Math.sin(camYaw) * Math.cos(camPitch), dz = -Math.cos(camYaw) * Math.cos(camPitch), dy = Math.sin(camPitch);
   // acercar la cámara si hay un edificio en medio

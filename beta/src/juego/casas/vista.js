@@ -7,16 +7,16 @@ import { updateGfx } from '../../motor/gfx.js';
 import { city } from '../../mundo/world.js';
 import { OCL } from '../../motor/oclusion.js';
 const VISTA = { cam: null, pl: new THREE.Plane(), v: new THREE.Vector3(), n: new THREE.Vector4(), caja: null, on: true };
-const conVista = () => !!(P.inside && P.inside.casa && P.inside.def.fachada);
+const conVista = () => !!(P.inside && P.inside.def && P.inside.def.fachada && (P.inside.casa || P.inside.lista));
 // giro y sitio de la casa en el mundo
 function anclaje(C) {
-  if (C.ancla) return C.ancla; const [x, z, nx, nz] = C.def.fachada, g = Math.atan2(-nx, -nz), y = alturaDe(x + nx * 2, z + nz * 2) + C.def.piso; C.giro = g; return C.ancla = { x, z, nx, nz, g, y, s: Math.sin(g), c: Math.cos(g), zf: C.def.plano };
+  if (C.ancla) return C.ancla; const [x, z, nx, nz] = C.def.fachada, g = C.def.haciaZ ? Math.atan2(nx, nz) : Math.atan2(-nx, -nz), y = alturaDe(x + nx * 2, z + nz * 2) + C.def.piso; C.giro = g; return C.ancla = { x, z, nx, nz, g, y, s: Math.sin(g), c: Math.cos(g), zf: C.def.plano };
 }
 // de metros de la casa a metros del mundo
 function alMundoReal(C, x, z) { const A = anclaje(C), dz = z - A.zf; return { x: A.x + x * A.c + dz * A.s, z: A.z - x * A.s + dz * A.c }; }
 // f se ejecuta como si estuvieras en la acera de delante: tráfico y peatones se reparten alrededor de la casa y no de la habitación
 function enLaCalle(f) {
-  if (!conVista()) return f(); const C = P.inside, A = anclaje(C), g = { x: P.x, z: P.z, y: P.y, yaw: camYaw, s: P.suelo }; P.inside = null; P.x = A.x + A.nx * 5; P.z = A.z + A.nz * 5; P.y = P.suelo = C.def.piso; cambia.camYaw(camYaw + A.g); P.enCasa = true;
+  if (!conVista()) return f(); const C = P.inside, A = anclaje(C), g = { x: P.x, z: P.z, y: P.y, yaw: camYaw, s: P.suelo }; P.inside = null; P.x = A.x + A.nx * 5; P.z = A.z + A.nz * 5; P.y = P.suelo = C.def.finge || C.def.piso; cambia.camYaw(camYaw + A.g); P.enCasa = true;
   try { return f(); } finally { P.inside = C; P.x = g.x; P.z = g.z; P.y = g.y; P.suelo = g.s; cambia.camYaw(g.yaw); P.enCasa = false; }
 }
 /* ---------- qué se ve por los huecos ----------
@@ -31,7 +31,7 @@ function miraHuecos(C) {
   const s0 = C.salaDe(camera.position.x - C.ox, camera.position.z); if (!s0) { if (C.asoma) { C.asoma = null; C.visto = null; } return TODO_V; }
   const ve = new Map([[s0, TODO_V]]), cola = [[s0, TODO_V, 0]]; let calle = s0.aire ? TODO_V : null;
   for (let i = 0; i < cola.length && i < 60; i++) { const [s, r, n] = cola[i]; if (n > 4) continue; for (const h of s.hs) { const vidrio = /ventana|cristalera|balcon/.test(h.tipo); if (!vidrio && h.k < .01) continue; const m = marcoDe(C, h), q = m && corta_(r, m); if (!q) continue; const otro = h.lados.find(o => o !== s); if (!otro) { if (vidrio) calle = junta_(calle, q); continue; } if (otro.aire) calle = junta_(calle, q); const v = ve.get(otro); if (v && v[0] <= q[0] && v[1] <= q[1] && v[2] >= q[2] && v[3] >= q[3]) continue; ve.set(otro, junta_(v, q)); cola.push([otro, q, n + 1]); } }
-  C.asoma = ve; for (const s of C.salas) if (C.OB.grupos[s.id]) C.OB.grupos[s.id].visible = ve.has(s); for (const h of C.huecos) h.grupo.visible = h.lados.some(s => ve.has(s)); return calle;
+  C.asoma = ve; for (const s of C.salas || []) if (C.OB.grupos[s.id]) C.OB.grupos[s.id].visible = ve.has(s); for (const h of C.huecos) h.grupo.visible = h.lados.some(s => ve.has(s)); return calle;
 }
 function camaraFuera(C, r, W, H) {
   const A = anclaje(C), c = VISTA.cam || (VISTA.cam = new THREE.PerspectiveCamera()), p = alMundoReal(C, camera.position.x - C.ox, camera.position.z); c.fov = camera.fov; c.aspect = camera.aspect; c.near = .4; c.far = Math.max(camera.far, LEJOS_V); c.position.set(p.x, A.y + camera.position.y, p.z);

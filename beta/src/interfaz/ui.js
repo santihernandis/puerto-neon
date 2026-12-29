@@ -1,6 +1,6 @@
 /* Controles táctiles, HUD, mapa, menús y tiendas */
 import { $, clamp, eur } from '../nucleo/utiles.js';
-import { escucha, exitCar, releaseAll, resize, save, toast } from '../nucleo/eventos.js';
+import { avisa, escucha, exitCar, releaseAll, resize, save, toast } from '../nucleo/eventos.js';
 import { WEAPONS } from '../contenido/armas.js';
 import { CAST } from '../contenido/personajes.js';
 import { NET, P, S, cambia, cars, hidden, input, melee_, mission, paused, peds, started, taxi, wanted } from '../nucleo/estado.js';
@@ -226,7 +226,7 @@ function loop(now) {
   drawT += (now - lastFrame) / 1000; if ((paused && started && drawT < (NET.on ? .05 : .25)) || (!started && drawT < (gfx.flat ? .2 : .03))) return;
   // las pruebas dibujan de tarde en tarde para no gastar el procesador, pero la cámara y la escena se ponen al día igual
   if (window.DIBUJA_CADA && drawT < window.DIBUJA_CADA) { scene.updateMatrixWorld(); camera.updateMatrixWorld(); return; }
-  drawT = 0; if (!started || !pintaVista(renderer)) renderer.render(scene, camera);
+  drawT = 0; if (started) avisa('antes de pintar', renderer); if (!started || !pintaVista(renderer)) renderer.render(scene, camera);
 }
 function begin(resume) {
   Snd.init();

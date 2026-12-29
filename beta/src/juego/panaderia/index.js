@@ -1,7 +1,6 @@
 /* La Miga Eterna (1931) — módulo del interior de la panadería.
-   Carga al entrar (alEntrar), llena PANADERIA.boxes para colisiones y libera GPU/PMREM al salir. */
-import { escucha } from '../../nucleo/eventos.js';
-import { P } from '../../nucleo/estado.js';
+   puerta.js la levanta al acercarse y la suelta al alejarse; aquí se montan las cajas de choque y los focos. */
+import { primera } from '../../nucleo/eventos.js';
 import { ALTO_PA, ANCHO_PA, FONDO_PA, OX_PA, OZ_PA, alturaPA, pasoPA } from './plano.js';
 import { materialesPA } from './mat.js';
 import { construyeTiendaPA } from './tienda.js';
@@ -12,11 +11,14 @@ const PANADERIA = {
   ox: OX_PA, oz: OZ_PA, W: ANCHO_PA, D: FONDO_PA, alto: ALTO_PA,
   luzZ: [-2.8, 2.8], boxes: [], dancers: [], quietos: [], focos: [],
   def: { entrada: [-0.05, 2.15, Math.PI] },
+  ritmo: [2.5, 4],      // andar y correr aquí dentro
   hecha: null,
+  lista: false,
   envRT: null,
   vivo: false,
   piso: () => alturaPA(),
   paso: o => pasoPA(o),
+  contexto: () => primera('acción en sala', PANADERIA),
 };
 
 function preparaPanaderia(sc) {
@@ -32,7 +34,10 @@ function levantaPanaderia() {
   if (PANADERIA.hecha) return PANADERIA.hecha;
   const mats = materialesPA();
   const prom = construyeTiendaPA(PANADERIA.g, mats).then(res => {
-    if (res && res.boxes) PANADERIA.boxes = res.boxes;
+    PANADERIA.boxes = res.boxes;
+    PANADERIA.focos = res.focos;
+    PANADERIA.lista = true;
+    if (!PANADERIA.conFocos) { PANADERIA.luz = null; PANADERIA.conFocos = true; }      // el mapa de luz se calcula una vez, ya con muebles y focos, y se guarda: son tres texturas diminutas
     return res;
   });
   PANADERIA.hecha = prom;
@@ -40,7 +45,7 @@ function levantaPanaderia() {
 }
 
 function sueltaPanaderia() {
-  if (!PANADERIA.g) return;
+  if (!PANADERIA.g || !PANADERIA.lista) return;      // a medio levantar no se toca
   const vistasMat = new Set();
   const vistasGeo = new Set();
   const vistasTex = new Set();
@@ -71,6 +76,7 @@ function sueltaPanaderia() {
   PANADERIA.g.visible = false;
   PANADERIA.vivo = false;
   PANADERIA.hecha = null;
+  PANADERIA.lista = false;
 }
 
 PANADERIA.alEntrar = () => {
@@ -79,8 +85,4 @@ PANADERIA.alEntrar = () => {
   levantaPanaderia();
 };
 
-escucha('paso', () => {
-  if (PANADERIA.vivo && P.inside !== PANADERIA) sueltaPanaderia();
-});
-
-export { preparaPanaderia };
+export { PANADERIA, levantaPanaderia, preparaPanaderia, sueltaPanaderia };
