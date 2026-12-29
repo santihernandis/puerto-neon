@@ -43,7 +43,7 @@ aporta('gente', outdoors);
 /* ---------- bucle ---------- */
 function update(dt) {
   cambia.T(T + (dt)); updateBubbles(dt);
-  updatePlayer(dt); ponOUT(outdoors());
+  updatePlayer(dt); avisa('paso', dt); ponOUT(outdoors());
   enLaCalle(() => { for (const c of [...cars]) { if (c.ai && !c.dead) trafficAI(c, dt); moveCar(c, dt); } });
   // el jugador va donde ha quedado su coche en este fotograma; si no, la cámara lo sigue con uno de retraso y el coche tiembla
   if (P.car) { const c = P.car; P.x = c.x; P.z = c.z; P.y = c.y; P.a = c.a; if (c.type === 'moto') poseRider(P.mesh, c); }

@@ -229,19 +229,9 @@ async function construyeTiendaPA(g, m) {
   const panStats = creaInstanciasPan(catalogoPan, generaColocacionesPan({ ESTANTE_PA, VITRINA_PA, Z1_PA }));
   g.add(panStats.grupo);
 
-  /* ---------- Luz simétrica (mismo yeso en pared izq y der) ---------- */
-  g.add(new THREE.HemisphereLight(0xaec8e8, 0x3f2e1e, 0.32));
-  const calle = new THREE.DirectionalLight(0xa8ccf4, 0.84);
-  calle.position.set(0.0, 2.35, 5.2);
-  g.add(calle);
-  const calleFill = new THREE.PointLight(0x98c4f2, 0.48, 5.4, 1.7);
-  calleFill.position.set(0.0, 1.85, 2.55);
-  g.add(calleFill);
-  for (const [lx, lz] of lampsPos) {
-    const p = new THREE.PointLight(0xffc070, 1.25, 3.6, 2.0);
-    p.position.set(lx, ALTO_PA - 0.85, lz);
-    g.add(p);
-  }
+  /* ---------- Luz: focos del mapa de sala, sin luces de three.js ---------- */
+  const focos = lampsPos.map(([x, z]) => ({ x, y: ALTO_PA - 0.72, z, c: '#ffc987', i: 2.7, al: 4.6 }));
+  for (const x of [-1.7, 0, 1.7]) focos.push({ x, y: 1.7, z: Z1_PA - 0.25, c: '#e8f2ff', i: 2.1, dia: true, al: 6 });
 
   const mergeInfo = fusionaEstaticos(est);
   // Sin castShadow en las mallas fusionadas: el pan/objetos no doblan el conteo en la pasada de sombra
@@ -252,7 +242,7 @@ async function construyeTiendaPA(g, m) {
     panCalls: panStats.llamadas,
     mergeInfo,
     boxes: cajasColisionPA(),
-    luces: g.children.filter(c => c.isLight),
+    focos,
   };
 }
 

@@ -35,7 +35,7 @@ function context() {
     if (near) return { label: { taberna: 'La Chata', churros: 'Pedir', mercado: 'Comprar', prado: 'Taquilla', atocha: 'Billetes', tablao: 'Barra',  casa: 'Mi piso', armas: 'Comprar', burger: 'Pedir', ropa: 'Probarme ropa', banco: 'Ventanilla', casino: 'Apostar', disco: 'Pinchadiscos', hospital: 'Recepción', poli: 'Mostrador', coches: 'Comprar vehículo' }[r.id], run: () => talk(r.place) };
     return null;
   }
-  const door = places.find(p => !p.drive && dist(p, P) < 3.2);
+  const door = places.find(p => !p.drive && !p.andando && dist(p, P) < 3.2);
   if (door && door.precio && !(S.casas || []).includes(door.id)) return { label: 'En venta: ' + door.name + ' · ' + eur(door.precio), run: () => ofreceCasa(door) };
   if (door && door.cerrada && door.cerrada()) return { label: door.aviso, run: () => toast(door.frase) };
   if (door) return { label: 'Entrar: ' + door.name, run: () => enter(door) };
@@ -59,5 +59,6 @@ function leave() {
   P.inside = null; P.x = P.back.x; P.z = P.back.z; P.a = cambia.camYaw(P.back.a); Snd.music(false);
 }
 aporta('salir de sala', () => { leave(); return true; });
+aporta('entrar en sala', pl => { enter(pl); return true; });
 
 export { context, enter, leave };

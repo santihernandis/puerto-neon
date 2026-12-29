@@ -362,6 +362,7 @@ import './juego/panaderia/pan_instancias.js';
 import './juego/panaderia/tienda_arq.js';
 import './juego/panaderia/tienda.js';
 import './juego/panaderia/index.js';
+import './juego/panaderia/puerta.js';
 import './historia/vidas.js';
 import './interfaz/pruebas.js';
 import './interfaz/sin_zoom.js';

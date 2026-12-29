@@ -1,6 +1,5 @@
 /* Arquitectura de «La Miga Eterna» (suelo, paredes 15×15 con cenefa, escaparate,
    estantería con pletinas, vigas ancladas, tubo eléctrico con abrazaderas y lámparas). */
-import { cristalCalle } from '../../motor/luz_sala.js';
 import { ALTO_PA, ANCHO_PA, ESTANTE_PA, FONDO_PA, PUERTA_OB_PA, PUERTA_PA, X0_PA, X1_PA, Z0_PA, Z1_PA } from './plano.js';
 import { planoUV } from './lote.js';
 
@@ -73,22 +72,17 @@ function construyeArqPA(g, est, m, H) {
   harinaSuelo.castShadow = false;
   g.add(harinaSuelo);
 
-  /* ---------- 2. Escaparate sur con cristalCalle() del juego + puerta + campanilla ---------- */
-  const cCalle = cristalCalle();
+  /* ---------- 2. Escaparate sur de cristal (detrás se ve la calle real, casas/vista.js) + puerta abierta + campanilla ---------- */
   caja(ANCHO_PA, 0.65, 0.14, m.verde, 0, ALTO_PA - 0.325, Z1_PA, 1.0);
   caja(2.05, 0.56, 0.14, m.verde, X0_PA + 1.025, 0.28, Z1_PA, 1.0);
   caja(2.15, 0.56, 0.14, m.verde, X1_PA - 1.075, 0.28, Z1_PA, 1.0);
   for (const px of [X0_PA + 0.08, PUERTA_PA.x0, PUERTA_PA.x1, X1_PA - 0.08]) {
     caja(0.11, ALTO_PA, 0.16, m.verde, px, ALTO_PA / 2, Z1_PA, 1.0);
   }
-  const vL = new THREE.Mesh(new THREE.PlaneGeometry(1.90, 2.02), cCalle);
+  const vL = new THREE.Mesh(new THREE.PlaneGeometry(1.90, 2.02), m.cristal);
   vL.rotation.y = Math.PI; vL.position.set(-1.62, 1.57, Z1_PA - 0.01); est.add(vL);
-  const vR = new THREE.Mesh(new THREE.PlaneGeometry(2.00, 2.02), cCalle);
+  const vR = new THREE.Mesh(new THREE.PlaneGeometry(2.00, 2.02), m.cristal);
   vR.rotation.y = Math.PI; vR.position.set(1.62, 1.57, Z1_PA - 0.01); est.add(vR);
-  caja(PUERTA_PA.x1 - PUERTA_PA.x0, 0.72, 0.06, m.verde, -0.05, 0.36, Z1_PA, 0.8);
-  const vP = new THREE.Mesh(new THREE.PlaneGeometry(PUERTA_PA.x1 - PUERTA_PA.x0 - 0.18, 1.38), cCalle);
-  vP.rotation.y = Math.PI; vP.position.set(-0.05, 1.42, Z1_PA - 0.01); est.add(vP);
-  caja(0.05, 0.42, 0.08, m.laton, 0.38, 1.12, Z1_PA - 0.07);
   const campana = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.075, 12), m.laton);
   campana.position.set(0.32, 2.26, Z1_PA - 0.14); est.add(campana);
   caja(0.015, 0.14, 0.08, m.hierro, 0.32, 2.34, Z1_PA - 0.10);
