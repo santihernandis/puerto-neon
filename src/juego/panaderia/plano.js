@@ -33,6 +33,13 @@ function tapaLuzPA(a, b) {
   return (a.z - Z0_PA) * (b.z - Z0_PA) < 0;
 }
 
+/** La cámara no cruza la pared norte: solo pasa por el hueco de la puerta verde. */
+function camaraCortaPA(o, x, z) {
+  const oz = o.z - OZ_PA;
+  if ((oz - Z0_PA) * (z - Z0_PA) >= 0) return Math.abs(z - Z0_PA) < 0.22 && !(x > PUERTA_OB_PA.x0 + 0.1 && x < PUERTA_OB_PA.x1 - 0.1);
+  return true;
+}
+
 /** Límites caminables: tienda, paso por la puerta verde (PUERTA_OB_PA) y obrador. */
 function pasoPA(o) {
   const ox = o.x - OX_PA, oz = o.z - OZ_PA;
@@ -49,4 +56,4 @@ function pasoPA(o) {
   return x === ox && z === oz;
 }
 
-export { ALTO_PA, ANCHO_PA, ESTANTE_PA, FONDO_PA, MOSTRADOR_PA, OB_Z0_PA, OB_Z1_PA, OX_PA, OZ_PA, PUERTA_OB_PA, PUERTA_PA, VITRINA_PA, X0_PA, X1_PA, Z0_PA, Z1_PA, alturaPA, cajasColisionOB, pasoPA, tapaLuzPA };
+export { ALTO_PA, ANCHO_PA, ESTANTE_PA, FONDO_PA, MOSTRADOR_PA, OB_Z0_PA, OB_Z1_PA, OX_PA, OZ_PA, PUERTA_OB_PA, PUERTA_PA, VITRINA_PA, X0_PA, X1_PA, Z0_PA, Z1_PA, alturaPA, cajasColisionOB, camaraCortaPA, pasoPA, tapaLuzPA };

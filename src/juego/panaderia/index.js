@@ -3,7 +3,7 @@
    arrimarse a la puerta verde y se oculta mientras está cerrada (tampoco se dibuja desde la acera). */
 import { escucha, primera } from '../../nucleo/eventos.js';
 import { P, T } from '../../nucleo/estado.js';
-import { ALTO_PA, ANCHO_PA, OB_Z0_PA, OX_PA, OZ_PA, PUERTA_OB_PA, Z0_PA, Z1_PA, alturaPA, cajasColisionOB, pasoPA, tapaLuzPA } from './plano.js';
+import { ALTO_PA, ANCHO_PA, OB_Z0_PA, OX_PA, OZ_PA, PUERTA_OB_PA, Z0_PA, Z1_PA, alturaPA, cajasColisionOB, camaraCortaPA, pasoPA, tapaLuzPA } from './plano.js';
 import { materialesPA } from './mat.js';
 import { construyeTiendaPA } from './tienda.js';
 import { construyeObradorPA, pasoObradorPA } from './obrador.js';
@@ -22,6 +22,8 @@ const PANADERIA = {
   gObrador: null, envRT: null, vivo: false,
   piso: () => alturaPA(),
   paso: o => pasoPA(o),
+  camZ: [OB_Z0_PA, Z1_PA],
+  cierraCam: (x, z) => camaraCortaPA(P, x - OX_PA, z - OZ_PA),
   tapaLuz: (a, b) => tapaLuzPA(a, b),
   contexto: () => primera('acción en sala', PANADERIA),
 };
@@ -85,7 +87,7 @@ function levantaObradorPA() {
     PANADERIA.ob = ob;
     PANADERIA.obLista = true;
     PANADERIA.boxes = PANADERIA.boxes.concat(cajasColisionOB());
-    PANADERIA.focos = PANADERIA.focos.concat(ob.focos || []);
+    PANADERIA.focos = PANADERIA.focos.concat(ob.focos || [], { x: -1.3, y: 2.7, z: -4.1, c: '#ffdcae', i: 1.7, al: 4.5 }, { x: 1.4, y: 2.7, z: -4.4, c: '#ffdcae', i: 1.2, al: 4 });
     PANADERIA.luz = null;
     return ob;
   });

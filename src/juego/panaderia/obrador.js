@@ -3,11 +3,11 @@
    tamiz con malla y modelos CC-BY (leña partida, pila de troncos, sacos, rodillo y cuenco). */
 import { seeded } from '../../motor/gfx.js';
 import { ALTO_PA, ANCHO_PA, OB_Z0_PA, OB_Z1_PA, X0_PA, X1_PA } from './plano.js';
-import { MOD_BASE, cargaGLB } from './glb.js';
 import { fusionaEstaticos, planoUV } from './lote.js';
+import { MOD_BASE, cargaGLB } from './glb.js';
 import { materialesObrador } from './obrador_mat.js';
-import { construyeHornoPA } from './horno.js';
 import { pasoFuegoHorno } from './horno_fuego.js';
+import { construyeHornoPA } from './horno.js';
 
 const OB_FONDO_PA = OB_Z1_PA - OB_Z0_PA;
 
