@@ -1,116 +1,172 @@
-/* Sótano de «La Miga Eterna» — BLOQUEO corregido bajo trastienda/obrador (z: -10,20 .. -4,80).
-   17 peldaños de 0,19 × 0,25 m pegados a la pared norte (z: -11,20 .. -10,20).
-   Suelo a -3,23 m y bóveda completa por debajo de -0,40 m (clave en y = -0,43 m), sin rendijas. */
+/* Sótano de «La Miga Eterna» — DETALLE en coordenadas locales (sin OX_PA/OZ_PA).
+   Pared y bóveda en UNA sola malla continua (cero rendija), escalera de piedra gastada,
+   bombilla abajo, tinajas reales (tinajas_viejas.glb) y horno de 1931 tapiado con grieta de luz. */
+import { MOD_BASE, cargaGLB } from './glb.js';
+import { fusionaEstaticos, planoUV } from './lote.js';
+import { materialesTrastiendaSotano } from './ts_mat.js';
 
 const SO_X0 = -2.70, SO_X1 = 2.70;
-const SO_Z0 = -10.20, SO_Z1 = -4.80; // debajo de trastienda y parte norte del obrador
-const SO_ESC_X1 = 1.60, SO_ESC_X0 = -2.65; // 17 × 0,25 m = 4,25 m
+const SO_Z0 = -10.20, SO_Z1 = -4.80;
+const SO_ESC_X1 = 1.60, SO_ESC_X0 = -2.65;
 const SO_ESC_Z0 = -11.20, SO_ESC_Z1 = -10.20;
 const SO_N_PEL = 17, SO_H_PEL = 0.19, SO_FON_PEL = 0.25;
 const SO_PISO = -SO_N_PEL * SO_H_PEL; // -3,23 m
 
 const FOCOS_SOTANO = [
   { x: 0.0, y: -1.10, z: -7.50, c: '#ffbe6e', i: 2.6, al: 6.8 },
-  { x: -1.20, y: -1.35, z: -10.65, c: '#f2b872', i: 1.25, al: 4.5 },
+  { x: -1.95, y: -1.55, z: -10.65, c: '#f5b868', i: 1.8, al: 4.8 }, // invita a bajar la escalera
 ];
 
-/** Altura real del suelo en escalera transversal y sótano (coordenadas locales). */
 function alturaSotanoLocal(x, z) {
   if (z >= SO_ESC_Z0 && z <= SO_ESC_Z1) {
     if (x >= SO_ESC_X0 && x <= SO_ESC_X1) {
-      const t = Math.max(0, Math.min(SO_N_PEL, Math.floor((SO_ESC_X1 - x) / SO_FON_PEL)));
-      return -t * SO_H_PEL;
+      return -Math.max(0, Math.min(SO_N_PEL, Math.floor((SO_ESC_X1 - x) / SO_FON_PEL))) * SO_H_PEL;
     }
-    if (x < SO_ESC_X0) return SO_PISO;
-    return 0;
+    return x < SO_ESC_X0 ? SO_PISO : 0;
   }
-  if (z > SO_Z0 && z <= SO_Z1 && x >= SO_X0 && x <= SO_X1) return SO_PISO;
-  return 0;
+  return (z > SO_Z0 && z <= SO_Z1 && x >= SO_X0 && x <= SO_X1) ? SO_PISO : 0;
 }
 
-/** Colisiones locales del sótano (tinajas pegadas a pared este y estantería en pared sur). */
 function cajasSotanoLocal() {
   return [
-    { x0: 1.85, x1: 2.68, z0: -8.95, z1: -6.05, h: 1.25 }, // 3 tinajas pared este
-    { x0: -0.75, x1: 1.15, z0: -5.36, z1: -4.82, h: 1.95 }, // estantería pegada al fondo (horno tapiado)
+    { x0: 1.85, x1: 2.68, z0: -8.95, z1: -6.05, h: 1.25 },
+    { x0: -0.75, x1: 1.15, z0: -5.36, z1: -4.82, h: 1.95 },
   ];
 }
 
-function construyeSotanoPA(gPadre) {
-  const g = new THREE.Group();
-  g.name = 'sotano_bloqueo';
-  gPadre.add(g);
+/** Construye pared lateral izquierda + bóveda + pared lateral derecha en UNA sola malla continua. */
+function geoBovedaContinua(w, hMuro, hArco, largo, segs = 28) {
+  const pts = [[-w / 2, 0]];
+  for (let i = 0; i <= segs; i++) {
+    const a = Math.PI - (i / segs) * Math.PI;
+    pts.push([Math.cos(a) * (w / 2), hMuro + Math.sin(a) * hArco]);
+  }
+  pts.push([w / 2, 0]);
+  const pos = [], uv = [], idx = [];
+  let acc = 0;
+  for (let i = 0; i < pts.length; i++) {
+    if (i > 0) acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    pos.push(pts[i][0], pts[i][1], 0, pts[i][0], pts[i][1], largo);
+    uv.push(0, acc / 2.2, largo / 2.2, acc / 2.2);
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+    idx.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
 
-  const mat = (c, r = 0.92, m = 0.04) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-  const mPiedra = mat(0x5e584f, 0.88);
-  const mLad = mat(0x56392c, 0.94);
-  const mSuelo = mat(0x3a342e, 0.68);
-  const mTinaja = mat(0x8a5234, 0.86);
-  const mMadera = mat(0x6b4e34, 0.88);
-  const mTapiado = mat(0x474139, 0.96);
-  const mMarca = new THREE.MeshBasicMaterial({ color: 0x1a1510, transparent: true, opacity: 0.48 });
+/** Extrae y normaliza una pieza de tinajas_viejas.glb por índice de malla (cargaGLB no copia nombres). */
+function extraeTinajaIdx(gltf, idx, altoM) {
+  const meshes = [];
+  gltf.traverse(o => { if (o.isMesh) meshes.push(o); });
+  const src = meshes[idx];
+  if (!src) return null;
+  const g = new THREE.Mesh(src.geometry.clone(), src.material);
+  g.rotation.x = -Math.PI / 2;
+  const w = new THREE.Group(); w.add(g);
+  w.updateMatrixWorld(true);
+  const sz = new THREE.Box3().setFromObject(w).getSize(new THREE.Vector3());
+  w.scale.setScalar(altoM / Math.max(sz.y, 0.001));
+  w.updateMatrixWorld(true);
+  const b2 = new THREE.Box3().setFromObject(w), c = b2.getCenter(new THREE.Vector3());
+  g.position.set(-c.x / w.scale.x, -b2.min.y / w.scale.y, -c.z / w.scale.z);
+  g.castShadow = false; g.receiveShadow = false; g.frustumCulled = true;
+  return w;
+}
+
+async function construyeSotanoPA(gPadre, matsExt) {
+  const tm = matsExt || materialesTrastiendaSotano();
+  const g = new THREE.Group(); g.name = 'sotano'; gPadre.add(g);
+  const est = new THREE.Group(); g.add(est);
+
+  let tinGLB = null, s1 = null, s2 = null;
+  try {
+    [tinGLB, s1, s2] = await Promise.all([
+      cargaGLB(MOD_BASE + 'tinajas_viejas.glb'),
+      cargaGLB(MOD_BASE + 'saco_arpillera.glb'),
+      cargaGLB(MOD_BASE + 'saco_arpillera.glb'),
+    ]);
+  } catch (e) { /* sigue sin GLBs si faltan */ }
 
   const pon = (geo, m, x, y, z, rx = 0, ry = 0) => {
     const o = new THREE.Mesh(geo, m);
     o.position.set(x, y, z); o.rotation.set(rx, ry, 0);
-    o.castShadow = false; o.receiveShadow = false;
-    o.frustumCulled = true; g.add(o); return o;
+    o.castShadow = false; o.receiveShadow = false; o.frustumCulled = true;
+    est.add(o); return o;
   };
 
-  /* Escalera transversal de piedra (17 peldaños de 0,19 × 0,25 m bajando hacia -X) */
+  /* Escalera transversal de piedra gastada en el centro + bombilla abajo */
   const escW = SO_ESC_Z1 - SO_ESC_Z0, escCZ = (SO_ESC_Z0 + SO_ESC_Z1) / 2;
   for (let i = 0; i < SO_N_PEL; i++) {
-    const yTop = -i * SO_H_PEL;
-    const xMid = SO_ESC_X1 - (i + 0.5) * SO_FON_PEL;
-    pon(new THREE.BoxGeometry(SO_FON_PEL + 0.02, SO_H_PEL + 0.04, escW), mPiedra, xMid, yTop - SO_H_PEL / 2, escCZ);
+    const yTop = -i * SO_H_PEL, xMid = SO_ESC_X1 - (i + 0.5) * SO_FON_PEL;
+    pon(new THREE.BoxGeometry(SO_FON_PEL + 0.02, SO_H_PEL + 0.04, escW), tm.peldano, xMid, yTop - SO_H_PEL / 2, escCZ);
   }
-  // Murete norte y murete sur cerrando la caja de escalera
   const escLen = SO_ESC_X1 - SO_ESC_X0;
-  pon(new THREE.BoxGeometry(escLen + 0.14, 3.60, 0.14), mPiedra, (SO_ESC_X0 + SO_ESC_X1) / 2, SO_PISO / 2, SO_ESC_Z0 - 0.06);
-  pon(new THREE.BoxGeometry(escLen - 1.0, 3.40, 0.14), mPiedra, (SO_ESC_X0 + 1.0 + SO_ESC_X1) / 2, SO_PISO / 2, SO_ESC_Z1 + 0.06);
+  pon(new THREE.BoxGeometry(escLen + 0.14, 3.60, 0.14), tm.ladrilloSO, (SO_ESC_X0 + SO_ESC_X1) / 2, SO_PISO / 2, SO_ESC_Z0 - 0.06);
+  pon(new THREE.BoxGeometry(escLen - 1.0, 3.40, 0.14), tm.ladrilloSO, (SO_ESC_X0 + 1.0 + SO_ESC_X1) / 2, SO_PISO / 2, SO_ESC_Z1 + 0.06);
+  // Bombilla cálida al pie de la escalera que invita a bajar
+  pon(new THREE.CylinderGeometry(0.008, 0.008, 0.55, 6), tm.hierro, -1.95, -1.25, -10.65);
+  pon(new THREE.SphereGeometry(0.055, 10, 8), tm.bombilla, -1.95, -1.55, -10.65);
 
-  /* Sala principal bajo el edificio (suelo y = -3,23 m, bóveda entera < -0,40 m) */
+  /* Sala principal: paredes + bóveda en UNA sola malla continua (cero línea de puntos) */
   const W = SO_X1 - SO_X0, D = SO_Z1 - SO_Z0, cz = (SO_Z0 + SO_Z1) / 2;
-  pon(new THREE.PlaneGeometry(W, D), mSuelo, 0, SO_PISO, cz, -Math.PI / 2, 0);
-  const muroH = 1.52; // solapa 0,07 m dentro de la bóveda para CERO rendija negra
-  pon(new THREE.BoxGeometry(0.14, muroH, D), mLad, SO_X0 - 0.02, SO_PISO + muroH / 2, cz);
-  pon(new THREE.BoxGeometry(0.14, muroH, D), mLad, SO_X1 + 0.02, SO_PISO + muroH / 2, cz);
-  // Pared sur (fondo del sótano) y pared norte (con hueco de entrada desde la escalera)
-  pon(new THREE.BoxGeometry(W, 2.90, 0.14), mLad, 0, SO_PISO + 1.45, SO_Z1);
-  pon(new THREE.BoxGeometry(W - 1.15, 2.90, 0.14), mLad, SO_X0 + 1.15 + (W - 1.15) / 2, SO_PISO + 1.45, SO_Z0);
-  pon(new THREE.BoxGeometry(1.15, 0.85, 0.14), mLad, SO_X0 + 0.575, SO_PISO + 2.48, SO_Z0);
+  pon(planoUV(W, D, 2.0, 2.0), tm.losaSO, 0, SO_PISO, cz, -Math.PI / 2, 0);
+  const bovGeo = geoBovedaContinua(W, 1.45, 1.35, D, 28); // clave: -3,23 + 1,45 + 1,35 = -0,43 m
+  pon(bovGeo, tm.ladrilloSO, 0, SO_PISO, SO_Z0);
+  // Tímpanos sur y norte
+  pon(new THREE.BoxGeometry(W, 2.90, 0.14), tm.ladrilloSO, 0, SO_PISO + 1.45, SO_Z1);
+  pon(new THREE.BoxGeometry(W - 1.15, 2.90, 0.14), tm.ladrilloSO, SO_X0 + 1.15 + (W - 1.15) / 2, SO_PISO + 1.45, SO_Z0);
+  pon(new THREE.BoxGeometry(1.15, 0.85, 0.14), tm.ladrilloSO, SO_X0 + 0.575, SO_PISO + 2.48, SO_Z0);
 
-  // Bóveda de ladrillo arrancando exactamente sobre los muros (clave en y = -0,43 m < -0,40 m)
-  const vMat = mLad.clone(); vMat.side = THREE.BackSide;
-  const vGeo = new THREE.CylinderGeometry(W / 2, W / 2, D, 24, 1, true, Math.PI * 0.5, Math.PI);
-  vGeo.rotateX(Math.PI / 2);
-  const bov = new THREE.Mesh(vGeo, vMat);
-  bov.position.set(0, SO_PISO + 1.45, cz);
-  bov.scale.set(1, 0.50, 1); // -3,23 + 1,45 + 2,70*0,50 = -0,43 m
-  bov.frustumCulled = true; g.add(bov);
-
-  /* Tinajas pegadas a la pared este */
-  const perfil = [new THREE.Vector2(0.0, 0), new THREE.Vector2(0.24, 0), new THREE.Vector2(0.35, 0.45), new THREE.Vector2(0.31, 0.85), new THREE.Vector2(0.18, 1.05), new THREE.Vector2(0.21, 1.12)];
-  const tGeo = new THREE.LatheGeometry(perfil, 12);
-  for (const [tz, sc] of [[-6.55, 1.0], [-7.55, 0.88], [-8.50, 1.06]]) {
-    const t = pon(tGeo, mTinaja, 2.24, SO_PISO, tz);
-    t.scale.setScalar(sc);
+  /* Tinajas reales separadas por índice glTF (0=SkinnyTall, 1=Handles, 2=Small, 4=Large) */
+  if (tinGLB) {
+    const defs = [
+      [4, 1.10, 2.16, -6.55, 0.35],
+      [1, 0.88, 2.22, -7.65, -0.82],
+      [0, 1.02, 2.24, -8.55, 1.45],
+      [2, 0.64, 1.98, -9.10, 0.65],
+    ];
+    for (const [idx, h, x, z, ry] of defs) {
+      const tj = extraeTinajaIdx(tinGLB, idx, h);
+      if (tj) { tj.position.set(x, SO_PISO, z); tj.rotation.y = ry; g.add(tj); }
+    }
   }
 
-  /* Sorpresa: horno viejo tapiado empotrado en pared sur + estantería PEGADA delante con marcas de arrastre */
-  pon(new THREE.BoxGeometry(1.75, 1.55, 0.18), mTapiado, 0.05, SO_PISO + 0.78, SO_Z1 - 0.12);
-  pon(new THREE.TorusGeometry(0.56, 0.09, 8, 18, Math.PI), mLad, 0.05, SO_PISO + 0.68, SO_Z1 - 0.21);
-  // Estantería pegada a la pared (solo 0,06 m delante, ligeramente corrida a la derecha)
-  pon(new THREE.BoxGeometry(1.48, 1.88, 0.36), mMadera, 0.38, SO_PISO + 0.94, SO_Z1 - 0.42);
-  // Marcas de arrastre en el suelo mostrando que la estantería se ha movido
-  pon(new THREE.PlaneGeometry(0.55, 0.06), mMarca, -0.05, SO_PISO + 0.004, SO_Z1 - 0.34, -Math.PI / 2, 0);
-  pon(new THREE.PlaneGeometry(0.55, 0.06), mMarca, -0.05, SO_PISO + 0.004, SO_Z1 - 0.56, -Math.PI / 2, 0);
+  /* Horno viejo de 1931 tapiado (ladrillo distinto + mortero claro + grieta de luz cálida) */
+  pon(new THREE.BoxGeometry(1.78, 1.62, 0.18), tm.ladrilloHorno, 0.08, SO_PISO + 0.81, SO_Z1 - 0.10);
+  pon(new THREE.TorusGeometry(0.56, 0.09, 8, 20, Math.PI), tm.ladrilloHorno, 0.08, SO_PISO + 0.72, SO_Z1 - 0.20);
+  // Grieta vertical fina por la que asoma una luz cálida misteriosa
+  pon(new THREE.BoxGeometry(0.028, 0.42, 0.02), tm.grietaLuz, -0.34, SO_PISO + 0.68, SO_Z1 - 0.205);
 
-  /* Bombilla colgante única */
-  pon(new THREE.CylinderGeometry(0.008, 0.008, 0.68, 6), mat(0x1f1d1b), 0.0, -0.76, -7.50);
-  pon(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd28e }), 0.0, -1.10, -7.50);
+  /* Estantería de harina casi cubriendo el horno + sacos + latas + marcas de arrastre */
+  for (const bx of [-0.34, 0.38, 1.08]) pon(new THREE.BoxGeometry(0.05, 1.92, 0.05), tm.madera, bx, SO_PISO + 0.96, SO_Z1 - 0.40);
+  for (const by of [0.35, 0.98, 1.62]) pon(new THREE.BoxGeometry(1.48, 0.04, 0.38), tm.madera, 0.38, SO_PISO + by, SO_Z1 - 0.40);
+  for (const lx of [-0.08, 0.22, 0.56, 0.88]) pon(new THREE.CylinderGeometry(0.08, 0.08, 0.22, 12), tm.lata, lx, SO_PISO + 1.11, SO_Z1 - 0.40);
+  for (const [s, sx] of [[s1, 0.04], [s2, 0.72]]) {
+    if (!s) continue;
+    s.updateMatrixWorld(true);
+    const sz = new THREE.Box3().setFromObject(s).getSize(new THREE.Vector3());
+    s.scale.setScalar(0.42 / Math.max(sz.x, sz.y, sz.z, 0.001));
+    s.position.set(sx, SO_PISO + 0.37, SO_Z1 - 0.40);
+    s.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = true; } });
+    g.add(s);
+  }
+  pon(new THREE.PlaneGeometry(0.62, 0.07), tm.marcaArrastre, -0.05, SO_PISO + 0.004, SO_Z1 - 0.32, -Math.PI / 2, 0);
+  pon(new THREE.PlaneGeometry(0.62, 0.07), tm.marcaArrastre, -0.05, SO_PISO + 0.004, SO_Z1 - 0.52, -Math.PI / 2, 0);
 
-  return { grupo: g, focos: FOCOS_SOTANO };
+  /* Bombilla central */
+  pon(new THREE.CylinderGeometry(0.008, 0.008, 0.68, 6), tm.hierro, 0.0, -0.76, -7.50);
+  pon(new THREE.SphereGeometry(0.055, 10, 8), tm.bombilla, 0.0, -1.10, -7.50);
+
+  const mergeInfo = fusionaEstaticos(est);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = true; } });
+  return { grupo: g, focos: FOCOS_SOTANO, mergeInfo };
 }
 
 export { FOCOS_SOTANO, SO_PISO, SO_Z0, SO_Z1, alturaSotanoLocal, cajasSotanoLocal, construyeSotanoPA };
