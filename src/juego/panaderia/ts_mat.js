@@ -1,6 +1,8 @@
 /* Materiales de trastienda y sótano («La Miga Eterna»):
-   Texturas CC0 locales de panaderia/tex/ + canvas procedurales propios (sin marcas reales). */
+   Reutiliza el azulejo 15×15, yeso, AO y sombras de contacto de la tienda (tex_pa/tex_pa2). */
 import { canvasTex, seeded } from '../../motor/gfx.js';
+import { creaAzulejo15, creaYesoEncalado } from './tex_pa.js';
+import { creaAOEsquina, creaSombraContacto } from './tex_pa2.js';
 
 const TEX_BASE_TS = new URL('../../../panaderia/tex/', import.meta.url).href;
 
@@ -13,58 +15,73 @@ function cargaTexTS(file, srgb, rx = 1, ry = 1) {
   return t;
 }
 
-/** Azulejo crema gastado 15×15 cm para el zócalo de la trastienda. */
-function creaAzulejoTS() {
-  const r = seeded(193171);
-  return canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#9f9584'; g.fillRect(0, 0, w, h);
-    const n = 4, s = w / n;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const d = (r() - 0.5) * 18;
-      g.fillStyle = `rgb(${Math.round(226 + d)},${Math.round(218 + d)},${Math.round(198 + d)})`;
-      g.fillRect(x * s + 2, y * s + 2, s - 4, s - 4);
-      g.fillStyle = `rgba(92,76,56,${0.05 + r() * 0.12})`;
-      g.fillRect(x * s + 4 + r() * 24, y * s + 4 + r() * 24, 18 + r() * 20, 12 + r() * 22);
-    }
-  });
-}
-
-/** Ladrillo visto húmedo del sótano (o ladrillo distinto con mortero claro para horno 1931). */
-function creaLadrilloTS(esHornoViejo = false) {
-  const W = 512, H = 512, rows = 12, cols = 4, r = seeded(esHornoViejo ? 193182 : 193181);
+/** Ladrillo desaturado del sótano con placas grandes de cal desconchada (máscara única, sin repetir). */
+function creaBovedaCalUnica() {
+  const W = 1024, H = 512, rows = 14, cols = 10, r = seeded(193301);
   const rh = H / rows, cw = W / cols;
   const diff = canvasTex(W, H, (g) => {
-    g.fillStyle = esHornoViejo ? '#b5a892' : '#4a433b'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#3f3831'; g.fillRect(0, 0, W, H);
     for (let y = 0; y < rows; y++) {
       const off = (y % 2) * (cw / 2);
       for (let x = -1; x <= cols; x++) {
-        const d = (r() - 0.5) * 30;
-        let br = esHornoViejo ? 156 + d : 96 + d;
-        let bg = esHornoViejo ? 102 + d * 0.65 : 58 + d * 0.5;
-        let bb = esHornoViejo ? 68 + d * 0.45 : 44 + d * 0.4;
-        if (!esHornoViejo && r() > 0.72) { br *= 0.75; bg *= 0.78; bb *= 0.80; }
-        const C = v => Math.max(20, Math.min(220, Math.round(v)));
-        g.fillStyle = `rgb(${C(br)},${C(bg)},${C(bb)})`;
-        g.fillRect(x * cw + off + 3, y * rh + 3, cw - 6, rh - 6);
-        g.fillStyle = `rgba(18,16,12,${0.10 + r() * 0.22})`;
-        g.fillRect(x * cw + off + 5 + r() * 30, y * rh + 5 + r() * 14, 18 + r() * 36, 10 + r() * 16);
+        const d = (r() - 0.5) * 20;
+        const C = v => Math.max(24, Math.min(180, Math.round(v)));
+        // Terracota tierra desaturada (sin rojo chillón)
+        g.fillStyle = `rgb(${C(96 + d)},${C(72 + d * 0.7)},${C(58 + d * 0.55)})`;
+        g.fillRect(x * cw + off + 2, y * rh + 2, cw - 4, rh - 4);
       }
     }
-    if (!esHornoViejo) {
-      // Manchas de cal desconchada y humedad
-      for (let i = 0; i < 16; i++) {
-        const cx = r() * W, cy = r() * H, rad = 28 + r() * 68;
-        const gr = g.createRadialGradient(cx, cy, 4, cx, cy, rad);
-        gr.addColorStop(0, r() > 0.45 ? 'rgba(204,196,178,0.28)' : 'rgba(24,22,18,0.34)');
-        gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // Humedad ascendente suave desde el suelo (y = 0 y y = H en la bóveda continua)
+    for (const cy of [0, H]) {
+      const gr = g.createLinearGradient(0, cy, 0, cy === 0 ? 110 : H - 110);
+      gr.addColorStop(0, 'rgba(18,16,12,0.52)'); gr.addColorStop(1, 'rgba(18,16,12,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    }
+    // Grandes placas irregulares de cal desconchada con borde definido (más arriba que abajo)
+    for (let i = 0; i < 7; i++) {
+      const px = 80 + r() * (W - 160), py = H * (0.24 + r() * 0.52);
+      const rx = 68 + r() * 110, ry = 42 + r() * 68;
+      g.save();
+      g.beginPath();
+      for (let k = 0; k < 14; k++) {
+        const a = (k / 14) * Math.PI * 2;
+        const rad = 0.78 + r() * 0.36;
+        const vx = px + Math.cos(a) * rx * rad, vy = py + Math.sin(a) * ry * rad;
+        if (k === 0) g.moveTo(vx, vy); else g.lineTo(vx, vy);
       }
+      g.closePath();
+      g.fillStyle = 'rgba(192,182,162,0.68)'; g.fill();
+      g.strokeStyle = 'rgba(72,62,48,0.65)'; g.lineWidth = 4; g.stroke();
+      g.restore();
     }
   });
-  diff.wrapS = diff.wrapT = THREE.RepeatWrapping; diff.anisotropy = 4;
+  diff.wrapS = diff.wrapT = THREE.ClampToEdgeWrapping;
+  diff.anisotropy = 4;
   return diff;
 }
 
-/** Suelo de losa de piedra húmeda para el sótano (con brillos suaves de humedad). */
+/** Ladrillo ocre distinto para el horno viejo tapiado de 1931 (mortero claro + hollín en arco). */
+function creaLadrilloHornoViejo() {
+  const W = 512, H = 512, rows = 12, cols = 4, r = seeded(193312);
+  const rh = H / rows, cw = W / cols;
+  return canvasTex(W, H, (g) => {
+    g.fillStyle = '#afa18b'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < rows; y++) {
+      const off = (y % 2) * (cw / 2);
+      for (let x = -1; x <= cols; x++) {
+        const d = (r() - 0.5) * 24;
+        const C = v => Math.max(28, Math.min(210, Math.round(v)));
+        g.fillStyle = `rgb(${C(138 + d)},${C(96 + d * 0.65)},${C(72 + d * 0.5)})`;
+        g.fillRect(x * cw + off + 4, y * rh + 4, cw - 8, rh - 8);
+      }
+    }
+    // Hollín oscuro concentrado alrededor del arco superior
+    const s = g.createRadialGradient(W * 0.5, H * 0.55, 45, W * 0.5, H * 0.48, 220);
+    s.addColorStop(0, 'rgba(16,12,8,0.58)'); s.addColorStop(1, 'rgba(16,12,8,0)');
+    g.fillStyle = s; g.fillRect(0, 0, W, H);
+  });
+}
+
 function creaLosaSotanoTS() {
   const r = seeded(193185);
   const diff = canvasTex(512, 512, (g, w, h) => {
@@ -72,13 +89,13 @@ function creaLosaSotanoTS() {
     const n = 4, s = w / n;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const d = (r() - 0.5) * 18;
-      g.fillStyle = `rgb(${Math.round(76 + d)},${Math.round(70 + d)},${Math.round(62 + d)})`;
+      g.fillStyle = `rgb(${Math.round(78 + d)},${Math.round(72 + d)},${Math.round(64 + d)})`;
       g.fillRect(x * s + 3, y * s + 3, s - 6, s - 6);
     }
-    for (let i = 0; i < 12; i++) {
-      const cx = r() * w, cy = r() * h, rad = 32 + r() * 72;
-      const gr = g.createRadialGradient(cx, cy, 6, cx, cy, rad);
-      gr.addColorStop(0, 'rgba(20,22,22,0.42)'); gr.addColorStop(1, 'rgba(20,22,22,0)');
+    for (let i = 0; i < 8; i++) {
+      const cx = r() * w, cy = r() * h, rad = 36 + r() * 72;
+      const gr = g.createRadialGradient(cx, cy, 8, cx, cy, rad);
+      gr.addColorStop(0, 'rgba(20,22,22,0.34)'); gr.addColorStop(1, 'rgba(20,22,22,0)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }
   });
@@ -86,7 +103,6 @@ function creaLosaSotanoTS() {
   return diff;
 }
 
-/** Peldaño de piedra con huella gastada más oscura en el centro. */
 function creaPeldanoTS() {
   return canvasTex(256, 128, (g, w, h) => {
     g.fillStyle = '#6c655a'; g.fillRect(0, 0, w, h);
@@ -96,7 +112,6 @@ function creaPeldanoTS() {
   });
 }
 
-/** Calendario de pared de 1931 (sin marcas reales). */
 function creaCalendario1931() {
   return canvasTex(256, 384, (g, w, h) => {
     g.fillStyle = '#eee4cc'; g.fillRect(0, 0, w, h);
@@ -105,26 +120,18 @@ function creaCalendario1931() {
     g.fillStyle = '#e8cd86'; g.textAlign = 'center';
     g.font = 'bold 26px Georgia, serif'; g.fillText('1931', w / 2, 42);
     g.font = 'bold 18px Georgia, serif'; g.fillText('ABRIL', w / 2, 72);
-    g.fillStyle = '#33291f'; g.font = '13px Georgia, serif';
-    g.fillText('LA MIGA ETERNA · LA LATINA', w / 2, 118);
+    g.fillStyle = '#33291f'; g.font = '13px Georgia, serif'; g.fillText('LA MIGA ETERNA · LA LATINA', w / 2, 118);
     g.font = 'bold 14px monospace';
-    const dias = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-    dias.forEach((d, i) => g.fillText(d, 30 + i * 32, 154));
+    ['L', 'M', 'X', 'J', 'V', 'S', 'D'].forEach((d, i) => g.fillText(d, 30 + i * 32, 154));
     g.font = '14px monospace';
     for (let n = 1; n <= 30; n++) {
-      const col = (n + 1) % 7, row = Math.floor((n + 1) / 7);
-      const px = 30 + col * 32, py = 186 + row * 34;
-      if (n === 14) {
-        g.strokeStyle = '#a62e22'; g.lineWidth = 2.5;
-        g.beginPath(); g.arc(px, py - 4, 13, 0, Math.PI * 2); g.stroke();
-      }
-      g.fillStyle = col === 6 ? '#9a2c22' : '#2a241e';
-      g.fillText(String(n), px, py);
+      const col = (n + 1) % 7, row = Math.floor((n + 1) / 7), px = 30 + col * 32, py = 186 + row * 34;
+      if (n === 14) { g.strokeStyle = '#a62e22'; g.lineWidth = 2.5; g.beginPath(); g.arc(px, py - 4, 13, 0, Math.PI * 2); g.stroke(); }
+      g.fillStyle = col === 6 ? '#9a2c22' : '#2a241e'; g.fillText(String(n), px, py);
     }
   });
 }
 
-/** Corcho con 3 facturas inventadas pinchadas. */
 function creaCorchoFacturas() {
   return canvasTex(384, 256, (g, w, h) => {
     g.fillStyle = '#8b6a44'; g.fillRect(0, 0, w, h);
@@ -137,39 +144,65 @@ function creaCorchoFacturas() {
       g.fillStyle = '#f2ead4'; g.fillRect(x, y, nw, nh);
       g.fillStyle = '#9a2b20'; g.beginPath(); g.arc(x + nw / 2, y + 12, 5, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#2d241c'; g.textAlign = 'center';
-      g.font = 'bold 13px Georgia, serif'; g.fillText(l1, x + nw / 2, y + 46);
-      g.fillText(l2, x + nw / 2, y + 64);
+      g.font = 'bold 13px Georgia, serif'; g.fillText(l1, x + nw / 2, y + 46); g.fillText(l2, x + nw / 2, y + 64);
       g.font = '12px monospace'; g.fillText(l3, x + nw / 2, y + 98);
       g.font = 'bold 14px monospace'; g.fillText(l4, x + nw / 2, y + 126);
     }
   });
 }
 
+/** Etiqueta vintage inventada para latas/botes de almacén. */
+function creaEtiquetaLata(texto, bg) {
+  return canvasTex(256, 128, (g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#efe4cc'; g.fillRect(0, 26, w, 76);
+    g.strokeStyle = '#6c5334'; g.lineWidth = 3; g.strokeRect(4, 30, w - 8, 68);
+    g.fillStyle = '#2a2118'; g.textAlign = 'center';
+    g.font = 'bold 26px Georgia, serif'; g.fillText(texto, w / 2, 73);
+  });
+}
+
+function creaHaloGrieta() {
+  return canvasTex(128, 256, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.48);
+    gr.addColorStop(0, 'rgba(255,176,68,0.88)'); gr.addColorStop(0.4, 'rgba(255,108,24,0.34)');
+    gr.addColorStop(1, 'rgba(255,80,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+}
+
 function materialesTrastiendaSotano() {
-  const az = creaAzulejoTS(); az.wrapS = az.wrapT = THREE.RepeatWrapping; az.repeat.set(6, 2);
-  const woodDiff = cargaTexTS('wood_diff.webp', true);
-  const woodNor = cargaTexTS('wood_nor.webp', false);
-  const plasterNor = cargaTexTS('plaster_nor.webp', false);
-  const linenDiff = cargaTexTS('linen_diff.webp', true);
-  const ladSo = creaLadrilloTS(false); ladSo.repeat.set(4, 2);
-  const ladHo = creaLadrilloTS(true); ladHo.repeat.set(2, 2);
+  const az = creaAzulejo15();
+  const azD = az.diff || az, azN = az.nor || null;
+  azD.wrapS = azD.wrapT = THREE.RepeatWrapping; azD.repeat.set(3, 1);
+  if (azN) { azN.wrapS = azN.wrapT = THREE.RepeatWrapping; azN.repeat.set(3, 1); }
+  const yesoTex = creaYesoEncalado();
+  const yD = yesoTex.diff || yesoTex, yN = yesoTex.nor || null;
+  yD.wrapS = yD.wrapT = THREE.RepeatWrapping; yD.repeat.set(2, 1);
+  const woodDiff = cargaTexTS('wood_diff.webp', true), woodNor = cargaTexTS('wood_nor.webp', false);
+  const plasterNor = cargaTexTS('plaster_nor.webp', false), linenDiff = cargaTexTS('linen_diff.webp', true);
   return {
-    azulejo: new THREE.MeshStandardMaterial({ map: az, roughness: 0.36, metalness: 0.04, envMapIntensity: 0.14 }),
-    yeso: new THREE.MeshStandardMaterial({ color: 0xe6dcc5, normalMap: plasterNor, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.94, metalness: 0.0 }),
-    sueloTR: new THREE.MeshStandardMaterial({ color: 0x6a4430, map: cargaTexTS('floor_diff.webp', true, 3, 2), roughness: 0.85, metalness: 0.02 }),
+    azulejo: new THREE.MeshStandardMaterial({ map: azD, normalMap: azN, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.62, metalness: 0.02, envMapIntensity: 0.06 }),
+    yeso: new THREE.MeshStandardMaterial({ map: yD, normalMap: yN || plasterNor, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.94, metalness: 0.0 }),
+    sueloTR: new THREE.MeshStandardMaterial({ map: cargaTexTS('floor_diff.webp', true, 3, 2), normalMap: cargaTexTS('floor_nor.webp', false, 3, 2), roughness: 0.78, metalness: 0.02, envMapIntensity: 0.12 }),
     madera: new THREE.MeshStandardMaterial({ color: 0x9c7850, map: woodDiff, normalMap: woodNor, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.82, metalness: 0.0 }),
     verdeMarco: new THREE.MeshStandardMaterial({ color: 0x244c36, roughness: 0.65, metalness: 0.04 }),
-    hierro: new THREE.MeshStandardMaterial({ color: 0x282624, roughness: 0.72, metalness: 0.42, envMapIntensity: 0.10 }),
-    lata: new THREE.MeshStandardMaterial({ color: 0x9b9e96, roughness: 0.52, metalness: 0.58, envMapIntensity: 0.18 }),
-    lino: new THREE.MeshStandardMaterial({ map: linenDiff, roughness: 0.94, metalness: 0.0, side: THREE.DoubleSide }),
+    hierro: new THREE.MeshStandardMaterial({ color: 0x282624, roughness: 0.76, metalness: 0.38, envMapIntensity: 0.08 }),
+    lataTapa: new THREE.MeshStandardMaterial({ color: 0x9b9e96, roughness: 0.55, metalness: 0.55, envMapIntensity: 0.14 }),
+    lata1: new THREE.MeshStandardMaterial({ map: creaEtiquetaLata('HARINA', '#2a4d3a'), roughness: 0.58, metalness: 0.25 }),
+    lata2: new THREE.MeshStandardMaterial({ map: creaEtiquetaLata('ACEITE', '#6e4c2a'), roughness: 0.58, metalness: 0.25 }),
+    lata3: new THREE.MeshStandardMaterial({ map: creaEtiquetaLata('AZÚCAR', '#6c2f26'), roughness: 0.58, metalness: 0.25 }),
+    lino: new THREE.MeshStandardMaterial({ map: linenDiff, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide }),
     calendario: new THREE.MeshStandardMaterial({ map: creaCalendario1931(), roughness: 0.90, metalness: 0.0 }),
     corcho: new THREE.MeshStandardMaterial({ map: creaCorchoFacturas(), roughness: 0.92, metalness: 0.0 }),
-    ladrilloSO: new THREE.MeshStandardMaterial({ map: ladSo, normalMap: plasterNor, normalScale: new THREE.Vector2(0.85, 0.85), roughness: 0.92, metalness: 0.02, envMapIntensity: 0.06, side: THREE.DoubleSide }),
-    ladrilloHorno: new THREE.MeshStandardMaterial({ map: ladHo, normalMap: plasterNor, normalScale: new THREE.Vector2(0.95, 0.95), roughness: 0.94, metalness: 0.0, envMapIntensity: 0.05 }),
-    losaSO: new THREE.MeshStandardMaterial({ map: creaLosaSotanoTS(), normalMap: plasterNor, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.52, metalness: 0.05, envMapIntensity: 0.14 }),
-    peldano: new THREE.MeshStandardMaterial({ map: creaPeldanoTS(), roughness: 0.82, metalness: 0.02 }),
-    grietaLuz: new THREE.MeshBasicMaterial({ color: 0xffaa48, toneMapped: false }),
-    marcaArrastre: new THREE.MeshBasicMaterial({ color: 0x16120e, transparent: true, opacity: 0.55, depthWrite: false }),
+    ladrilloSO: new THREE.MeshStandardMaterial({ map: creaBovedaCalUnica(), normalMap: plasterNor, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.93, metalness: 0.02, envMapIntensity: 0.05, side: THREE.DoubleSide }),
+    ladrilloHorno: new THREE.MeshStandardMaterial({ map: creaLadrilloHornoViejo(), normalMap: plasterNor, normalScale: new THREE.Vector2(0.95, 0.95), roughness: 0.95, metalness: 0.0, envMapIntensity: 0.04 }),
+    losaSO: new THREE.MeshStandardMaterial({ map: creaLosaSotanoTS(), normalMap: plasterNor, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.54, metalness: 0.05, envMapIntensity: 0.12 }),
+    peldano: new THREE.MeshStandardMaterial({ map: creaPeldanoTS(), roughness: 0.84, metalness: 0.02 }),
+    grietaLuz: new THREE.MeshBasicMaterial({ color: 0xffc66e, toneMapped: false }),
+    grietaHalo: new THREE.MeshBasicMaterial({ map: creaHaloGrieta(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+    marcaArrastre: new THREE.MeshBasicMaterial({ color: 0x16120e, transparent: true, opacity: 0.58, depthWrite: false }),
+    aoEsquina: new THREE.MeshBasicMaterial({ map: creaAOEsquina(), transparent: true, opacity: 0.58, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }),
+    sombraContacto: new THREE.MeshBasicMaterial({ map: creaSombraContacto(), transparent: true, opacity: 0.65, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }),
     bombilla: new THREE.MeshBasicMaterial({ color: 0xffe0a4, toneMapped: false }),
   };
 }
