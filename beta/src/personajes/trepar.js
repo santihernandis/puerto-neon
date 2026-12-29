@@ -5,7 +5,7 @@ import { P, T, camIdle, camYaw, cambia, input } from '../nucleo/estado.js';
 import { alturaDe } from '../motor/relieve.js';
 import { animatePerson } from './persona.js';
 import { Snd } from '../motor/audio.js';
-import { muroEn, soporte } from '../motor/colisiones.js';
+import { muroEn, near, soporte } from '../motor/colisiones.js';
 import { updateHead } from './rostro.js';
 const BRAZO_P = 1.25, HUECO_P = .48;
 // distancia a la pared en una dirección, o infinito si no hay
@@ -13,7 +13,7 @@ function rayoPared(x, z, y, a) { const s = Math.sin(a), c = Math.cos(a); for (le
 // la pared más cercana alrededor de un rumbo: devuelve hacia dónde queda
 function buscaPared(x, z, y, a, abre) { let m = null, q = Infinity; for (let i = 0; i <= 8; i++) for (const s of i ? [1, -1] : [1]) { const g = a + s * abre * i / 8, d = rayoPared(x, z, y, g) + i * .012; if (d < q) { q = d; m = g; } } return q < Infinity ? { a: m, d: q } : null; }
 function intentaTrepar() {
-  if (P.car || P.inside || P.ocio || P.dead || P.stun > 0 || P.chute) return false; const m = Math.hypot(input.x, input.y) > .3, w = buscaPared(P.x, P.z, P.y + 1.3, P.a, m ? .8 : .5); if (!w || w.d > (m ? BRAZO_P : .95)) return false;
+  if (P.car || P.inside || near(P.x, P.z).dentro || P.ocio || P.dead || P.stun > 0 || P.chute) return false; const m = Math.hypot(input.x, input.y) > .3, w = buscaPared(P.x, P.z, P.y + 1.3, P.a, m ? .8 : .5); if (!w || w.d > (m ? BRAZO_P : .95)) return false;
   P.trepa = { a: w.a, t: 0, ciclo: 0, gira: true, vuelca: 0 }; P.salto = null; P.air = false; P.vx = P.vz = P.vy = P.wg = 0; P.y = Math.max(P.y, .05); Snd.crash(.05); return true;
 }
 function sueltaPared(empuje) { const t = P.trepa; P.trepa = null; P.vy = empuje ? 4.5 : 0; P.vx = -Math.sin(t.a) * empuje; P.vz = -Math.cos(t.a) * empuje; P.speed = 0; if (empuje) P.a = t.a + Math.PI; }

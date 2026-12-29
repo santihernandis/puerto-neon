@@ -1,6 +1,6 @@
 /* La Miga Eterna (1931) — Tienda (mostrador, vitrina curva, objetos, luz y colisiones). */
 import { seeded } from '../../motor/gfx.js';
-import { ALTO_PA, ESTANTE_PA, MOSTRADOR_PA, OX_PA, VITRINA_PA, Z0_PA, Z1_PA } from './plano.js';
+import { ALTO_PA, ESTANTE_PA, MOSTRADOR_PA, VITRINA_PA, Z0_PA, Z1_PA } from './plano.js';
 import { cajaUV, fusionaEstaticos } from './lote.js';
 import { MOD_BASE, cargaGLB } from './glb.js';
 import { cargaCatalogoPan, creaInstanciasPan, generaColocacionesPan } from './pan_instancias.js';
@@ -73,7 +73,7 @@ function creaCostadoCurvoShape(zBack, zFront, yBot, yKnee, yTop) {
 }
 
 function cajasColisionPA() {
-  const c = (x0, x1, z0, z1, h) => ({ x0: OX_PA + x0, x1: OX_PA + x1, z0, z1, h });
+  const c = (x0, x1, z0, z1, h) => ({ x0, x1, z0, z1, h });
   return [
     // Mostrador + vitrina (deja paso >= 0,8 m entre mostrador y estantería/escaparate)
     c(MOSTRADOR_PA.x0, MOSTRADOR_PA.x1, MOSTRADOR_PA.z0, MOSTRADOR_PA.z1 + 0.04, 1.55),
@@ -81,10 +81,9 @@ function cajasColisionPA() {
     c(ESTANTE_PA.x0, ESTANTE_PA.x1 + 0.04, ESTANTE_PA.z0, ESTANTE_PA.z1, ESTANTE_PA.h),
     // Peana escaparate sur
     c(-2.60, -0.72, Z1_PA - 0.63, Z1_PA, 0.90),
-    // Cestas de mimbre y saco de harina
-    c(-1.70, -1.22, -0.70, -0.22, 0.62),
-    c(-2.08, -1.62, 0.12, 0.58, 0.58),
-    c(1.96, 2.44, -1.64, -1.16, 0.60),
+    // Cestas de mimbre (bajo el escaparate y tras el mostrador) y saco de harina, contra la pared
+    c(1.60, 2.70, 2.22, 2.80, 0.60),
+    c(2.18, 2.70, -2.10, -1.62, 0.60),
     c(1.90, 2.40, Z0_PA + 0.18, Z0_PA + 0.66, 0.52),
   ];
 }
@@ -217,14 +216,14 @@ async function construyeTiendaPA(g, m) {
     colocaGLB(g, 'balanza_metal_bajo_poli.glb', { x: 2.34, y: cy, z: -0.56, scaleTo: 0.34, ry: 0.38, env: 0.9, noMerge: true }),
     colocaGLB(g, 'tabla_cortar.glb', { x: 1.38, y: cy, z: -0.52, scaleTo: 0.42, ry: 0.08, env: 0.25, noMerge: true }),
     colocaGLB(g, 'cuchillo_pan.glb', { x: 1.48, y: cy + 0.025, z: -0.38, scaleTo: 0.28, ry: 0.65, env: 1.0, noMerge: true }),
-    colocaGLB(g, 'cesta_mimbre.glb', { x: -1.46, y: 0, z: -0.46, scaleTo: 0.46, ry: 0.2, env: 0.18, noMerge: true }),
-    colocaGLB(g, 'cesta_mimbre.glb', { x: -1.85, y: 0, z: 0.35, scaleTo: 0.42, ry: 1.1, env: 0.18, noMerge: true }),
-    colocaGLB(g, 'cesta_mimbre.glb', { x: 2.20, y: 0, z: -1.40, scaleTo: 0.44, ry: -0.4, env: 0.18, noMerge: true }),
+    colocaGLB(g, 'cesta_mimbre.glb', { x: 2.36, y: 0, z: 2.46, scaleTo: 0.46, ry: 0.2, env: 0.18, noMerge: true }),
+    colocaGLB(g, 'cesta_mimbre.glb', { x: 1.84, y: 0, z: 2.50, scaleTo: 0.42, ry: 1.1, env: 0.18, noMerge: true }),
+    colocaGLB(g, 'cesta_mimbre.glb', { x: 2.42, y: 0, z: -1.86, scaleTo: 0.44, ry: -0.4, env: 0.18, noMerge: true }),
   ]);
 
   sombra(0.56, 0.48, 1.82, cy, -0.46); sombra(0.68, 0.42, 1.98, cy, -0.62);
   sombra(0.34, 0.30, 2.34, cy, -0.56); sombra(0.48, 0.34, 1.38, cy, -0.52);
-  sombra(0.60, 0.60, -1.46, 0, -0.46); sombra(0.54, 0.54, -1.85, 0, 0.35); sombra(0.57, 0.57, 2.20, 0, -1.40);
+  sombra(0.60, 0.60, 2.36, 0, 2.46); sombra(0.54, 0.54, 1.84, 0, 2.50); sombra(0.57, 0.57, 2.42, 0, -1.86);
 
   const panStats = creaInstanciasPan(catalogoPan, generaColocacionesPan({ ESTANTE_PA, VITRINA_PA, Z1_PA }));
   g.add(panStats.grupo);

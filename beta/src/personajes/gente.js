@@ -10,11 +10,11 @@ const NH = 28, NC = 26, H_PEL = 0, H_CAB = 5, H_MAND = 26, H_PARP = 27, PADRE_H 
 const GENTE = { listo: false, clips: null, datos: null, fichas: [], cargadas: [], vivos: new Set(), espera: new Set(), cola: [], turno: 0, pide: false, sin: false };
 const cupo = () => gfx.quality === 'alta' ? [26, 1024] : gfx.quality === 'media' ? [22, 512] : gfx.quality === 'baja' ? [14, 512] : [10, 256];
 // quién es quién: el resto (1 a 47 y 60) es gente de la calle
-const OFICIO_G = { cocinero: ['p48'], camarero: ['p46'], repartidor: ['p51'], agente: ['p59'], vigilante: ['p57', 'p58'], nico: ['p24'], vera: ['p12'] }, RESERVA = new Set(['p24', 'p12', 'p57', 'p58', 'p59']), OBRA = new Set(['p48', 'p49', 'p50', 'p51', 'p52', 'p53', 'p54', 'p55', 'p56']);
+const OFICIO_G = { cocinero: ['p48'], panadera: ['p48'], camarero: ['p46'], repartidor: ['p51'], agente: ['p59'], vigilante: ['p57', 'p58'], nico: ['p24'], vera: ['p12'] }, RESERVA = new Set(['p24', 'p12', 'p57', 'p58', 'p59']), OBRA = new Set(['p48', 'p49', 'p50', 'p51', 'p52', 'p53', 'p54', 'p55', 'p56']);
 
 /* quién es cada personaje con nombre: el mismo cuerpo en la calle y en las escenas (actores.js). Salvo Nico y Vera, se cargan solo cuando hacen falta y nadie más los lleva */
 const ELENCO = { nico: 'p24', vera: 'p12', chata: 'p02', cangrejo: 'p49', marques: 'p20', regina: 'p09', robles: 'p37', ines: 'p38', wifi: 'p23', maruja: 'p13', bruno: 'p29', paca: 'p07', julian: 'p21', samira: 'p17', anselmo: 'p30' };
-for (const k in ELENCO) { OFICIO_G[k] = [ELENCO[k]]; RESERVA.add(ELENCO[k]); } const APARTE = new Set(Object.values(ELENCO).filter(x => x !== 'p24' && x !== 'p12'));
+for (const k in ELENCO) { OFICIO_G[k] = [ELENCO[k]]; RESERVA.add(ELENCO[k]); } const APARTE = new Set(Object.values(ELENCO).filter(x => x !== 'p24' && x !== 'p12').concat('p48'));
 
 /* ---------- cuentas con giros en matrices planas: [x, y, z, w] ---------- */
 const mulQ = (o, i, a, j, b, k) => { const ax = a[j], ay = a[j + 1], az = a[j + 2], aw = a[j + 3], bx = b[k], by = b[k + 1], bz = b[k + 2], bw = b[k + 3]; o[i] = aw * bx + ax * bw + ay * bz - az * by; o[i + 1] = aw * by - ax * bz + ay * bw + az * bx; o[i + 2] = aw * bz + ax * by - ay * bx + az * bw; o[i + 3] = aw * bw - ax * bx - ay * by - az * bz; };
@@ -73,12 +73,12 @@ function reparteG() { for (const g of [...GENTE.espera]) { if (!vivoG(g)) { GENT
 // cada cierto tiempo, quien no usa nadie deja su sitio a otra persona: así acaban pasando las 60 sin llenar la memoria
 function turnoGente() {
   if (!GENTE.listo || T < GENTE.turno) return; GENTE.turno = T + 6; for (const g of GENTE.vivos) if (!vivoG(g)) { g.userData.cuerpo.c.usos--; g.userData.cuerpo.fin(); GENTE.vivos.delete(g); } if (GENTE.espera.size) reparteG();
-  const [n] = cupo(); if (GENTE.cola.length && GENTE.cargadas.filter(c => !APARTE.has(c.id)).length >= n) { const visto = new Set(); for (const g of GENTE.vivos) if (T - (g.userData.ojo || 0) < 45) visto.add(g.userData.cuerpo.c); const i = GENTE.cargadas.findIndex(c => c.lista && !visto.has(c) && !RESERVA.has(c.id)); if (i >= 0) { const c = GENTE.cargadas.splice(i, 1)[0];
+  const [n] = cupo(); if (GENTE.cola.length && GENTE.cargadas.filter(c => !APARTE.has(c.id)).length >= n) { const visto = new Set(); for (const g of GENTE.vivos) if (T - (g.userData.ojo || 0) < 45) visto.add(g.userData.cuerpo.c); const i = GENTE.cargadas.findIndex(c => c.lista && !visto.has(c) && !RESERVA.has(c.id) && !APARTE.has(c.id)); if (i >= 0) { const c = GENTE.cargadas.splice(i, 1)[0];
     for (const g of [...GENTE.vivos]) if (g.userData.cuerpo.c === c) { const u = g.userData, o = eligeC(c.mujer, u.anon, g); if (!o) { GENTE.cargadas.push(c); return; } u.cuerpo.fin(); o.usos++; u.cuerpo = new Cuerpo(g, o); } c.geo.forEach(g => g.dispose()); c.tex.dispose(); c.mat.dispose(); const k = gfx.envMats.indexOf(c.mat); if (k >= 0) gfx.envMats.splice(k, 1); GENTE.cola.push(c.f); otraG(); } } else otraG();
 }
 function eligeC(woman, of, g) {
   const cerca = new Set(); const q = g && (g.position.x || g.position.z) ? g.position : camera.position; for (const o of GENTE.vivos) if (Math.hypot(o.position.x - q.x, o.position.z - q.z) < 60 || !o.position.x && !o.position.z) cerca.add(o.userData.cuerpo.c);      // que no haya dos iguales juntos
-  const L = GENTE.cargadas.filter(c => c.lista && c.mujer === woman), pide = OFICIO_G[of], propios = pide && L.filter(c => pide.includes(c.id)); if (propios && propios.length) return propios.reduce((a, b) => a.usos <= b.usos ? a : b); if (pide && RESERVA.has(pide[0])) { if (APARTE.has(pide[0])) prisaG(pide[0]); return null; }
+  const L = GENTE.cargadas.filter(c => c.lista && c.mujer === woman), pide = OFICIO_G[of], propios = pide && L.filter(c => pide.includes(c.id)); if (propios && propios.length) return propios.reduce((a, b) => a.usos <= b.usos ? a : b); if (pide && (RESERVA.has(pide[0]) || of === 'panadera')) { if (APARTE.has(pide[0])) prisaG(pide[0]); return null; }
   let m = null, nota = 1e9; for (const c of L) if (!RESERVA.has(c.id)) { const k = c.usos * .3 + (cerca.has(c) ? 9 : 0) + (OBRA.has(c.id) ? .9 : 0) + Math.random() * .6; if (k < nota) { nota = k; m = c; } } return m;
 }
 /* le pone cuerpo grabado a una persona recién hecha; devuelve si ha podido */

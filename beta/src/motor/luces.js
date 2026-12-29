@@ -38,7 +38,7 @@ THREE.Material.prototype.onBeforeCompile = function (s) {
     ${LS_LUZ}
     ${FO_LUZ('normalize(vLzN + vec3(0., 1e-4, 0.))', true)}
     if (lzW.w > .01) {
-      vec2 q = (vLzP.xz - lzW.xy) * lzW.z, e = min(q, 1. - q); float borde = clamp(min(e.x, e.y) * 14., 0., 1.) * lzW.w;
+      vec2 q = (vLzP.xz - lzW.xy) * lzW.z, e = min(q, 1. - q); float borde = clamp(min(e.x, e.y) * 14., 0., 1.) * lzW.w * (1. - lsDen);
       if (borde > 0.) {
         vec3 n = normalize(vLzN + vec3(0., 1e-4, 0.));
         #ifdef DOUBLE_SIDED
@@ -68,7 +68,7 @@ const LZ_LIGERO = f => 'varying vec3 vLzP, vLzN; uniform sampler2D lzA, lzB, lzH
     ${LS_LUZ}
     ${FO_LUZ('vLzN', false)}
     if (lzW.w > .01) { vec2 q = (vLzP.xz - lzW.xy) * lzW.z, e = abs(q - .5); if (max(e.x, e.y) < .5) {
-      float borde = min((.5 - max(e.x, e.y)) * 14., 1.) * lzW.w, y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(vLzN.y, 0.); vec4 a = texture2D(lzA, q), b = texture2D(lzB, q * vec2(.5, 1.));
+      float borde = min((.5 - max(e.x, e.y)) * 14., 1.) * lzW.w * (1. - lsDen), y = vLzP.y - texture2D(lzH, (vLzP.xz - lzC.xy) * lzC.zw).r * 40., sobre = max(vLzN.y, 0.); vec4 a = texture2D(lzA, q), b = texture2D(lzB, q * vec2(.5, 1.));
       vec3 luz = vec3(2.3, 1.56, .87) * a.r * (y < 4.7 ? 1.2 : max(0., 1.2 - (y - 4.7) * .3)) * (.5 + .5 * sobre); float bajo = max(0., 1. - max(y - .95, 0.) * .7);
       luz += (vec3(.8, .04, .03) * a.g + vec3(.09, .25, 1.1) * a.b + vec3(1., .8, .58) * a.a) * bajo;
       float total = texture2D(lzB, vec2(q.x * .5 + .5, q.y)).g; luz += vec3(3.4, 3.16, 2.72) * (dot(b, max(vec4(-vLzN.x, vLzN.x, -vLzN.z, vLzN.z), 0.)) * 1.5 + total * (.76 * sobre + .05)) * bajo;

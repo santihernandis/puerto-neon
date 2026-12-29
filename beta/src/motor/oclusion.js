@@ -45,12 +45,12 @@ function descubre() { if (!OCL.activa) return; OCL.activa = false; OCL.x = 1e9; 
 function preparaOclusion(raices) { descubre(); OCL.piezas.length = 0; mapaCasas(); if (!OCL.puesto) { OCL.puesto = true; enganchaOclusion(); } for (const r of raices) anotaPiezas(r); }
 const dentroDeCasa = (x, y, z) => near(x, z).some(s => s.opaco && s.casa + s.opaco > y - .5 && (s.planta ? dentroPlanta(s.planta, x, z) : inSolid(s, x, z, 0)));
 function descarta(cam) {
-  if (!OCL.g || !cam || OCL.quieta) return; const e = cam.matrixWorld.elements, dos = cam === OCL.otra && OCL.ojo, x = dos ? dos.x : e[12], y = dos ? dos.y : e[13], z = dos ? dos.z : e[14];
-  if (!OCL.on || cam !== camera && !dos || x > 1400 || !dos && dentroDeCasa(x, y, z)) { descubre(); return; }
-  const tope = dos && OCL.tope || 1e9;      // desde una tienda a pie de calle, lo de más allá no se dibuja
+  if (!OCL.g || !cam || OCL.quieta) return; const e = cam.matrixWorld.elements, dos = cam === OCL.otra && OCL.ojo, loc = cam === camera && e[12] < 1400 && near(e[12], e[14]).dentro, x = dos ? dos.x : loc ? loc.x + loc.nx * 1.5 : e[12], y = dos ? dos.y : e[13], z = dos ? dos.z : loc ? loc.z + loc.nz * 1.5 : e[14];      // loc: la cámara está en un local a pie de calle, se mira desde su fachada
+  if (!OCL.on || cam !== camera && !dos || x > 1400 || !dos && !loc && dentroDeCasa(x, y, z)) { descubre(); return; }
+  const tope = loc ? 110 : dos && OCL.tope || 1e9;      // desde una tienda a pie de calle, lo de más allá no se dibuja
   if (tope === OCL.conTope && Math.abs(x - OCL.x) + Math.abs(y - OCL.y) + Math.abs(z - OCL.z) < .3) return;
   OCL.conTope = tope; OCL.activa = true; OCL.x = x; OCL.y = y; OCL.z = z; OCL.ocultas = 0; miraHorizonte(x, y, z);
-  for (const p of OCL.piezas) { const t = tapada(p, x, y, z) || Math.hypot(Math.max(p.x0 - x, 0, x - p.x1), Math.max(p.z0 - z, 0, z - p.z1)) > tope; if (t) OCL.ocultas++; if (t !== p.t) { p.t = t; p.o.layers.mask = t ? OCULTA : 1; } }
+  for (const p of OCL.piezas) { const t = tapada(p, x, y, z) || Math.hypot(Math.max(p.x0 - x, 0, x - p.x1), Math.max(p.z0 - z, 0, z - p.z1)) > tope || loc && Math.max((p.x0 - loc.x) * loc.nx, (p.x1 - loc.x) * loc.nx) + Math.max((p.z0 - loc.z) * loc.nz, (p.z1 - loc.z) * loc.nz) < 0; if (t) OCL.ocultas++; if (t !== p.t) { p.t = t; p.o.layers.mask = t ? OCULTA : 1; } }
 }
 // lo tapado sigue dando sombra: la lista de lo visible ya está hecha cuando se calcula la sombra
 { const f = sun.shadow.updateMatrices; sun.shadow.updateMatrices = function (l) { camera.layers.mask |= OCULTA; return f.call(this, l); }; }

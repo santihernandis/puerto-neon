@@ -353,6 +353,7 @@ import './juego/carboneria/vista.js';
 import './juego/carboneria/puerta.js';
 import './juego/carboneria/index.js';
 import './juego/panaderia/plano.js';
+import './juego/panaderia/sitio.js';
 import './juego/panaderia/lote.js';
 import './juego/panaderia/glb.js';
 import './juego/panaderia/tex_pa.js';

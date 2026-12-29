@@ -201,9 +201,9 @@ function generaColocacionesPan(cfg) {
 
   /* 3. Cestas de mimbre llenas: 8–9 BARRAS / BAGUETTES DE PIE claramente visibles sobre el borde */
   const cestasPos = [
-    { x: -1.46, y: 0.27, z: -0.46, n: 9, rad: 0.068 },
-    { x: -1.85, y: 0.25, z: 0.35,  n: 8, rad: 0.062 },
-    { x: 2.20,  y: 0.26, z: -1.40, n: 8, rad: 0.064 },
+    { x: 2.36, y: 0.27, z: 2.46, n: 9, rad: 0.068 },
+    { x: 1.84, y: 0.25, z: 2.50,  n: 8, rad: 0.062 },
+    { x: 2.42,  y: 0.26, z: -1.86, n: 8, rad: 0.064 },
   ];
   cestasPos.forEach(c => {
     for (let i = 0; i < c.n; i++) {
