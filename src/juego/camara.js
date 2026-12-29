@@ -22,6 +22,7 @@ function updateSky(dt) {
 }
 let camActo = 0;      // cuánto manda el encuadre de un robo
 let camCerca = 0;      // cuánto se acerca la cámara a una situación
+let camLocal = 99;     // lo mismo en un local abierto a la calle
 let camSala = 0;       // a qué distancia ha quedado del jugador
 // dentro de un local: la misma cámara libre que en la calle, sin atravesar paredes, techo ni muebles altos
 function camaraSala(r, dt) {
@@ -49,14 +50,16 @@ function updateCamera(dt) {
   let d = c ? (c.t.lejos || (c.t.plane ? 19 + c.v * .05 : c.t.heli ? 18 : c.t.big ? 14 : 11 + Math.abs(c.v) * .08)) : 7.5;
   const va = vistaActo(); camActo = clamp(camActo + (va ? dt * 2.2 : -dt * 1.4), 0, 1);      // al robar un coche la cámara se acerca y busca el lado bueno, salvo que la lleve el dedo
   if (va && camIdle > .8) { cambia.camYaw(camYaw + angDiff(va.a, camYaw) * Math.min(1, dt * 3.2)); cambia.camPitch(camPitch + (.24 - camPitch) * Math.min(1, dt * 2)); } if (camActo && (va || !c)) d += ((va ? va.cerca : 5) - d) * camActo * camActo * (3 - 2 * camActo);
-  if (camera.aspect < 1) d *= 1.4; const arr = !c && primera('cámara arrimada'); if (arr) d += (1.5 - d) * arr;
+  if (camera.aspect < 1) d *= 1.4; const arr = !c && primera('cámara arrimada'); if (arr) d += (3.1 - d) * arr;
   const ty = P.y + (c ? 2 : 1.8 - .5 * (P.agK || 0));
   const dx = -Math.sin(camYaw) * Math.cos(camPitch), dz = -Math.cos(camYaw) * Math.cos(camPitch), dy = Math.sin(camPitch);
   // acercar la cámara si hay un edificio en medio
-  for (let s = 1.5; s <= d; s += .5) {
+  const lo = !c && primera('cámara en local', dx, dy, dz, ty, d);
+  if (!lo || !lo.dentro) for (let s = 1.5; s <= d; s += .5) {
     const x = P.x + dx * s, z = P.z + dz * s, y = ty + dy * s;
     if (P.suelo !== undefined && techoEntre(x, z, ty, y) || near(x, z).some(o => o.big && y < cimaDe(o, x, z) && inSolid(o, x, z, 1.3))) { d = Math.max(2, s - .6); break; }
   }
+  if (lo) { d = Math.min(d, lo.d); d = camLocal = d < camLocal ? d : Math.min(d, camLocal + dt * 5); if (P.mesh && !P.dead) P.mesh.visible = d > .7; if (lo.dentro || d < 2.2) { camera.near = .15; camera.updateProjectionMatrix(); } } else camLocal = d;
   camera.position.set(P.x + dx * d, Math.max(.6 + Math.max(0, groundH(P.x + dx * d, P.z + dz * d)), ty + dy * d), P.z + dz * d);
   camera.lookAt(P.x, ty, P.z); alzaCamara(camera, P.x, P.z);
 }

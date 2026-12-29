@@ -47,6 +47,7 @@ function context() {
   return null;
 }
 function enter(pl) {
+  if (pl.andando) { if (P.inside) leave(); P.x = pl.x; P.z = pl.z; P.y = 0; P.a = Math.atan2(-pl.nx, -pl.nz); cambia.camYaw(P.a); return; }      // se entra a pie
   if (pl.cerrada && pl.cerrada()) { toast(pl.frase); return; }
   if (wanted > 2 && !interiors[pl.id].casa) { toast('¡La puerta está cerrada con tanta policía!'); return; }
   const r = interiors[pl.id]; r.place = pl; P.back = { x: pl.x + pl.nx, z: pl.z + pl.nz, a: Math.atan2(pl.nx, pl.nz) };

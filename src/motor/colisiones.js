@@ -57,7 +57,8 @@ function indexSolids() {
   for (const s of solids) for (let i = Math.floor((s.x0 - 3) / 32); i <= Math.floor((s.x1 + 3) / 32); i++)
     for (let j = Math.floor((s.z0 - 3) / 32); j <= Math.floor((s.z1 + 3) / 32); j++) (grid[cellKey(i, j)] || (grid[cellKey(i, j)] = [])).push(s);
 }
-function near(x, z) { return grid[cellKey(Math.floor(x / 32), Math.floor(z / 32))] || EMPTY; }
+const LOCAL = { f: null };      // un local abierto dentro de un edificio pone aquí su propia lista de obstáculos
+function near(x, z) { const l = LOCAL.f && LOCAL.f(x, z); return l || grid[cellKey(Math.floor(x / 32), Math.floor(z / 32))] || EMPTY; }
 // empuja un círculo fuera de las cajas; devuelve true si ha chocado
 function collide(o, rad, y, list) {
   let hit = false;
@@ -90,4 +91,4 @@ function blockedLine(a, b) {
 // altura del suelo en una sala; casi todas son llanas
 const pisoDe = (sala, x, z) => sala && sala.piso ? sala.piso(x, z) : 0;
 
-export { alturaLosa, blockedLine, cimaDe, collide, inSolid, indexSolids, muroEn, near, pisaTejado, pisoDe, solids, soporte, techoEntre };
+export { LOCAL, alturaLosa, blockedLine, cimaDe, collide, inSolid, indexSolids, muroEn, near, pisaTejado, pisoDe, solids, soporte, techoEntre };

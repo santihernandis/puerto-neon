@@ -1,8 +1,8 @@
 /* Obrador de «La Miga Eterna» (Entrega 2):
    Horno de leña encendido + mesa de amasar en haya clara con masa orgánica, paño plegado,
    tamiz con malla y modelos CC-BY (leña partida, pila de troncos, sacos, rodillo y cuenco). */
-import { seeded } from '../../motor/gfx.js';
-import { ALTO_PA, ANCHO_PA, OB_Z0_PA, OB_Z1_PA, X0_PA, X1_PA } from './plano.js';
+import { canvasTex, seeded } from '../../motor/gfx.js';
+import { ALTO_PA, ANCHO_PA, OB_Z0_PA, OB_Z1_PA, PUERTA_OB_PA, X0_PA, X1_PA } from './plano.js';
 import { fusionaEstaticos, planoUV } from './lote.js';
 import { MOD_BASE, cargaGLB } from './glb.js';
 import { materialesObrador } from './obrador_mat.js';
@@ -179,6 +179,8 @@ function construyeMesaAmasar(g, est, obm, m, mods) {
   return { x: mx, y: ALTO_PA - 1.15, z: mz, r };
 }
 
+const rotuloSalida = () => canvasTex(512, 122, (g, W, H) => { g.fillStyle = '#1f4a35'; g.fillRect(0, 0, W, H); g.strokeStyle = '#c9a24a'; g.lineWidth = 5; g.strokeRect(9, 9, W - 18, H - 18); g.fillStyle = '#f0dca0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 62px Georgia, serif'; g.fillText('A LA TIENDA', W / 2, H / 2 + 4); });
+
 async function construyeObradorPA(g, m) {
   const obm = materialesObrador();
   const est = new THREE.Group();
@@ -211,7 +213,15 @@ async function construyeObradorPA(g, m) {
     y.position.set(x, zocH + altoYeso / 2, z); y.rotation.y = ry; est.add(y);
   };
   ponPared(ANCHO_PA, 0, OB_Z0_PA + 0.04, 0);
-  ponPared(ANCHO_PA, 0, OB_Z1_PA - 0.04, Math.PI);
+  // la pared de la tienda, con el hueco de la puerta: marco por este lado y rótulo de salida
+  const { x0: p0, x1: p1, h: pH } = PUERTA_OB_PA, zS = OB_Z1_PA - 0.04;
+  ponPared(p0 - X0_PA, (X0_PA + p0) / 2, zS, Math.PI); ponPared(X1_PA - p1, (p1 + X1_PA) / 2, zS, Math.PI);
+  const dintel = new THREE.Mesh(planoUV(p1 - p0, ALTO_PA - pH, 1.40, 1.40), m.yeso); dintel.position.set((p0 + p1) / 2, (pH + ALTO_PA) / 2, zS); dintel.rotation.y = Math.PI; est.add(dintel);
+  const madera = (w, h, d, x, y, z, mat) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || m.madera); o.position.set(x, y, z); est.add(o); };
+  for (const x of [p0 - 0.05, p1 + 0.05]) madera(0.13, pH + 0.12, 0.20, x, (pH + 0.12) / 2, OB_Z1_PA - 0.02);
+  madera(p1 - p0 + 0.26, 0.13, 0.20, (p0 + p1) / 2, pH + 0.06, OB_Z1_PA - 0.02); madera(p1 - p0, 0.02, 0.22, (p0 + p1) / 2, 0.01, OB_Z1_PA, m.laton);
+  madera(0.94, 0.27, 0.03, (p0 + p1) / 2, pH + 0.33, zS - 0.02, m.verde);
+  const rs = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.21), new THREE.MeshStandardMaterial({ map: rotuloSalida(), roughness: 0.7 })); rs.position.set((p0 + p1) / 2, pH + 0.33, zS - 0.038); rs.rotation.y = Math.PI; est.add(rs);
   ponPared(OB_FONDO_PA, X0_PA + 0.04, cz, Math.PI / 2);
   ponPared(OB_FONDO_PA, X1_PA - 0.04, cz, -Math.PI / 2);
 
@@ -234,7 +244,7 @@ async function construyeObradorPA(g, m) {
   }
 
   // Tres sacos de arpillera apoyados entre sí (no en fila)
-  const sacos = [[s1, 1.96, -5.85, 0.35, 0.08], [s2, 2.18, -5.42, -0.58, -0.14], [s3, 1.72, -5.52, 1.12, 0.16]];
+  const sacos = [[s1, 2.34, -3.30, 0.35, -0.08], [s2, 2.36, -3.86, -0.58, -0.10], [s3, 2.02, -3.24, 1.12, 0.06]];
   for (const [s, sx, sz, ry, rz] of sacos) {
     if (!s) continue;
     s.position.set(sx, 0.0, sz); s.rotation.set(0, ry, rz);

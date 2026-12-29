@@ -59,7 +59,7 @@ function updateRob(dt) {
       continue;
     }
     if (!here) { if (c.room !== P.inside) { c.scared = false; c.fight = 0; if (c.gun) { c.gun.parent.remove(c.gun); c.gun = null; } } if (c.room) continue; }
-    const face = c.scared || dist(c, P) < 6; c.a = face ? Math.atan2(P.x - c.x, P.z - c.z) : c.a0 || 0;
+    const face = c.scared || dist(c, P) < (c.mira || 6); c.a = face ? Math.atan2(P.x - c.x, P.z - c.z) : c.a0 || 0;
     let aim = false;
     if (c.fight > 0 && !P.dead) {
       c.fight -= dt;
