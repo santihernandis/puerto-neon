@@ -26,9 +26,10 @@ function preparaPanaderia(sc) {
 }
 
 function levantaPanaderia() {
-  if (PANADERIA.hecha) return;
+  if (PANADERIA.hecha) return PANADERIA.hecha;
   const mats = materialesPA();
   PANADERIA.hecha = construyeTiendaPA(PANADERIA.g, mats);
+  return PANADERIA.hecha;
 }
 
 export { PANADERIA, levantaPanaderia, preparaPanaderia };
