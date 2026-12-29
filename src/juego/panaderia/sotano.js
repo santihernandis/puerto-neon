@@ -2,7 +2,7 @@
    Bóveda continua con máscara única de cal desconchada (sin repetir), sombras de contacto, AO,
    horno de 1931 con ladrillos irregulares + grieta luminosa y estantería llena (>= 80 %). */
 import { MOD_BASE, cargaGLB } from './glb.js';
-import { fusionaEstaticos, planoUV } from './lote.js';
+import { cajaUV, fusionaEstaticos, planoUV } from './lote.js';
 import { materialesTrastiendaSotano } from './ts_mat.js';
 
 const SO_X0 = -2.70, SO_X1 = 2.70, SO_Z0 = -10.20, SO_Z1 = -4.80;
@@ -25,12 +25,13 @@ function alturaSotanoLocal(x, z) {
 function cajasSotanoLocal() {
   return [
     { x0: 1.85, x1: 2.68, z0: -8.95, z1: -6.05, h: 1.25 },
-    { x0: -0.75, x1: 1.15, z0: -5.36, z1: -4.82, h: 1.95 },
+    { x0: -0.78, x1: 0.94, z0: -5.36, z1: -4.82, h: 1.95 },
   ];
 }
 
-/** Pared izq + bóveda + pared der en UNA sola malla con UV única [0..1] (cero repetición ni rendija). */
-function geoBovedaContinua(w, hMuro, hArco, largo, segs = 28) {
+/** Pared izq + bóveda + pared der en UNA sola malla.
+ *  pasoUV > 0: UVs en metros (ladrillo 1,05 m). pasoUV === 0: UV [0..1] única para máscara de cal. */
+function geoBovedaContinua(w, hMuro, hArco, largo, segs = 28, pasoUV = 1.05) {
   const pts = [[-w / 2, 0]];
   for (let i = 0; i <= segs; i++) {
     const a = Math.PI - (i / segs) * Math.PI;
@@ -42,9 +43,10 @@ function geoBovedaContinua(w, hMuro, hArco, largo, segs = 28) {
   const tot = lens[lens.length - 1] || 1;
   const pos = [], uv = [], idx = [];
   for (let i = 0; i < pts.length; i++) {
-    const v = lens[i] / tot;
+    const u1 = pasoUV > 0 ? largo / pasoUV : 1;
+    const v = pasoUV > 0 ? lens[i] / pasoUV : lens[i] / tot;
     pos.push(pts[i][0], pts[i][1], 0, pts[i][0], pts[i][1], largo);
-    uv.push(0, v, 1, v);
+    uv.push(0, v, u1, v);
   }
   for (let i = 0; i < pts.length - 1; i++) {
     const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
@@ -85,27 +87,28 @@ async function construyeSotanoPA(gPadre, matsExt) {
   };
   const sombra = (w, d, x, y, z) => pon(new THREE.PlaneGeometry(w, d), tm.sombraContacto, x, y + 0.004, z, -Math.PI / 2, 0);
 
-  /* Escalera transversal de piedra gastada + bombilla inferior */
+  /* Escalera transversal de piedra gastada + muros en metros (1,05 m) + bombilla inferior */
   const escW = SO_ESC_Z1 - SO_ESC_Z0, escCZ = (SO_ESC_Z0 + SO_ESC_Z1) / 2;
   for (let i = 0; i < SO_N_PEL; i++) {
     pon(new THREE.BoxGeometry(SO_FON_PEL + 0.02, SO_H_PEL + 0.04, escW), tm.peldano, SO_ESC_X1 - (i + 0.5) * SO_FON_PEL, -i * SO_H_PEL - SO_H_PEL / 2, escCZ);
   }
   const escLen = SO_ESC_X1 - SO_ESC_X0;
-  pon(new THREE.BoxGeometry(escLen + 0.14, 3.60, 0.14), tm.ladrilloSO, (SO_ESC_X0 + SO_ESC_X1) / 2, SO_PISO / 2, SO_ESC_Z0 - 0.06);
-  pon(new THREE.BoxGeometry(escLen - 1.0, 3.40, 0.14), tm.ladrilloSO, (SO_ESC_X0 + 1.0 + SO_ESC_X1) / 2, SO_PISO / 2, SO_ESC_Z1 + 0.06);
+  pon(cajaUV(escLen + 0.14, 3.60, 0.14, 1.05, 1.05), tm.ladrilloSO, (SO_ESC_X0 + SO_ESC_X1) / 2, SO_PISO / 2, SO_ESC_Z0 - 0.06);
+  pon(cajaUV(escLen - 1.0, 3.40, 0.14, 1.05, 1.05), tm.ladrilloSO, (SO_ESC_X0 + 1.0 + SO_ESC_X1) / 2, SO_PISO / 2, SO_ESC_Z1 + 0.06);
   pon(new THREE.CylinderGeometry(0.008, 0.008, 0.55, 6), tm.hierro, -1.95, -1.25, -10.65);
   pon(new THREE.SphereGeometry(0.055, 10, 8), tm.bombilla, -1.95, -1.55, -10.65);
 
-  /* Sala principal: paredes + bóveda en UNA malla única + AO suelo-pared */
+  /* Sala principal: ladrillo en metros (1,05 m) + segunda malla de cal 4 mm hacia dentro + losa 1,20 m */
   const W = SO_X1 - SO_X0, D = SO_Z1 - SO_Z0, cz = (SO_Z0 + SO_Z1) / 2;
-  pon(planoUV(W, D, 2.0, 2.0), tm.losaSO, 0, SO_PISO, cz, -Math.PI / 2, 0);
-  pon(geoBovedaContinua(W, 1.45, 1.35, D, 28), tm.ladrilloSO, 0, SO_PISO, SO_Z0);
-  pon(new THREE.BoxGeometry(W, 2.90, 0.14), tm.ladrilloSO, 0, SO_PISO + 1.45, SO_Z1);
-  pon(new THREE.BoxGeometry(W - 1.15, 2.90, 0.14), tm.ladrilloSO, SO_X0 + 1.15 + (W - 1.15) / 2, SO_PISO + 1.45, SO_Z0);
-  pon(new THREE.BoxGeometry(1.15, 0.85, 0.14), tm.ladrilloSO, SO_X0 + 0.575, SO_PISO + 2.48, SO_Z0);
-  pon(new THREE.PlaneGeometry(W, 0.28), tm.aoEsquina, 0, SO_PISO + 0.14, SO_Z1 - 0.08, 0, Math.PI);
-  pon(new THREE.PlaneGeometry(D, 0.28), tm.aoEsquina, SO_X1 - 0.02, SO_PISO + 0.14, cz, 0, -Math.PI / 2);
-  pon(new THREE.PlaneGeometry(D, 0.28), tm.aoEsquina, SO_X0 + 0.02, SO_PISO + 0.14, cz, 0, Math.PI / 2);
+  pon(planoUV(W, D, 1.20, 1.20), tm.losaSO, 0, SO_PISO, cz, -Math.PI / 2, 0);
+  pon(geoBovedaContinua(W, 1.45, 1.35, D, 28, 1.05), tm.ladrilloSO, 0, SO_PISO, SO_Z0);
+  pon(geoBovedaContinua(W - 0.008, 1.45, 1.346, D, 28, 0), tm.calSO, 0, SO_PISO, SO_Z0);
+  pon(cajaUV(W, 2.90, 0.14, 1.05, 1.05), tm.ladrilloSO, 0, SO_PISO + 1.45, SO_Z1);
+  pon(cajaUV(W - 1.15, 2.90, 0.14, 1.05, 1.05), tm.ladrilloSO, SO_X0 + 1.15 + (W - 1.15) / 2, SO_PISO + 1.45, SO_Z0);
+  pon(cajaUV(1.15, 0.85, 0.14, 1.05, 1.05), tm.ladrilloSO, SO_X0 + 0.575, SO_PISO + 2.48, SO_Z0);
+  pon(new THREE.PlaneGeometry(W, 0.30), tm.aoEsquina, 0, SO_PISO + 0.15, SO_Z1 - 0.08, 0, Math.PI);
+  pon(new THREE.PlaneGeometry(D, 0.30), tm.aoEsquina, SO_X1 - 0.02, SO_PISO + 0.15, cz, 0, -Math.PI / 2);
+  pon(new THREE.PlaneGeometry(D, 0.30), tm.aoEsquina, SO_X0 + 0.02, SO_PISO + 0.15, cz, 0, Math.PI / 2);
 
   /* Tinajas reales separadas + sombra de contacto bajo cada una */
   if (tinGLB) {
@@ -120,49 +123,59 @@ async function construyeSotanoPA(gPadre, matsExt) {
     }
   }
 
-  /* Horno de 1931 tapiado: relieve irregular (dientes de ladrillo) + grieta con halo luminoso */
-  pon(new THREE.BoxGeometry(1.68, 1.56, 0.12), tm.ladrilloHorno, 0.08, SO_PISO + 0.78, SO_Z1 - 0.08);
+  /* Horno de 1931 tapiado: mismo ladrillo fotográfico más cálido, borde recto sin dientes + halo hollín */
+  pon(cajaUV(1.76, 1.66, 0.14, 1.05, 1.05), tm.ladrilloHorno, 0.08, SO_PISO + 0.83, SO_Z1 - 0.09);
   for (let i = 0; i < 6; i++) {
-    const yy = SO_PISO + 0.22 + i * 0.24;
-    pon(new THREE.BoxGeometry(0.18 + (i % 2) * 0.12, 0.10, 0.15), tm.ladrilloHorno, -0.78 - (i % 2) * 0.04, yy, SO_Z1 - 0.09);
-    pon(new THREE.BoxGeometry(0.18 + ((i + 1) % 2) * 0.12, 0.10, 0.15), tm.ladrilloHorno, 0.94 + ((i + 1) % 2) * 0.04, yy, SO_Z1 - 0.09);
+    const yy = SO_PISO + 0.20 + i * 0.26;
+    const hOff = (i % 2) * 0.025;
+    pon(cajaUV(0.09 + hOff, 0.11, 0.025, 1.05, 1.05), tm.ladrilloHorno, -0.78 + hOff / 2, yy, SO_Z1 - 0.165);
+    pon(cajaUV(0.09 + hOff, 0.11, 0.025, 1.05, 1.05), tm.ladrilloHorno, 0.94 - hOff / 2, yy, SO_Z1 - 0.165);
   }
-  pon(new THREE.TorusGeometry(0.56, 0.10, 8, 22, Math.PI), tm.ladrilloHorno, 0.08, SO_PISO + 0.72, SO_Z1 - 0.16);
-  // Grieta cálida misteriosa bien visible desde la escalera
-  pon(new THREE.BoxGeometry(0.036, 0.56, 0.03), tm.grietaLuz, -0.44, SO_PISO + 0.72, SO_Z1 - 0.165);
-  pon(new THREE.PlaneGeometry(0.38, 0.96), tm.grietaHalo, -0.44, SO_PISO + 0.72, SO_Z1 - 0.18, 0, Math.PI);
+  pon(new THREE.TorusGeometry(0.56, 0.095, 8, 22, Math.PI), tm.ladrilloHorno, 0.08, SO_PISO + 0.72, SO_Z1 - 0.165);
+  pon(new THREE.PlaneGeometry(1.55, 1.15), tm.hollinArco, 0.08, SO_PISO + 1.12, SO_Z1 - 0.168, 0, Math.PI);
 
-  /* Estantería llena cubriendo >= 80 % del horno + una balda torcida + marcas de arrastre */
-  for (const bx of [-0.36, 0.36, 1.06]) pon(new THREE.BoxGeometry(0.05, 1.98, 0.05), tm.madera, bx, SO_PISO + 0.99, SO_Z1 - 0.38);
-  pon(new THREE.BoxGeometry(1.52, 0.04, 0.40), tm.madera, 0.36, SO_PISO + 0.34, SO_Z1 - 0.38);
-  pon(new THREE.BoxGeometry(1.52, 0.04, 0.40), tm.madera, 0.36, SO_PISO + 0.98, SO_Z1 - 0.38, 0, 0, 0.032); // balda torcida
-  pon(new THREE.BoxGeometry(1.52, 0.04, 0.40), tm.madera, 0.36, SO_PISO + 1.56, SO_Z1 - 0.38);
-  sombra(1.75, 0.65, 0.36, SO_PISO, SO_Z1 - 0.38);
-  // Cajas de madera + botes de 3 tamaños con etiqueta y tapa
-  pon(new THREE.BoxGeometry(0.42, 0.28, 0.32), tm.madera, 0.76, SO_PISO + 1.72, SO_Z1 - 0.38);
-  pon(new THREE.BoxGeometry(0.34, 0.24, 0.30), tm.madera, -0.06, SO_PISO + 1.70, SO_Z1 - 0.38);
-  for (const [lx, ly, r, h, matL] of [
-    [-0.22, 1.00, 0.085, 0.26, tm.lata1], [0.02, 1.00, 0.065, 0.19, tm.lata2],
-    [0.24,  1.00, 0.075, 0.22, tm.lata3], [0.54, 1.00, 0.082, 0.25, tm.lata1],
-    [0.78,  1.00, 0.062, 0.18, tm.lata3], [0.96, 1.00, 0.072, 0.21, tm.lata2],
+  /* Grieta fina y torcida en zigzag (1,5–2,2 cm), naranja apagado + brillo cálido sobre el ladrillo */
+  const zGrieta = SO_Z1 - 0.268;
+  for (const [gx, gy, gw, gh, rz] of [
+    [-0.45, 0.90, 0.015, 0.15, 0.26],
+    [-0.48, 0.76, 0.022, 0.16, -0.22],
+    [-0.44, 0.62, 0.022, 0.15, 0.30],
+    [-0.47, 0.49, 0.016, 0.14, -0.24],
   ]) {
-    pon(new THREE.CylinderGeometry(r, r, h, 12), matL, lx, SO_PISO + ly + h / 2, SO_Z1 - 0.38);
-    pon(new THREE.CylinderGeometry(r + 0.004, r + 0.004, 0.016, 12), tm.lataTapa, lx, SO_PISO + ly + h, SO_Z1 - 0.38);
+    pon(new THREE.BoxGeometry(gw, gh, 0.012), tm.grietaLuz, gx, SO_PISO + gy, zGrieta, 0, 0, rz);
   }
-  // 5 sacos de harina reales repartidos en balda baja y media
+  pon(new THREE.PlaneGeometry(0.32, 0.80), tm.grietaHalo, -0.46, SO_PISO + 0.70, zGrieta + 0.004, 0, Math.PI);
+
+  /* Estantería centrada en el horno (x = 0,08) + balda torcida + marcas de arrastre */
+  const sxC = 0.08;
+  for (const bx of [sxC - 0.72, sxC, sxC + 0.72]) pon(new THREE.BoxGeometry(0.05, 1.98, 0.05), tm.madera, bx, SO_PISO + 0.99, SO_Z1 - 0.38);
+  pon(new THREE.BoxGeometry(1.52, 0.04, 0.40), tm.madera, sxC, SO_PISO + 0.34, SO_Z1 - 0.38);
+  pon(new THREE.BoxGeometry(1.52, 0.04, 0.40), tm.madera, sxC, SO_PISO + 0.98, SO_Z1 - 0.38, 0, 0, 0.028); // balda torcida
+  pon(new THREE.BoxGeometry(1.52, 0.04, 0.40), tm.madera, sxC, SO_PISO + 1.56, SO_Z1 - 0.38);
+  sombra(1.75, 0.65, sxC, SO_PISO, SO_Z1 - 0.38);
+  pon(new THREE.BoxGeometry(0.42, 0.28, 0.32), tm.madera, sxC + 0.40, SO_PISO + 1.72, SO_Z1 - 0.38);
+  pon(new THREE.BoxGeometry(0.34, 0.24, 0.30), tm.madera, sxC - 0.42, SO_PISO + 1.70, SO_Z1 - 0.38);
+  for (const [dx, ly, r, h, matL] of [
+    [-0.58, 1.00, 0.085, 0.26, tm.lata1], [-0.34, 1.00, 0.065, 0.19, tm.lata2],
+    [-0.12, 1.00, 0.075, 0.22, tm.lata3], [0.18,  1.00, 0.082, 0.25, tm.lata1],
+    [0.42,  1.00, 0.062, 0.18, tm.lata3], [0.60,  1.00, 0.072, 0.21, tm.lata2],
+  ]) {
+    pon(new THREE.CylinderGeometry(r, r, h, 12), matL, sxC + dx, SO_PISO + ly + h / 2, SO_Z1 - 0.38);
+    pon(new THREE.CylinderGeometry(r + 0.004, r + 0.004, 0.016, 12), tm.lataTapa, sxC + dx, SO_PISO + ly + h, SO_Z1 - 0.38);
+  }
   if (sacoBase) {
-    for (const [sx, sy, sc, ry] of [[-0.20, 0.36, 0.44, 0.2], [0.14, 0.36, 0.40, -0.4], [0.52, 0.36, 0.46, 0.6], [0.86, 0.36, 0.42, -0.3], [0.34, 1.58, 0.34, 0.9]]) {
+    for (const [dx, sy, sc, ry] of [[-0.56, 0.36, 0.44, 0.2], [-0.22, 0.36, 0.40, -0.4], [0.16, 0.36, 0.46, 0.6], [0.50, 0.36, 0.42, -0.3], [-0.02, 1.58, 0.34, 0.9]]) {
       const s = sacoBase.clone();
       s.updateMatrixWorld(true);
       const sz = new THREE.Box3().setFromObject(s).getSize(new THREE.Vector3());
       s.scale.setScalar(sc / Math.max(sz.x, sz.y, sz.z, 0.001));
-      s.position.set(sx, SO_PISO + sy, SO_Z1 - 0.38); s.rotation.y = ry;
+      s.position.set(sxC + dx, SO_PISO + sy, SO_Z1 - 0.38); s.rotation.y = ry;
       s.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = true; } });
       g.add(s);
     }
   }
-  pon(new THREE.PlaneGeometry(0.68, 0.07), tm.marcaArrastre, -0.05, SO_PISO + 0.004, SO_Z1 - 0.32, -Math.PI / 2, 0);
-  pon(new THREE.PlaneGeometry(0.68, 0.07), tm.marcaArrastre, -0.05, SO_PISO + 0.004, SO_Z1 - 0.52, -Math.PI / 2, 0);
+  pon(new THREE.PlaneGeometry(0.68, 0.07), tm.marcaArrastre, sxC - 0.41, SO_PISO + 0.004, SO_Z1 - 0.32, -Math.PI / 2, 0);
+  pon(new THREE.PlaneGeometry(0.68, 0.07), tm.marcaArrastre, sxC - 0.41, SO_PISO + 0.004, SO_Z1 - 0.52, -Math.PI / 2, 0);
 
   pon(new THREE.CylinderGeometry(0.008, 0.008, 0.68, 6), tm.hierro, 0.0, -0.76, -7.50);
   pon(new THREE.SphereGeometry(0.055, 10, 8), tm.bombilla, 0.0, -1.10, -7.50);

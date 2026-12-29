@@ -105,9 +105,9 @@ async function construyeTrastiendaPA(gPadre, matsExt) {
   pon(new THREE.BoxGeometry(0.12, PUERTA_SO.h + 0.06, 0.08), tm.verdeMarco, PUERTA_SO.x, (PUERTA_SO.h + 0.06) / 2, PUERTA_SO.z0 + 0.04);
   pon(new THREE.BoxGeometry(0.12, PUERTA_SO.h + 0.06, 0.08), tm.verdeMarco, PUERTA_SO.x, (PUERTA_SO.h + 0.06) / 2, PUERTA_SO.z1 - 0.04);
   pon(new THREE.BoxGeometry(0.14, 0.09, dpW + 0.06), tm.verdeMarco, PUERTA_SO.x, PUERTA_SO.h + 0.02, dpZ);
-  const hojaSo = new THREE.Group(); hojaSo.position.set(PUERTA_SO.x, 0, PUERTA_SO.z1 - 0.06);
+  const hojaSo = new THREE.Group(); hojaSo.position.set(PUERTA_SO.x, 0, PUERTA_SO.z0 + 0.06);
   const hMesh = new THREE.Mesh(new THREE.BoxGeometry(0.055, PUERTA_SO.h, dpW - 0.10), tm.madera);
-  hMesh.position.set(0, PUERTA_SO.h / 2, -(dpW - 0.10) / 2); hojaSo.add(hMesh); g.add(hojaSo);
+  hMesh.position.set(0, PUERTA_SO.h / 2, (dpW - 0.10) / 2); hojaSo.add(hMesh); g.add(hojaSo);
 
   /* Barandilla del hueco de escalera */
   const escW = ESC_TR.x1 - ESC_TR.x0;
