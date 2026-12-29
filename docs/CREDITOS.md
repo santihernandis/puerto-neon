@@ -41,4 +41,7 @@
 | Obrador: «[wooden bowl](https://sketchfab.com/3d-models/76d82eb1a6cd41e19349f0e1316082d0)» | kayaaku | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `panaderia/modelos/cuenco_madera.glb`. Aligerado, texturas a 512 px y escala en metros |
 | Trastienda: «[Rusty Bicycle](https://sketchfab.com/3d-models/08d23d386ea54399bf56e5f01a392674)» | zachiar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `panaderia/modelos/bici_reparto.glb`. Texturas a 512 px |
 | Sótano: «[Assorted Old Pots](https://sketchfab.com/3d-models/7795c6a5fa144bfcb1c33041c71eab00)» | Kigha | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `panaderia/modelos/tinajas_viejas.glb`. Texturas a 512 px |
+| Sótano: texturas de «[Seamless brick wall texture](https://sketchfab.com/3d-models/1f4b50b138e849c3a4849d34c5c00c01)» | goodmushroomstudio | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `ladrillo_diff.webp` y `ladrillo_nor.webp` en `panaderia/tex/`. Solo las imágenes, reducidas |
+| Sótano: texturas de «[Plaster wall Seamless](https://sketchfab.com/3d-models/dc00c7d7f8e7436797a458636d7ee4cc)» | NewbStyle | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `cal_diff.webp` y `cal_nor.webp` en `panaderia/tex/`. Solo las imágenes, reducidas |
+| Sótano: texturas de «[brick wall](https://sketchfab.com/3d-models/1deb50eaecab4d7a8ea37cf6ae207cc3)» | bumstrum | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `losa_diff.webp` y `losa_nor.webp` en `panaderia/tex/`. Solo las imágenes, reducidas |
 
