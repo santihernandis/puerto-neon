@@ -7,7 +7,9 @@ RAIZ=$(cd "$(dirname "$0")/.." && pwd); cd "$RAIZ"
 node herramientas/analisis/importes.js --comprobar
 REV=$(git rev-parse --short HEAD); TMP=$(mktemp -d); trap 'git worktree remove --force "$TMP/main" 2>/dev/null || true; rm -rf "$TMP"' EXIT
 git fetch -q origin main; git worktree add -q --detach "$TMP/main" FETCH_HEAD
-D="$TMP/main/beta"; rm -rf "$D"; mkdir "$D"; cp -r index.html src librerias estilos "$D/"; [ -d voces ] && cp -r voces "$D/voces"; cp -r gente "$D/gente"; cp -r coches "$D/coches"; [ -d museo ] && cp -r museo "$D/museo"; [ -d revision ] && cp -r revision "$D/revision"
+D="$TMP/main/beta"; rm -rf "$D"; mkdir "$D"; cp -r index.html src librerias estilos "$D/"; [ -d voces ] && cp -r voces "$D/voces"; cp -r gente "$D/gente"; cp -r coches "$D/coches"; [ -d museo ] && cp -r museo "$D/museo"; [ -d panaderia ] && cp -r panaderia "$D/panaderia"; [ -d revision ] && cp -r revision "$D/revision"
+# si el código pide una carpeta de la raíz que no va en la copia, no se publica
+for c in $(git ls-files | grep / | cut -d/ -f1 | sort -u); do [ -d "$D/$c" ] && continue; if grep -rqE "['\"\`](\.\./)*(\./)?$c/" src index.html; then echo "FALTA la carpeta $c en la beta: añádela a publicar-beta.sh"; exit 1; fi; done
 python3 - "$D/index.html" "$REV" <<'PY'
 import re, sys
 p, rev = sys.argv[1:]; s = open(p).read()
