@@ -3,7 +3,7 @@
    + azulejo esmaltado de 15×15 cm con bisel en normal map, junta clara de 2–3 mm y cenefa pintada. */
 import { canvasTex, seeded } from '../../motor/gfx.js';
 
-const TEX_BASE = new URL('./tex/', import.meta.url).href;
+const TEX_BASE = new URL('../../../panaderia/tex/', import.meta.url).href;
 
 function cargaTex(file, srgb, rx = 1, ry = 1) {
   const loader = new THREE.TextureLoader();
@@ -75,13 +75,22 @@ function creaAzulejo15() {
       for (let tx = 0; tx < N; tx++) {
         const x = tx * cell + grout, y = ty * cell + grout;
         const w = cell - grout * 2, h = cell - grout * 2;
-        const rep = (tx === 1 && ty === 2) || (tx === 3 && ty === 0 && r() > 0.5);
-        const shade = Math.floor((r() - 0.5) * 10);
+        const rep = (tx === 1 && ty === 2) || (tx === 3 && ty === 0 && r() > 0.35);
+        const shade = Math.floor((r() - 0.5) * 12);
         const base = rep
-          ? `rgb(${216 + shade},${222 + shade},${218 + shade})`
-          : `rgb(${236 + shade},${230 + shade},${217 + shade})`;
+          ? `rgb(${205 + shade},${214 + shade},${208 + shade})` // pieza repuesta tono distinto
+          : `rgb(${232 + shade},${225 + shade},${210 + shade})`;
         g.fillStyle = base;
         g.fillRect(x, y, w, h);
+        // Desconchón pequeño y fisura fina de 1931
+        if (tx === 2 && ty === 1) {
+          g.fillStyle = '#9c8f7a';
+          g.beginPath(); g.moveTo(x, y + h); g.lineTo(x + 14, y + h); g.lineTo(x, y + h - 11); g.closePath(); g.fill();
+        }
+        if (tx === 0 && ty === 3) {
+          g.strokeStyle = 'rgba(110,98,82,0.42)'; g.lineWidth = 1.4;
+          g.beginPath(); g.moveTo(x + 12, y + 6); g.lineTo(x + 48, y + 54); g.lineTo(x + 86, y + 92); g.stroke();
+        }
         // Sutil bisel pintado (luz arriba/izq, sombra abajo/der)
         g.strokeStyle = 'rgba(255,253,246,0.55)';
         g.lineWidth = 3;
@@ -351,97 +360,99 @@ function creaDatafono() {
   });
 }
 
-/** Yeso encalado crema cálido de 1931 (sin aspecto de hormigón gris sucio). */
+/** Yeso encalado crema cálido de 1931 con manchas suaves de tiempo junto a techo y esquinas. */
 function creaYesoEncalado() {
   const r = seeded(193188);
   return canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#efe7d6';
+    g.fillStyle = '#e5dcc8';
     g.fillRect(0, 0, w, h);
-    // Veladuras muy suaves de brocha y encalado a mano
-    for (let i = 0; i < 18; i++) {
-      const cx = r() * w, cy = r() * h, rad = 60 + r() * 140;
+    for (let i = 0; i < 22; i++) {
+      const cx = r() * w, cy = r() * h, rad = 55 + r() * 145;
       const gr = g.createRadialGradient(cx, cy, 8, cx, cy, rad);
-      const warm = r() > 0.4;
-      gr.addColorStop(0, warm ? 'rgba(226,212,188,0.18)' : 'rgba(255,251,242,0.20)');
-      gr.addColorStop(1, 'rgba(239,231,214,0)');
+      const warm = r() > 0.35;
+      gr.addColorStop(0, warm ? 'rgba(196,178,148,0.24)' : 'rgba(246,240,228,0.18)');
+      gr.addColorStop(1, 'rgba(229,220,200,0)');
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
     }
-    // Leve pátina cálida de humo en parte superior (no manchas grises)
-    const topGr = g.createLinearGradient(0, 0, 0, 120);
-    topGr.addColorStop(0, 'rgba(182,162,132,0.14)');
-    topGr.addColorStop(1, 'rgba(182,162,132,0)');
+    // Pátina suave de humo/calor en zona superior junto a vigas
+    const topGr = g.createLinearGradient(0, 0, 0, 155);
+    topGr.addColorStop(0, 'rgba(148,128,100,0.34)');
+    topGr.addColorStop(0.6, 'rgba(168,148,118,0.12)');
+    topGr.addColorStop(1, 'rgba(168,148,118,0)');
     g.fillStyle = topGr;
-    g.fillRect(0, 0, w, 120);
+    g.fillRect(0, 0, w, 155);
   });
 }
 
-/** Tablero continuo de mármol blanco veteado (sin juntas de baldosa). */
+/** Tablero continuo de mármol blanco veteado con contraste real (no se quema bajo la luz). */
 function creaMarmolContinuo() {
   const r = seeded(193144);
   return canvasTex(1024, 512, (g, w, h) => {
-    g.fillStyle = '#f4f2ec';
+    g.fillStyle = '#dcd7cc';
     g.fillRect(0, 0, w, h);
-    // Aguadas minerales muy suaves
-    for (let i = 0; i < 14; i++) {
-      const cx = r() * w, cy = r() * h, rad = 80 + r() * 180;
+    for (let i = 0; i < 16; i++) {
+      const cx = r() * w, cy = r() * h, rad = 75 + r() * 185;
       const gr = g.createRadialGradient(cx, cy, 10, cx, cy, rad);
-      gr.addColorStop(0, 'rgba(202,199,192,0.18)');
-      gr.addColorStop(1, 'rgba(244,242,236,0)');
+      gr.addColorStop(0, 'rgba(176,170,158,0.26)');
+      gr.addColorStop(1, 'rgba(220,215,204,0)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }
-    // Vetas grises naturales diagonales continuas
-    for (let v = 0; v < 22; v++) {
-      g.strokeStyle = v % 3 === 0 ? 'rgba(128,128,126,0.22)' : 'rgba(156,154,149,0.14)';
-      g.lineWidth = v % 5 === 0 ? 3.2 : (1.0 + r() * 1.6);
+    // Vetas grises bien visibles y naturales
+    for (let v = 0; v < 26; v++) {
+      g.strokeStyle = v % 3 === 0 ? 'rgba(92,90,86,0.42)' : 'rgba(122,118,112,0.26)';
+      g.lineWidth = v % 5 === 0 ? 4.2 : (1.3 + r() * 2.0);
       g.beginPath();
       let x = -40 + r() * (w * 0.85), y = r() * h;
       g.moveTo(x, y);
       for (let s = 0; s < 14; s++) {
         x += 28 + r() * 42;
-        y += (r() - 0.35) * 44;
+        y += (r() - 0.35) * 46;
         g.lineTo(x, y);
       }
       g.stroke();
     }
-    // Zona sutilmente gastada/pulida por uso frente a la caja
-    const wear = g.createRadialGradient(w * 0.72, h * 0.85, 12, w * 0.72, h * 0.85, 170);
-    wear.addColorStop(0, 'rgba(195,182,158,0.22)');
-    wear.addColorStop(1, 'rgba(195,182,158,0)');
+    // Zona gastada más cálida donde se apoya la gente frente a la caja
+    const wear = g.createRadialGradient(w * 0.72, h * 0.85, 14, w * 0.72, h * 0.85, 185);
+    wear.addColorStop(0, 'rgba(162,146,120,0.34)');
+    wear.addColorStop(1, 'rgba(162,146,120,0)');
     g.fillStyle = wear; g.fillRect(0, 0, w, h);
   });
 }
 
-/** Pintura verde botella legible con machihembrado sutil y cantos ligeramente saltados. */
+/** Verde botella oscuro envejecido (entre menta y negro) con desgaste en cantos y altura de rodillas. */
 function creaMaderaVerde() {
   const r = seeded(193133);
   return canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#2d6347';
+    g.fillStyle = '#1e3c2d';
     g.fillRect(0, 0, w, h);
-    // Tablas verticales machihembradas
     const bw = 64;
     for (let x = 0; x < w; x += bw) {
-      const d = Math.floor((r() - 0.5) * 14);
-      g.fillStyle = `rgb(${41 + d},${96 + d},${69 + d})`;
+      const d = Math.floor((r() - 0.5) * 10);
+      g.fillStyle = `rgb(${26 + d},${56 + d},${42 + d})`;
       g.fillRect(x + 2, 0, bw - 4, h);
-      // Ranura oscura entre tablas
-      g.fillStyle = 'rgba(18,40,29,0.55)';
+      g.fillStyle = 'rgba(10,22,16,0.72)';
       g.fillRect(x, 0, 2, h);
-      // Pequeño roce de madera visto en los bordes
-      if (r() > 0.35) {
-        g.fillStyle = 'rgba(155,126,86,0.24)';
-        g.fillRect(x + 2, r() * h, 3, 18 + r() * 48);
+      // Pintura gastada en cantos verticales
+      if (r() > 0.25) {
+        g.fillStyle = 'rgba(128,100,66,0.32)';
+        g.fillRect(x + 2, r() * h, 4, 22 + r() * 58);
       }
     }
-    // Veta sutil y pátina de desgaste
-    g.fillStyle = 'rgba(20,46,33,0.16)';
-    for (let i = 0; i < 65; i++) {
-      g.fillRect(r() * w, 0, 1 + r() * 2, h);
+    // Veta sutil oscura
+    g.fillStyle = 'rgba(10,26,18,0.24)';
+    for (let i = 0; i < 80; i++) g.fillRect(r() * w, 0, 1 + r() * 2, h);
+    // Roce y pintura saltada a la altura de rodillas y zócalo
+    g.fillStyle = 'rgba(124,96,62,0.36)';
+    for (let i = 0; i < 28; i++) {
+      const wy = h * (0.48 + r() * 0.48);
+      g.fillRect(r() * w, wy, 10 + r() * 38, 3 + r() * 9);
     }
-    g.fillStyle = 'rgba(164,132,90,0.22)';
-    for (let i = 0; i < 16; i++) {
-      g.fillRect(r() * w, h - 22 - r() * 14, 14 + r() * 34, 4 + r() * 8);
-    }
+    // Sombra sucia abajo
+    const bot = g.createLinearGradient(0, h * 0.72, 0, h);
+    bot.addColorStop(0, 'rgba(8,16,12,0)');
+    bot.addColorStop(1, 'rgba(8,16,12,0.48)');
+    g.fillStyle = bot; g.fillRect(0, h * 0.72, w, h * 0.28);
   });
 }
 
@@ -449,17 +460,16 @@ function creaMaderaVerde() {
 function creaPapelHorno() {
   const r = seeded(193155);
   return canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#efe5cf';
+    g.fillStyle = '#ddd2ba';
     g.fillRect(0, 0, w, h);
     for (let i = 0; i < 12; i++) {
       const cx = r() * w, cy = r() * h, rad = 25 + r() * 55;
       const gr = g.createRadialGradient(cx, cy, 4, cx, cy, rad);
-      gr.addColorStop(0, 'rgba(206,188,154,0.22)');
-      gr.addColorStop(1, 'rgba(239,229,207,0)');
+      gr.addColorStop(0, 'rgba(182,162,128,0.28)');
+      gr.addColorStop(1, 'rgba(221,210,186,0)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }
-    // Pliegues finos
-    g.strokeStyle = 'rgba(166,144,112,0.18)';
+    g.strokeStyle = 'rgba(146,126,96,0.24)';
     g.lineWidth = 1.5;
     for (let i = 0; i < 5; i++) {
       g.beginPath(); g.moveTo(0, 30 + i * 48); g.lineTo(w, 22 + i * 50); g.stroke();
@@ -479,143 +489,143 @@ function materialesPA() {
   const papelHornoTex = creaPapelHorno();
   papelHornoTex.wrapS = papelHornoTex.wrapT = THREE.RepeatWrapping;
 
-  // Poly Haven CC0 PBR
-  const floorDiff = cargaTex('floor_diff.jpg', true, 1, 1);
-  const floorNor = cargaTex('floor_nor.jpg', false, 1, 1);
-  const floorRough = cargaTex('floor_rough.jpg', false, 1, 1);
+  // Poly Haven CC0 PBR en WebP (rugosidad 256 px)
+  const floorDiff = cargaTex('floor_diff.webp', true, 1, 1);
+  const floorNor = cargaTex('floor_nor.webp', false, 1, 1);
+  const floorRough = cargaTex('floor_rough.webp', false, 1, 1);
 
-  const marbleNor = cargaTex('marble_nor.jpg', false, 1, 1);
-  const marbleRough = cargaTex('marble_rough.jpg', false, 1, 1);
+  const marbleNor = cargaTex('marble_nor.webp', false, 1, 1);
+  const marbleRough = cargaTex('marble_rough.webp', false, 1, 1);
 
-  const woodDiff = cargaTex('wood_diff.jpg', true, 1, 1);
-  const woodNor = cargaTex('wood_nor.jpg', false, 1, 1);
-  const woodRough = cargaTex('wood_rough.jpg', false, 1, 1);
+  const woodDiff = cargaTex('wood_diff.webp', true, 1, 1);
+  const woodNor = cargaTex('wood_nor.webp', false, 1, 1);
+  const woodRough = cargaTex('wood_rough.webp', false, 1, 1);
 
-  const plasterNor = cargaTex('plaster_nor.jpg', false, 1, 1);
-  const plasterRough = cargaTex('plaster_rough.jpg', false, 1, 1);
+  const plasterNor = cargaTex('plaster_nor.webp', false, 1, 1);
+  const plasterRough = cargaTex('plaster_rough.webp', false, 1, 1);
 
-  const linenDiff = cargaTex('linen_diff.jpg', true, 1, 1);
-  const linenNor = cargaTex('linen_nor.jpg', false, 1, 1);
-  const linenRough = cargaTex('linen_rough.jpg', false, 1, 1);
+  const linenDiff = cargaTex('linen_diff.webp', true, 1, 1);
+  const linenNor = cargaTex('linen_nor.webp', false, 1, 1);
+  const linenRough = cargaTex('linen_rough.webp', false, 1, 1);
 
-  const brassNor = cargaTex('brass_nor.jpg', false, 1, 1);
-  const brassRough = cargaTex('brass_rough.jpg', false, 1, 1);
+  const brassNor = cargaTex('brass_nor.webp', false, 1, 1);
+  const brassRough = cargaTex('brass_rough.webp', false, 1, 1);
 
-  const harinaTex = cargaTex('harina_diff.jpg', true, 2, 2);
+  const harinaTex = cargaTex('harina_diff.webp', true, 2, 2);
   const harinaAlfa = creaAlfaHarina();
 
   return {
     suelo: new THREE.MeshStandardMaterial({
       map: floorDiff, normalMap: floorNor, normalScale: new THREE.Vector2(0.85, 0.85),
-      roughnessMap: floorRough, roughness: 0.78, metalness: 0.04, envMapIntensity: 0.35,
+      roughnessMap: floorRough, roughness: 0.78, metalness: 0.04, envMapIntensity: 0.30,
     }),
     azulejo: new THREE.MeshStandardMaterial({
       map: az.diff, normalMap: az.nor, normalScale: new THREE.Vector2(1.0, 1.0),
-      roughnessMap: az.rough, roughness: 0.95, metalness: 0.04, envMapIntensity: 0.92,
+      roughnessMap: az.rough, roughness: 0.95, metalness: 0.04, envMapIntensity: 0.85,
     }),
     cenefa: new THREE.MeshStandardMaterial({
       map: cen, normalMap: az.nor, normalScale: new THREE.Vector2(0.65, 0.65),
-      roughness: 0.22, metalness: 0.05, envMapIntensity: 0.88,
+      roughness: 0.24, metalness: 0.05, envMapIntensity: 0.80,
     }),
     yeso: new THREE.MeshStandardMaterial({
-      color: 0xf6f0e4, map: yesoTex, normalMap: plasterNor,
-      normalScale: new THREE.Vector2(0.24, 0.24),
-      roughnessMap: plasterRough, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.22,
+      color: 0xeae0cc, map: yesoTex, normalMap: plasterNor,
+      normalScale: new THREE.Vector2(0.28, 0.28),
+      roughnessMap: plasterRough, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.16,
     }),
     marmol: new THREE.MeshStandardMaterial({
-      color: 0xfaf8f4, map: marmolTex, normalMap: marbleNor,
-      normalScale: new THREE.Vector2(0.18, 0.18),
-      roughnessMap: marbleRough, roughness: 0.32, metalness: 0.03, envMapIntensity: 0.78,
+      color: 0xe6e0d4, map: marmolTex, normalMap: marbleNor,
+      normalScale: new THREE.Vector2(0.20, 0.20),
+      roughnessMap: marbleRough, roughness: 0.36, metalness: 0.02, envMapIntensity: 0.52,
     }),
     madera: new THREE.MeshStandardMaterial({
-      color: 0xc89e72, map: woodDiff, normalMap: woodNor,
+      color: 0xb0865a, map: woodDiff, normalMap: woodNor,
       normalScale: new THREE.Vector2(0.75, 0.75),
-      roughnessMap: woodRough, roughness: 0.66, metalness: 0.02, envMapIntensity: 0.35,
+      roughnessMap: woodRough, roughness: 0.70, metalness: 0.02, envMapIntensity: 0.28,
     }),
     viga: new THREE.MeshStandardMaterial({
-      color: 0x6c4e35, map: woodDiff, normalMap: woodNor,
+      color: 0x5c422c, map: woodDiff, normalMap: woodNor,
       normalScale: new THREE.Vector2(0.85, 0.85),
-      roughnessMap: woodRough, roughness: 0.82, metalness: 0.0, envMapIntensity: 0.22,
+      roughnessMap: woodRough, roughness: 0.84, metalness: 0.0, envMapIntensity: 0.16,
     }),
     verde: new THREE.MeshStandardMaterial({
       map: verdeTex, normalMap: woodNor,
-      normalScale: new THREE.Vector2(0.32, 0.32),
-      roughness: 0.56, metalness: 0.04, envMapIntensity: 0.38,
+      normalScale: new THREE.Vector2(0.36, 0.36),
+      roughness: 0.64, metalness: 0.04, envMapIntensity: 0.26,
     }),
     lino: new THREE.MeshStandardMaterial({
-      color: 0xe6d8be, map: linenDiff, normalMap: linenNor,
+      color: 0xdccdb0, map: linenDiff, normalMap: linenNor,
       normalScale: new THREE.Vector2(0.55, 0.55),
-      roughnessMap: linenRough, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.12,
+      roughnessMap: linenRough, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.10,
     }),
     papelHorno: new THREE.MeshStandardMaterial({
-      map: papelHornoTex, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.06,
+      map: papelHornoTex, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.05,
     }),
     bandeja: new THREE.MeshStandardMaterial({
-      color: 0x8e9396, roughness: 0.38, metalness: 0.82, envMapIntensity: 0.9,
+      color: 0x7c8185, roughness: 0.42, metalness: 0.80, envMapIntensity: 0.78,
     }),
     mimbre: new THREE.MeshStandardMaterial({
-      map: mimbreTex, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.15,
+      map: mimbreTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.12,
     }),
     laton: new THREE.MeshStandardMaterial({
-      color: 0xc59b49, normalMap: brassNor, normalScale: new THREE.Vector2(0.35, 0.35),
-      roughnessMap: brassRough, roughness: 0.44, metalness: 0.86, envMapIntensity: 1.2,
+      color: 0xb89042, normalMap: brassNor, normalScale: new THREE.Vector2(0.35, 0.35),
+      roughnessMap: brassRough, roughness: 0.46, metalness: 0.86, envMapIntensity: 1.05,
     }),
     hierro: new THREE.MeshStandardMaterial({
-      color: 0x30363a, roughness: 0.55, metalness: 0.72, envMapIntensity: 0.65,
+      color: 0x2c3236, roughness: 0.58, metalness: 0.70, envMapIntensity: 0.55,
     }),
     tubo: new THREE.MeshStandardMaterial({
-      color: 0x7c8287, normalMap: brassNor, normalScale: new THREE.Vector2(0.25, 0.25),
-      roughness: 0.46, metalness: 0.78, envMapIntensity: 0.85,
+      color: 0x6f757a, normalMap: brassNor, normalScale: new THREE.Vector2(0.25, 0.25),
+      roughness: 0.48, metalness: 0.76, envMapIntensity: 0.75,
     }),
     cristal: new THREE.MeshPhysicalMaterial({
       color: 0xdcebf7, transparent: true, opacity: 0.16,
       roughness: 0.05, metalness: 0.06, reflectivity: 0.98,
       clearcoat: 1.0, clearcoatRoughness: 0.03,
-      side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 2.25,
+      side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 2.1,
     }),
     harina: new THREE.MeshStandardMaterial({
-      color: 0xede4d0, map: harinaTex, alphaMap: harinaAlfa,
-      transparent: true, opacity: 0.26, roughness: 1.0, metalness: 0.0,
+      color: 0xeee5d2, map: harinaTex, alphaMap: harinaAlfa,
+      transparent: true, opacity: 0.44, roughness: 1.0, metalness: 0.0,
       depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
     }),
     harinaSolida: new THREE.MeshStandardMaterial({
-      color: 0xeee5d2, map: harinaTex, roughness: 1.0, metalness: 0.0,
+      color: 0xe6dcc6, map: harinaTex, roughness: 1.0, metalness: 0.0,
     }),
     papel: new THREE.MeshStandardMaterial({
-      color: 0xb58b57, roughness: 0.96, metalness: 0.0, side: THREE.DoubleSide,
+      color: 0xa47a49, roughness: 0.96, metalness: 0.0, side: THREE.DoubleSide,
     }),
     acero: new THREE.MeshStandardMaterial({
-      color: 0xbac0c4, roughness: 0.25, metalness: 0.92, envMapIntensity: 1.2,
+      color: 0xbac0c4, roughness: 0.25, metalness: 0.92, envMapIntensity: 1.1,
     }),
     masa: new THREE.MeshStandardMaterial({
-      color: 0xe0cea8, roughness: 0.88, metalness: 0.0,
+      color: 0xd8c49c, roughness: 0.88, metalness: 0.0,
     }),
     negro: new THREE.MeshStandardMaterial({
-      color: 0x1c1c1e, roughness: 0.52, metalness: 0.15,
+      color: 0x1a1a1c, roughness: 0.52, metalness: 0.15,
     }),
     rojo: new THREE.MeshStandardMaterial({
-      color: 0x7e1712, roughness: 0.42, metalness: 0.18, envMapIntensity: 0.52,
+      color: 0x761510, roughness: 0.44, metalness: 0.18, envMapIntensity: 0.45,
     }),
     miga: new THREE.MeshStandardMaterial({
-      color: 0xcaa36a, roughness: 0.95, metalness: 0.0,
+      color: 0xbd955c, roughness: 0.95, metalness: 0.0,
     }),
     pantalla: new THREE.MeshStandardMaterial({
-      color: 0x1e523a, roughness: 0.28, metalness: 0.12,
-      side: THREE.DoubleSide, envMapIntensity: 0.72,
+      color: 0x193f2d, roughness: 0.30, metalness: 0.12,
+      side: THREE.DoubleSide, envMapIntensity: 0.65,
     }),
-    bombilla: new THREE.MeshBasicMaterial({ color: 0xffe6b3 }),
+    bombilla: new THREE.MeshBasicMaterial({ color: 0xffdea0 }),
     sombraContacto: new THREE.MeshBasicMaterial({
-      map: creaSombraContacto(), transparent: true, opacity: 0.74,
+      map: creaSombraContacto(), transparent: true, opacity: 0.85,
       depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
     }),
     aoEsquina: new THREE.MeshBasicMaterial({
-      map: creaAOEsquina(), transparent: true, opacity: 0.48,
+      map: creaAOEsquina(), transparent: true, opacity: 0.72,
       depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1,
     }),
-    rotulo: new THREE.MeshStandardMaterial({ map: creaRotulo(), roughness: 0.32, metalness: 0.2 }),
-    pizarra: new THREE.MeshStandardMaterial({ map: creaPizarra(), roughness: 0.92, metalness: 0.0 }),
-    remedios: new THREE.MeshStandardMaterial({ map: creaRemedios(), roughness: 0.86, metalness: 0.0 }),
-    turno: new THREE.MeshStandardMaterial({ map: creaTurno(), roughness: 0.35, metalness: 0.1 }),
+    rotulo: new THREE.MeshStandardMaterial({ map: creaRotulo(), roughness: 0.36, metalness: 0.18 }),
+    pizarra: new THREE.MeshStandardMaterial({ map: creaPizarra(), roughness: 0.94, metalness: 0.0 }),
+    remedios: new THREE.MeshStandardMaterial({ map: creaRemedios(), roughness: 0.88, metalness: 0.0 }),
+    turno: new THREE.MeshStandardMaterial({ map: creaTurno(), roughness: 0.38, metalness: 0.1 }),
     datafono: new THREE.MeshBasicMaterial({ map: creaDatafono() }),
   };
 }

@@ -5,7 +5,7 @@
 import { seeded } from '../../motor/gfx.js';
 import { cargaGLB, extraePiezaGLB } from './glb.js';
 
-const MOD_BASE = new URL('./modelos/', import.meta.url).href;
+const MOD_BASE = new URL('../../../panaderia/modelos/', import.meta.url).href;
 
 const CATALOGO_PAN = [
   // Detalle alto (vitrina curva + tabla)
@@ -112,18 +112,21 @@ function generaColocacionesPan(cfg) {
     const zStart = ESTANTE_PA.z0 + 0.17;
     const zEnd = ESTANTE_PA.z1 - 0.17;
     if (bi === 0) {
-      // Balda baja: hogazas y panes de molde grandes apretados en doble fila
-      const cols = 10;
+      // Balda baja: hogazas, panes de molde y artesanos bien apretados en dos filas irregulares
+      const cols = 13;
       const stepZ = (zEnd - zStart) / (cols - 1);
       for (let i = 0; i < cols; i++) {
-        const z = zStart + i * stepZ + (r() - 0.5) * 0.02;
-        push(i % 2 === 0 ? 'hogaza_lod' : 'molde_lod', ex + 0.14, by + 0.004, z, {
-          rz: tilt, ry: Math.PI / 2 + (r() - 0.5) * 0.16, s: 0.96 + r() * 0.16,
+        const z = zStart + i * stepZ + (r() - 0.5) * 0.04;
+        const tp = i % 3 === 0 ? 'hogaza_lod' : i % 3 === 1 ? 'molde_lod' : 'artesano_lod';
+        push(tp, ex + 0.13 + (r() - 0.5) * 0.04, by + 0.004, z, {
+          rz: tilt, ry: Math.PI / 2 + (r() - 0.5) * 0.36, s: 1.02 + r() * 0.16,
         });
-        const dyB = 0.22 * Math.sin(-tilt);
-        push(i % 2 === 0 ? 'cereal' : 'artesano_lod', ex - 0.08, by + 0.03 + dyB, z + (r() - 0.5) * 0.02, {
-          rz: tilt, ry: Math.PI / 2 + (r() - 0.5) * 0.18, s: 0.95 + r() * 0.16,
-        });
+        if (i % 4 !== 2) {
+          const dyB = 0.22 * Math.sin(-tilt);
+          push(i % 2 === 0 ? 'cereal' : 'hogaza_lod', ex - 0.09, by + 0.03 + dyB, z + (r() - 0.5) * 0.04, {
+            rz: tilt, ry: Math.PI / 2 + (r() - 0.5) * 0.32, s: 0.98 + r() * 0.18,
+          });
+        }
       }
     } else if (bi === 1) {
       // Balda media: barras y baguettes EN PARALELO bien juntas + fila de panes atrás

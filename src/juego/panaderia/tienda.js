@@ -11,7 +11,7 @@ import { cajaUV, fusionaEstaticos, planoUV } from './lote.js';
 import { cargaGLB } from './glb.js';
 import { cargaCatalogoPan, creaInstanciasPan, generaColocacionesPan } from './pan_instancias.js';
 
-const MOD_BASE = new URL('./modelos/', import.meta.url).href;
+const MOD_BASE = new URL('../../../panaderia/modelos/', import.meta.url).href;
 
 /** Crea y normaliza un modelo GLB para que su lado mayor sea targetSize y su base toque y = 0. */
 async function colocaGLB(parent, file, opts) {
@@ -382,22 +382,45 @@ async function construyeTiendaPA(g, m) {
   cil(0.042, 0.042, 0.068, 14, m.lino, 2.26, cy + 0.036, -0.44);
   cil(0.015, 0.015, 0.076, 10, m.madera, 2.26, cy + 0.039, -0.44);
   sombra(0.12, 0.12, 2.26, cy, -0.44);
-  // Paño de lino doblado junto a la tabla
-  caja(0.24, 0.022, 0.18, m.lino, 1.02, cy + 0.011, -0.52, 0.35);
-
-  // Harina espolvoreada + migas sobre el mármol del mostrador
-  const hMost = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.38), m.harina);
-  hMost.rotation.x = -Math.PI / 2; hMost.position.set(1.42, cy + 0.003, -0.46);
+  // Paño de lino doblado, harina espolvoreada y migas bien visibles sobre el mármol (delante y junto a caja)
+  caja(0.26, 0.018, 0.19, m.lino, 1.88, cy + 0.009, -0.14, 0.35);
+  const hMost = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.42), m.harina);
+  hMost.rotation.x = -Math.PI / 2; hMost.position.set(1.86, cy + 0.004, -0.22);
   hMost.userData.noMerge = true; g.add(hMost);
-  const hMost2 = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.28), m.harina);
-  hMost2.rotation.x = -Math.PI / 2; hMost2.position.set(2.02, cy + 0.003, -0.34);
+  const hMost2 = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.32), m.harina);
+  hMost2.rotation.x = -Math.PI / 2; hMost2.position.set(1.52, cy + 0.004, -0.34);
   hMost2.userData.noMerge = true; g.add(hMost2);
-  for (let i = 0; i < 24; i++) {
-    const cr = new THREE.Mesh(new THREE.BoxGeometry(0.008 + r() * 0.012, 0.006, 0.008 + r() * 0.012), m.miga);
-    cr.position.set(1.18 + r() * 0.52, cy + 0.004, -0.64 + r() * 0.36);
+  for (let i = 0; i < 32; i++) {
+    const cr = new THREE.Mesh(new THREE.BoxGeometry(0.009 + r() * 0.012, 0.007, 0.009 + r() * 0.012), m.miga);
+    cr.position.set(1.56 + r() * 0.68, cy + 0.004, -0.28 + r() * 0.28);
     cr.rotation.y = r() * Math.PI;
     est.add(cr);
   }
+
+  /* ---------- Sombras de contacto/AO en huecos, bajo baldas, tras la caja y rincones ---------- */
+  // Bajo cada balda de la estantería oeste
+  for (const by of [0.68, 1.24, 1.78]) {
+    sombra(0.64, eLen + 0.08, ex + 0.03, by - 0.56 + 0.02, eZ);
+  }
+  // Tras la caja registradora y balanza (pared/mostrador)
+  sombra(0.68, 0.42, 1.98, cy, -0.62);
+  // Rincones verticales de la tienda (AO suave en esquinas)
+  for (const [cxA, czA, ryA] of [
+    [X0_PA + 0.10, Z0_PA + 0.10, Math.PI / 4],
+    [X1_PA - 0.10, Z0_PA + 0.10, -Math.PI / 4],
+    [X0_PA + 0.10, Z1_PA - 0.10, 3 * Math.PI / 4],
+    [X1_PA - 0.10, Z1_PA - 0.10, -3 * Math.PI / 4],
+  ]) {
+    const aoV = new THREE.Mesh(new THREE.PlaneGeometry(0.32, ALTO_PA), m.aoEsquina);
+    aoV.rotation.y = ryA;
+    aoV.position.set(cxA, ALTO_PA / 2, czA);
+    est.add(aoV);
+  }
+  // Sombra oscura en hueco bajo el mostrador
+  const underCounter = new THREE.Mesh(new THREE.PlaneGeometry(mw + 0.42, 0.55), m.aoEsquina);
+  underCounter.rotation.x = -Math.PI / 2;
+  underCounter.position.set(mx, 0.004, MOSTRADOR_PA.z1 + 0.24);
+  est.add(underCounter);
 
   /* ---------- 6. Techo: vigas ancladas muro a muro, tubos con abrazaderas y 3 lámparas altas ---------- */
   for (const bz of [-1.45, 0.85]) {
@@ -430,41 +453,41 @@ async function construyeTiendaPA(g, m) {
   /* ---------- 7. Carga en paralelo de héroes GLB y ~130 panes instanciados (con LOD) ---------- */
   const [catalogoPan] = await Promise.all([
     cargaCatalogoPan(),
-    colocaGLB(g, 'caja_registradora.glb', { x: 1.82, y: cy, z: -0.46, scaleTo: 0.46, ry: -0.22, env: 1.05, noMerge: true }),
-    colocaGLB(g, 'balanza_metal_bajo_poli.glb', { x: 2.34, y: cy, z: -0.56, scaleTo: 0.34, ry: 0.38, env: 1.0, noMerge: true }),
-    colocaGLB(g, 'tabla_cortar.glb', { x: 1.38, y: cy, z: -0.52, scaleTo: 0.42, ry: 0.08, env: 0.3, noMerge: true }),
-    colocaGLB(g, 'cuchillo_pan.glb', { x: 1.48, y: cy + 0.025, z: -0.38, scaleTo: 0.28, ry: 0.65, env: 1.1, noMerge: true }),
-    colocaGLB(g, 'cesta_mimbre.glb', { x: -1.46, y: 0, z: -0.46, scaleTo: 0.46, ry: 0.2, env: 0.2, noMerge: true }),
-    colocaGLB(g, 'cesta_mimbre.glb', { x: -1.85, y: 0, z: 0.35, scaleTo: 0.42, ry: 1.1, env: 0.2, noMerge: true }),
-    colocaGLB(g, 'cesta_mimbre.glb', { x: 2.20, y: 0, z: -1.40, scaleTo: 0.44, ry: -0.4, env: 0.2, noMerge: true }),
+    colocaGLB(g, 'caja_registradora.glb', { x: 1.82, y: cy, z: -0.46, scaleTo: 0.46, ry: -0.22, env: 0.95, noMerge: true }),
+    colocaGLB(g, 'balanza_metal_bajo_poli.glb', { x: 2.34, y: cy, z: -0.56, scaleTo: 0.34, ry: 0.38, env: 0.9, noMerge: true }),
+    colocaGLB(g, 'tabla_cortar.glb', { x: 1.38, y: cy, z: -0.52, scaleTo: 0.42, ry: 0.08, env: 0.25, noMerge: true }),
+    colocaGLB(g, 'cuchillo_pan.glb', { x: 1.48, y: cy + 0.025, z: -0.38, scaleTo: 0.28, ry: 0.65, env: 1.0, noMerge: true }),
+    colocaGLB(g, 'cesta_mimbre.glb', { x: -1.46, y: 0, z: -0.46, scaleTo: 0.46, ry: 0.2, env: 0.18, noMerge: true }),
+    colocaGLB(g, 'cesta_mimbre.glb', { x: -1.85, y: 0, z: 0.35, scaleTo: 0.42, ry: 1.1, env: 0.18, noMerge: true }),
+    colocaGLB(g, 'cesta_mimbre.glb', { x: 2.20, y: 0, z: -1.40, scaleTo: 0.44, ry: -0.4, env: 0.18, noMerge: true }),
   ]);
 
-  sombra(0.54, 0.46, 1.82, cy, -0.46);
-  sombra(0.32, 0.28, 2.34, cy, -0.56);
-  sombra(0.46, 0.32, 1.38, cy, -0.52);
-  sombra(0.58, 0.58, -1.46, 0, -0.46);
-  sombra(0.52, 0.52, -1.85, 0, 0.35);
-  sombra(0.55, 0.55, 2.20, 0, -1.40);
+  sombra(0.56, 0.48, 1.82, cy, -0.46);
+  sombra(0.34, 0.30, 2.34, cy, -0.56);
+  sombra(0.48, 0.34, 1.38, cy, -0.52);
+  sombra(0.60, 0.60, -1.46, 0, -0.46);
+  sombra(0.54, 0.54, -1.85, 0, 0.35);
+  sombra(0.57, 0.57, 2.20, 0, -1.40);
 
   const colocaciones = generaColocacionesPan({ ESTANTE_PA, VITRINA_PA, Z1_PA });
   const panStats = creaInstanciasPan(catalogoPan, colocaciones);
   g.add(panStats.grupo);
 
-  /* ---------- 8. Luz más viva: fría azulada potente de calle + charcos cálidos en mostrador y suelo ---------- */
-  const hemi = new THREE.HemisphereLight(0xb5d3f5, 0x563f2a, 0.52);
+  /* ---------- 8. Luz equilibrada (-35% general): mandan escaparate frío y charcos cálidos ---------- */
+  const hemi = new THREE.HemisphereLight(0xa3c2e6, 0x3b2a1b, 0.28);
   g.add(hemi);
 
-  // Luz fría azulada fuerte entrando desde el escaparate (+Z)
-  const calle = new THREE.DirectionalLight(0xaad1ff, 1.45);
+  // Luz fría azulada entrando desde el escaparate (+Z)
+  const calle = new THREE.DirectionalLight(0xa4c9f5, 0.86);
   calle.position.set(0.35, 2.35, 5.2);
   g.add(calle);
-  const calleFill = new THREE.PointLight(0x9bc8ff, 0.95, 5.8, 1.5);
+  const calleFill = new THREE.PointLight(0x8bbcf0, 0.48, 5.2, 1.7);
   calleFill.position.set(-0.2, 1.85, 2.55);
   g.add(calleFill);
 
-  // 3 charcos cálidos bien visibles sobre el mostrador y suelo
+  // 3 charcos cálidos más cortos y contrastados bajo las lámparas
   for (const [lx, lz] of lampsPos) {
-    const p = new THREE.PointLight(0xffc978, 1.95, 4.0, 1.8);
+    const p = new THREE.PointLight(0xffbe68, 1.25, 3.4, 2.0);
     p.position.set(lx, ALTO_PA - 0.85, lz);
     g.add(p);
   }

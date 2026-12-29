@@ -1,6 +1,7 @@
 /* La Miga Eterna (1931) — módulo del interior de la panadería.
-   Estructura igual que src/juego/carboneria/index.js.
-   Entrega 1: tienda completa + vitrina con 12 piezas de pan. */
+   Carga la geometría y modelos al entrar (alEntrar) y libera toda la GPU al salir (sueltaPanaderia). */
+import { escucha } from '../../nucleo/eventos.js';
+import { P } from '../../nucleo/estado.js';
 import { OX_PA, OZ_PA, ANCHO_PA, FONDO_PA, ALTO_PA, alturaPA, pasoPA } from './plano.js';
 import { materialesPA } from './mat.js';
 import { construyeTiendaPA } from './tienda.js';
@@ -12,6 +13,7 @@ const PANADERIA = {
   luzZ: [-2.8, 2.8], boxes: [], dancers: [], quietos: [], focos: [],
   def: { entrada: [-0.05, 2.15, Math.PI] },
   hecha: null,
+  vivo: false,
   piso: () => alturaPA(),
   paso: o => pasoPA(o),
 };
@@ -32,4 +34,35 @@ function levantaPanaderia() {
   return PANADERIA.hecha;
 }
 
-export { PANADERIA, levantaPanaderia, preparaPanaderia };
+function sueltaPanaderia() {
+  if (!PANADERIA.g) return;
+  const vistas = new Set();
+  PANADERIA.g.traverse(o => {
+    if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+    const list = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    for (const m of list) {
+      if (vistas.has(m)) continue;
+      vistas.add(m);
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'alphaMap', 'metalnessMap', 'emissiveMap']) {
+        if (m[k] && m[k].dispose) m[k].dispose();
+      }
+      if (m.dispose) m.dispose();
+    }
+  });
+  while (PANADERIA.g.children.length) PANADERIA.g.remove(PANADERIA.g.children[0]);
+  PANADERIA.g.visible = false;
+  PANADERIA.vivo = false;
+  PANADERIA.hecha = null;
+}
+
+PANADERIA.alEntrar = () => {
+  PANADERIA.g.visible = true;
+  PANADERIA.vivo = true;
+  levantaPanaderia();
+};
+
+escucha('paso', () => {
+  if (PANADERIA.vivo && P.inside !== PANADERIA) sueltaPanaderia();
+});
+
+export { PANADERIA, levantaPanaderia, preparaPanaderia, sueltaPanaderia };
