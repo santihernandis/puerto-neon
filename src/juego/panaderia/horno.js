@@ -52,26 +52,29 @@ function pintaHollinVertice(g, hx, hz, esDovela = false, semilla = 1) {
   return g;
 }
 
-/** Losa de piedra caliza con cantos desgastados y ligeras muescas en el labio frontal. */
-function geoLosaGastada(w, h, d, seed = 193250) {
-  const g = new THREE.BoxGeometry(w, h, d, 24, 4, 18).toNonIndexed();
+/** Losa de piedra caliza con canto casi recto, esquinas gastadas y 4 muescas sueltas. */
+function geoLosaGastada(w, h, d) {
+  const g = new THREE.BoxGeometry(w, h, d, 24, 3, 14).toNonIndexed();
   const pos = g.attributes.position;
+  const chips = [-0.82, -0.24, 0.41, 0.96];
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     const nx = Math.abs(x) / (w / 2), nz = Math.abs(z) / (d / 2), ny = y / (h / 2);
-    // Chaflán redondeado y desgaste orgánico en el labio frontal/lateral
-    const edge = Math.max(0, Math.max(nx, nz) - 0.88) / 0.12;
-    if (edge > 0) {
-      const chip = Math.sin(x * 19 + seed) * 0.006 + Math.sin(x * 47 + z * 31) * 0.003;
-      const drop = edge * edge * 0.012 * (ny > 0 ? 1 : 0.4);
-      y -= drop - (ny > 0 ? chip * edge : 0);
-      if (nz > 0.92) z += Math.sin(x * 14 + seed * 0.3) * 0.008;
-      if (nx > 0.92) x += Math.sin(z * 16 + seed * 0.7) * 0.006;
-    }
-    // Hundimiento muy leve en el centro del apoyo de la pala
-    if (ny > 0.2 && z > 0.2) {
-      const sag = Math.exp(-(x * x) / 0.25) * 0.005;
-      y -= sag;
+    // Chaflán recto y suave en el borde superior y esquinas gastadas
+    const edge = Math.max(0, Math.max(nx, nz) - 0.93) / 0.07;
+    if (edge > 0 && ny > 0.2) y -= edge * 0.008;
+    const corner = Math.max(0, (nx + nz) - 1.84) / 0.16;
+    if (corner > 0) y -= corner * 0.010 * (ny > 0 ? 1 : 0.3);
+    // 4 muescas puntuales en el labio frontal
+    if (z > d * 0.44 && ny > -0.2) {
+      for (const cx of chips) {
+        const dc = Math.abs(x - cx);
+        if (dc < 0.09) {
+          const k = (1 - dc / 0.09);
+          if (ny > 0) y -= k * 0.012;
+          z -= k * 0.008;
+        }
+      }
     }
     pos.setXYZ(i, x, y, z);
   }
@@ -79,10 +82,10 @@ function geoLosaGastada(w, h, d, seed = 193250) {
   return g;
 }
 
-/** Construye una dovela en cuña biselada con cantos ligeramente rotos. */
+/** Construye una dovela en cuña sólida solapada sobre el anillo de mortero (sin rendijas de luz). */
 function geoDovela(rIn, rOut, a0, a1, prof, seed) {
   const r = seeded(seed);
-  const gap = 0.016; // espacio para la junta de mortero visible
+  const gap = 0.005;
   const b0 = a0 + gap, b1 = a1 - gap;
   const s = new THREE.Shape();
   s.moveTo(Math.cos(b0) * rIn, Math.sin(b0) * rIn * 0.88);
@@ -90,20 +93,16 @@ function geoDovela(rIn, rOut, a0, a1, prof, seed) {
   s.lineTo(Math.cos(b1) * rOut, Math.sin(b1) * rOut * 0.90);
   s.lineTo(Math.cos(b1) * rIn, Math.sin(b1) * rIn * 0.88);
   s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, {
-    depth: prof, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.004, bevelSegments: 1,
-  });
-  // Desgaste irregular de ladrillo a mano
+  const g = new THREE.ExtrudeGeometry(s, { depth: prof, bevelEnabled: false });
   const pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const jitter = (r() - 0.5) * 0.005;
-    pos.setXYZ(i, pos.getX(i) + jitter, pos.getY(i) + jitter * 0.7, pos.getZ(i) + (r() - 0.5) * 0.006);
+    pos.setXYZ(i, pos.getX(i) + (r() - 0.5) * 0.003, pos.getY(i) + (r() - 0.5) * 0.003, pos.getZ(i));
   }
   g.computeVertexNormals();
   return g;
 }
 
-function construyeHornoPA(g, est, obm, m) {
+function construyeHornoPA(g, est, obm, m, mods = {}) {
   const r = seeded(193105);
   const hx = -1.25, hz = -6.75; // Esquina fondo izquierda del obrador, boca mirando +Z
   const archR = 0.45, archOut = 0.61, archY = 1.12;
@@ -141,22 +140,20 @@ function construyeHornoPA(g, est, obm, m) {
   const fLen = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.78, 0.12), obm.mortero);
   fLen.position.set(hx, 0.39, hz - 0.52); est.add(fLen);
 
-  // ~18 troncos de leña apilados dentro del hueco inferior
-  for (let row = 0; row < 3; row++) {
-    for (let i = 0; i < 6; i++) {
-      const lx = hx - 0.52 + i * 0.21 + (row % 2) * 0.04 + (r() - 0.5) * 0.03;
-      const ly = 0.08 + row * 0.13;
-      const lz = hz + 0.18 + (r() - 0.5) * 0.16;
-      const len = 0.68 + r() * 0.18, rad = 0.048 + r() * 0.016;
-      const log = cil(rad, rad * 0.90, len, 7, obm.lenaCorteza, lx, ly, lz);
-      log.rotation.x = Math.PI / 2 + (r() - 0.5) * 0.08;
-      log.rotation.z = (r() - 0.5) * 0.08;
-      const end = cil(rad * 0.86, rad * 0.86, 0.015, 7, obm.lenaCorte, lx, ly, lz + len / 2);
-      end.rotation.x = Math.PI / 2;
-    }
+  // Troncos reales dentro de la leñera (si se cargó pila_troncos.glb / lena_partida.glb)
+  if (mods.pilaNicho) {
+    mods.pilaNicho.position.set(hx, 0.0, hz + 0.16);
+    mods.pilaNicho.userData.noMerge = true;
+    g.add(mods.pilaNicho);
+  }
+  if (mods.lenaBoca) {
+    mods.lenaBoca.position.set(hx + 0.86, 1.02, hz + 1.02);
+    mods.lenaBoca.rotation.y = 0.42;
+    mods.lenaBoca.userData.noMerge = true;
+    g.add(mods.lenaBoca);
   }
 
-  /* 2. Solera de piedra caliza gastada con canto irregular */
+  /* 2. Solera de piedra caliza con canto casi recto y 4 muescas */
   const solGeo = geoLosaGastada(2.58, 0.12, 2.30);
   const solera = new THREE.Mesh(solGeo, obm.piedra);
   solera.position.set(hx, 0.96, hz + 0.16);
@@ -180,8 +177,8 @@ function construyeHornoPA(g, est, obm, m) {
   bodyGeo.translate(hx, 1.02, uZFront - uD);
   ponMuro(bodyGeo, obm.ladrillo, 20);
 
-  /* 4. Bóveda de cañón interior tiznada + fondo cerrado de ladrillo oscuro (cero huecos a la pared) */
-  const tGeo = new THREE.CylinderGeometry(archR - 0.022, archR - 0.022, uD - 0.08, 22, 1, true, 0, Math.PI);
+  /* 4. Bóveda de cañón interior muy oscura de hollín + fondo cerrado */
+  const tGeo = new THREE.CylinderGeometry(archR - 0.018, archR - 0.018, uD - 0.06, 22, 1, true, 0, Math.PI);
   tGeo.rotateZ(-Math.PI / 2);
   tGeo.rotateY(Math.PI / 2);
   const tUv = tGeo.attributes.uv;
@@ -192,30 +189,29 @@ function construyeHornoPA(g, est, obm, m) {
   tunnel.position.set(hx, 1.12, uZFront - uD / 2 - 0.02);
   tunnel.castShadow = false; est.add(tunnel);
 
-  // Fondo cerrado de ladrillo refractario ennegrecido dentro del horno
   const backMat = obm.bovedaInterior.clone();
   backMat.side = THREE.FrontSide;
   const backWall = new THREE.Mesh(new THREE.PlaneGeometry(archR * 2.2, archR * 1.8), backMat);
   backWall.position.set(hx, 1.28, uZFront - uD + 0.12);
   backWall.castShadow = false; est.add(backWall);
 
-  /* 5. Arco de 15 dovelas en cuña con mortero hundido y cantos desgastados */
+  /* 5. Arco de 15 dovelas en cuña solapadas sobre mortero hundido (sin rendijas ni solape frontal) */
   const morShape = new THREE.Shape();
-  morShape.absarc(0, 0, archOut - 0.01, 0, Math.PI, false);
-  morShape.lineTo(-archR - 0.005, 0);
-  morShape.absarc(0, 0, archR + 0.005, Math.PI, 0, true);
+  morShape.absarc(0, 0, archOut - 0.006, 0, Math.PI, false);
+  morShape.lineTo(-archR - 0.006, 0);
+  morShape.absarc(0, 0, archR + 0.006, Math.PI, 0, true);
   morShape.closePath();
-  const morGeo = new THREE.ExtrudeGeometry(morShape, { depth: 0.24, bevelEnabled: false, curveSegments: 22 });
+  const morGeo = new THREE.ExtrudeGeometry(morShape, { depth: 0.22, bevelEnabled: false, curveSegments: 24 });
   morGeo.scale(1, 0.89, 1);
-  morGeo.translate(hx, archY, uZFront - 0.03);
+  morGeo.translate(hx, archY, uZFront - 0.02);
   const morRing = new THREE.Mesh(morGeo, obm.mortero);
   morRing.castShadow = false; est.add(morRing);
 
   const nDov = 15;
   for (let i = 0; i < nDov; i++) {
     const a0 = (i / nDov) * Math.PI, a1 = ((i + 1) / nDov) * Math.PI;
-    const dGeo = geoDovela(archR, archOut, a0, a1, 0.26, 193300 + i * 17);
-    dGeo.translate(hx, archY, uZFront - 0.02);
+    const dGeo = geoDovela(archR - 0.006, archOut + 0.006, a0, a1, 0.28, 193300 + i * 17);
+    dGeo.translate(hx, archY, uZFront - 0.03);
     uvMundoLadrillo(dGeo, hx, hz, 0.96, 0.92);
     pintaHollinVertice(dGeo, hx, hz, true, 193400 + i * 13);
     const dov = new THREE.Mesh(dGeo, obm.dovela);
@@ -223,9 +219,8 @@ function construyeHornoPA(g, est, obm, m) {
     dov.userData.noMerge = true;
     g.add(dov);
   }
-  // Dos sillares de arranque a ambos lados de la boca
   for (const sx of [-1, 1]) {
-    const baseD = uvMundoLadrillo(new THREE.BoxGeometry(0.18, 0.14, 0.27).translate(hx + sx * (archR + 0.08), 1.07, uZFront + 0.10), hx, hz);
+    const baseD = uvMundoLadrillo(new THREE.BoxGeometry(0.18, 0.14, 0.28).translate(hx + sx * (archR + 0.08), 1.07, uZFront + 0.09), hx, hz);
     pintaHollinVertice(baseD, hx, hz, true, 193500 + sx);
     const mBase = new THREE.Mesh(baseD, obm.dovela);
     mBase.castShadow = false; mBase.userData.noMerge = true; g.add(mBase);
@@ -242,7 +237,7 @@ function construyeHornoPA(g, est, obm, m) {
   campana.castShadow = false; est.add(campana);
   cil(0.19, 0.21, 0.72, 10, obm.hierroForja, hx, 3.04, uZFront - 0.12);
 
-  /* 7. Fuego vivo dentro de la boca (brasas con volumen, ceniza, carbones, troncos y llamas) */
+  /* 7. Fuego vivo dentro de la boca */
   const fuego = construyeFuegoHorno(g, est, obm, hx, 1.02, hz);
 
   /* 8. Puerta de hierro forjado abierta a la derecha */
@@ -255,7 +250,7 @@ function construyeHornoPA(g, est, obm, m) {
   handle.position.set(0.45, 0.23, 0.045); doorG.add(handle);
   est.add(doorG);
 
-  /* 9. Pala de panadero entrando a la boca con hogaza apoyada sobre la pala */
+  /* 9. Pala de panadero con hogaza escaneada (hogaza_therendercode.glb) */
   const pala = new THREE.Group();
   pala.position.set(hx + 0.12, 1.045, hz + 1.24);
   pala.rotation.y = -0.10;
@@ -263,9 +258,16 @@ function construyeHornoPA(g, est, obm, m) {
   paddle.position.set(0, 0, -0.35); paddle.castShadow = false; pala.add(paddle);
   const mango = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.022, 1.65, 8), obm.maderaPala);
   mango.rotation.x = Math.PI / 2; mango.position.set(0, 0, 0.65); mango.castShadow = false; pala.add(mango);
-  const loaf = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), obm.panHorno);
-  loaf.scale.set(1.05, 0.44, 0.92); loaf.position.set(0, 0.056, -0.34); loaf.castShadow = false; pala.add(loaf);
-  est.add(pala);
+  if (mods.hogaza) {
+    mods.hogaza.position.set(0, 0.009, -0.34);
+    pala.add(mods.hogaza);
+    pala.userData.noMerge = true;
+    g.add(pala);
+  } else {
+    const loaf = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), m.panHorno || obm.masaCruda);
+    loaf.scale.set(1.05, 0.44, 0.92); loaf.position.set(0, 0.056, -0.34); loaf.castShadow = false; pala.add(loaf);
+    est.add(pala);
+  }
 
   // Segunda pala apoyada junto al flanco derecho
   const pala2 = new THREE.Group();
