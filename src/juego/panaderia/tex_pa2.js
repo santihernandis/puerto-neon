@@ -148,8 +148,4 @@ function creaDatafono() {
   });
 }
 
-export {
-  creaAOEsquina, creaAORincon, creaAlfaHarina, creaDatafono,
-  creaHarinaMancha, creaPizarra, creaRemedios, creaRotulo,
-  creaSombraContacto, creaTurno,
-};
+export { creaAOEsquina, creaAORincon, creaAlfaHarina, creaDatafono, creaHarinaMancha, creaPizarra, creaRemedios, creaRotulo, creaSombraContacto, creaTurno };

@@ -1,8 +1,6 @@
 /* La Miga Eterna (1931) — Tienda (mostrador, vitrina curva, objetos, luz y colisiones). */
 import { seeded } from '../../motor/gfx.js';
-import {
-  ALTO_PA, ESTANTE_PA, MOSTRADOR_PA, OX_PA, VITRINA_PA, Z0_PA, Z1_PA,
-} from './plano.js';
+import { ALTO_PA, ESTANTE_PA, MOSTRADOR_PA, OX_PA, VITRINA_PA, Z0_PA, Z1_PA } from './plano.js';
 import { cajaUV, fusionaEstaticos } from './lote.js';
 import { MOD_BASE, cargaGLB } from './glb.js';
 import { cargaCatalogoPan, creaInstanciasPan, generaColocacionesPan } from './pan_instancias.js';

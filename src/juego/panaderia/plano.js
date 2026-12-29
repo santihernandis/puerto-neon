@@ -33,8 +33,4 @@ function pasoPA(o) {
   return x === o.x - OX_PA && z === o.z - OZ_PA;
 }
 
-export {
-  ALTO_PA, ANCHO_PA, ESTANTE_PA, FONDO_PA, MOSTRADOR_PA, OX_PA, OZ_PA,
-  PUERTA_OB_PA, PUERTA_PA, SALAS_PA, SITIO_PA, VITRINA_PA,
-  X0_PA, X1_PA, Z0_PA, Z1_PA, alturaPA, pasoPA, salaDePA,
-};
+export { ALTO_PA, ANCHO_PA, ESTANTE_PA, FONDO_PA, MOSTRADOR_PA, OX_PA, OZ_PA, PUERTA_OB_PA, PUERTA_PA, VITRINA_PA, X0_PA, X1_PA, Z0_PA, Z1_PA, alturaPA, pasoPA };

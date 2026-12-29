@@ -201,4 +201,4 @@ function extraePiezaGLB(group) {
   return { geometry: geo, material: best.material, size: geo.boundingBox.getSize(new THREE.Vector3()) };
 }
 
-export { MOD_BASE, cargaGLB, extraePiezaGLB, parseGLB };
+export { MOD_BASE, cargaGLB, extraePiezaGLB };

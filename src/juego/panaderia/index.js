@@ -2,7 +2,7 @@
    Carga al entrar (alEntrar), llena PANADERIA.boxes para colisiones y libera GPU/PMREM al salir. */
 import { escucha } from '../../nucleo/eventos.js';
 import { P } from '../../nucleo/estado.js';
-import { OX_PA, OZ_PA, ANCHO_PA, FONDO_PA, ALTO_PA, alturaPA, pasoPA } from './plano.js';
+import { ALTO_PA, ANCHO_PA, FONDO_PA, OX_PA, OZ_PA, alturaPA, pasoPA } from './plano.js';
 import { materialesPA } from './mat.js';
 import { construyeTiendaPA } from './tienda.js';
 
@@ -83,4 +83,4 @@ escucha('paso', () => {
   if (PANADERIA.vivo && P.inside !== PANADERIA) sueltaPanaderia();
 });
 
-export { PANADERIA, levantaPanaderia, preparaPanaderia, sueltaPanaderia };
+export { preparaPanaderia };

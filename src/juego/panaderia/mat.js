@@ -1,13 +1,6 @@
 /* Materiales de «La Miga Eterna» — PBR CC0 en WebP (panaderia/tex/) + azulejo 15×15 y cenefa. */
-import {
-  creaAzulejo15, creaCenefa, creaMaderaVerde, creaMarmolContinuo,
-  creaMimbre, creaPapelHorno, creaYesoEncalado,
-} from './tex_pa.js';
-import {
-  creaAOEsquina, creaAORincon, creaAlfaHarina, creaDatafono,
-  creaHarinaMancha, creaPizarra, creaRemedios, creaRotulo,
-  creaSombraContacto, creaTurno,
-} from './tex_pa2.js';
+import { creaAzulejo15, creaCenefa, creaMaderaVerde, creaMarmolContinuo, creaMimbre, creaPapelHorno, creaYesoEncalado } from './tex_pa.js';
+import { creaAOEsquina, creaAORincon, creaAlfaHarina, creaDatafono, creaHarinaMancha, creaPizarra, creaRemedios, creaRotulo, creaSombraContacto, creaTurno } from './tex_pa2.js';
 
 const TEX_BASE = new URL('../../../panaderia/tex/', import.meta.url).href;
 
@@ -170,4 +163,4 @@ function materialesPA() {
   };
 }
 
-export { creaEntornoPA, materialesPA };
+export { materialesPA };

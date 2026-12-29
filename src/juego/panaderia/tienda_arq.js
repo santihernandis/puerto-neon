@@ -1,10 +1,7 @@
 /* Arquitectura de «La Miga Eterna» (suelo, paredes 15×15 con cenefa, escaparate,
    estantería con pletinas, vigas ancladas, tubo eléctrico con abrazaderas y lámparas). */
 import { cristalCalle } from '../../motor/luz_sala.js';
-import {
-  ALTO_PA, ANCHO_PA, ESTANTE_PA, FONDO_PA,
-  PUERTA_OB_PA, PUERTA_PA, X0_PA, X1_PA, Z0_PA, Z1_PA,
-} from './plano.js';
+import { ALTO_PA, ANCHO_PA, ESTANTE_PA, FONDO_PA, PUERTA_OB_PA, PUERTA_PA, X0_PA, X1_PA, Z0_PA, Z1_PA } from './plano.js';
 import { planoUV } from './lote.js';
 
 function construyeArqPA(g, est, m, H) {
