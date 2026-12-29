@@ -8,6 +8,7 @@ const SHOPS = [
   { id: 'poli', name: 'Comisaría de Centro', icon: 'P', color: '#4d8dff', at: 'TRI QUE', f: .5, side: 1 }, { id: 'coches', name: 'Autos Goya', icon: '$', color: '#00c2a8', at: 'COL VEL', f: .5, side: 1 },
   { id: 'churros', name: 'Chocolatería La Porra', icon: 'O', color: '#c98a4b', at: 'SOL OPE', f: .5, side: 1 }, { id: 'tablao', name: 'Tablao La Candela', icon: 'F', color: '#ff3d5a', at: 'ANT NEP', f: .45, side: -1 },
   { id: 'taller', name: 'Taller Chapa Rápida', icon: 'T', color: '#ff8c42', at: 'PTO RTO', f: .5, side: -1, drive: true },
+  { id: 'panaderia', name: 'Panadería La Miga Eterna', icon: 'B', color: '#c8a252', at: 'SFR LAT', f: .45, side: 1 },
 ];
 // botín mínimo, máximo, segundos hasta vaciar la caja, gravedad del delito, probabilidad de que el dependiente se defienda
 const LOOT = {
