@@ -17,7 +17,7 @@ const LS_LUZ = `
       #endif
       if (lsN.y > .5) { vec2 r = vLzP.xz - lsG.zw; lP = vec3(r.x * lsG.x - r.y * lsG.y, vLzP.y - lsN.x, r.x * lsG.y + r.y * lsG.x); n.xz = vec2(n.x * lsG.x - n.z * lsG.y, n.x * lsG.y + n.z * lsG.x); }
       vec2 q = (lP.xz + n.xz * .24 - lsW.xy) * lsW.zw;
-      if (q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1. && (lsN.y < .5 || lP.y > -.4 && lP.y < lsN.z)) {
+      if (q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1. && (lsN.y < .5 || lP.y > .6 - lsN.y && lP.y < lsN.z)) {
         // un local abierto en la calle: bajo techo no llega el sol y del cielo entra poco, cada vez menos según te alejas de la puerta
         if (lsN.y > .5) { float zf = lsN.w - lP.z, som = 1. - smoothstep(0., .3, zf); lsDen = smoothstep(0., 1.3, zf); float cie = 1. - lsDen * .87; reflectedLight.directDiffuse *= som; reflectedLight.directSpecular *= som; reflectedLight.indirectDiffuse *= cie; reflectedLight.indirectSpecular *= cie; }
         vec4 a = texture2D(lsA, q), b = texture2D(lsB, q), c = texture2D(lsC, q); vec3 lam = a.rgb * a.rgb * 4. * lsK.x; float y = lP.y + floor(c.b * 255. + .5) / 31.875, H = b.b * 8., R = b.a * b.a * 90., h = H - y, inv = 1. / (h * h + R + .12);
@@ -72,13 +72,13 @@ function sombraDe(o, L, n, piso) {
 function sombrasSala(s, cl) {
   if (!LS.som) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), d = g.createRadialGradient(32, 32, 3, 32, 32, 32); d.addColorStop(0, 'rgba(0,0,0,.62)'); d.addColorStop(.5, 'rgba(0,0,0,.34)'); d.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); const q = new THREE.PlaneGeometry(1, 1); q.rotateX(-Math.PI / 2); LS.som = new THREE.InstancedMesh(q, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }), SOM_MAX); LS.som.frustumCulled = false; LS.som.userData.fijo = true; scene.add(LS.som); }
   LS.som.position.set(cl ? cl.x : 0, cl ? cl.y : 0, cl ? cl.z : 0); LS.som.rotation.y = cl ? cl.g : 0;
-  if (cl) { let n = 0; const c = Math.cos(cl.g), e = Math.sin(cl.g); for (const o of [P, mate, ...peds, ...cops, ...(s.quietos || [])]) { if (n >= SOM_MAX || o.car || o.down || o === P && (P.dead || !P.mesh.visible)) continue; const a = o.x - cl.x, b = o.z - cl.z; if (Math.abs(a) < 14 && Math.abs(b) < 14 && a * e + b * c < cl.z1) n = sombraDe({ x: a * c - b * e, z: a * e + b * c }, s.luz, n, 0); } LS.som.count = n; LS.som.visible = n > 0; LS.som.instanceMatrix.needsUpdate = true; return; }
+  if (cl) { let n = 0; const c = Math.cos(cl.g), e = Math.sin(cl.g); for (const o of [P, mate, ...peds, ...cops, ...(s.quietos || [])]) { if (n >= SOM_MAX || o.car || o.down || o === P && (P.dead || !P.mesh.visible)) continue; const a = o.x - cl.x, b = o.z - cl.z; if (Math.abs(a) < 14 && Math.abs(b) < 14 && a * e + b * c < cl.z1) { const l = { x: a * c - b * e, z: a * e + b * c }; n = sombraDe(l, s.luz, n, cl.suelo ? cl.suelo(l.x, l.z) : 0); } } LS.som.count = n; LS.som.visible = n > 0; LS.som.instanceMatrix.needsUpdate = true; return; }
   let n = 0; for (const o of [P, mate, ...peds, ...cops, ...(s.quietos || [])]) if (n < SOM_MAX && (o === P ? !P.dead && P.mesh.visible : o.fija || o.room === s && o.mesh) && Math.hypot(o.x - P.x, o.z - P.z) < 26) n = sombraDe(o, s.luz, n, s.piso ? s.piso(o.x, o.z) : 0); LS.som.count = n; LS.som.visible = n > 0; LS.som.instanceMatrix.needsUpdate = true;
 }
 // cada fotograma: enciende la sala en la que estás; noche va de 0 a 1 y «sol» apunta hacia el sol
-// en la calle, si hay un local abierto cerca (LS.calle: { s, x, y, z, g, z1, alto }), se enciende ese, girado y en su sitio, sin apagar el cielo
+// en la calle, si hay un local abierto cerca (LS.calle: { s, x, y, z, g, z1, alto, hondo, suelo }), se enciende ese, girado y en su sitio, sin apagar el cielo
 function enciendeSala(s, noche, sol) {
-  const cl = !s && LS.calle; if (cl) { s = cl.s; LS.g.value.set(Math.cos(cl.g), Math.sin(cl.g), cl.x, cl.z); LS.n.value.set(cl.y, 1, cl.alto, cl.z1); } else LS.n.value.y = 0;
+  const cl = !s && LS.calle; if (cl) { s = cl.s; LS.g.value.set(Math.cos(cl.g), Math.sin(cl.g), cl.x, cl.z); LS.n.value.set(cl.y, 1 + (cl.hondo || 0), cl.alto, cl.z1); } else LS.n.value.y = 0;
   if (!s || !s.focos) { LS.k.value.x = 0; LS.sala = null; if (LS.som) LS.som.visible = false; return false; }
   if (!s.luz) s.luz = calculaLuz(s);
   if (LS.sala !== s || LS.a.value !== s.luz.a) { const L = s.luz; LS.sala = s; LS.a.value = L.a; LS.b.value = L.b; LS.c.value = L.c; LS.w.value.set(L.x0, L.z0, 1 / L.W, 1 / L.D); const v = s.claraboya; LS.vy.value = v ? v[4] : -1; if (v) LS.v.value.set(s.ox + v[0], v[1], s.ox + v[2], v[3]); const q = s.solPor; LS.fz.value.set(0, 0, 0); if (q) { LS.f.value.set(s.ox + q[0], s.ox + q[1], q[2], q[3]); LS.fz.value.set(q[4], q[5], q[6]); } }

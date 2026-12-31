@@ -180,9 +180,9 @@ function updatePlayer(dt) {
     P.x = clamp(P.x, r.ox - r.W / 2 + .5, r.ox + r.W / 2 - .5); P.z = clamp(P.z, r.oz - r.D / 2 + .5, r.oz + r.D / 2 - .5);
     collide(P, P.agachado ? .36 : .5, 0, r.boxes);
   } else {
-    choqueGente(); collide(P, P.agachado ? .4 : .55, P.y);
+    choqueGente(); collide(P, paso_ && paso_[2] || (P.agachado ? .4 : .55), P.y);      // en un local estrecho se ocupa menos
     for (const c of cars) if (Math.abs(c.y - P.y) < 1.6 && apartaDe(c)) { if (Math.abs(c.v) > 6 && c.driver) hurt(Math.abs(c.v) * .8, { x: Math.sin(c.a) * c.v * .75, y: 2.5, z: Math.cos(c.a) * c.v * .75, kind: 'car' }), c.v *= .3; if (P.dead) return; }
-    P.x = clamp(P.x, WORLD.x0, WORLD.x1); P.z = clamp(P.z, WORLD.z0, WORLD.z1); if (!(firme && bajo > 0)) pisaTerreno(P, x0, z0, dt);
+    P.x = clamp(P.x, WORLD.x0, WORLD.x1); P.z = clamp(P.z, WORLD.z0, WORLD.z1); if (!(firme && bajo > 0) && !(paso_ && paso_[2])) pisaTerreno(P, x0, z0, dt);      // las escaleras de un local no son un barranco
   }
   if (!input.a) P.noFire = false;
   const shop = aEdge && robbable();
