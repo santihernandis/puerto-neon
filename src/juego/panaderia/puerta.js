@@ -69,7 +69,7 @@ escucha('paso', dt => {
   const lista = PANADERIA.lista && PANADERIA.g.userData.caliente && !P.inside, ve = lista && lejos < (gfx.flat ? 18 : 26); U.k = lista ? Math.max(0, Math.min(1, U.k + (ve ? t : -t) / .7)) : 0;
   U.vidrio.uniforms.k.value = U.k; U.vidrio.uniforms.dia.value = 1 - gfx.night; U.puerta.visible = U.k < .5; if (PANADERIA.g) PANADERIA.g.visible = U.k > 0; for (const c of U.gente) if (!c.down) c.mesh.visible = U.k > 0;
   // al enfilar la puerta la cámara se arrima a la espalda, y dentro se queda así
-  let quiere = 0; if (lejos < 14 && !P.car && !P.inside && P.y < 1) { const [x, z] = aLocalPA(P.x, P.z); if (enTienda(P.x, P.z)) quiere = 1; else if (Math.abs(x - PX_UM) < 1.1 && z < Z1_PA + 3 && z > Z1_PA - .5 && Math.cos(P.a - A.g) < -.3) quiere = Math.min(1, (Z1_PA + 3 - z) / 2.2); }
+  let quiere = 0; if (lejos < 17 && !P.car && !P.inside && P.y < 1) { const [x, z] = aLocalPA(P.x, P.z); if (enTienda(P.x, P.z)) quiere = 1; else if (Math.abs(x - PX_UM) < 1.1 && z < Z1_PA + 3 && z > Z1_PA - .5 && Math.cos(P.a - A.g) < -.3) quiere = Math.min(1, (Z1_PA + 3 - z) / 2.2); }
   U.cerca += (quiere - U.cerca) * Math.min(1, t * (quiere > U.cerca ? 5 : 2.2));
 });
 aporta('cámara arrimada', () => UMBRAL.cerca > .01 ? UMBRAL.cerca : 0);

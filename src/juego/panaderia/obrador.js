@@ -2,7 +2,7 @@
    Horno de leña encendido + mesa de amasar en haya clara con masa orgánica, paño plegado,
    tamiz con malla y modelos CC-BY (leña partida, pila de troncos, sacos, rodillo y cuenco). */
 import { canvasTex, seeded } from '../../motor/gfx.js';
-import { ALTO_PA, ANCHO_PA, OB_Z0_PA, OB_Z1_PA, PUERTA_OB_PA, X0_PA, X1_PA } from './plano.js';
+import { ALTO_PA, ANCHO_PA, OB_Z0_PA, OB_Z1_PA, PUERTA_OB_PA, PUERTA_TR_PA, X0_PA, X1_PA } from './plano.js';
 import { fusionaEstaticos, planoUV } from './lote.js';
 import { MOD_BASE, cargaGLB } from './glb.js';
 import { materialesObrador } from './obrador_mat.js';
@@ -212,7 +212,11 @@ async function construyeObradorPA(g, m) {
     const y = new THREE.Mesh(planoUV(w, altoYeso, 1.40, 1.40), m.yeso);
     y.position.set(x, zocH + altoYeso / 2, z); y.rotation.y = ry; est.add(y);
   };
-  ponPared(ANCHO_PA, 0, OB_Z0_PA + 0.04, 0);
+  // la pared de atrás, con la puerta de la trastienda entre el horno y los troncos
+  const T = PUERTA_TR_PA, cT = (T.x0 + T.x1) / 2, zN = OB_Z0_PA + 0.04; ponPared(T.x0 - X0_PA, (X0_PA + T.x0) / 2, zN, 0); ponPared(X1_PA - T.x1, (T.x1 + X1_PA) / 2, zN, 0);
+  const dinT = new THREE.Mesh(planoUV(1, ALTO_PA - T.h, 1.40, 1.40), m.yeso); dinT.position.set(cT, (T.h + ALTO_PA) / 2, zN); est.add(dinT);
+  const hojaTR = new THREE.Group(); hojaTR.position.set(T.x0 + 0.03, 0, OB_Z0_PA); g.add(hojaTR); // se ve también desde la trastienda: index.js la cuelga aparte
+  for (const [w, h, d, x, y, mat] of [[0.94, T.h - 0.02, 0.05, 0.47, T.h / 2, m.verde], [0.70, 0.75, 0.07, 0.47, 0.55, m.madera], [0.70, 0.75, 0.07, 0.47, 1.50, m.madera], [0.05, 0.05, 0.16, 0.86, 1.02, m.laton]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); o.position.set(x, y, 0); hojaTR.add(o); }
   // la pared de la tienda, con el hueco de la puerta: marco por este lado y rótulo de salida
   const { x0: p0, x1: p1, h: pH } = PUERTA_OB_PA, zS = OB_Z1_PA - 0.04;
   ponPared(p0 - X0_PA, (X0_PA + p0) / 2, zS, Math.PI); ponPared(X1_PA - p1, (p1 + X1_PA) / 2, zS, Math.PI);
@@ -257,7 +261,7 @@ async function construyeObradorPA(g, m) {
   const mergeInfo = fusionaEstaticos(est);
   est.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
 
-  return { horno, mergeInfo };
+  return { horno, hojaTR, mergeInfo };
 }
 
 function pasoObradorPA(ob, t) {
